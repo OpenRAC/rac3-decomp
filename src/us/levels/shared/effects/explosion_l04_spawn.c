@@ -86,7 +86,7 @@ M_325460 *explosion_l04_spawn_us(vu0_v4 *pos, s32 flag, s32 w20, s32 w24, s32 w2
                 vec_sub_ab(&aim, &m->position, &*(vu0_v4 *)&camera_transform_marcadia_us[current_view_index_us].pos);
                 vec_set_length_us(&aim, &aim, 1.0f);
                 a = fast_asin_us(vec3_dot_us(&aim, &*(vu0_v4 *)&camera_transform_marcadia_us[current_view_index_us].vector));
-                if (1.5707963705062866f - a < 0.45378559827804565f) p->distort = 1;
+                if (1.5707963705062866f - a < DEG_TO_RAD(26.0f)) p->distort = 1;
                 else p->distort = 0;
             }
         } else {

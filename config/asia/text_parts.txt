@@ -1,0 +1,15 @@
+# Compiler flags of the files of src/asia/, one line per file. No per-function flags.
+src/asia/levels/cheat_popup.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/levels/small_functions.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/levels/gui_text_set_flag_by_id.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/levels/museum_title.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/levels/rift_discard.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/levels/menu_functions.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/levels/help_box_set_text_scale.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/frontbin/small_functions.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/frontbin/gui_text_set_flag_by_id.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/boot_elf/small_functions.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/boot_elf/gui_text_set_flag_by_id.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/mp_core/charset.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/mp_core/mp_card_dialog_flags_clear.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/asia/mp_core/charset_utf8_next.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as

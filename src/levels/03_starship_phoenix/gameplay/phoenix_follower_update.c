@@ -414,7 +414,7 @@ void phoenix_follower_walk_to(void *moby_arg, void *goal, void *pvars_arg) {
     vu0_v4 foot;
     vu0_v4 slip;
     s32 foot_index;
-    if (moby->prev_seq == 1 && 0.17453292f < angle_between(fast_atan2(t[0] - moby->position.x, t[1] - moby->position.y), moby->rotation.z)) {
+    if (moby->prev_seq == 1 && DEG_TO_RAD(10.0f) < angle_between(fast_atan2(t[0] - moby->position.x, t[1] - moby->position.y), moby->rotation.z)) {
         f32 x;
         foot_index = 0;
         x = moby_anim_frame_number(moby);

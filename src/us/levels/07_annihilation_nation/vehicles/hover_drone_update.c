@@ -40,9 +40,9 @@ void hover_drone_update_us(struct Moby *m) {
             if (func_U_00440CD0(&hero_position_us,p->cuboid_index,0)) func_U_00442528(m,3,-1);
             break;
         case 3:
-            angle = func_U_0040D820(camera_yaw_l07[0],p->unk_260*0.017453292f);
+            angle = func_U_0040D820(camera_yaw_l07[0],p->unk_260*DEG_TO_RAD(1.0f));
             { f32 delta = angle * p->unk_26C;
-            angle = func_U_0040D7D8(p->unk_260*0.017453292f,delta); }
+            angle = func_U_0040D7D8(p->unk_260*DEG_TO_RAD(1.0f),delta); }
             *(vu0_q *)&b = 0;
             b.x = p->unk_264 * func_U_0040CCD8(angle);
             b.y = p->unk_264 * func_U_0040CCF0(angle);

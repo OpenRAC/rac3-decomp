@@ -51,7 +51,7 @@ void triple_beam_update_us(struct Moby *o) {
         vec4_transform_us(&offset,D_001DD7B0_sda+i*16,m);
         vec_add_ab(&start,&start,&offset);
         if((*(unsigned long *)&o->prev_key&0xffff0000UL)!=0x05050000UL)return;
-        if(angle_between_us(o->rotation.z,fast_atan2_us(((struct TripleBeamRecord2 *)p->unk_230)->unk_10-o->position.x,((struct TripleBeamRecord2 *)p->unk_230)->unk_14-o->position.y))<0.17453292f) {
+        if(angle_between_us(o->rotation.z,fast_atan2_us(((struct TripleBeamRecord2 *)p->unk_230)->unk_10-o->position.x,((struct TripleBeamRecord2 *)p->unk_230)->unk_14-o->position.y))<DEG_TO_RAD(10.0f)) {
             q=((float)p->unk_2E0-D_001DD76C_sda)/D_001DD768_sda;
             if(q<0.0f)q=0.0f;
             seed=p->start_offset;
@@ -82,7 +82,7 @@ void triple_beam_update_us(struct Moby *o) {
         triple_beam_points_us[0]=start;
         fx_billboard_us(triple_beam_points_us,49,0x153064ff,1,0.17f,0.0f,D_001DD7A4_sda);
         vec3_lerp_us(&v1,&start,&end,0.05f);triple_beam_points_us[1]=v1;
-        D_001DD7A4_sda=angle_add_us(D_001DD7A4_sda,0.017453294f);
+        D_001DD7A4_sda=angle_add_us(D_001DD7A4_sda,DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
         q=fast_sin_us(D_001DD7A4_sda);
         vec3_lerp_us(&v2,&start,&end,((q*0.5f+0.5f)*0.4500000179f)+0.1f);triple_beam_points_us[2]=v2;
         vec3_lerp_us(&v3,&start,&end,0.66f);

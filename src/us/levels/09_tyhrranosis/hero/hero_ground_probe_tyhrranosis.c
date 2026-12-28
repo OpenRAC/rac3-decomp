@@ -156,7 +156,7 @@ void hero_l09_ground_probe_us(void) {
             hero_us.ground_clearance = -hero_us.ground_clearance;
         if (hero_us.ground_clearance < 0.02f) {
             hero_us.frames_off_any = 0;
-            if (hero_us.ground_slope <= 0.87266463f || hero_us.gravity_mode != 0) {
+            if (hero_us.ground_slope <= DEG_TO_RAD(50.0f) || hero_us.gravity_mode != 0) {
                 hero_us.air_frames = 0;
                 hero_us.last_landed_moby = coll_result_tyhrranosis_us.moby;
             }
@@ -204,42 +204,42 @@ probed:
     (*(GroundProbeHero *)&hero_us).unk_328.i[1] = 0;
     (*(GroundProbeHero *)&hero_us).unk_320.i[0] = 0;
     (*(GroundProbeHero *)&hero_us).unk_320.i[1] = 0;
-    if (!(hero_us.ground_clearance < 0.25f))
-        return;
-    if (!(hero_us.state_type == 0 || hero_us.state_type == 12 ||
-          hero_us.state_type == 9 || hero_us.state_type == 7 ||
-          (hero_us.state_type == 4 && hero_us.landed_frames) ||
-          hero_us.state_type == 1))
-        return;
-    hero_local_tilt_angles(&(*(GroundProbeHero *)&hero_us).normal, &work.x);
-    if (-0.7853982f < work.y && work.y < 0.7853982f)
-        hero_us.ground_pitch = work.y;
-    if (-0.7853982f < work.x && work.x < 0.7853982f)
-        hero_us.ground_roll = work.x;
-    for (side = 0; side < 2; side++) {
-        angle = 1.5707964f;
-        if (side == 1)
-            angle = -angle;
-        ((SideProbe_005081E0)hero_point_in_front)((char *)&sideStart, 0.2f, angle, 0.45f, 1);
-        ((SideProbe_005081E0)hero_point_in_front)((char *)&sideEnd, 0.2f, angle, -0.45f, 1);
-        if (coll_line_us(&sideStart, &sideEnd, 0x22, hero_us.body_moby, 0)) {
-            if (D_L09_001D673C_005041C8)
-                (*(GroundProbeHero *)&hero_us).unk_320.f[side] = gravity_height_at(&coll_result_tyhrranosis_us.pos) -
-                                        gravity_height_at(&hero_us.ground_point);
-            else
-                (*(GroundProbeHero *)&hero_us).unk_320.f[side] = coll_result_tyhrranosis_us.pos.z - hero_us.ground_z;
-            if (0.4f < fabs_asm((*(GroundProbeHero *)&hero_us).unk_320.f[side]))
-                (*(GroundProbeHero *)&hero_us).unk_320.f[side] = 0.0f;
-            func_0012FE98(&sideNormal, &coll_result_tyhrranosis_us.normal);
-            hero_local_tilt_angles(&sideNormal, &sideAngles.x);
-            if (-0.7853982f < sideAngles.y && sideAngles.y < 0.7853982f)
-                (*(GroundProbeHero *)&hero_us).unk_328.f[side] = sideAngles.y;
-            if (-0.7853982f < sideAngles.x && sideAngles.x < 0.7853982f)
-                (*(GroundProbeHero *)&hero_us).unk_330.f[side] = sideAngles.x;
-        } else {
-            (*(GroundProbeHero *)&hero_us).unk_320.i[side] = 0;
-            (*(GroundProbeHero *)&hero_us).unk_328.f[side] = hero_us.ground_pitch;
-            (*(GroundProbeHero *)&hero_us).unk_330.f[side] = hero_us.ground_roll;
+    if (hero_us.ground_clearance < 0.25f) {
+        if (!(hero_us.state_type == 0 || hero_us.state_type == 12 ||
+              hero_us.state_type == 9 || hero_us.state_type == 7 ||
+              (hero_us.state_type == 4 && hero_us.landed_frames) ||
+              hero_us.state_type == 1))
+            return;
+        hero_local_tilt_angles(&(*(GroundProbeHero *)&hero_us).normal, &work.x);
+        if (-DEG_TO_RAD(45.0f) < work.y && work.y < DEG_TO_RAD(45.0f))
+            hero_us.ground_pitch = work.y;
+        if (-DEG_TO_RAD(45.0f) < work.x && work.x < DEG_TO_RAD(45.0f))
+            hero_us.ground_roll = work.x;
+        for (side = 0; side < 2; side++) {
+            angle = DEG_TO_RAD(90.0f);
+            if (side == 1)
+                angle = -angle;
+            ((SideProbe_005081E0)hero_point_in_front)((char *)&sideStart, 0.2f, angle, 0.45f, 1);
+            ((SideProbe_005081E0)hero_point_in_front)((char *)&sideEnd, 0.2f, angle, -0.45f, 1);
+            if (coll_line_us(&sideStart, &sideEnd, 0x22, hero_us.body_moby, 0)) {
+                if (D_L09_001D673C_005041C8)
+                    (*(GroundProbeHero *)&hero_us).unk_320.f[side] = gravity_height_at(&coll_result_tyhrranosis_us.pos) -
+                                            gravity_height_at(&hero_us.ground_point);
+                else
+                    (*(GroundProbeHero *)&hero_us).unk_320.f[side] = coll_result_tyhrranosis_us.pos.z - hero_us.ground_z;
+                if (0.4f < fabs_asm((*(GroundProbeHero *)&hero_us).unk_320.f[side]))
+                    (*(GroundProbeHero *)&hero_us).unk_320.f[side] = 0.0f;
+                func_0012FE98(&sideNormal, &coll_result_tyhrranosis_us.normal);
+                hero_local_tilt_angles(&sideNormal, &sideAngles.x);
+                if (-DEG_TO_RAD(45.0f) < sideAngles.y && sideAngles.y < DEG_TO_RAD(45.0f))
+                    (*(GroundProbeHero *)&hero_us).unk_328.f[side] = sideAngles.y;
+                if (-DEG_TO_RAD(45.0f) < sideAngles.x && sideAngles.x < DEG_TO_RAD(45.0f))
+                    (*(GroundProbeHero *)&hero_us).unk_330.f[side] = sideAngles.x;
+            } else {
+                (*(GroundProbeHero *)&hero_us).unk_320.i[side] = 0;
+                (*(GroundProbeHero *)&hero_us).unk_328.f[side] = hero_us.ground_pitch;
+                (*(GroundProbeHero *)&hero_us).unk_330.f[side] = hero_us.ground_roll;
+            }
         }
     }
 }

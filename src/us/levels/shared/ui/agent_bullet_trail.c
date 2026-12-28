@@ -49,7 +49,7 @@ void agent_bullet_trail_us(struct Moby *moby,vu0_q *start,vu0_q *end) {
     while (i<count-2) {
         kind=(s32)rand_range_signed_us(1.0f,3.0f);
         speed=rand_range_us(0.1f,0.2f);
-        vec_scale_us((vu0_q *)&velocity,(vu0_q *)&hero_gravity_down_us,-(speed*0.0166666675f));
+        vec_scale_us((vu0_q *)&velocity,(vu0_q *)&hero_gravity_down_us,-(speed*NTSC_FRAME_TIME));
         life=rand_int_us(3,6);
         if (random_next_us()&2) {alpha=0x40;color=0x4080FF;} else {alpha=0x60;color=0x4080FF;}
         type=((struct WeaponRow *)(item_weapon_rows_us.player_57*sizeof(struct WeaponRow)+(s32)weapon_table_l01_us))->level;

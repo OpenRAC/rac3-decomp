@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/boot_elf.h"
 #include "structs/globals_ui.h"
 #include "structs/save_types.h"
@@ -70,7 +71,8 @@ void save_screen_refresh_slots_boot_us(void) {
             text = text_get(message);
             libc_sprintf((char *)(save_screen_text_buffer(0) + i * 0x20), save_row_name_format_us, text);
             libc_sprintf((char *)(save_screen_text_buffer(1) + i * 0x20), save_row_date_format_us,
-                          D_00142430_003B7670.slots[i].b[1], D_00142430_003B7670.slots[i].b[0], D_00142430_003B7670.slots[i].b[2]);
+                          D_00142430_003B7670.slots[i].b[ASIA_OR(2, 1)], D_00142430_003B7670.slots[i].b[ASIA_OR(1, 0)],
+                          D_00142430_003B7670.slots[i].b[ASIA_OR(0, 2)]);
             t = D_00142430_003B7670.slots[i].time;
             hours = t / 216000;
             minutes = t / 3600 - hours * 60;

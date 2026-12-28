@@ -30,20 +30,20 @@ s32 listed_item_ids[] = {
 #include "data_inc/D_001D68B8.inc"
 };
 
-s32 game_mode_arg[] = {
-#include "data_inc/D_001D6D9C_003A1148.inc"
+s32 game_mode_arg_003A0EC0_003A0EC0[] = {
+#include "data_inc/D_001D6D9C_003A0EC0_003A0EC0.inc"
 };
 
-s32 game_mode_arg_second[] = {
-#include "data_inc/D_001D6DA0_003A1148.inc"
+s32 game_mode_arg_second_003A0EC0_003A0EC0[] = {
+#include "data_inc/D_001D6DA0_003A0EC0_003A0EC0.inc"
 };
 
 s32 game_mode_stack_depth_003A0EC0_003A0EC0[] = {
 #include "data_inc/D_001D6DA4_003A0EC0_003A0EC0.inc"
 };
 
-s32 game_mode_done_flag[] = {
-#include "data_inc/D_001D6DA8_003A1148.inc"
+s32 game_mode_done_flag_003A0EC0_003A0EC0[] = {
+#include "data_inc/D_001D6DA8_003A0EC0_003A0EC0.inc"
 };
 
 s32 save_data_buffer[] = {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
 
@@ -12,11 +13,27 @@ extern void mp_menu_elements_create(void *a0, void *p1, void *p2, void *p3, void
 void mp_message_box_screen_create_elements_us(struct MpMessageBoxScreenCreateElementsMenu *menu)
 {
     s32 v[4];
+#ifdef VERSION_ASIA
+    if (menu->unk_2B4) {
+        if (menu->shadow_id != 0.6f) {
+            mp_menu_elements_create(menu, v, v, v, v, v, 0.5f, 0.45f, 1.7f, 1.0f, menu->shadow_id);
+        } else {
+            mp_menu_elements_create(menu, v, v, v, v, v, 0.5f, 0.5f, 1.7f, 1.0f, menu->shadow_id);
+        }
+    } else {
+        if (menu->shadow_id != 0.6f) {
+            mp_menu_elements_create(menu, v, v, v, v, v, 0.5f, 0.45f, 1.0f, 1.0f, menu->shadow_id);
+        } else {
+            mp_menu_elements_create(menu, v, v, v, v, v, 0.5f, 0.5f, 1.0f, 1.0f, menu->shadow_id);
+        }
+    }
+#else
 
     if (menu->unk_2B4) {
         mp_menu_elements_create(menu, v, v, v, v, v, 0.5f, 0.5f, 1.7f, 1.0f, menu->shadow_id);
     } else {
         mp_menu_elements_create(menu, v, v, v, v, v, 0.5f, 0.5f, 1.0f, 1.0f, menu->shadow_id);
     }
+#endif
 }
 /* localdecomp:end func_L39_00696868 */

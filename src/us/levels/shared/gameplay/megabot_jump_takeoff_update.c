@@ -19,7 +19,7 @@ s32 megabot_jump_takeoff_update_us(struct Moby *a0) {
         v->unk_350 = 1;
         v->unk_354 = 2.0f;
         v->unk_A4 = 0.15f;
-        walker_set_params(a0, 0.0027777778f, 0.16666667f, 0.0069813174f, 0.20943953f);
+        walker_set_params(a0, 0.0027777778f, 0.16666667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         moby_anim_blend_with_part(a0, v, 6, 0, 10);
     }
     megabot_turret_center_us((s32)a0, v);

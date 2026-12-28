@@ -28,12 +28,13 @@ one-file change compiles and assembles only what that change reaches; linking, f
 check always run. --no-cache (or UYA_NO_CACHE=1) builds everything again; the output is byte for
 byte the same either way (docs/build/incremental.md).
 """
-import argparse, os, re, stat, subprocess, sys
+import argparse, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import objcache  # noqa: E402
 import targets  # noqa: E402
+from wrappers import make_wrappers, text_flags  # noqa: E402
 ASFLAGS = ["-I", "include", "-EL", "-mips3", "-mcpu=5900", "-mabi=eabi"]
 
 
@@ -101,29 +102,10 @@ def main():
         os.makedirs(os.path.join(ROOT, os.path.dirname(obj)), exist_ok=True)
         assemble(cache, exe("ee-as.exe") + ASFLAGS + ["-o", obj, src], obj, src, as_tools)
 
-    # Wrappers live inside a fake toolchain tree (wrap/bin/...) with ee/ linked
-    # to the real one, so build_text.py's "<root>/ee/bin/Ps2Ee" still resolves.
-    wrap = os.path.join(ROOT, "build", "wrap")
-    os.makedirs(os.path.join(wrap, "bin"), exist_ok=True)
-    ee_link = os.path.join(wrap, "ee")
-    if not os.path.exists(ee_link):
-        try:
-            os.symlink(os.path.join(tc, "ee"), ee_link)
-        except FileExistsError:      # another build (tools/build_levels.py runs several) made it
-            pass
-    wrappers = {}
-    for name, target in (("cc", "ee-gcc2953.exe"), ("ld", "ee-ld.exe")):
-        path = os.path.join(wrap, "bin", name)
-        tmp = "%s.%d" % (path, os.getpid())
-        with open(tmp, "w") as f:
-            f.write(f'#!/bin/sh\nexec "{runner}" "{os.path.join(tc, "bin", target)}" "$@"\n')
-        os.chmod(tmp, os.stat(tmp).st_mode | stat.S_IEXEC)
-        os.replace(tmp, path)        # whole or not at all, for the builds running beside this one
-        wrappers[name] = path
+    wrappers = make_wrappers(tc, runner)
 
     # 2. one relocatable object per code section
-    cflags = ("-I include -I . -Wa,-I,include,-mips3,-mcpu=5900,-mabi=eabi "
-              "-DINCLUDE_ASM_USE_MACRO_INC=1 -B" + os.path.join(tc, "bin", "ee-"))
+    cflags = text_flags(tc)
     for u in t.units:
         # @ee29 ranges (tools/ee29.py) run Sony's 2.9-ee driver from --ee29 / UYA_EE29 through the runner,
         # @ee296 ranges (tools/ee296.py) Sony's 2.96-ee from --ee296 / UYA_EE296, and @eeas ranges are

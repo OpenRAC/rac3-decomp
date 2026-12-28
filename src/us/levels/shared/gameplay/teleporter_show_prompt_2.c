@@ -81,19 +81,19 @@ void teleporter_pad_departure_effect_us(TeleporterPadDepartureMoby *m) {
 
     s = m->s;
     if (m->mode_flags & 1) return;
-    b = angle_add_us(s->angle, 0.7853982f);
+    b = angle_add_us(s->angle, DEG_TO_RAD(45.0f));
     F28_BURST(s->angle, unk_4C, 40, 45, F28_NEWV)
-    F28_BURST(angle_add_us(s->angle, 3.1415927f), unk_4C, 40, 45, F28_SAMEV)
-    F28_BURST(angle_add_us(s->angle, 4.712389f), unk_4C, 40, 45, F28_SAMEV)
-    F28_BURST(angle_add_us(s->angle, 1.5707964f), unk_4C, 40, 45, F28_SAMEV)
+    F28_BURST(angle_add_us(s->angle, DEG_TO_RAD(180.0f)), unk_4C, 40, 45, F28_SAMEV)
+    F28_BURST(angle_add_us(s->angle, DEG_TO_RAD(270.0f)), unk_4C, 40, 45, F28_SAMEV)
+    F28_BURST(angle_add_us(s->angle, DEG_TO_RAD(90.0f)), unk_4C, 40, 45, F28_SAMEV)
     F28_BURST(b, unk_18, 20, 25, F28_NEWV)
-    F28_BURST(angle_add_us(b, 3.1415927f), unk_18, 20, 25, F28_SAMEV)
-    F28_BURST(angle_add_us(b, 4.712389f), unk_18, 20, 25, F28_SAMEV)
-    F28_BURST(angle_add_us(b, 1.5707964f), unk_18, 20, 25, F28_SAMEV)
+    F28_BURST(angle_add_us(b, DEG_TO_RAD(180.0f)), unk_18, 20, 25, F28_SAMEV)
+    F28_BURST(angle_add_us(b, DEG_TO_RAD(270.0f)), unk_18, 20, 25, F28_SAMEV)
+    F28_BURST(angle_add_us(b, DEG_TO_RAD(90.0f)), unk_18, 20, 25, F28_SAMEV)
 
     s->angle = angle_add_us(s->angle, s->angle2);
     s->unk_4C = s->unk_4C - 0.0066666673f;
-    s->angle2 = s->angle2 + 0.0012120343f;
+    s->angle2 = s->angle2 + (DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME_SQUARED);
     if (s->unk_4C < 0.1f) s->unk_4C = 0.1f;
     s->unk_18 = s->unk_18 - 0.0016666668f;
     if (s->unk_18 < 0.2f) s->unk_18 = 0.2f;

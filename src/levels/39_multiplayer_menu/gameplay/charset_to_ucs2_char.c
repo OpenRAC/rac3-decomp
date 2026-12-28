@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -67,7 +68,7 @@ s32 ucs2_to_charset_char(s16 c) {
     }
     for (table_index = limit; found < 0 && table_index < charset_table_entry_count; table_index++) {
         entry = charset_to_ucs2_char(table_index);
-        if (entry >= 0x80) {
+        if (ASIA_ONLY((u16))entry >= 0x80) {
             switch ((u8)code_no) {
             case 0:
             case 0x25:

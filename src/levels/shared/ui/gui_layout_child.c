@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
@@ -20,7 +21,9 @@ extern void detail_screen_gui_release(void);
 extern void detail_screen_list_create(s32 a, s32 b);
 extern void gui_container_add(s32, s32);
 extern void gui_layout_child(void *, s32, s32, s32, s32, s32, f32, f32);
+KOREA_ONLY(__asm__(".extern D_L01_001D91A8, 4");)
 extern f32 detail_screen_outline_thickness_x;
+KOREA_ONLY(__asm__(".extern D_L01_001D91AC, 4");)
 extern f32 detail_screen_outline_thickness_y;
 extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 gui_element_set_flags(s32, s32, s32);
@@ -89,6 +92,9 @@ void detail_screen_list_create(s32 parent_id, s32 rect) {
     for (i = 0; i < 5; i++) {
         gui_text_create(i + 0x470024, 0, 0x8066CCFF, area[0], area[1] + row_step * ((f32)i - 2.0f), 1.0f, 1.0f);
         gui_element_set_flags(i + 0x470024, 0x40, 1);
+#ifdef VERSION_ASIA
+        gui_text_set_flag_by_id(i + 0x470024, 2, 0);
+#endif
         if (i > 0) {
             gui_sprite_create(i + 0x47002A, 0x202299DE, 0, area[0], area[1] + row_step * ((f32)i - 2.5f), area[2] - detail_screen_separator_inset_x * 0.001953125f, detail_screen_separator_height);
             gui_container_add_two(parent_id, i + 0x470024, i + 0x47002A);

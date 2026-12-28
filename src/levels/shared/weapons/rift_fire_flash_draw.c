@@ -44,7 +44,7 @@ void rift_fire_flash_draw(struct Moby *obj) {
     fx_billboard(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, rand_angle());
     fx_billboard(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, rand_angle());
     fx_billboard(muzzle_position, 11, 0x3F204090, 1, 0.9f, 0.08f, 0.0f);
-    fx_billboard(muzzle_position, 65, 0x3F909090, 1, 1.0f, 0.0f, rand_range(30.0f, 60.0f) * 0.017453292f);
+    fx_billboard(muzzle_position, 65, 0x3F909090, 1, 1.0f, 0.0f, rand_range(30.0f, 60.0f) * DEG_TO_RAD(1.0f));
 }
 /* localdecomp:end func_L01_00374630 */
 

@@ -84,21 +84,21 @@ void red_orb_update_us(struct Moby *p) {
         pos = *(vu0_v4 *)&p->position;
         a.x = fast_cos_us(angle_add_us(fast_atan2_us(D_001A4BE0_003E5EB8.pos.x - p->position.x,
                                                         D_001A4BE0_003E5EB8.pos.y - p->position.y),
-                                          rand_range_signed_us(5.0f, 25.0f) * 0.017453292f));
+                                          rand_range_signed_us(5.0f, 25.0f) * DEG_TO_RAD(1.0f)));
         a.y = fast_sin_us(angle_add_us(fast_atan2_us(D_001A4BE0_003E5EB8.pos.x - p->position.x,
                                                         D_001A4BE0_003E5EB8.pos.y - p->position.y),
-                                          rand_range_signed_us(5.0f, 25.0f) * 0.017453292f));
+                                          rand_range_signed_us(5.0f, 25.0f) * DEG_TO_RAD(1.0f)));
         a.z = 0.0f;
-        vec_set_length_us(&dir, &a, rand_range_us(10.0f, 15.0f) * 0.0166666675f);
+        vec_set_length_us(&dir, &a, rand_range_us(10.0f, 15.0f) * NTSC_FRAME_TIME);
         class_sound_play(0x14, 0, p, 0x1AFD);
         func_L20_003E9448_003E5EB8(p, &pos, &dir.x, 45.0f, 0);
     }
-    v->angle = angle_add_us(v->angle, 0.0290888231f);
-    v->angle2 = angle_add_us(v->angle2, 0.0872664675f);
+    v->angle = angle_add_us(v->angle, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
+    v->angle2 = angle_add_us(v->angle2, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME);
     switch (p->state) {
     case 0:
         for (i = 0; i < 12; i++) {
-            v->r[i] = rand_range_us(0.0145444116f, 0.0436332338f);
+            v->r[i] = rand_range_us(DEG_TO_RAD(50.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME);
             v->beam_length = 2.0f;
             pos.x = fast_cos_us(p->rotation.z);
             pos.y = fast_sin_us(p->rotation.z);

@@ -45,7 +45,7 @@ void amoeboid_upkeep_us(void *arg) {
     timer_tick_short_us(&p->timer2);
     if (m->state_time < 0xFFFF) m->state_time++;
     *(vu0_q *)&v = 0;
-    v.z = -(rand_range_us(2.5f, 3.5f) * 0.016666668f);
+    v.z = -(rand_range_us(2.5f, 3.5f) * NTSC_FRAME_TIME);
     vel = v;
     moby_point_position_us(m, 1, &out);
     out.z -= 0.25f;
@@ -66,6 +66,6 @@ void amoeboid_upkeep_us(void *arg) {
         moby_ground_probe(m);
         m->shadow_range = 0x16;
     }
-    moby_bob(m, &p->unk_310, &p->offset_x, D_001DE2E0_sda, D_001DE2E4_sda * 0.017453292f * 0.016666668f, -1.0f);
+    moby_bob(m, &p->unk_310, &p->offset_x, D_001DE2E0_sda, D_001DE2E4_sda * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, -1.0f);
 }
 /* localdecomp:end func_L08_003A5990 */

@@ -307,7 +307,7 @@ void quick_select_init_mp_us(QuickSelectMenuBuildMp *p, u8 *base, s32 c) {
     tween_set_mode_us(&p->fx7E8, 0);
     tween_set_interpolator_us(&p->fx7E8, (s32)&p->unk_B1C);
     tween_play_us((u8 *)&p->fx7E8, -1);
-    tween_set_speed_us(&p->fx7E8, mp_player_settings_us[0] ? 1.0f : 0.8333333f);
+    tween_set_speed_us(&p->fx7E8, mp_player_settings_us[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running_us(&p->fx7E8, 0);
 
     ((Init_003AD7D8)tween_init_us)(&p->fx870, c);
@@ -319,7 +319,7 @@ void quick_select_init_mp_us(QuickSelectMenuBuildMp *p, u8 *base, s32 c) {
     tween_set_mode_us(&p->fx870, 0);
     tween_set_interpolator_us(&p->fx870, (s32)&p->unk_B18);
     tween_play_us((u8 *)&p->fx870, -1);
-    tween_set_speed_us(&p->fx870, mp_player_settings_us[0] ? 1.0f : 0.8333333f);
+    tween_set_speed_us(&p->fx870, mp_player_settings_us[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running_us(&p->fx870, 0);
 
     ((Init_003AD7D8)tween_init_us)(&p->fxA08, c);
@@ -336,7 +336,7 @@ void quick_select_init_mp_us(QuickSelectMenuBuildMp *p, u8 *base, s32 c) {
     tween_set_mode_us(&p->fxA08, 0);
     tween_set_interpolator_us(&p->fxA08, (s32)&p->unk_B1C);
     tween_play_us((u8 *)&p->fxA08, -1);
-    tween_set_speed_us(&p->fxA08, mp_player_settings_us[0] ? 1.0f : 0.8333333f);
+    tween_set_speed_us(&p->fxA08, mp_player_settings_us[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running_us(&p->fxA08, 0);
 
     ((Init_003AD7D8)tween_init_us)(&p->fx8F8, c);
@@ -352,7 +352,7 @@ void quick_select_init_mp_us(QuickSelectMenuBuildMp *p, u8 *base, s32 c) {
     tween_set_mode_us(&p->fx8F8, 0);
     tween_set_interpolator_us(&p->fx8F8, (s32)&p->unk_B1C);
     tween_play_us((u8 *)&p->fx8F8, -1);
-    tween_set_speed_us(&p->fx8F8, mp_player_settings_us[0] ? 1.0f : 0.8333333f);
+    tween_set_speed_us(&p->fx8F8, mp_player_settings_us[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running_us(&p->fx8F8, 0);
 
     ((Init_003AD7D8)tween_init_us)(&p->fx980, c);
@@ -364,7 +364,7 @@ void quick_select_init_mp_us(QuickSelectMenuBuildMp *p, u8 *base, s32 c) {
     tween_set_mode_us(&p->fx980, 0);
     tween_set_interpolator_us(&p->fx980, (s32)&p->unk_B18);
     tween_play_us((u8 *)&p->fx980, -1);
-    tween_set_speed_us(&p->fx980, mp_player_settings_us[0] ? 1.0f : 0.8333333f);
+    tween_set_speed_us(&p->fx980, mp_player_settings_us[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running_us(&p->fx980, 0);
 
     ((Init_003AD7D8)tween_init_us)(&p->fxA90, c);
@@ -376,7 +376,7 @@ void quick_select_init_mp_us(QuickSelectMenuBuildMp *p, u8 *base, s32 c) {
     tween_set_mode_us(&p->fxA90, 0);
     tween_set_interpolator_us(&p->fxA90, (s32)&p->unk_B18);
     tween_play_us((u8 *)&p->fxA90, -1);
-    tween_set_speed_us(&p->fxA90, mp_player_settings_us[0] ? 1.0f : 0.8333333f);
+    tween_set_speed_us(&p->fxA90, mp_player_settings_us[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running_us(&p->fxA90, 0);
 
     p->unk_B28 = 0;

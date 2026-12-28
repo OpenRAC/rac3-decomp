@@ -125,7 +125,7 @@ u8 *agent_spawn_us(s32 unused, vu0_q *position) {
         *(vu0_q *)&m->position=*position;
         camera_pointer_list_add((u8 *)m);
         moby_play_sound_us(3,0,(u8 *)m);
-        v->unk_148=rand_range_us(-50.0f,50.0f)*0.01745329238474369f;
+        v->unk_148=rand_range_us(-50.0f,50.0f)*DEG_TO_RAD(1.0f);
         v->unk_158=27;
         v->settings=&v->scale;
         agent_list_add((u8 *)m);
@@ -139,11 +139,11 @@ u8 *agent_spawn_us(s32 unused, vu0_q *position) {
         v->unk_64=0.5f;
         v->unk_34=0.25f;
         v->scale=0.45f;
-        v->unk_60=2.094395160675049f;
+        v->unk_60=DEG_TO_RAD(120.0f);
         v->unk_5C=0.00272222236f;
         v->unk_38=0.75f;
         v->unk_3C=1.0f;
-        v->unk_40=1.57079637f;
+        v->unk_40=DEG_TO_RAD(90.0f);
         v->unk_310=rand_range_us(6.5f,8.0f);
         v->unk_314=rand_range_us(5.5f,6.5f);
         v->unk_6C=-1;
@@ -163,9 +163,9 @@ u8 *agent_spawn_us(s32 unused, vu0_q *position) {
         else if(level>=4) agent_shared_ammo_us=40;
         if(v->mode==1) v->flags|=4;
         else v->flags|=1;
-        walker_set_params(m,0.00194444449f,0.0500000045f,0.00349065871f,0.209439531f);
+        walker_set_params(m,0.00194444449f,0.0500000045f,DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         m->glow_color=0x80808080;
-        v->unk_150=rand_range_us(0.0218166169f,0.0581776462f);
+        v->unk_150=rand_range_us(DEG_TO_RAD(75.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
         v->unk_318=-1;
         if(agent_on_gravity_surface(m) || level_custom_gravity_get()) {
             u8 *rotation;
@@ -187,7 +187,7 @@ u8 *agent_spawn_us(s32 unused, vu0_q *position) {
             qzero((u8 *)m+0xF0);
             m->rotation.z=fast_atan2_us(hero_us.pos.x-m->position.x,hero_us.pos.y-m->position.y);
             basis[0]=m->position;
-            target=(struct Moby *)target_search_level(&basis[0],0,0.3490658402442932f,25.0f,-1.0f,0.0872664600610733f);
+            target=(struct Moby *)target_search_level(&basis[0],0,DEG_TO_RAD(20.0f),25.0f,-1.0f,DEG_TO_RAD(5.0f));
             v->target=target;
             if(target && v->mode==0 && !(target->mode_flags&2) && target->state!=254 && target->state!=253 && m->state!=11 && target->oclass!=0x18AD) {
                 v->attacked=target;

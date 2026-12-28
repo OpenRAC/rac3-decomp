@@ -45,7 +45,7 @@ void holostar_boss_move_us(struct Moby *m, vu0_v4 *target, s32 mode, f32 speed)
         v->walker.step_up = 20.0f;
         v->walker.gravity = 0.0f;
         v->walker.step_down = 20.0f;
-        v->walker.max_slope = 1.5707964f;
+        v->walker.max_slope = DEG_TO_RAD(90.0f);
         v->vel_x -= 0.0027222224f;
         approach_eased_us(&v->pos_x, &v->vel_x, v->target, 0.0055555557f, 0.0055555557f, 0.33333334f);
         target->z = v->unk_378 + v->pos_x;
@@ -54,7 +54,7 @@ void holostar_boss_move_us(struct Moby *m, vu0_v4 *target, s32 mode, f32 speed)
         v->walker.gravity = 0.0027222224f;
         v->walker.step_up = 1.5f;
         v->walker.step_down = 1.5f;
-        v->walker.max_slope = 1.3962634f;
+        v->walker.max_slope = DEG_TO_RAD(80.0f);
     }
     t = *target;
     if (v->unk_300 == 3) {
@@ -78,9 +78,9 @@ void holostar_boss_move_us(struct Moby *m, vu0_v4 *target, s32 mode, f32 speed)
     }
     if (mode == 3) {
         if (v->unk_334 != 0) {
-            angle_approach((u8 *)&*(s32 *)&m->rotation.y, (u8 *)&v->rate, v->goal, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
+            angle_approach((u8 *)&*(s32 *)&m->rotation.y, (u8 *)&v->rate, v->goal, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, 0);
         } else {
-            angle_approach((u8 *)&*(s32 *)&m->rotation.y, (u8 *)&v->rate, 0.0f, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
+            angle_approach((u8 *)&*(s32 *)&m->rotation.y, (u8 *)&v->rate, 0.0f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, 0);
         }
     } else {
         v->rate = 0;

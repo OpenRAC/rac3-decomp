@@ -42,7 +42,7 @@ void boss_fire_bolts_us(struct Moby *a0, s32 a1, f32 *a2) {
         if (a2 == 0) {
             if (a1 != 0) {
                 ang = angle_add_us(fast_atan2_us(v1[0] - v0[0], v1[1] - v0[1]),
-                                    i == 0 ? -0.43633232f : 0.43633232f);
+                                    i == 0 ? -DEG_TO_RAD(25.0f) : DEG_TO_RAD(25.0f));
             } else {
                 ang = fast_atan2_us(v1[0] - v0[0], v1[1] - v0[1]);
             }

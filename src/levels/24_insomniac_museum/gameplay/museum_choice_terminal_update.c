@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_24.h"
 #include "names/levels/frontbin.h"
@@ -279,7 +280,7 @@ void award_bolts_on_trigger(struct Moby *moby) {
         if (moby_is_triggered(moby) > 0) {
             vec_distance(&moby->position, hero_position_short);
             g = (s32 *)0x140000;
-            g[0x998] = g[0x998] + pvars->unk_00;
+            g[ASIA_OR(0x978, 0x998)] = g[ASIA_OR(0x978, 0x998)] + pvars->unk_00;
             moby_remove(moby);
         }
     }

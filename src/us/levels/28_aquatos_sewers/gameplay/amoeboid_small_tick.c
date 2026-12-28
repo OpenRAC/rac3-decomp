@@ -32,7 +32,7 @@ void amoeboid_small_tick_us(struct Moby *a0) {
         }
     }
     if (a0->state != 1 && a0->in_view != 0) draw_callback2_add(triple_beam_joint_glows_draw, a0);
-    t = angle_add_us(d->pulse_phase, 0.127990812f);
+    t = angle_add_us(d->pulse_phase, DEG_TO_RAD(440.0f) * NTSC_FRAME_TIME);
     d->pulse_phase = t;
     a0->glow_color = colour_lerp_us((fast_sin_us(t) + 1.0f) * 0.5f, 0x8000A0A0, 0x80005050);
 }

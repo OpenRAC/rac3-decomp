@@ -56,7 +56,7 @@ void annihilator_missile_trail_us(struct Moby *obj, vu0_q *position) {
     for (i=0; i<count; i++) {
         mode = (s32)rand_range_signed_us(1.0f,3.0f);
         drift = rand_range_us(0.2f,1.0f);
-        vec_scale_us((f32 *)&velocity,hero_gravity_down_us,-(drift*0.0166666675f));
+        vec_scale_us((f32 *)&velocity,hero_gravity_down_us,-(drift*NTSC_FRAME_TIME));
         life = rand_int_us(30,55);
         speed = rand_range_us(200.0f,1000.0f);
         if (random_next_us() & 2) {

@@ -205,7 +205,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
     case 2:
         if (moby_state_entered(m) != 0) {
             s32 *path;
-            walker_set_speed_params(p->unk_150, tyhrranoid_path_max_speed_us * 0.0166666675f, tyhrranoid_path_acceleration_us * 0.00027777778450399637f, tyhrranoid_path_deceleration_us * 0.00027777778450399637f);
+            walker_set_speed_params(p->unk_150, tyhrranoid_path_max_speed_us * NTSC_FRAME_TIME, tyhrranoid_path_acceleration_us * 0.00027777778450399637f, tyhrranoid_path_deceleration_us * 0.00027777778450399637f);
             path = path_table_kerwan_us[p->path_index2];
             p->path = path;
             buf[0] = m->pos;
@@ -231,7 +231,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
     case 3:
         if (moby_state_entered(m) != 0) {
             s32 *path;
-            walker_set_speed_params(p->unk_150, p->unk_3A0 * 0.0166666675f, p->unk_3A0 * 0.00027777778450399637f, p->unk_3A0 * 0.00027777778450399637f);
+            walker_set_speed_params(p->unk_150, p->unk_3A0 * NTSC_FRAME_TIME, p->unk_3A0 * 0.00027777778450399637f, p->unk_3A0 * 0.00027777778450399637f);
             path = path_table_kerwan_us[p->path_index];
             p->path = path;
             buf[0] = m->pos;
@@ -272,7 +272,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
         if (moby_state_entered(m) != 0) {
             s32 *path = path_table_kerwan_us[p->path_index2];
             f32 d;
-            walker_set_params(D_L13_001DE6AC * 0.00027777778450399637f, D_L13_001DE6A8 * 0.0166666675f, 0.0069813174195587635f, 0.20943953096866608f, m);
+            walker_set_params(D_L13_001DE6AC * 0.00027777778450399637f, D_L13_001DE6A8 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, m);
             d = vec_distance_xy_us(&m->pos, path + 4);
             if (vec_distance_xy_us(&m->pos, path + *path * 4) < d) {
                 walker_set_path(m, path, 0, *path - 1);
@@ -321,7 +321,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
     case 8:
         if (moby_state_entered(m) != 0) {
             s32 *path;
-            walker_set_speed_params(p->unk_150, p->unk_3A0 * 0.0166666675f, p->unk_3A0 * 0.00027777778450399637f, p->unk_3A0 * 0.00027777778450399637f);
+            walker_set_speed_params(p->unk_150, p->unk_3A0 * NTSC_FRAME_TIME, p->unk_3A0 * 0.00027777778450399637f, p->unk_3A0 * 0.00027777778450399637f);
             path = path_table_kerwan_us[p->path_index];
             p->path = path;
             buf[0] = m->pos;
@@ -360,7 +360,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
         break;
     case 10:
         if (moby_state_entered(m) != 0) {
-            walker_set_speed_params(p->unk_150, p->unk_3A4 * 0.0166666675f, p->unk_3A4 * 0.00027777778450399637f, p->unk_3A4 * 0.00027777778450399637f);
+            walker_set_speed_params(p->unk_150, p->unk_3A4 * NTSC_FRAME_TIME, p->unk_3A4 * 0.00027777778450399637f, p->unk_3A4 * 0.00027777778450399637f);
             p->tgt = tyhrranoid_pick_spot(m, p->area_index2, 1);
         }
         if (tyhrranoid_can_engage((u8 *)m) == 0) {
@@ -475,19 +475,19 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
             matrix_align_to_down(&m->vel, buf, 0);
             m->unk_F0 = 0.0f;
             m->unk_F4 = 0.0f;
-            walker_set_turn_params(p->unk_150, D_L13_001DE6C0 * 0.017453292f * 0.0166666675f, D_L13_001DE6C4 * 0.017453292f * 0.00027777778450399637f, D_L13_001DE6C8 * 0.017453292f * 0.00027777778450399637f);
+            walker_set_turn_params(p->unk_150, D_L13_001DE6C0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, D_L13_001DE6C4 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L13_001DE6C8 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
             tyhrranoid_start_engage((u8 *)m);
         }
         break;
     case 17:
         walker_step_in_place(m);
         if (anim_frame_reached_us(20.0f, m) != 0) {
-            walker_set_turn_params(p->unk_150, D_L13_001DE6C0 * 0.017453292f * 0.0166666675f, D_L13_001DE6C4 * 0.017453292f * 0.00027777778450399637f, D_L13_001DE6C8 * 0.017453292f * 0.00027777778450399637f);
+            walker_set_turn_params(p->unk_150, D_L13_001DE6C0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, D_L13_001DE6C4 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L13_001DE6C8 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
             tyhrranoid_start_engage((u8 *)m);
         }
     case 18:
         if (m->anim_flags & 2) {
-            walker_set_turn_params(p->unk_150, D_L13_001DE6C0 * 0.017453292f * 0.0166666675f, D_L13_001DE6C4 * 0.017453292f * 0.00027777778450399637f, D_L13_001DE6C8 * 0.017453292f * 0.00027777778450399637f);
+            walker_set_turn_params(p->unk_150, D_L13_001DE6C0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, D_L13_001DE6C4 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L13_001DE6C8 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
             tyhrranoid_start_engage((u8 *)m);
         }
         break;
@@ -550,7 +550,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
             goto walk;
         }
         if (walker_step_facing_point(m, p->tgt + 12) & 0x80) {
-            if (angle_between_us(fast_atan2_us(p->tx - m->pos.x, p->ty - m->pos.y), m->unk_F8) > D_L13_001DE6D0 * 0.017453292f) {
+            if (angle_between_us(fast_atan2_us(p->tx - m->pos.x, p->ty - m->pos.y), m->unk_F8) > D_L13_001DE6D0 * DEG_TO_RAD(1.0f)) {
                 moby_set_state((u8 *)m, 0x16, -1);
                 break;
             }
@@ -565,7 +565,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
             goto walk;
         }
         if (walker_step_facing_point(m, p->tgt + 12) & 0x80) {
-            f32 deg = 0.017453292f;
+            f32 deg = DEG_TO_RAD(1.0f);
             if (angle_between_us(fast_atan2_us(p->tx - m->pos.x, p->ty - m->pos.y), m->unk_F8) > D_L13_001DE6D0 * deg) {
                 if (m->anim2 != 2) {
                     moby_anim_blend_us((u8 *)m, 2, 0, 4);
@@ -585,7 +585,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
         break;
     case 24:
         {
-            f32 deg = 0.017453292f;
+            f32 deg = DEG_TO_RAD(1.0f);
             TyhrranoidFourEyedUpdateData *q = p->unk_150;
             f32 a = fast_atan2_us(p->tx - m->pos.x, p->ty - m->pos.y);
             walker_step_in_place_yaw(a, m);
@@ -637,7 +637,7 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
         {
             f32 a = fast_atan2_us(p->tx - m->pos.x, p->ty - m->pos.y);
             walker_step_in_place_yaw(a, m);
-            if (angle_between_us(m->unk_F8, a) < D_L13_001DE6D0 * 0.5f * 0.017453292f) {
+            if (angle_between_us(m->unk_F8, a) < D_L13_001DE6D0 * 0.5f * DEG_TO_RAD(1.0f)) {
                 tyhrranoid_choose_attack_us((u8 *)m);
             }
         }
@@ -754,17 +754,17 @@ void tyhrranoid_four_eyed_update_us(TyhrranoidFourEyedMoby *m) {
     case 38:
         {
             if (moby_state_entered(m) != 0) {
-                walker_set_speed_params(p->unk_150, tyhrranoid_path_max_speed_us * 0.0166666675f, tyhrranoid_path_acceleration_us * 0.00027777778450399637f, tyhrranoid_path_deceleration_us * 0.00027777778450399637f);
+                walker_set_speed_params(p->unk_150, tyhrranoid_path_max_speed_us * NTSC_FRAME_TIME, tyhrranoid_path_acceleration_us * 0.00027777778450399637f, tyhrranoid_path_deceleration_us * 0.00027777778450399637f);
             }
             if (p->unk_3DC < 1.0f) {
-                p->unk_3DC += tyhrranoid_appear_scale_rate_us * 0.0166666675f;
+                p->unk_3DC += tyhrranoid_appear_scale_rate_us * NTSC_FRAME_TIME;
                 if (p->unk_3DC > 1.0f) {
                     p->unk_3DC = 1.0f;
                 }
                 m->scale = m->cls->scale * p->unk_3DC;
             }
             if (m->alpha < 0x7F) {
-                m->alpha += (s32)(D_L13_001DE72C * 0.0166666675f * 127.0f);
+                m->alpha += (s32)(D_L13_001DE72C * NTSC_FRAME_TIME * 127.0f);
                 if ((s8)m->alpha < 0) {
                     m->alpha = 0x7F;
                 }

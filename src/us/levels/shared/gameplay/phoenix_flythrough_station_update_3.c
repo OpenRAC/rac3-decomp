@@ -85,7 +85,7 @@ void phoenix_spray_station_update_us(struct Moby *a0) {
             }
         }
         for (i = 0; i < n; i++) {
-            vec_random_direction_length(&r, 0.0166666675f, 0.0333333351f);
+            vec_random_direction_length(&r, NTSC_FRAME_TIME, 0.0333333351f);
             len = vec_length_xy_us(&r);
             if (rand_below_us(2)) {
                 p.x = rand_range_us(-3.0f, 3.0f) + rand_range_us(0.3f, 1.0f) * r.x / len + 2.4f;
@@ -108,7 +108,7 @@ void phoenix_spray_station_update_us(struct Moby *a0) {
         break;
     }
     if (a0->in_view != 0) {
-        moby_colour_pulse(a0, m->phase, 0x7FA0A0A0, 0x7F505050, 0.139626354f);
+        moby_colour_pulse(a0, m->phase, 0x7FA0A0A0, 0x7F505050, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
     }
     phoenix_station_glints_update_us(a0);
 }

@@ -41,7 +41,7 @@ void beam_shot_update_us(struct Moby *obj) {
     p = obj->pvar;
     switch (obj->state) {
     case 0:
-        p->angle = angle_add_us(p->angle, 0.104719765f);
+        p->angle = angle_add_us(p->angle, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         p->scale = p->scale + 1.3333334f;
         vec_scale_us(&v0, obj->matrix, p->scale);
         w = (s32)obj->parent;
@@ -89,7 +89,7 @@ void beam_shot_update_us(struct Moby *obj) {
             }
         }
         beam_shot_update_blast_us(obj);
-        p->angle = angle_add_us(p->angle, 0.104719765f);
+        p->angle = angle_add_us(p->angle, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         p->unk_14 = p->unk_14 + 0.08f;
         if (p->unk_14 >= 1.0f) {
             p->unk_14 = 1.0f;

@@ -140,7 +140,7 @@ void level_up_effect_update_us(struct Moby *obj)
     if ((u8 *)&vars->unk_08->bsphere) {
         struct Moby *moby = (u8 *)&vars->unk_08->bsphere;
         *(s32 *)moby->pvar = (s32)(t * 32.0f);
-        vars->unk_08->rotation.z = angle_add_us(vars->unk_08->rotation.z, 0.0523598827f);
+        vars->unk_08->rotation.z = angle_add_us(vars->unk_08->rotation.z, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         moby = (u8 *)&vars->unk_08->bsphere;
         mat3_from_euler_vu0_us(moby->matrix, &moby->rotation);
         vars->unk_08->matrix[0].x *= 0.5f;
@@ -151,7 +151,7 @@ void level_up_effect_update_us(struct Moby *obj)
     if ((u8 *)&vars->unk_0C->bsphere) {
         struct Moby *moby = (u8 *)&vars->unk_0C->bsphere;
         *(s32 *)moby->pvar = (s32)(t * 32.0f);
-        vars->unk_0C->rotation.z = angle_sub_us(vars->unk_0C->rotation.z, 0.0523598827f);
+        vars->unk_0C->rotation.z = angle_sub_us(vars->unk_0C->rotation.z, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         moby = (u8 *)&vars->unk_0C->bsphere;
         mat3_from_euler_vu0_us(moby->matrix, &moby->rotation);
         vars->unk_0C->matrix[2].z = t;

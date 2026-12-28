@@ -246,7 +246,7 @@ s32 galactic_ranger_solo_knockback_setup(void *moby_arg, void *react_arg, void *
             vec_add_ab(&react->bsphere_class, &react->bsphere_class, &vertical);
         } else {
             scale = 1.0f;
-            steer_reaction_direction(moby, push_dir, push_dir, 5.0f, 0.7853982f, 4.0f);
+            steer_reaction_direction(moby, push_dir, push_dir, 5.0f, DEG_TO_RAD(45.0f), 4.0f);
             if (vec_length_xy(push_dir) < scale)
                 set_vector_length_xy(push_dir, push_dir, scale);
             if (push_dir[2] < scale)

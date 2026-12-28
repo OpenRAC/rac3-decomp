@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -88,7 +89,9 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
     u8 name[16];
     u8 label[16];
     u8 text[128];
+#ifndef VERSION_ASIA
     u8 text2[256];
+#endif
     s32 id;
     s32 a, b;
     s32 c, d;
@@ -126,7 +129,7 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
     if (mp_menu_input(self, msg)) {
         return 1;
     }
-    if (msg == 7) {
+    if (msg == 7 KOREA_ONLY(|| msg == 6)) {
         level_sound_play_now(4, 0, 0);
         switch (self->state) {
         case 1:
@@ -198,7 +201,9 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
             return 1;
         case 16: {
             s32 r = 0;
+#ifndef VERSION_ASIA
             s32 j;
+#endif
 
             if (self->count >= 2) {
                 struct MpMenuManager *g = D_L39_00247A74_00694A20;
@@ -211,12 +216,14 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
                 char *t0 = text_get_us(0x1037);
                 char *t1 = text_get_us(0x1031);
                 if (mp_menu_message_box(g, t0, t1, 3, 0, 0.6f) == 1) {
+#ifndef VERSION_ASIA
                     mp_sprintf_us(text2, mp_clan_player_message_format_us, 0x4D, text_get_us(0x1732));
                     for (j = 0; j < self->count; j++) {
                         if (self->member_ids[j] != mp_network_state_us.account) {
                             mp_player_lookup_send_private_us(D_001E1FD0_sda->unk_48, self->member_ids[j], text2, 1);
                         }
                     }
+#endif
                     mp_clan_set_opponent(m, -1, -1);
                     func_L39_006CC918_00694A20(m);
                     mp_clan_refresh_us(m, 0);

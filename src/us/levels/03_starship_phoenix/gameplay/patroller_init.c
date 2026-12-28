@@ -106,7 +106,8 @@ void patroller_update_us(struct Moby *o) {
             break;
         case 5:
             d = dist2_xy(&s->unk_174->position.x, &o->position.x);
-            if (!(16.0f < d)) {
+            if (16.0f < d) {
+            } else {
                 if (patroller_avoid_watched(o) == 0) {
                     break;
                 }
@@ -119,7 +120,7 @@ void patroller_update_us(struct Moby *o) {
                 ang = fast_atan2_us(s->point.x - o->position.x, s->point.y - o->position.y);
                 walker_step_in_place_yaw(o, ang);
                 d = angle_between_us(ang, o->rotation.z);
-                if (d < 0.08726646f) {
+                if (d < DEG_TO_RAD(5.0f)) {
                     if (o->cur_seq != 0) {
                         moby_anim_blend_us(o, 0, 0, 8);
                     }
@@ -165,7 +166,7 @@ void patroller_update_us(struct Moby *o) {
                 ang = fast_atan2_us(s->point.x - o->position.x, s->point.y - o->position.y);
                 walker_step_in_place_yaw(o, ang);
                 d = angle_between_us(ang, o->rotation.z);
-                if (d < 0.08726646f) {
+                if (d < DEG_TO_RAD(5.0f)) {
                     if (o->cur_seq != 0) {
                         moby_anim_blend_us(o, 0, 0, 8);
                     }

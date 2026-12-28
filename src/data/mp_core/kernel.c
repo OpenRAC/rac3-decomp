@@ -50,18 +50,6 @@ s32 mp_exec_copy_entry[] = {
 #include "data_inc/D_0019EBE8.inc"
 };
 
-u8 mp_timer_support_block[] = {
-#include "data_inc/D_0019EBF0.inc"
-};
-
-u8 mp_timer_support_data[] = {
-#include "data_inc/D_0019F330.inc"
-};
-
-u32 mp_timer_service_entries[] = {
-#include "data_inc/D_0019F358.inc"
-};
-
 u32 mp_timer_state[] = {
 #include "data_inc/D_0019F398.inc"
 };
@@ -78,6 +66,18 @@ u32 mp_reset_user_event_count[] = {
 #include "data_inc/D_0019F3BC.inc"
 };
 
+u8 mp_timer_support_block[] = {
+#include "data_inc/D_0019EBF0.inc"
+};
+
+u8 mp_timer_support_data[] = {
+#include "data_inc/D_0019F330.inc"
+};
+
+u32 mp_timer_service_entries[] = {
+#include "data_inc/D_0019F358.inc"
+};
+
 s16 console_fallback_timezone[] = {
 #include "data_inc/D_001A37C8.inc"
 };
@@ -86,16 +86,16 @@ u8 console_fallback_display_mode[] = {
 #include "data_inc/D_001A37CA.inc"
 };
 
-u8 console_fallback_language[] = {
-#include "data_inc/D_001A37CC.inc"
-};
-
 u8 console_fallback_daylight[] = {
 #include "data_inc/D_001A37CE.inc"
 };
 
-u8 console_version_buffer[] = {
+s8 console_version_buffer[] = {
 #include "data_inc/D_001A37D0.inc"
+};
+
+u8 console_fallback_language[] = {
+#include "data_inc/D_001A37CC.inc"
 };
 
 s8 mp_thread_bad_request[] = {

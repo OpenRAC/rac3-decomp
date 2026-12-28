@@ -85,9 +85,9 @@ void hero_state_jump_attack_mp_us(HeroMp *p)
     if (p->heading_locked != 0 || p->unk_1064 != 0) {
         p->move_yaw = p->attack_target_yaw;
         p->move_dir = p->attack_dir;
-        hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
+        hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, DEG_TO_RAD(970.0f) * NTSC_FRAME_TIME);
     } else if (p->anim_frame < 25.0f) {
-        hero_auto_aim_mp(p, 8.0f, 1.04719758f, 1.04719758f);
+        hero_auto_aim_mp(p, 8.0f, DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f));
     }
     k = 0.12833333015441895f;
     if (2.25f < p->ground_distance) {

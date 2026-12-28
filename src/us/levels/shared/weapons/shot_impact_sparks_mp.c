@@ -53,7 +53,8 @@ void shot_impact_sparks_mp_us(void *pos, u8 *ratchet) {
     s = *arg0;
     s.w = 0.5f;
     if (sphere_in_view_mp(&s, (s32)res, D_L39_0024B1A8_0054D478) > 0) {
-        if (!(res[0] < D_L39_0024B1A0 * D_L39_0024B1A0)) {
+        if (res[0] < D_L39_0024B1A0 * D_L39_0024B1A0) {
+        } else {
             if (res[0] < D_L39_0024B1A4 * D_L39_0024B1A4) {
                 n = 10;
             } else {
@@ -67,9 +68,9 @@ void shot_impact_sparks_mp_us(void *pos, u8 *ratchet) {
         scale = rand_range_mp_us(0.5f, 1.0f);
         life = rand_range_signed_mp_us(1.0f, 2.0f);
         speed = rand_range_mp_us(0.05f, 0.2f) * 210000.0f;
-        pitch = rand_range_mp_us(0.0f, 1.3962634f);
-        yaw = angle_add_us(ang, rand_range_signed_mp_us(0.0f, 1.3962634f));
-        dir_from_angles_us(&v, scale * 0.0166666675f, yaw, pitch);
+        pitch = rand_range_mp_us(0.0f, DEG_TO_RAD(80.0f));
+        yaw = angle_add_us(ang, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(80.0f)));
+        dir_from_angles_us(&v, scale * NTSC_FRAME_TIME, yaw, pitch);
         pos.x = arg0->x + rand_range_signed_mp_us(0.0f, 0.1f);
         pos.y = arg0->y + rand_range_signed_mp_us(0.0f, 0.1f);
         pos.z = arg0->z + rand_range_signed_mp_us(0.0f, 0.1f);

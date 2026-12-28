@@ -67,12 +67,12 @@ u8 *morphed_critter_spawn_mp_us(struct Moby *a0, s32 a1) {
         state->unk_64 = 0.5f;
         state->unk_34 = 0.25f;
         state->unk_30 = 0.45f;
-        state->unk_60 = 2.0943951f;
+        state->unk_60 = DEG_TO_RAD(120.0f);
         state->unk_5C = 0.00272222236f;
         state->unk_38 = 0.75f;
         state->unk_3C = 1.0f;
-        state->unk_40 = 1.5707964f;
-        walker_set_params(m, 0.000555555569f, 0.0125000011f, 0.00349065871f, 0.209439531f);
+        state->unk_40 = DEG_TO_RAD(90.0f);
+        walker_set_params(m, 0.000555555569f, 0.0125000011f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         morphed_critter_list_add((s32)m);
         m->collision = m->pclass->collision;
         state->unk_178 = 4.0f;

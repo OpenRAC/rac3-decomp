@@ -315,7 +315,7 @@ void blade_enemy_update_us(struct Moby *m)
                 if (v->unk_220 != 0) {
                     if (dist5 > 200.0f) {
                         v->unk_218 = rand_below_us(2) ? 5 : 4;
-                    } else if (ang5 > 0.5235988f) {
+                    } else if (ang5 > DEG_TO_RAD(30.0f)) {
                         v->unk_218 = 1;
                     } else {
                         v->unk_218 = rand_below_us(2) ? (v->unk_244 ? 5 : 2) : 4;
@@ -327,7 +327,7 @@ void blade_enemy_update_us(struct Moby *m)
                 }
                 v->unk_224 = dist5;
             }
-            walker_set_params(m, D_L23_001DE248_003ABF00[v->unk_218], blade_enemy_max_speeds_us[v->unk_218], 0.0034906587f, 0.104719765f);
+            walker_set_params(m, D_L23_001DE248_003ABF00[v->unk_218], blade_enemy_max_speeds_us[v->unk_218], DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
             switch (v->unk_218) {
             case 1:
                 if (m->cur_seq != 8) {
@@ -520,7 +520,7 @@ void blade_enemy_update_us(struct Moby *m)
                     moby_set_state(m, 9, -1);
                 }
             } else if (v->unk_244 != 0) {
-                if (v->unk_220 != 0 && ang10 < 0.5235988f && rand_below_us(2) != 0 && v->unk_240 != 2) {
+                if (v->unk_220 != 0 && ang10 < DEG_TO_RAD(30.0f) && rand_below_us(2) != 0 && v->unk_240 != 2) {
                     moby_set_state(m, 0x11, -1);
                 } else if (v->unk_240 == 0 && rand_below_us(2) != 0) {
                     moby_set_state(m, 0x12, -1);
@@ -532,7 +532,7 @@ void blade_enemy_update_us(struct Moby *m)
                     moby_set_state(m, 0xA, -1);
                 }
             } else {
-                if (v->unk_220 != 0 && ang10 < 0.5235988f && rand_below_us(2) != 0 && v->unk_240 != 2) {
+                if (v->unk_220 != 0 && ang10 < DEG_TO_RAD(30.0f) && rand_below_us(2) != 0 && v->unk_240 != 2) {
                     moby_set_state(m, 0x11, -1);
                 } else if (v->unk_240 == 0 && rand_below_us(2) != 0) {
                     moby_set_state(m, 0x12, -1);
@@ -621,7 +621,7 @@ void blade_enemy_update_us(struct Moby *m)
             approach_eased_us(&v->pos_x, &v->vel_x, 5.0f, 1.5625f, 0.25f, 1.0625f);
         }
         if (d > 16.0f && d < 24.0f) {
-            approach_eased_us(&v->pos_x, &v->vel_x, 0.0f, 0.052083332f, 0.3125f, 0.9375f);
+            approach_eased_us(&v->pos_x, &v->vel_x, 0.0f, (0.625f / 12.0f), 0.3125f, 0.9375f);
         }
         if (d > 8.0f && d < 24.0f) {
             t = m->position;
@@ -767,11 +767,7 @@ void blade_enemy_update_us(struct Moby *m)
                 m->anim_speed = 1.5f;
             }
         }
-        if (v->unk_2B8 < blade_enemy_knockback_step_us) {
-            step19 = v->unk_2B8;
-        } else {
-            step19 = blade_enemy_knockback_step_us;
-        }
+        step19 = v->unk_2B8 < blade_enemy_knockback_step_us ? v->unk_2B8 : blade_enemy_knockback_step_us;
         v->unk_2B8 = v->unk_2B8 - step19;
         t.x = fast_cos_us(v->angle) * step19;
         t.y = fast_sin_us(v->angle) * step19;

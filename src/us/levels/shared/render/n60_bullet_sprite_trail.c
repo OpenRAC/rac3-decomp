@@ -63,7 +63,7 @@ void n60_bullet_sprite_trail_us(struct Moby *m, vu0_q *from, vu0_q *to) {
     for (i=9;i>=0;i--) {
         u32 c;
         tex=(s32)rand_range_signed_us(1.0f,3.0f);
-        vec_scale_us(&vel,hero_gravity_down_us,-(rand_range_us(0.1f,0.3f)*0.0166666675f));
+        vec_scale_us(&vel,hero_gravity_down_us,-(rand_range_us(0.1f,0.3f)*NTSC_FRAME_TIME));
         life=rand_int_us(6,12);
         if (random_next_us()&2) {
             c=0x306fff;

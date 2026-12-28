@@ -87,7 +87,7 @@ void obani_trooper_shot_build_arc_us(struct Moby *arg)
             qzero(&B[i]);
         } else {
             vec_random_direction_length(&A[i], 0.0f, D_L11_001DE1E8_003AD8F0);
-            vec_random_direction_length(&B[i], 0.0f, D_L11_001DE1EC_003AD8F0 * 0.0166666675f);
+            vec_random_direction_length(&B[i], 0.0f, D_L11_001DE1EC_003AD8F0 * NTSC_FRAME_TIME);
         }
         A[i].w = 1.0f;
         A[i].y += f;
@@ -113,7 +113,7 @@ void obani_trooper_shot_build_arc_us(struct Moby *arg)
         vcopy_3AF6B8(&D_L11_002A6420_003AD8F0[v->arc_slot][0][q], &D_L11_002A4020_003AD8F0[v->arc_slot][k]);
         for (j = 1; j < 4; j++) {
             vec_random_direction_length(&t1, 0.1f, 0.1f);
-            vec_random_direction_length(&D_L11_002A6420_003AD8F0[v->arc_slot][j][q], 0.0f, D_L11_001DE1EC_003AD8F0 * 0.0166666675f);
+            vec_random_direction_length(&D_L11_002A6420_003AD8F0[v->arc_slot][j][q], 0.0f, D_L11_001DE1EC_003AD8F0 * NTSC_FRAME_TIME);
             vec_add_ba(&D_L11_002A5820_003AD8F0[v->arc_slot][j][q], &D_L11_002A5820_003AD8F0[v->arc_slot][j - 1][q], &t0);
             vec_add_ba(&D_L11_002A5820_003AD8F0[v->arc_slot][j][q], &D_L11_002A5820_003AD8F0[v->arc_slot][j][q], &t1);
         }
@@ -121,7 +121,7 @@ void obani_trooper_shot_build_arc_us(struct Moby *arg)
     if (vec_distance_xy_us(&arg->position, D_L11_001E1700_003AD8F0) >= 4.0f) {
         v->rotation_z = arg->rotation.z;
         v->rotation_y = arg->rotation.y;
-        v->rotation_y += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+        v->rotation_y += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
         v->angle = rand_angle_us();
         matrix_from_angles_us(m, &v->angle);
         row = *(vu0_q *)&v->pos;

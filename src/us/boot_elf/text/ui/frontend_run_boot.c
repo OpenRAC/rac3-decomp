@@ -2,6 +2,7 @@
 #include "structs/pad.h"
 #include "structs/boot_elf_records.h"
 #include "common.h"
+#include "version.h"
 #include "structs/hero.h"
 #include "structs/system_types.h"
 #include "structs/ui_types.h"
@@ -121,6 +122,8 @@ extern void level_change(void);
 /* Runs the boot front end: loads its data and the text for the selected language, then draws
    frames until `boot_front_end_done` is set. A button sequence opens a hidden list, probably a
    level select, whose choice is stored on exit. */
+extern s32 boot_demo_movie_wanted;
+__asm__(".extern boot_demo_movie_wanted, 4");
 void frontend_run_boot_us(void) {
     struct FrontendRunBootImg *img;
     u8 *dst;
@@ -255,19 +258,40 @@ void frontend_run_boot_us(void) {
                 }
                 boot_demo_combo_cooldown_us = --cnt;
                 if (cnt <= 0 && (D_001D52FC_00381280->held & 0xF) == 0xF) {
+#ifdef VERSION_ASIA
+                    /* Holding all four shoulder buttons plays movie 0x20 at once. */
+                    boot_demo_combo_cooldown_us = 180;
+                    boot_demo_movie_wanted = 1;
+                    boot_screen_step_set(5);
+#else
                     boot_prompt_active_us = 1;
                     boot_prompt_step_us = 9;
                     boot_demo_combo_cooldown_us = 0;
                     boot_prompt_frames_us = 0;
+#endif
                 } else {
                     if (boot_screen_step_get() == 7) {
                         boot_screen_step_set(5);
                         movie_play_flags_us = 1;
+#ifdef VERSION_ASIA
+                        if (boot_demo_movie_wanted != 0) {
+                            boot_demo_movie_wanted = 0;
+                            boot_movie_queue_us[0] = 0;
+                            popup_queue_push(boot_movie_queue_us, 0x20);
+                        } else {
+                            boot_movie_queue_us[0] = 1;
+                            popup_queue_push(boot_movie_queue_us, 0);
+                        }
+#else
                         boot_movie_queue_us[0] = 1;
                         popup_queue_push(boot_movie_queue_us, 0);
+#endif
                         popup_queue_show_next(boot_movie_queue_us);
                         boot_screen_step_set(9);
                         boot_idle_frames_us = 0;
+#ifdef VERSION_ASIA
+                        boot_demo_combo_cooldown_us = 180;
+#endif
                     } else if (boot_idle_frames_us++ > 7200) {
                         if (boot_screen_step_get() == 0) {
                             boot_screen_step_set(5);
@@ -328,9 +352,15 @@ void frontend_run_boot_us(void) {
                             boot_screen_step_set(0);
                         }
                         boot_idle_frames_us = 0;
+#ifdef VERSION_ASIA
+                        boot_demo_combo_cooldown_us = 180;
+#endif
                         break;
                     case 9:
                         boot_idle_frames_us = 0;
+#ifdef VERSION_ASIA
+                        boot_demo_combo_cooldown_us = 180;
+#endif
                         boot_screen_step_set(10);
                         break;
                     }

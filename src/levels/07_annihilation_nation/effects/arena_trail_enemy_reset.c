@@ -157,7 +157,7 @@ void arena_trail_enemy_approach(struct Moby *moby, f32 radius)
     if ((pvars->walker.flags & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
         angle = fast_atan2(moby->position.x - old_position.x, moby->position.y - old_position.y);
         target_yaw = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
-        if (angle_between(target_yaw, angle) > 1.5707964f) {
+        if (angle_between(target_yaw, angle) > DEG_TO_RAD(90.0f)) {
             angle = angle_add(angle, 3.1415927f);
         }
         angle_approach(&moby->rotation.z, &pvars->walker.turn_speed, 0, angle, pvars->walker.turn_accel, pvars->walker.turn_brake, pvars->walker.max_turn_speed);

@@ -66,7 +66,7 @@ struct Moby *coil_ball_spawn_us(struct Moby *gun, s32 level, vu0_q *pos, f32 *ve
         /* the hero's camera mode: not the follow camera */
         if (((struct HeroPosition *)hero_position_us)->unk_1630 != 0) {
             /* within 35 u, turned at most 80 degrees */
-            ((void (*)(void *, void *, f32, f32, f32))aim_bend_to_point)(vars, place, vec_length_us(vars), 35.0f, 1.3962634f);
+            ((void (*)(void *, void *, f32, f32, f32))aim_bend_to_point)(vars, place, vec_length_us(vars), 35.0f, DEG_TO_RAD(80.0f));
         }
         vars->life = 160;
         vars->sound = 20;

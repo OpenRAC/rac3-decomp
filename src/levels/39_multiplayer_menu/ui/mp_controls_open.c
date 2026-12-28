@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/globals_camera.h"
@@ -57,7 +58,7 @@ void mp_controls_open(ControlsScreen *screen)
     mp_menu_slot_push(0x1D0000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0x18C8));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(screen, text_get(0xCD5));
     mp_menu_scroll_arrow_set(screen, 0, 0.5f, 0.346f, 0.82f, 0.41f, 0x332299DE);
     mp_menu_scroll_arrow_set(screen, 1, 0.5f, 0.71f, 0.82f, 0.3f, 0x332299DE);

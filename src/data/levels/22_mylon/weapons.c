@@ -6,48 +6,20 @@ f32 mylon_pulse_phase_class_1dee[] = {
 #include "data_inc/D_L22_001D6A90.inc"
 };
 
-f32 D_L22_001D6A90_00426C00[] = {
-#include "data_inc/D_L22_001D6A90_00426C00.inc"
-};
-
 f32 mylon_pulse_phase_class_1977[] = {
 #include "data_inc/D_L22_001D6A94.inc"
-};
-
-f32 D_L22_001D6A94_00426C00[] = {
-#include "data_inc/D_L22_001D6A94_00426C00.inc"
 };
 
 f32 mylon_pulse_phase_class_1766[] = {
 #include "data_inc/D_L22_001D6A98.inc"
 };
 
-f32 D_L22_001D6A98_00426C00[] = {
-#include "data_inc/D_L22_001D6A98_00426C00.inc"
-};
-
-s32 mylon_help_trigger_shown[] = {
-#include "data_inc/D_L22_001DC64C.inc"
-};
-
 f32 homing_projectile_default_scale_factor[] = {
 #include "data_inc/D_L22_001DD0BC.inc"
 };
 
-f32 homing_projectile_full_scale_us[] = {
-#include "data_inc/D_L22_001DD0FC.inc"
-};
-
 s32 D_L22_001DD408[] = {
 #include "data_inc/D_L22_001DD408.inc"
-};
-
-s32 laser_ignore_count_mylon_us[] = {
-#include "data_inc/D_L22_001DD448.inc"
-};
-
-f32 mylon_turret_point_height_offset[] = {
-#include "data_inc/D_L22_001DE6C0.inc"
 };
 
 f32 mylon_turret_shot_speed[] = {
@@ -68,6 +40,34 @@ s32 mylon_turret_shot_colour[] = {
 
 f32 mylon_turret_shot_scale[] = {
 #include "data_inc/D_L22_001DE6D4.inc"
+};
+
+f32 D_L22_001D6A90_00426C00[] = {
+#include "data_inc/D_L22_001D6A90_00426C00.inc"
+};
+
+f32 D_L22_001D6A94_00426C00[] = {
+#include "data_inc/D_L22_001D6A94_00426C00.inc"
+};
+
+f32 D_L22_001D6A98_00426C00[] = {
+#include "data_inc/D_L22_001D6A98_00426C00.inc"
+};
+
+s32 mylon_help_trigger_shown[] = {
+#include "data_inc/D_L22_001DC64C.inc"
+};
+
+u32 homing_projectile_full_scale_us[] = {
+#include "data_inc/D_L22_001DD0FC.inc"
+};
+
+s32 laser_ignore_count_mylon_us[] = {
+#include "data_inc/D_L22_001DD448.inc"
+};
+
+f32 mylon_turret_point_height_offset[] = {
+#include "data_inc/D_L22_001DE6C0.inc"
 };
 
 f32 mylon_turret_shot_speed_us[] = {

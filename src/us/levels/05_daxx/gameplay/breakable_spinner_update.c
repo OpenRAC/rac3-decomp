@@ -71,7 +71,7 @@ void breakable_spinner_update_us(struct Moby *p) {
         if (p->state == 0 || timer_tick_short_us(&q->timer) != 0) {
             idx = rand_int_us(0, 3);
             o = idx << 2;
-            f0 = qq->ang[idx] * 0.017453292f * 0.016666668f;
+            f0 = qq->ang[idx] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             q->angle = f0;
             if (random_next_us() & 1) {
                 q->angle = -q->angle;
@@ -90,7 +90,7 @@ void breakable_spinner_update_us(struct Moby *p) {
     h = damage_queue_get(p, -1, 0);
     f21 = moby_hit_damage_us(p, h);
     if (h != 0 && f21 != 0.0f) {
-        p->rotation.y = rand_range_us(-0.05235988f, 0.05235988f);
+        p->rotation.y = rand_range_us(-DEG_TO_RAD(3.0f), DEG_TO_RAD(3.0f));
         func_003BF4F8(p, &q->pulse);
         f0 = q->damage.health - f21;
         q->damage.health = f0;

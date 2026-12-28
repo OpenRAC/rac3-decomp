@@ -127,24 +127,24 @@ void hero_offset_joint_targets_mp(struct MpHero *ratchet) {
         }
     }
     if (__builtin_fabsf(ratchet->foot_height_left) > 0.015f || __builtin_fabsf(ratchet->foot_height_right) > 0.015f ||
-        __builtin_fabsf(ratchet->foot_pitch_left) > 0.017453292f || __builtin_fabsf(ratchet->foot_pitch_right) > 0.017453292f ||
-        __builtin_fabsf(ratchet->foot_roll_left) > 0.017453292f || __builtin_fabsf(ratchet->foot_roll_right) > 0.017453292f) {
+        __builtin_fabsf(ratchet->foot_pitch_left) > DEG_TO_RAD(1.0f) || __builtin_fabsf(ratchet->foot_pitch_right) > DEG_TO_RAD(1.0f) ||
+        __builtin_fabsf(ratchet->foot_roll_left) > DEG_TO_RAD(1.0f) || __builtin_fabsf(ratchet->foot_roll_right) > DEG_TO_RAD(1.0f)) {
         if (ratchet->magnet_mode != 1) {
             ratchet->unk_A84 = -ratchet->foot_pitch_left;
             ratchet->unk_B34 = -ratchet->foot_pitch_right;
             a = fast_atan2(0.2f, ratchet->foot_height_left) * 1.2f;
             b = -fast_atan2(0.2f, ratchet->foot_height_right) * 1.2f;
-            if (a > 0.7853982f) {
-                a = 0.7853982f;
+            if (a > DEG_TO_RAD(45.0f)) {
+                a = DEG_TO_RAD(45.0f);
             }
-            if (a < -0.17453292f) {
-                a = -0.17453292f;
+            if (a < -DEG_TO_RAD(10.0f)) {
+                a = -DEG_TO_RAD(10.0f);
             }
-            if (b > 0.17453292f) {
-                b = 0.17453292f;
+            if (b > DEG_TO_RAD(10.0f)) {
+                b = DEG_TO_RAD(10.0f);
             }
-            if (b < -0.7853982f) {
-                b = -0.7853982f;
+            if (b < -DEG_TO_RAD(45.0f)) {
+                b = -DEG_TO_RAD(45.0f);
             }
             ratchet->unk_BE0 = a;
             ratchet->unk_C90 = b;

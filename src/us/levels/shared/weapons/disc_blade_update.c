@@ -96,14 +96,14 @@ void disc_blade_update_us(struct Moby *moby) {
     if (k >= 3)
         reach = 35.0f;
     if (D_L01_001DB030)
-        target = gun_target(&A, &B, 0.3490658402442932f, 0.1745329201221466f, 50.0f, 0.7853981852531433f, 0.7853981852531433f, 0);
+        target = gun_target(&A, &B, DEG_TO_RAD(20.0f), DEG_TO_RAD(10.0f), 50.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f), 0);
     else
-        target = gun_target(&A, &B, 0.5323254466056824f, 0.5323254466056824f, reach, 0.7853981852531433f, 0.7853981852531433f, 0);
+        target = gun_target(&A, &B, 0.5323254466056824f, 0.5323254466056824f, reach, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f), 0);
     if (target) {
         target_mark_draw(&C, target, 0);
         if (hero_us.look_cam_mode == 0) {
             d = vec_distance_us(&D_L01_001E2A40_0036EFC0, &C) / 150.0f;
-            ang = angle_add_us(vars->angle, 0.03490658476948738f);
+            ang = angle_add_us(vars->angle, DEG_TO_RAD(2.0f));
             d = d * 0.6499999761581421f;
             vars->angle = ang;
             reticle_marker_add(0, moby, 0xFF0FFF0F, &C, 0x26, -1, 4,
@@ -117,7 +117,7 @@ void disc_blade_update_us(struct Moby *moby) {
         if (0.9800000190734863f < hero_us.look_cam_weight)
             target = hero_us.look_cam_target;
         reticle_marker_add(0, moby, ret, 0, 0x5A, -1, 4,
-                          0.800000011920929f, 3.1415927410125732f, 90.0f, 0.5f, 0.5f, 80.0f, 40.0f);
+                          0.800000011920929f, DEG_TO_RAD(180.0f), 90.0f, 0.5f, 0.5f, 80.0f, 40.0f);
     } else {
         hero_us.crosshair_phase = 0;
         hero_us.crosshair_alpha = 0;
@@ -160,9 +160,9 @@ void disc_blade_update_us(struct Moby *moby) {
     } else {
         if (hero_us.state != 0x1D && hero_us.look_cam_mode == 0) {
             if (target)
-                vec_rotate_axis_us(&B, &B, &hero_us.body_moby->matrix[1], -1.0559241771697998f);
+                vec_rotate_axis_us(&B, &B, &hero_us.body_moby->matrix[1], -DEG_TO_RAD(60.5f));
             else
-                vec_rotate_axis_us(&B, &B, &hero_us.body_moby->matrix[1], -0.39269909262657166f);
+                vec_rotate_axis_us(&B, &B, &hero_us.body_moby->matrix[1], -DEG_TO_RAD(22.5f));
         } else {
             B = camera_matrix_us;
         }

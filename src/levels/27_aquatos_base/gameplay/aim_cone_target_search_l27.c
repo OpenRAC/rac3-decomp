@@ -128,7 +128,7 @@ struct Moby *aim_cone_target_search_l27(struct Moby *shooter, vu0_v4 *from, f32 
                     w = vec3_dot(&v250, &h3->body_moby->matrix[0]);
                     len = vec_length(&v250);
                     if (len != 0.0f) {
-                        if (1.5707964f - fast_asin(w / len) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(w / len) < DEG_TO_RAD(60.0f)) {
                             flag = 1;
                         }
                     }
@@ -138,7 +138,7 @@ struct Moby *aim_cone_target_search_l27(struct Moby *shooter, vu0_v4 *from, f32 
             if (dist < 2.5f) {
                 if (angle_between(h2->body_moby->rotation.z,
                                   fast_atan2(moby->position.x - h2->pos.x,
-                                                moby->position.y - h2->pos.y)) < 1.0471976f) {
+                                                moby->position.y - h2->pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (__builtin_fabsf(pp->z - target_pos.z) < 2.0f) {
                         flag = 1;
                     }
@@ -162,7 +162,7 @@ struct Moby *aim_cone_target_search_l27(struct Moby *shooter, vu0_v4 *from, f32 
         vec_add_ab(&v240, &v240, pp);
         cone_angle = fast_asin(vec_distance(&v240, &target_pos) / (dist + dist));
         cone_angle = cone_angle + cone_angle;
-        if (aim_cone_search_angle * 0.017453292f < cone_angle) {
+        if (aim_cone_search_angle * DEG_TO_RAD(1.0f) < cone_angle) {
             damage_record = moby_damage_record(moby);
             if (damage_record != 0) {
                 w = damage_record->radius;
@@ -176,40 +176,39 @@ struct Moby *aim_cone_target_search_l27(struct Moby *shooter, vu0_v4 *from, f32 
                 }
             }
         }
-        if (!(cone_angle < aim_cone_search_angle * 0.017453292f)) {
-            continue;
-        }
-        flag = 1;
-        v250 = *pp;
-        j = 0;
-        while (coll_line(&v250, &target_pos, 6, shooter, 0) != 0 && ++j < 7) {
-            blocker = coll_hit_moby[0];
-            if (blocker != 0) {
-                if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
-                    skipped[skipped_count++] = blocker;
-                    blocker->collision = 0;
-                    if (skipped_count >= 0x80) {
+        if (cone_angle < aim_cone_search_angle * DEG_TO_RAD(1.0f)) {
+            flag = 1;
+            v250 = *pp;
+            j = 0;
+            while (coll_line(&v250, &target_pos, 6, shooter, 0) != 0 && ++j < 7) {
+                blocker = coll_hit_moby[0];
+                if (blocker != 0) {
+                    if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
+                        skipped[skipped_count++] = blocker;
+                        blocker->collision = 0;
+                        if (skipped_count >= 0x80) {
+                            break;
+                        }
+                        v250 = *hit;
+                        continue;
+                    }
+                    if (blocker == moby) {
                         break;
                     }
-                    v250 = *hit;
-                    continue;
                 }
-                if (blocker == moby) {
-                    break;
+                flag = 0;
+                break;
+            }
+            if (flag != 0) {
+                *pitch = -target_pitch;
+                best_dist = dist;
+                if (yaw_offset < DEG_TO_RAD(10.0f)) {
+                    *yaw = target_yaw;
                 }
-            }
-            flag = 0;
-            break;
-        }
-        if (flag != 0) {
-            *pitch = -target_pitch;
-            best_dist = dist;
-            if (yaw_offset < 0.17453292f) {
-                *yaw = target_yaw;
-            }
-            target = moby;
-            if (moby == ((struct Moby **)pvars)[4]) {
-                return target;
+                target = moby;
+                if (moby == ((struct Moby **)pvars)[4]) {
+                    return target;
+                }
             }
         }
     }

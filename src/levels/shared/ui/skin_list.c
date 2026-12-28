@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/skin_list.h"
@@ -61,7 +62,7 @@ extern void list_widget_set_highlight(s32, u8, f32, f32, f32, f32, f32);
 extern void list_widget_set_rect(s32, f32, f32, f32, f32);
 extern void vendor_skin_list_fill(void);
 
-/* Builds the vendor's skin list from the ten-entry skin table and sets up the list widget that
+/* Builds the vendor's skin list from the skin table and sets up the list widget that
    shows it. Skins already unlocked cost 0, entries priced 0xFF are left out; returns the number
    of rows. */
 s32 skin_list(void) {
@@ -75,12 +76,12 @@ s32 skin_list(void) {
         skin_table[6].unk_08 = 0;
         skin_unlock_forward(10);
     }
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < SKIN_COUNT; i++) {
         if (skin_available(skin_table[i].unk_0C) != 0) {
             skin_table[i].unk_08 = 0;
         }
     }
-    for (j = 0; j < 10; j++) {
+    for (j = 0; j < SKIN_COUNT; j++) {
         if (skin_table[j].unk_08 != 0xFF) {
             (*(SkinList *)&vendor_screen).items[(*(SkinList *)&vendor_screen).count].unk_08 = skin_table[j].unk_0C;
             (*(SkinList *)&vendor_screen).items[(*(SkinList *)&vendor_screen).count].unk_04 = skin_table[j].unk_08;
@@ -91,7 +92,7 @@ s32 skin_list(void) {
     }
     list_widget_release(list_widget_get(0));
     vendor_skin_list_widget_desc.unk_04 = D_L01_002F1900;
-    vendor_skin_list_widget_desc.unk_00 = 800;
+    vendor_skin_list_widget_desc.unk_00 = ASIA_OR(0x430, 0x320);
     vendor_skin_list_widget_desc.count = (*(SkinList *)&vendor_screen).count;
     list_widget_setup(list_widget_get(0), &vendor_skin_list_widget_desc);
     list_widget_set_highlight(list_widget_get(0), D_L01_001DABB8, D_L01_001DABAC, D_L01_001DABB0, D_L01_001DABB4, D_L01_001DABBC, D_L01_001DABC0);

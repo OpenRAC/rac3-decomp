@@ -44,8 +44,8 @@ s32 megabot_turret_aim_us(struct Moby *a0, struct MegabotRecord2 *a1, u8 *tgt) {
 
     vec_sub_ab(&d, tgt, &a0->position);
     yaw = angle_sub_us(fast_atan2_us(d.x, d.y), a0->rotation.z);
-    angle_approach(&a1->unk_370, yaw, a1->unk_374, 0.00698131742f,
-                      0.00698131742f, 0.104719765f, 0);
+    angle_approach(&a1->unk_370, yaw, a1->unk_374, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,
+                      DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, 0);
     megabot_place_turret(a0, a1);
     if ((u32)(((u8 *)a1->unk_260)[0x43] - 10) < 2) {
         dir = d;
@@ -74,6 +74,6 @@ s32 megabot_turret_aim_us(struct Moby *a0, struct MegabotRecord2 *a1, u8 *tgt) {
         qzero(&a1->target);
         joint_layer_drive(a1->unk_260, a1->unk_420, megabot_cannon_joint_second_us[0], 0.0299999993f, 0.300000012f);
     }
-    return fabs_asm(angle_sub_us(a1->unk_370, yaw)) < 0.08726646f;
+    return fabs_asm(angle_sub_us(a1->unk_370, yaw)) < DEG_TO_RAD(5.0f);
 }
 /* localdecomp:end func_L06_003502D8 */

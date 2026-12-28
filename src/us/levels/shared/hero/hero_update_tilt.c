@@ -24,8 +24,8 @@ void hero_update_tilt_us(void) {
         s32 state = h->state;
         if (state == 36 || state == 37 || h->state_type == 17 || state == 121 || state == 48 || state == 44 || state == 43) return;
         v = *(vu0_q *)&h->rot;
-        angle_spring(&v, 0.0f, &h->rot_spring_velocity, 0.015f, 0.3f, 0.0872664675116539f, 0);
-        angle_spring((u8 *)&v + 4, 0.0f, &h->unk_A4, 0.015f, 0.3f, 0.0872664675116539f, 0);
+        angle_spring(&v, 0.0f, &h->rot_spring_velocity, 0.015f, 0.3f, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
+        angle_spring((u8 *)&v + 4, 0.0f, &h->unk_A4, 0.015f, 0.3f, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
         hero_rotate_by_angles(h->rot_spring_velocity, h->unk_A4, 0.0f);
         break;
     }

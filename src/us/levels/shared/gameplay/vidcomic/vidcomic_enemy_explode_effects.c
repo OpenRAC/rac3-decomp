@@ -102,7 +102,7 @@ void vidcomic_enemy_explode_effects_us(struct Moby *m) {
     if (n <= 0) {
         return;
     }
-    vec_set_length_us(&v10, m->pvar, vidcomic_enemy_debris_velocity_scale_us * 0.0166666675f);
+    vec_set_length_us(&v10, m->pvar, vidcomic_enemy_debris_velocity_scale_us * NTSC_FRAME_TIME);
     crate_debris_spawn_us(m, 7, (u8 *)&v10, 0xFF, 0xB4, 0, 0, 0x23,
                       vidcomic_enemy_debris_speed_min_us, vidcomic_enemy_debris_speed_max_us, vidcomic_enemy_debris_rise_min_us, D_L30_001DEA10_0039FAC8,
                       -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
@@ -157,7 +157,7 @@ void vidcomic_enemy_explode_effects_us(struct Moby *m) {
             vA0.f[2] += rand_range_us(-e->a.f[3] * 0.4f, e->a.f[3] * 0.4f);
             k = rand_range_signed_us(2.0f, 5.0f);
             size = rand_range_us(D_L30_001DE9E8_0039FAC8, D_L30_001DE9EC_0039FAC8) * e->a.f[3];
-            particle_spawn_sprite_us(&vA0, &D_L30_001D66B0_0039FAC8, t, D_L30_001DE9E0_0039FAC8, k, 0x7F, 0x7F, size * 210000.0f, 2100.0f, -0.0008333333535119891f, 1);
+            particle_spawn_sprite_us(&vA0, &D_L30_001D66B0_0039FAC8, t, D_L30_001DE9E0_0039FAC8, k, 0x7F, 0x7F, size * 210000.0f, 2100.0f, -(0.05f / 60.0f), 1);
             size *= 6.0f;
             spawn_003A14F8(&vA0, t, size);
         }

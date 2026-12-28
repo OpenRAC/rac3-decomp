@@ -80,8 +80,8 @@ void particle_orbit_trail_update_us(Particle *particle)
         vec_add_ba(&A, &A, &B);
         vec_rotate_by_matrix_us(&A, &A, &data->target->matrix[0].x);
         vec_add_ba(&particle->position, &particle->position, &A);
-        data->angle = angle_add_us(data->angle, 0.015998852f);
-        data->wobble_angle = angle_add_us(data->wobble_angle, 0.072722055f);
+        data->angle = angle_add_us(data->angle, DEG_TO_RAD(55.0f) * NTSC_FRAME_TIME);
+        data->wobble_angle = angle_add_us(data->wobble_angle, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
     }
 }
 /* localdecomp:end func_L01_00469EF8 */

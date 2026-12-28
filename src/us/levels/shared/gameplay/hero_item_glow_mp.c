@@ -67,7 +67,7 @@ void hero_item_glow_mp_us(struct HeroEquipItemsRecord *a0) {
                 color = (color << 24) | 0xFFFFFF;
                 switch (a->item_in_hand) {
                 case 5:
-                    a->unk_47C = angle_add_us(a->unk_47C, 0.05235988274f);
+                    a->unk_47C = angle_add_us(a->unk_47C, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
                     obj->color = colour_lerp_us(0xFF00FFFF, 0xFF104080, fast_sin_us(a->unk_47C) * 0.5f + 0.5f);
                     *(vu0_q *)&vec = 0;
                     vec.x = 0.333f;
@@ -80,7 +80,7 @@ void hero_item_glow_mp_us(struct HeroEquipItemsRecord *a0) {
                     vec.y = -0.317f;
                     if (a->firing != 0) {
                         s32 r, m;
-                        a->unk_47C = angle_add_us(a->unk_47C, 0.11635529f);
+                        a->unk_47C = angle_add_us(a->unk_47C, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
                         r = colour_lerp_us(obj->color, colour_lerp_us(0xFF0040FF, 0xFF10BEBE, fast_sin_us(a->unk_47C) * 0.5f + 0.5f), 0.22f);
                         obj->color = r;
                         m = 0x32FFFFFF;
@@ -88,7 +88,7 @@ void hero_item_glow_mp_us(struct HeroEquipItemsRecord *a0) {
                         particle_spawn_on_moby(&vec, (s32)obj, r & m, -1, 1, 2, 50400.0f, 0.15f, 0, -1, 1.0f, 0, 0);
                     } else {
                         s32 r, m;
-                        a->unk_47C = angle_add_us(a->unk_47C, 0.040724352f);
+                        a->unk_47C = angle_add_us(a->unk_47C, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
                         r = colour_lerp_us(obj->color, colour_lerp_us(0xFF0028C8, 0xFF10B4B4, fast_sin_us(a->unk_47C) * 0.5f + 0.5f), 0.15f);
                         obj->color = r;
                         m = 0x38FFFFFF;
@@ -97,7 +97,7 @@ void hero_item_glow_mp_us(struct HeroEquipItemsRecord *a0) {
                     }
                     break;
                 case 2:
-                    a->unk_47C = angle_add_us(a->unk_47C, 0.0581776462f);
+                    a->unk_47C = angle_add_us(a->unk_47C, DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
                     obj->color = colour_lerp_us(0xFFDFDFDF, 0xFF20205F, fast_sin_us(a->unk_47C) * 0.5f + 0.5f);
                     break;
                 case 4:

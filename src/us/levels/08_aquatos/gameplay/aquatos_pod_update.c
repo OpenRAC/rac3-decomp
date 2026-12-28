@@ -67,7 +67,7 @@ static inline void aquatos_pod_prompt(struct Moby *a0, struct AquatosPathLiftVar
         struct Hero *hero = &hero_us;
         if (hero->state != 0x66) {
             u8 *pos = &a0->position;
-            hero_move_to(pos, angle_add_us(a0->rotation.z, 1.5707964f), 1);
+            hero_move_to(pos, angle_add_us(a0->rotation.z, DEG_TO_RAD(90.0f)), 1);
         } else if (hero_move_to_status()) {
             pv->prompt_done = 1;
         }
@@ -84,7 +84,7 @@ static inline void aquatos_pod_prompt(struct Moby *a0, struct AquatosPathLiftVar
 static inline void aquatos_pod_ride(struct Moby *a0, struct AquatosPathLiftVars *pv, s32 hud) {
     struct SoundSlot *snd;
     pv->path_point = 0;
-    pv->step = pv->speed * 0.01666666753590107f;
+    pv->step = pv->speed * NTSC_FRAME_TIME;
     if (pv->path != -1 && (s16)a0->uid != 0xAD && (s16)a0->uid != 0xAE) {
         if (hud) {
             struct Hero *hero = &hero_us;
@@ -287,7 +287,7 @@ void aquatos_path_lift_update_us(struct Moby *a0) {
             moby_set_state(a0, 4, -1);
         } else {
             if (pv->target_cuboid != 0) {
-                angle_approach(pv->target_cuboid->angles.z, 4.363323387224227e-05f, 4.848136813961901e-05f, 0.005817764438688755f, &a0->rotation.z, pv->turn_speed, 0);
+                angle_approach(pv->target_cuboid->angles.z, (DEG_TO_RAD(9.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(10.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME, &a0->rotation.z, pv->turn_speed, 0);
             }
             *(vu0_q *)&pv->child->rotation = *(vu0_q *)&a0->rotation;
             v = *(vu0_v4 *)&path[pv->path_point + 1];
@@ -322,7 +322,7 @@ void aquatos_path_lift_update_us(struct Moby *a0) {
             moby_set_state(a0, 4, -1);
         } else {
             if (pv->target_cuboid != 0) {
-                angle_approach(pv->target_cuboid->angles.z, 4.363323387224227e-05f, 4.848136813961901e-05f, 0.005817764438688755f, &a0->rotation.z, pv->turn_speed, 0);
+                angle_approach(pv->target_cuboid->angles.z, (DEG_TO_RAD(9.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(10.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME, &a0->rotation.z, pv->turn_speed, 0);
             }
             *(vu0_q *)&pv->child->rotation = *(vu0_q *)&a0->rotation;
             v = *(vu0_v4 *)&path[pv->path_point + 1];

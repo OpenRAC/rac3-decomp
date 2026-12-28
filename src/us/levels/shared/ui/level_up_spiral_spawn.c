@@ -29,7 +29,7 @@ void level_up_spiral_spawn_us(s32 owner) {
         if (p->owner == 0) {
             p->owner = owner;
             p->angle = func_L01_00440978();
-            p->unk_14 = rand_range_signed_us(1200.0f, 1400.0f) * 0.017453292f * 0.0166666675f;
+            p->unk_14 = rand_range_signed_us(1200.0f, 1400.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             p->unk_18 = 37;
             p->unk_20 = func_L01_004408C0(0.3f, 0.4f);
             gravity_up((void *)((s32)hero_us.body_moby + 0x10), &offset);

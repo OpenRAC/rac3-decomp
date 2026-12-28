@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "common.h"
+#include "version.h"
 #include "structs/enemy.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
@@ -222,7 +223,7 @@ void moby_killed_us(KillRewardMoby *moby, s32 hit, s32 killer) {
     if (story_flags_us.unk_E4 == 0 && challenge_mode_active() != 0) {
         s32 a = text_get_us(0x8DE);
         overlay_screen_set_texts(a, 0, text_get_us(0x827), 1);
-        overlay_screen_set_size(0x40, 0);
+        overlay_screen_set_size(ASIA_OR(0x60, 0x40), 0);
         func_0039BEC0_004412D0(4, 1, 10, 0, 0);
         story_flags_us.unk_E4 = 1;
     }

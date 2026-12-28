@@ -50,6 +50,10 @@ f32 vent_jet_sprite_gravity_zeldrin[] = {
 #include "data_inc/D_L10_001DD78C.inc"
 };
 
+f32 pickup_l10_scale[] = {
+#include "data_inc/D_L10_001DE780.inc"
+};
+
 s32 vent_jet_sprites_per_frame_us[] = {
 #include "data_inc/D_L10_001DD790.inc"
 };
@@ -96,10 +100,6 @@ f32 vent_jet_speed_us[] = {
 
 f32 D_L10_001DD7BC[] = {
 #include "data_inc/D_L10_001DD7BC.inc"
-};
-
-f32 pickup_l10_scale[] = {
-#include "data_inc/D_L10_001DE780.inc"
 };
 
 f32 pickup_l10_scale_us[] = {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/movie/movie_play.h"
 #include "structs/movie_types.h"
@@ -62,7 +63,7 @@ s32 movie_play(s32 start_sector, s32 size_bytes, s32 (*alloc)(s32, s32), s32 aud
     movie_audio_dec = alloc(0x68, 0x40);
     for (i=1; i>=0; i--) *display_list++ = alloc(0x4000, 0x80);
     gfx_build_frame_blit(setup_flag != 0, setup_flag != 0);
-    movie_player_init(start_sector,size_bytes,audio_channel);
+    movie_player_init(start_sector,size_bytes, ASIA_OR(0, audio_channel));
     result = movie_playback_loop(movie_video_dec,movie_read_buffer_003AFC48,movie_stream_file);
     movie_player_shutdown();
     movie_play_flags &= ~0x80;

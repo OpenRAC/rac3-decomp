@@ -44,9 +44,9 @@ s32 ninjabot_init_us(struct Moby *a) {
     d->reaction.no_flinch = 1; d->reaction.checks_ground = 1;
     d->walker.radius = 0.65f; d->walker.clearance = 0.2f;
     d->walker.step_up = 0.5f; d->walker.step_down = 1.5f;
-    d->walker.max_slope = 1.5184364f; d->walker.turn_limit = 0.34906584f;
+    d->walker.max_slope = DEG_TO_RAD(87.0f); d->walker.turn_limit = DEG_TO_RAD(20.0f);
     d->walker.gravity = 0.0027222223f;
-    walker_set_params(a, 0.005f, 0.13333334f, 0.0069813174f, 0.20943953f);
+    walker_set_params(a, 0.005f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     d->damage.look_distance = 20; d->damage.look_height = 14;
     if (!d->damage.max_health) { d->damage.max_health = 20; d->damage.health = 20.0f; }
     d->damage.life_state = 1; d->damage.hit_sound = 0; d->damage.suckable = 0; d->damage.aim_height = 1.0f;

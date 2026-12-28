@@ -209,8 +209,8 @@ void machine_gun_enemy_update_us(struct Moby *a0) {
             if (g != 0) {
                 s->walker.flags |= 0x10;
             }
-            walker_set_params(a0, s->unk_404 * 2.5f * 0.000277777785f, s->unk_404 * 0.0166666675f,
-                              0.00698131742f, 0.209439531f);
+            walker_set_params(a0, s->unk_404 * 2.5f * 0.000277777785f, s->unk_404 * NTSC_FRAME_TIME,
+                              DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (walker_follow_path_by_index(a0, s->path_index)) {
             s32 g = has_varying_gravity_us;
@@ -291,8 +291,8 @@ void machine_gun_enemy_update_us(struct Moby *a0) {
                 if (has_varying_gravity_us == 0) {
                     walker_turn_towards(a0, fast_atan2_us(s->target_info.position.x - a0->position.x,
                                                         s->target_info.position.y - a0->position.y));
-                    if (!(angle_between_us(a0->rotation.z, fast_atan2_us(s->target_info.position.x - a0->position.x,
-                                                                           s->target_info.position.y - a0->position.y)) < 0.27925268f)) {
+                    if (((angle_between_us(a0->rotation.z, fast_atan2_us(s->target_info.position.x - a0->position.x,
+                                                                           s->target_info.position.y - a0->position.y)) < DEG_TO_RAD(16.0f)) == 0)) {
                         break;
                     }
                 } else {
@@ -330,8 +330,8 @@ void machine_gun_enemy_update_us(struct Moby *a0) {
 
                     walker_turn_towards(a0, fast_atan2_us(s->target_info.position.x - a0->position.x,
                                                         s->target_info.position.y - a0->position.y));
-                    if (!(angle_between_us(a0->rotation.z, fast_atan2_us(s->target_info.position.x - a0->position.x,
-                                                                           s->target_info.position.y - a0->position.y)) < 0.27925268f)) {
+                    if (((angle_between_us(a0->rotation.z, fast_atan2_us(s->target_info.position.x - a0->position.x,
+                                                                           s->target_info.position.y - a0->position.y)) < DEG_TO_RAD(16.0f)) == 0)) {
                         break;
                     }
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_06.h"
 #include "names/us/levels/shared.h"
@@ -208,7 +209,7 @@ void laser_l06_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
             }
             break;
         }
-        if (o->oclass == 0x192F || o->oclass == 0x1930) {
+        if (o->oclass == 0x192F || o->oclass == 0x1930 ASIA_ONLY(|| o->oclass == 0x1A77)) {
             a = p->pos;
             if (!coll_ignore_list_add(D_L06_001E07C8_00346710, &D_L06_001DD298_00346710, o)) {
                 break;

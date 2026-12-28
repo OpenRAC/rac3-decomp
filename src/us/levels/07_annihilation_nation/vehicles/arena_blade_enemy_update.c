@@ -220,10 +220,10 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
             q->unk_38 |= 0x10;
             q->unk_20 = 0.0022222223f;
             q->unk_28 = 0.083333336f;
-            q->unk_14 = 0.0034906587f;
+            q->unk_14 = DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME;
             q->unk_24 = 0.0022222223f;
-            q->unk_1C = 0.104719765f;
-            q->unk_18 = 0.0034906587f;
+            q->unk_1C = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+            q->unk_18 = DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME;
             p = map_path_table_annihilation_us[s->path];
             s->unk_214 = p;
             tmp.q = *(vu0_q *)&obj->position;
@@ -256,10 +256,10 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
             q->unk_38 |= 0x10;
             q->unk_20 = 0.1388889f;
             q->unk_28 = 0.16666667f;
-            q->unk_14 = 0.0069813174f;
+            q->unk_14 = DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME;
             q->unk_24 = 0.1388889f;
-            q->unk_1C = 0.41887906f;
-            q->unk_18 = 0.0069813174f;
+            q->unk_1C = DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME;
+            q->unk_18 = DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME;
             ang = rand_angle_us();
             tmp.v.x = fast_cos_us(ang) * s->unk_3A8;
             tmp.v.y = fast_sin_us(ang) * s->unk_3A8;

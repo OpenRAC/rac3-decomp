@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -20,6 +21,7 @@ extern HelpRow *D_L01_001DFD40_00418478;
 extern s32 display_is_50hz_us[];
 
 /* localdecomp:start func_L01_00418478 */
+extern s32 *help_voice_list_get(void); /* Asia only: the list in the disc directory */
 extern void help_open(void);
 extern void help_history_add(u16 id);
 
@@ -42,6 +44,9 @@ extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
  */
 void help_update_us(void)
 {
+#ifdef VERSION_ASIA
+    s32 *voices;
+#endif
     s32 voice;
 
     if (help_state_us.ready == 0) {
@@ -66,6 +71,12 @@ void help_update_us(void)
         return;
     }
     help_state_us.timer++;
+#ifdef VERSION_ASIA
+    voices = help_voice_list_get();
+#define HELP_VOICES voices
+#else
+#define HELP_VOICES disc_toc_us.unk_2648
+#endif
     if (((Settings *)display_is_50hz_us)->help.b == 0) {
         /* voice off: stop its line */
         if (D_L01_001DFD40_00418478[help_state_us.index].voice == sound_stream_state_us.channels[2].track - 7000
@@ -106,6 +117,10 @@ void help_update_us(void)
         help_state_us.index = -1;
         help_state_us.state = 0;
         help_state_us.opened = 0;
+#ifdef VERSION_ASIA
+        help_state_us.unk_48 = 0;
+        help_state_us.unk_44 = 0;
+#endif
         break;
     case 0:
         /* a text was asked for: open it (or its follow-up once it has been seen) */
@@ -128,7 +143,7 @@ void help_update_us(void)
         /* opening: start its line */
         if (((Settings *)display_is_50hz_us)->help.b != 0) {
             s32 v = D_L01_001DFD40_00418478[help_state_us.index].voice;
-            if (v != -1 && disc_toc_us.unk_2648[v] != 0 && sound_stream_state_us.channels[1].handle == 0 && sound_stream_state_us.voice_request == -1
+            if (v != -1 && HELP_VOICES[v] != 0 && sound_stream_state_us.channels[1].handle == 0 && sound_stream_state_us.voice_request == -1
                 && sound_stream_state_us.channels[2].handle == 0) {
                 stream_voice_request_us(v + 7000, 0);
             }
@@ -148,7 +163,7 @@ void help_update_us(void)
             help_state_us.timer = 0;
         } else if (help_state_us.timer > 0) {
             if ((sound_stream_state_us.channels[2].state == 3 && sound_stream_state_us.channels[2].track >= 7000)
-                || (voice = D_L01_001DFD40_00418478[help_state_us.index].voice) == -1 || disc_toc_us.unk_2648[voice] == 0
+                || (voice = D_L01_001DFD40_00418478[help_state_us.index].voice) == -1 || HELP_VOICES[voice] == 0
                 || (voice != sound_stream_state_us.channels[2].track - 7000 && voice != sound_stream_state_us.channels[1].track - 7000)) {
                 help_state_us.state = 3;
                 help_state_us.timer = 0;
@@ -195,11 +210,11 @@ void help_update_us(void)
             if (voice == -1) {
                 goto no_wait;
             }
-            if (disc_toc_us.unk_2648[voice] == 0 || voice == sound_stream_state_us.channels[2].track - 7000 || voice == sound_stream_state_us.channels[1].track - 7000
+            if (HELP_VOICES[voice] == 0 || voice == sound_stream_state_us.channels[2].track - 7000 || voice == sound_stream_state_us.channels[1].track - 7000
                 || ((Settings *)display_is_50hz_us)->help.b == 0) {
                 /* its line is still playing */
                 if (D_L01_001DFD40_00418478[help_state_us.index].voice != -1
-                    && disc_toc_us.unk_2648[D_L01_001DFD40_00418478[help_state_us.index].voice] != 0
+                    && HELP_VOICES[D_L01_001DFD40_00418478[help_state_us.index].voice] != 0
                     && !(sound_stream_state_us.channels[2].state == 3 && sound_stream_state_us.channels[2].track >= 7000)
                     && ((Settings *)display_is_50hz_us)->help.b != 0) {
                     break;
@@ -224,10 +239,10 @@ void help_update_us(void)
         message_slot_show(0, 16, 0, 1, 0, 0, 0);
         if ((help_state_us.timer >= help_state_us.shown
              && !(D_L01_001DFD40_00418478[help_state_us.index].voice != -1
-                  && disc_toc_us.unk_2648[D_L01_001DFD40_00418478[help_state_us.index].voice] != 0
+                  && HELP_VOICES[D_L01_001DFD40_00418478[help_state_us.index].voice] != 0
                   && ((Settings *)display_is_50hz_us)->help.b != 0))
             || (((Settings *)display_is_50hz_us)->help.b != 0
-                && (voice = D_L01_001DFD40_00418478[help_state_us.index].voice) != -1 && disc_toc_us.unk_2648[voice] != 0
+                && (voice = D_L01_001DFD40_00418478[help_state_us.index].voice) != -1 && HELP_VOICES[voice] != 0
                 && voice != sound_stream_state_us.channels[2].track - 7000 && voice != sound_stream_state_us.channels[1].track - 7000)
             || (hero_pad_us->pressed & 0x10)) {
             if (help_slots_us[help_state_us.slot].count <= 0xFFFE) {
@@ -268,6 +283,10 @@ void help_update_us(void)
                 help_state_us.state = 8;
             } else {
                 help_state_us.state = 0;
+#ifdef VERSION_ASIA
+                help_state_us.unk_44 = 0;
+                help_state_us.unk_48 = 0;
+#endif
                 help_state_us.index = -1;
             }
             help_state_us.timer = 0;

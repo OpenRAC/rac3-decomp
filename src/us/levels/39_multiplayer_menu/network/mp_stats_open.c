@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -34,6 +35,8 @@ extern f32 D_001DDEE4_sda __attribute__((section(".sdata")));
 __asm__(".extern D_001DDEE4_sda, 4");
 extern u8 D_001E1AD0_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001E1AD0_sda, 8");
+extern u8 font_color_codes_locked;
+__asm__(".extern font_color_codes_locked, 4");
 extern void mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
 extern s32 text_get_us(s32);
@@ -62,12 +65,16 @@ void mp_stats_open_us(StatsScreen *self)
     u8 buf[32];
     u8 *strs[1];
     s32 i;
+    s32 j;
     s32 a;
 
+#ifdef VERSION_ASIA
+    font_color_codes_locked = 1;
+#endif
     mp_menu_slot_push(0x430000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(self, text_get_us(0xF68));
-    mp_menu_set_footer_left(self, text_get_us(0x124));
+    mp_menu_set_footer_left(self, text_get_us(MP_FOOTER_TEXT));
     mp_sprintf_us(buf, D_L39_002498C8, text_get_us(0x1340));
     mp_menu_footer_centre_set(self, buf, 0x706EC8FF, 0.8f, 0.9f);
     mp_menu_set_footer_right(self, text_get_us(0xCD5));
@@ -98,17 +105,21 @@ void mp_stats_open_us(StatsScreen *self)
     self->w[13]->vtable->set_colour(self->w[13], D_001DDEDC_sda);
     self->w[11]->vtable->set_anchor(self->w[11], 3, 3);
     self->w[11]->vtable->set_flags(self->w[11], 0x40, 1);
+#ifdef VERSION_ASIA
+    self->w[8]->vtable->set_size(self->w[8], BY_VERSION(0.4f, 0.4f, 0.72f), 1.0f);
+    self->w[8]->vtable->set_shrink_to_fit(self->w[8], 1, 1.0f, 0.0f);
+#endif
 
-    for (i = 15; i < 35; i++) {
-        self->w[i]->vtable->set_flags(self->w[i], 0x40, 1);
-        self->w[i]->vtable->on_state_change(self->w[i], 1, 0);
-        self->w[i]->vtable->set_font_mode(self->w[i], 1);
-        if (i >= 25) {
-            self->w[i]->vtable->set_anchor(self->w[i], 2, 3);
-            self->w[i]->vtable->set_shrink_to_fit(self->w[i], 1, 0.1f, 0.0f);
+    for (j = 15; j < 35; j++) {
+        self->w[j]->vtable->set_flags(self->w[j], 0x40, 1);
+        self->w[j]->vtable->on_state_change(self->w[j], 1, 0);
+        self->w[j]->vtable->set_font_mode(self->w[j], 1);
+        if (j >= 25) {
+            self->w[j]->vtable->set_anchor(self->w[j], 2, 3);
+            self->w[j]->vtable->set_shrink_to_fit(self->w[j], 1, 0.1f, 0.0f);
         } else {
-            self->w[i]->vtable->set_anchor(self->w[i], 1, 3);
-            self->w[i]->vtable->set_shrink_to_fit(self->w[i], 1, 0.27f, 0.0f);
+            self->w[j]->vtable->set_anchor(self->w[j], 1, 3);
+            self->w[j]->vtable->set_shrink_to_fit(self->w[j], 1, 0.27f, 0.0f);
         }
     }
 

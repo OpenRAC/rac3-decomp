@@ -73,12 +73,12 @@ struct ExplosionParticles *allocate_owned_effect_particle_us(struct ExplosionPar
             vec_add_ba(&p->pos,&p->owner->pos,&temp);
             vec_set_length_us(&temp2,&p->dir,0.75f);
             vec_add_ab(&p->pos,&temp2,&p->pos);
-            p->spin_end=rand_range_signed_us(0.0523598827f,0.104719765f);
+            p->spin_end=rand_range_signed_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
             p->blend_mode=type;
         }
         p->color=p->color64=0x103080;
         p->unk_20=0.000555555569f;
-        p->spin=p->spin_start=rand_range_signed_us(0.314159274f,0.356338084f);
+        p->spin=p->spin_start=rand_range_signed_us(DEG_TO_RAD(18.0f),DEG_TO_RAD(1225.0f) * NTSC_FRAME_TIME);
         p->roll=rand_angle_us();
         p->phase=0;
         return p;

@@ -120,7 +120,7 @@ void nitro_update_us(struct Moby *m)
     }
     if (D_L01_001DB030 != 0 && level_current_us == 5) {
         u.skip = D_L01_001DD968;
-        target = gun_aim_target(&pos, &hero_us.aim_matrix[3], 0.8726646304130554f, 1.0471975803375244f,
+        target = gun_aim_target(&pos, &hero_us.aim_matrix[3], DEG_TO_RAD(50.0f), DEG_TO_RAD(60.0f),
                                    30.0f, 0.0f, &at2, 0, 0, 0, 0.0f, 0, &u.skip, 1, -1, 0);
         nitro_max_range_us = 30.0f;
         nitro_lob_speed_us = 20.0f;
@@ -132,7 +132,7 @@ void nitro_update_us(struct Moby *m)
         nitro_lob_speed_us = 12.5f;
     }
     nitro_arc(&u.dir, &pos, target, 0, nitro_min_range_us, nitro_max_range_us,
-                      nitro_lob_speed_us * 0.0166666675f, nitro_lob_gravity_us * 0.000277777785f);
+                      nitro_lob_speed_us * NTSC_FRAME_TIME, nitro_lob_gravity_us * 0.000277777785f);
     vars->has_landing = throw_landing_find_us(0.00361111108f, &pos, &u.dir, vars, vars->landing, m, 0, 0);
     switch (m->state) {
     case 0:
@@ -154,7 +154,7 @@ void nitro_update_us(struct Moby *m)
                 if (target != 0 && target->oclass == 0x1A13 && D_L01_001DB030 != 0) {
                     vec_sub_ab(&u.dir, &target->position, &pos);
                     vec_set_length_us(&u.dir, &u.dir, 0.583333373f);
-                    vec_rotate_axis_us(&u.dir, &u.dir, &hero_us.body_moby->matrix[1], -0.15707963705062866f);
+                    vec_rotate_axis_us(&u.dir, &u.dir, &hero_us.body_moby->matrix[1], -DEG_TO_RAD(9.0f));
                 }
                 if (D_L01_001DB030 == 0) {
                     if (vec_length_us(&u.dir) > 0.5f)

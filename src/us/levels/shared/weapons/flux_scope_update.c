@@ -155,9 +155,9 @@ void flux_scope_update_us(struct Moby *moby) {
 
     pvars = (moby->pvar);
     if (D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level >= 2U) {
-        D_L01_001E1A7C_003444B0[1] = 0.17453292f;
+        D_L01_001E1A7C_003444B0[1] = DEG_TO_RAD(10.0f);
     } else {
-        D_L01_001E1A7C_003444B0[1] = 0.34906584f;
+        D_L01_001E1A7C_003444B0[1] = DEG_TO_RAD(20.0f);
     }
     if (help_slots_us.unk_144 == 0) {
         if ((D_L01_002C5640_003444B0[item_weapon_rows_us[0x6F]].level == 0) && (hero_us.look_cam_mode == 0)) {
@@ -188,7 +188,7 @@ void flux_scope_update_us(struct Moby *moby) {
             ((SmallMissileDrawView *)&D_L01_001DF730_003444B0)->unk_00 = (f32) (D_L01_001DD2EC_003444B0);
             ((SmallMissileDrawView *)&D_L01_001DF738_003444B0)->unk_00 = (f32) (D_L01_001DD2F0_003444B0);
             (((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00) = (f32) (D_L01_001DD2F4_003444B0);
-            camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+            camera_fov_set_us(0, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
             temp_a0_12 = (pvars->unk_10);
             if (temp_a0_12 >= 0) {
                 light_remove(temp_a0_12);
@@ -209,7 +209,7 @@ void flux_scope_update_us(struct Moby *moby) {
                 ((SmallMissileDrawView *)&D_L01_001DF730_003444B0)->unk_00 = (f32) (D_L01_001DD2EC_003444B0);
                 ((SmallMissileDrawView *)&D_L01_001DF738_003444B0)->unk_00 = (f32) (D_L01_001DD2F0_003444B0);
                 (((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00) = (f32) (D_L01_001DD2F4_003444B0);
-                camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+                camera_fov_set_us(0, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
                 zoom_scaled_distances_set(1);
             }
     } else {
@@ -409,7 +409,7 @@ block_113:
                     temp_v1_6 = hero_us.state;
                     ((SmallMissileDrawView *)&D_L01_001DF728_003444B0)->unk_00 = (f32) ((((*(f32 *)&D_L01_001DD2E8_003444B0) - 0.03f) * temp_f3) + 0.03f);
                     (((SmallMissileDrawView *)&D_L01_001DF730_003444B0)->unk_00) = (f32) ((((*(f32 *)&D_L01_001DD2EC_003444B0) - 0.4f) * temp_f3) + 0.4f);
-                    ((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00 = (f32) ((((*(f32 *)&D_L01_001DD2F4_003444B0) - 0.010471975f) * temp_f3) + 0.010471975f);
+                    ((SmallMissileDrawView *)&D_L01_001DF720_003444B0)->unk_00 = (f32) ((((*(f32 *)&D_L01_001DD2F4_003444B0) - DEG_TO_RAD(0.6f)) * temp_f3) + DEG_TO_RAD(0.6f));
                     if (((temp_v1_6 == 1) || (temp_v1_6 == 0x1D)) && (hero_us.look_cam_ready != 0)) {
                         if (timer_tick_us(&hero_us.aim_fire_delay) == 0) {
                             var_s0_2 = 0;

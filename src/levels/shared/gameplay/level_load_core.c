@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -17,13 +18,13 @@ typedef struct {
     /* 0x000 */ s32 v[83];
 } Row004296B0;
 typedef struct {
-    u8 pad[37404];
+    u8 pad[37404 + DISC_TOC_SHIFT];
     s32 base;
     u8 pad2[56];
     Row004296B0 rows[1];
 } Big004296B0;
 typedef struct {
-    u8 pad[0x921C];
+    u8 pad[0x921C + DISC_TOC_SHIFT];
     s32 base;
     u8 pad2[8];
     Row004296B0 rows[1];

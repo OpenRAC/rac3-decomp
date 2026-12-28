@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/movie/run_movie_session.h"
 #include "structs/boot_elf_records.h"
@@ -55,6 +56,143 @@ extern void stream_stop_all();
 extern s32 movie_play_flags;
 
 /* localdecomp:start func_003A8EC8 */
+#ifdef VERSION_ASIA
+extern s32 popup_queue[];
+extern void func_003A96A8();
+extern s32 front_vram_next_free;
+extern s32 front_vram_free_start;
+extern void func_003916C8(void);
+extern void func_003A9588();
+extern void func_003A5830(void);
+extern void func_0039C7F0();
+extern void func_003A8B90(s32, s32, s32, s32);
+extern s32 func_003AFC48(s32, s32, s32 (*)(s32, s32), s32, s32);
+extern s32 func_003A8B28(s32);
+extern void func_003A94C0(void);
+extern MovieDiscToc disc_toc;
+extern MoviePopupQueue popup_queue_003A8EC8;
+extern s32 memory_regions[];
+extern s32 memory_card_state[];
+extern s32 packet_buffer_size;
+extern u8 game_settings[];
+extern struct TextureCacheEntries texture_cache_entries[];
+extern struct DiscTocUnk08 *queued_movie_entry;
+extern void func_00393028(s32 *);
+extern s32 func_003A1398(s32, s32);
+extern s32 popup_queue_pop(void *, s32 *, s32 *);
+extern void func_003DA160(void);
+extern s32 func_003A12C0(s32, s32, s32, s32, u8 *);
+extern s32 movie_without_subtitles;
+__asm__(".extern movie_without_subtitles, 4");
+void run_movie_session(void)
+{
+    u8 read_mode[16];
+    s32 next_movie, next_flag;
+    s32 buffer_a, buffer_b, subtitle_buffer;
+    s32 result, quit;
+    s32 movie_index;
+    u8 *options;
+
+    if (queued_movie_size == 0) {
+        func_00393028(popup_queue);
+        func_003A1398(0, 0);
+        return;
+    }
+    buffer_a = memory_regions[3];
+    buffer_b = memory_regions[5];
+    subtitle_buffer = buffer_b + 0xF8000;
+    func_003A96A8(1);
+    front_vram_next_free = front_vram_free_start;
+    func_003916C8();
+    func_003A9588();
+    func_003A96A8(1);
+    flush_cache_syscall(0);
+    func_003A5830();
+    stream_stop_all();
+    snd_CheckLoadInProgress(0);
+    while (memory_card_state[0x15C / 4] >= 3 || memory_card_state[0x164 / 4] >= 0)
+        func_0039C7F0();
+    next_flag = -1;
+    next_movie = 0;
+    quit = 0;
+    do {
+        if (queued_movie_entry && queued_movie_entry->unk_00 && movie_without_subtitles == 0) {
+            read_mode[0] = 100;
+            read_mode[1] = disc_read_spindle_mode;
+            read_mode[2] = 0;
+            snd_CheckLoadInProgress(0);
+            cd_start_read(queued_movie_entry->unk_00 + disc_toc.base, 16, subtitle_buffer, read_mode);
+            snd_CheckLoadInProgress(0);
+            cutscene_playback.subtitles = subtitle_buffer;
+        } else {
+            cutscene_playback.subtitles = 0;
+        }
+        cutscene_playback.frame = 0;
+        movie_without_subtitles = 0;
+        func_003A8B90(buffer_a, packet_buffer_size << 1, buffer_b, 0xF8000);
+        result = func_003AFC48(queued_movie_sector, queued_movie_size, (s32 (*)(s32, s32))movie_buffer_alloc, queued_movie_language, queued_movie_special);
+        {
+            MoviePopupQueue *queue = &popup_queue_003A8EC8;
+            s32 cancelled = result == 1;
+            if (cancelled)
+                queue->flag64 = 1;
+            if (result && !(movie_play_flags & 0x40)) {
+                queue->flag64 = 1;
+                func_00393028((s32 *)queue);
+            }
+        }
+        if (popup_queue_003A8EC8.counter) {
+            options = game_settings;
+            if (++popup_queue_003A8EC8.counter + options[0xAD] >= 4)
+                popup_queue_003A8EC8.counter = 1;
+            if (popup_queue_003A8EC8.counter == 2) {
+                movie_play_flags = 0;
+                if (options[0xAD]) {
+                    queued_movie_special = 0;
+                    movie_index = func_003A8B28(0x1D);
+                } else {
+                    queued_movie_special = 1;
+                    movie_index = func_003A8B28(0x1F);
+                }
+            } else if (popup_queue_003A8EC8.counter == 3) {
+                queued_movie_special = 1;
+                movie_play_flags = 0;
+                movie_index = func_003A8B28(0x1E);
+            } else {
+                queued_movie_special = 0;
+                movie_play_flags = 1;
+                movie_index = func_003A8B28(0);
+            }
+            queued_movie_entry = &disc_toc.e[movie_index * 2];
+            queued_movie_sector = disc_toc.e[movie_index * 2 + 1].unk_00 + disc_toc.base;
+            queued_movie_size = disc_toc.e[movie_index * 2 + 1].size;
+        } else if (popup_queue_003A8EC8.active == 0) {
+            quit = 1;
+        } else {
+            popup_queue_pop(&popup_queue_003A8EC8, &next_movie, &next_flag);
+            if (next_flag == 0) {
+                queued_movie_special = next_movie == 0x1F;
+                movie_index = func_003A8B28(next_movie);
+                queued_movie_entry = &disc_toc.e[movie_index * 2];
+                queued_movie_sector = disc_toc.e[movie_index * 2 + 1].unk_00 + disc_toc.base;
+                queued_movie_size = disc_toc.e[movie_index * 2 + 1].size;
+            } else if (next_flag == 1) {
+                quit = 1;
+            }
+        }
+    } while (!quit);
+    snd_CheckLoadInProgress(0);
+    sceGsSyncVCallback(game_vsync_callback);
+    WaitGsPathsIdle(0, 0);
+    func_003DA160();
+    texture_cache_entries[2].tex0 = 0;
+    func_003A94C0();
+    if (result == 0 && next_flag == 1)
+        func_003A12C0(2, 2, next_movie, 0, 0);
+    else
+        func_003A1398(0, 0);
+}
+#else
 extern MovieDiscToc disc_toc;
 extern MoviePopupQueue boot_movie_queue_003A8EC8;
 extern s32 packet_buffer_info[];
@@ -179,6 +317,7 @@ void run_movie_session(void)
     else
         game_mode_pop(0, 0);
 }
+#endif
 /* localdecomp:end func_003A8EC8 */
 
 /* localdecomp:start func_003A9308 */

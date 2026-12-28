@@ -71,7 +71,7 @@ void storm_ball_update_us(struct Moby *obj) {
             weapon_acid_mod_us(target,0xA0,(s32)obj->parent);
         }
         hit=targets;
-        gun_aim_target(&obj->position,obj->matrix,6.283185482f,6.283185482f,15.0f,0.0f,&hit_count,hit,15,0,0.0f,0,&filter,1,-1,0);
+        gun_aim_target(&obj->position,obj->matrix,6.2831855f,6.2831855f,15.0f,0.0f,&hit_count,hit,15,0,0.0f,0,&filter,1,-1,0);
         for(i=0;i<hit_count;i++,hit++) {
             if(state->timer2<15 && target_claimed_free(obj,*hit)) {
                 target_claim(obj,*hit,120);
@@ -83,7 +83,10 @@ void storm_ball_update_us(struct Moby *obj) {
         break;
     case 2:
         storm_ball_move_us(obj);
-        state->radius=((f32)state->timer/40.0f)*0.59000003338f+0.01f;
+        {
+            f32 part = (f32)state->timer / 40.0f;
+            state->radius = part * 0.59000003338f + 0.01f;
+        }
         obj->position.x+=rand_range_us(-0.1f,0.1f);
         obj->position.y+=rand_range_us(-0.1f,0.1f);
         obj->position.z+=rand_range_us(-0.1f,0.1f);

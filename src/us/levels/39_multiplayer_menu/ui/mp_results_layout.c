@@ -1,4 +1,8 @@
 #include "common.h"
+#include "version.h"
+#ifdef VERSION_ASIA
+#include "structs/globals_movie.h"
+#endif
 #include "names/us/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_ui.h"

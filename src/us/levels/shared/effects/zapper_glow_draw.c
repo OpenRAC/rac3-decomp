@@ -25,16 +25,16 @@ void zapper_glow_draw_us(struct Moby *a0)
     u8 st;
 
     if (a0->behavior == 0) {
-        v->color = colour_pulse_step(v->phase, 0x40108010, 0x40042004, 0.139626354f);
+        v->color = colour_pulse_step(v->phase, 0x40108010, 0x40042004, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
     } else if (a0->behavior == 2) {
         st = a0->state;
         if (st == 7 || st == 9 || st == 8) {
-            v->color = colour_pulse_step(v->phase, 0x40101080, 0x40040420, 0.139626354f);
+            v->color = colour_pulse_step(v->phase, 0x40101080, 0x40040420, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
         } else {
-            v->color = colour_pulse_step(v->phase, 0x40108080, 0x40084040, 0.139626354f);
+            v->color = colour_pulse_step(v->phase, 0x40108080, 0x40084040, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
         }
     } else {
-        v->color = colour_pulse_step(v->phase, 0x40108080, 0x40084040, 0.139626354f);
+        v->color = colour_pulse_step(v->phase, 0x40108080, 0x40084040, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
     }
     a0->glow_color = colour_lerp_us(v->color, a0->glow_color, 0.920000017f);
     moby_point_position_us(a0, 0, buf);

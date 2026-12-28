@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
@@ -28,6 +29,9 @@ void mp_city_close_us(u8 *menu) {
     u8 buf[0x1E0];
 
     mp_chat_text_enabled_us = 0;
+#ifdef VERSION_ASIA
+    *(s32 *)&menu[0x318] = 0;
+#endif
     mp_game_settings_create(buf);
     mp_game_settings_apply_filters(buf);
     mp_lobby_context_us->channels->unk_04[356] = 0;

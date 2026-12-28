@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_card_state_loading.h"
 #include "structs/globals_save.h"
@@ -62,8 +63,16 @@ void save_card_state_saving(void) {
     if (card->state == 2) {
         if (card->timer < 0) {
             if (card->message != 0 || card->unk_24 != 0) {
+#ifdef VERSION_ASIA
+                if (card->unk_17C != 0) {
+                    card->unk_17C = 0;
+                    overlay_message_flags_0039BA38 = flags | 0x400;
+                }
+                overlay_message_flags_0039BA38 |= 0x40;
+#else
                 card->unk_17C = 0;
                 overlay_message_flags_0039BA38 = flags | 0x440;
+#endif
                 overlay_message_id_0039BA38 = 0x18;
             } else {
                 card->unk_17C = 1;

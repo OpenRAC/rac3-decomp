@@ -102,18 +102,18 @@ void teleporter_pad_arrival_effect_us(TeleporterPadArrivalMoby *m) {
 
     s = m->s;
     if (m->mode_flags & 1) return;
-    b = angle_add_us(s->angle, 0.7853982f);
+    b = angle_add_us(s->angle, DEG_TO_RAD(45.0f));
     BB0_BURST(s->angle, unk_4C, 40, 45, BB0_NEWV)
-    BB0_BURST(angle_add_us(s->angle, 3.1415927f), unk_4C, 40, 45, BB0_SAMEV)
-    BB0_BURST(angle_add_us(s->angle, 4.712389f), unk_4C, 40, 45, BB0_SAMEV)
-    BB0_BURST(angle_add_us(s->angle, 1.5707964f), unk_4C, 40, 45, BB0_SAMEV)
+    BB0_BURST(angle_add_us(s->angle, DEG_TO_RAD(180.0f)), unk_4C, 40, 45, BB0_SAMEV)
+    BB0_BURST(angle_add_us(s->angle, DEG_TO_RAD(270.0f)), unk_4C, 40, 45, BB0_SAMEV)
+    BB0_BURST(angle_add_us(s->angle, DEG_TO_RAD(90.0f)), unk_4C, 40, 45, BB0_SAMEV)
     BB0_BURST(b, unk_18, 20, 25, BB0_NEWV)
-    BB0_BURST(angle_add_us(b, 3.1415927f), unk_18, 20, 25, BB0_SAMEV)
-    BB0_BURST(angle_add_us(b, 4.712389f), unk_18, 20, 25, BB0_SAMEV)
-    BB0_BURST(angle_add_us(b, 1.5707964f), unk_18, 20, 25, BB0_SAMEV)
+    BB0_BURST(angle_add_us(b, DEG_TO_RAD(180.0f)), unk_18, 20, 25, BB0_SAMEV)
+    BB0_BURST(angle_add_us(b, DEG_TO_RAD(270.0f)), unk_18, 20, 25, BB0_SAMEV)
+    BB0_BURST(angle_add_us(b, DEG_TO_RAD(90.0f)), unk_18, 20, 25, BB0_SAMEV)
 
     s->angle = angle_sub_us(s->angle, s->angle2);
-    s->angle2 = s->angle2 - 0.0016968478f;
+    s->angle2 = s->angle2 - (DEG_TO_RAD(350.0f) * NTSC_FRAME_TIME_SQUARED);
     if (s->angle2 < 0.0f) s->angle2 = 0.0f;
     s->unk_4C = s->unk_4C + 0.0083333338f;
     s->unk_18 = s->unk_18 + 0.0025000001f;

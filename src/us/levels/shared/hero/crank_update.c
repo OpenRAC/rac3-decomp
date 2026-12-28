@@ -116,7 +116,7 @@ void crank_update_us(struct Moby *m) {
     CrankPlayer *g;
 
     if (pv == 0) {
-        m->rotation.z = angle_add_us(m->rotation.z, 0.104719765f);
+        m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         return;
     }
     g = 0;
@@ -199,7 +199,7 @@ void crank_update_us(struct Moby *m) {
             pressed = pad_pressed_within(0x80, 12, 0, g->unk_2534);
             dist = vec_distance_xy_us(&m->position, &g->pos);
             if (dist < 3.0f && g->unk_46A == 0) {
-                if (ang < 1.9198622f && dz < 0.2f && pv->counter >= 0x5B && g->unk_478 == 10 && g->unk_450 != 0 &&
+                if (ang < DEG_TO_RAD(110.0f) && dz < 0.2f && pv->counter >= 0x5B && g->unk_478 == 10 && g->unk_450 != 0 &&
                     pressed != 0 && m->position.z == pv->position_z) {
                     s32 ok = 1;
                     s32 j;
@@ -224,9 +224,9 @@ void crank_update_us(struct Moby *m) {
                         break;
                     }
                 } else {
-                    if (dist < 3.0f && ang < 1.9198622f && dz < 0.2f) {
+                    if (dist < 3.0f && ang < DEG_TO_RAD(110.0f) && dz < 0.2f) {
                     }
-                    if (dist < 3.0f && ang < 1.9198622f) {
+                    if (dist < 3.0f && ang < DEG_TO_RAD(110.0f)) {
                     }
                 }
             }
@@ -347,7 +347,7 @@ void crank_update_us(struct Moby *m) {
             }
             g->pos.z = z;
             g->unk_FD0 = angle_add_us(1.5707964f, ang);
-            StepAngleTowardTarget(&g->angle_x, g->unk_FD0, 0.104719765f, 0);
+            StepAngleTowardTarget(&g->angle_x, g->unk_FD0, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, 0);
             pv->fall_speed = pv->fall_speed + 0.0027222224f;
             g->pos.z = g->pos.z - (pv->fall_speed - 2.0f);
             {
@@ -359,12 +359,12 @@ void crank_update_us(struct Moby *m) {
                 }
             }
             if (g->w->cur_seq != 0x33) {
-                t = angle_add_us(-0.2617994f, ang);
-                StepAngleTowardTarget(&m->rotation.z, t, 0.052359883f, 0);
-                if (1.0471976f < angle_sub_us(m->rotation.z, t)) {
-                    m->rotation.z = angle_sub_us(m->rotation.z, 1.0471976f);
-                } else if (angle_sub_us(m->rotation.z, t) < -1.0471976f) {
-                    m->rotation.z = angle_add_us(m->rotation.z, 1.0471976f);
+                t = angle_add_us(-(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME), ang);
+                StepAngleTowardTarget(&m->rotation.z, t, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, 0);
+                if (DEG_TO_RAD(60.0f) < angle_sub_us(m->rotation.z, t)) {
+                    m->rotation.z = angle_sub_us(m->rotation.z, DEG_TO_RAD(60.0f));
+                } else if (angle_sub_us(m->rotation.z, t) < -DEG_TO_RAD(60.0f)) {
+                    m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(60.0f));
                 }
             }
             pv->turned_angle = pv->turned_angle + angle_between_us(ang, yaw);
@@ -428,7 +428,7 @@ void crank_update_us(struct Moby *m) {
             if (g->unk_1A14 != 0) {
                 rot.z = g->h->unk_18;
             }
-            yaw = angle_add_us(fast_atan2_us(m->position.x - g->pos.x, m->position.y - g->pos.y), 3.1415927f);
+            yaw = angle_add_us(fast_atan2_us(m->position.x - g->pos.x, m->position.y - g->pos.y), DEG_TO_RAD(180.0f));
             if ((pad_pressed_within(0x80, 7, 0, g->unk_2534) && g->unk_2F0 >= 0x3D) ||
                 vec_distance_xy_us(&m->position, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
                 if (g->unk_1A14 != 0) {
@@ -491,7 +491,7 @@ void crank_update_us(struct Moby *m) {
             }
             z = g->pos.z;
             vec_add_ba(&g->pos, &g->pos, &step);
-            ang = angle_add_us(fast_atan2_us(m->position.x - g->pos.x, m->position.y - g->pos.y), 3.1415927f);
+            ang = angle_add_us(fast_atan2_us(m->position.x - g->pos.x, m->position.y - g->pos.y), DEG_TO_RAD(180.0f));
             step.x = fast_cos_us(ang) * 1.05f;
             step.y = fast_sin_us(ang) * 1.05f;
             step.z = 0.0f;
@@ -508,7 +508,7 @@ void crank_update_us(struct Moby *m) {
             }
             g->pos.z = z;
             g->unk_FD0 = angle_add_us(1.5707964f, ang);
-            StepAngleTowardTarget(&g->angle_x, g->unk_FD0, 0.104719765f, 0);
+            StepAngleTowardTarget(&g->angle_x, g->unk_FD0, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, 0);
             pv->fall_speed = pv->fall_speed + 0.0027222224f;
             g->pos.z = g->pos.z - (pv->fall_speed - 2.0f);
             {
@@ -520,12 +520,12 @@ void crank_update_us(struct Moby *m) {
                 }
             }
             if (g->w->cur_seq != 0x33) {
-                t = angle_add_us(0.2617994f, ang);
-                StepAngleTowardTarget(&m->rotation.z, t, 0.052359883f, 0);
-                if (1.0471976f < angle_sub_us(m->rotation.z, t)) {
-                    m->rotation.z = angle_sub_us(m->rotation.z, 1.0471976f);
-                } else if (angle_sub_us(m->rotation.z, t) < -1.0471976f) {
-                    m->rotation.z = angle_add_us(m->rotation.z, 1.0471976f);
+                t = angle_add_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, ang);
+                StepAngleTowardTarget(&m->rotation.z, t, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, 0);
+                if (DEG_TO_RAD(60.0f) < angle_sub_us(m->rotation.z, t)) {
+                    m->rotation.z = angle_sub_us(m->rotation.z, DEG_TO_RAD(60.0f));
+                } else if (angle_sub_us(m->rotation.z, t) < -DEG_TO_RAD(60.0f)) {
+                    m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(60.0f));
                 }
             }
             pv->turned_angle = pv->turned_angle - angle_between_us(ang, yaw);

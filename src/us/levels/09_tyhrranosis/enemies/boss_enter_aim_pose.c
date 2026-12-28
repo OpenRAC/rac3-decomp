@@ -21,7 +21,7 @@ s32 boss_enter_aim_pose_us(struct Moby *a0, void *a1) {
     if (p->unk_D41 == 0) {
         p->unk_D41 = 2;
         p->timer = 60;
-        p->unk_D3C = 0.0166666675f;
+        p->unk_D3C = NTSC_FRAME_TIME;
     }
     if (timer_tick_short_us(&p->timer) != 0 || p->unk_D41 == 1) {
         p->unk_D41 = 1;
@@ -34,7 +34,7 @@ s32 boss_enter_aim_pose_us(struct Moby *a0, void *a1) {
         if (a1 != 0)
             matrix_from_angles_xyz_us(p->unk_C50, a1);
         else
-            quat_from_axis_rotation_us(p->unk_C50, 1, -0.017453292f);
+            quat_from_axis_rotation_us(p->unk_C50, 1, -DEG_TO_RAD(1.0f));
     }
     return 0;
 }

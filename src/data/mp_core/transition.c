@@ -10,6 +10,14 @@ u8 mp_cached_class_texture_map[] = {
 #include "data_inc/D_00242010.inc"
 };
 
+u8 mp_scene_table_defaults[] = {
+#include "data_inc/D_00242780.inc"
+};
+
+s32 D_00243670[] = {
+#include "data_inc/D_00243670.inc"
+};
+
 u8 D_U_00242190[] = {
 #include "data_inc/D_U_00242190.inc"
 };
@@ -20,10 +28,6 @@ s32 mp_blur_requested[] = {
 
 s32 mp_transition_movie_id[] = {
 #include "data_inc/D_00242770.inc"
-};
-
-u8 mp_scene_table_defaults[] = {
-#include "data_inc/D_00242780.inc"
 };
 
 u8 D_U_00242900[] = {
@@ -58,8 +62,12 @@ s32 mp_transition_scene_flags[] = {
 #include "data_inc/D_00243664.inc"
 };
 
-s32 D_00243670[] = {
-#include "data_inc/D_00243670.inc"
+s32 D_U_002437E8[] = {
+#include "data_inc/D_U_002437E8.inc"
+};
+
+s32 D_U_002437F0[] = {
+#include "data_inc/D_U_002437F0.inc"
 };
 
 s32 mp_transition_source_level[] = {
@@ -80,14 +88,6 @@ u8 mp_transition_alt_copy[] = {
 
 s32 mp_transition_copy_preamble[] = {
 #include "data_inc/D_00243690.inc"
-};
-
-s32 D_U_002437E8[] = {
-#include "data_inc/D_U_002437E8.inc"
-};
-
-s32 D_U_002437F0[] = {
-#include "data_inc/D_U_002437F0.inc"
 };
 
 u32 mp_transition_handlers[] = {

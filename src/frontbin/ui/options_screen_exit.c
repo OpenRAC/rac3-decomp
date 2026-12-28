@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/options_screen_exit.h"
 #include "structs/globals_ui.h"
@@ -60,10 +61,10 @@ void front_options_screen_update(s32 screen) {
             z = text_get(0x513);
             libc_sprintf(message, format, x, y, display_confirm_seconds_left, z);
             {
-                s32 yes_text = text_get(0x8E3);
+                s32 yes_text = text_get(ASIA_OR(0x1FEA, 0x8E3));
                 popup_open(0, yes_text, text_get(0x8DF), message, 0);
             }
-            popup_set_buttons(0x20, 0x10);
+            popup_set_buttons(ASIA_OR(0x60, 0x20), 0x10);
             options_screen_state = 2;
             break;
         }

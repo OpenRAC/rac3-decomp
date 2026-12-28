@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -36,6 +37,11 @@ extern s32 D_L39_0025F6EC __attribute__((section(".data")));
 extern s32 previous_game_mode_mp;
 __asm__(".extern D_L39_0024290C, 16");
 
+#ifdef VERSION_ASIA
+KOREA_ONLY(__asm__(".extern game_mode_update_count_mp, " GP_IN_KOREA);)
+extern s32 game_mode_update_count_mp;
+#endif
+
 extern void overlay_close_mp(void);
 extern void mp_movie_mode_exit(void);
 extern void camera_fov_set(s32, s32, s32, f32, f32, f32, f32);
@@ -68,6 +74,9 @@ void game_mode_apply_pending_mp(void) {
     s32 new_mode;
     u8 *done_flag;
 
+#ifdef VERSION_ASIA
+    game_mode_update_count_mp++;
+#endif
     previous_game_mode_mp = current_mode;
     if (mp_pending_game_mode == -2) {
         return;
@@ -85,7 +94,7 @@ void game_mode_apply_pending_mp(void) {
     case 1:
         mp_movie_mode_exit();
         view_half_fov_tangent = 0.62f;
-        camera_fov_set(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set(0, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
         view_projection_setup_mp();
         break;
     case 7:
@@ -160,5 +169,8 @@ void game_mode_apply_pending_mp(void) {
     mp_pending_game_mode = -2;
     mp_current_mode = new_mode;
     game_mode_done_flag_mp = 0;
+#ifdef VERSION_ASIA
+    game_mode_update_count_mp = 0;
+#endif
 }
 /* localdecomp:end func_L39_005BF490 */

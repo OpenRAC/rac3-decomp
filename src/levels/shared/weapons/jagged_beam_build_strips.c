@@ -226,7 +226,7 @@ void jagged_beam_build_strips(struct Moby *moby) {
                        &jagged_beam_points_003B8748[pvars->unk_38].a[i]);
         dz = wave_height * fast_sin(wave_phase) + rand_range_signed(0.0f, 0.1f);
         jagged_beam_points_003B8748[pvars->unk_38].b[i].z += dz;
-        side_angle = angle_add(fast_atan2(delta.x, delta.y), 1.5707964f);
+        side_angle = angle_add(fast_atan2(delta.x, delta.y), DEG_TO_RAD(90.0f));
         side_radius = jagged_beam_wave_side_radius * fast_cos(wave_phase);
         side_offset.x = fast_cos(side_angle) * side_radius;
         side_offset.y = fast_sin(side_angle) * side_radius;

@@ -18,7 +18,7 @@ extern void arena_hover_enemy_bank_us(void *, void *, f32);
  * 0.2) added to the moby's height, then calls `arena_hover_enemy_bank_us`. */
 void arena_hover_enemy_apply_bob_us(struct Moby *a0) {
     struct ArenaHoverEnemyVars *s = a0->pvar;
-    f32 t = angle_add_us(s->phase, 0.104719765f);
+    f32 t = angle_add_us(s->phase, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     f32 v;
     s->phase = t;
     v = fast_sin_us(t) * 0.2f;

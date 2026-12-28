@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -87,7 +88,7 @@ void message_box_draw_mp(MessageBoxMp *box) {
     if (*mp_local_player_count >= 2) {
         text_scale = mp_split_text_width_table[*mp_local_player_count - 1] / mp_split_text_width_table[0];
     }
-    step = 16;
+    step = BY_VERSION(0x10, 0x10, 0x15);
     i = 0;
     widget_set_position(box->widget, box->pos[0] - box->half_width - corner_offset.x, box->pos[1] - box->half_height - corner_offset.y, 0.0f, 0.0f);
     widget_set_size(box->widget, -model_scale, model_scale, 0.0f, 0.0f);

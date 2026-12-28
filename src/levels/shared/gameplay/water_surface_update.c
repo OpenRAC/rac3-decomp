@@ -165,11 +165,11 @@ void water_waves_init(WaterWaveSettings *settings) {
     slope_x = total_amplitude;
     length_mid = sqrt_asm(length_a * length_b);
     for (i = 0; i < 8; i++) {
-        water_waves_0030FC68[i].unk_04 = (settings->unk_18 + settings->unk_1C * 45.0f * ((f32)water_wave_spread_order[i] - 3.5f)) * 0.0174532924f;
+        water_waves_0030FC68[i].unk_04 = (settings->unk_18 + settings->unk_1C * 45.0f * ((f32)water_wave_spread_order[i] - 3.5f)) * DEG_TO_RAD(1.0f);
         if (i < 4) {
-            water_waves_0030FC68[i].unk_08 = length_b + (length_mid - length_b) * settings->unk_20 * (f32)i * 0.291666657f;
+            water_waves_0030FC68[i].unk_08 = length_b + (length_mid - length_b) * settings->unk_20 * (f32)i * (7.0f / 24.0f);
         } else {
-            water_waves_0030FC68[i].unk_08 = length_a + (length_mid - length_a) * settings->unk_20 * (f32)(7 - i) * 0.291666657f;
+            water_waves_0030FC68[i].unk_08 = length_a + (length_mid - length_a) * settings->unk_20 * (f32)(7 - i) * (7.0f / 24.0f);
         }
         water_waves_0030FC68[i].unk_00 = water_waves_0030FC68[i].unk_08 * settings->unk_0C;
         water_waves_0030FC68[i].phase = (f32)i * 0.785398185f;
@@ -297,36 +297,32 @@ void water_surface_build_gs_packet(WaterGsSettings *surface) {
 /* localdecomp:end func_L02_0030FF48 */
 
 /* localdecomp:start func_L02_003102A8 */
-extern f32 water_reflection_scale;
-extern f32 water_wave_total_slope;
+extern f32 D_L02_001E00D4;
+extern f32 D_L02_001E00D8;
 
 /*
- * Sets the factor `water_reflection_scale`, probably the surface's highlight strength: the value
+ * Sets the factor D_L02_001E00D4, probably the surface's highlight strength: the value
  * over the waves' total slope, reduced when the brightest color channel is 128 or more.
  */
-void water_surface_calc_reflection_scale(WaterReflectionSettings *surface) {
+void func_L02_003102A8(WaterReflectionSettings *surface) {
     WaterReflectionSettings *p;
-    f32 headroom;
-    u32 green;
     u32 blue;
     u32 brightest;
 
     p = surface;
-    water_reflection_scale = 1.0f;
+    D_L02_001E00D4 = 1.0f;
     brightest = p->brightest;
-    green = p->green;
     blue = p->blue;
-    if (brightest < green) {
-        brightest = green;
+    if (brightest < (p->green)) {
+        brightest = p->green;
     }
     if (brightest < blue) {
         brightest = blue;
     }
     if (brightest >= 0x80) {
-        headroom = (f32)(u32)(0xFF - brightest);
-        water_reflection_scale = water_reflection_scale * (headroom * 0.0078125f);
+        D_L02_001E00D4 = D_L02_001E00D4 * (((f32)(u32)(0xFF - brightest)) * 0.0078125f);
     }
-    water_reflection_scale = water_reflection_scale * (p->unk_48 / water_wave_total_slope);
+    D_L02_001E00D4 = D_L02_001E00D4 * (p->unk_48 / D_L02_001E00D8);
 }
 /* localdecomp:end func_L02_003102A8 */
 

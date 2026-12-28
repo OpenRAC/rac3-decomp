@@ -1,9 +1,24 @@
 #include "common.h"
+#include "version.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_clear_card_result */
+#ifdef VERSION_ASIA
+extern s32 mp_first_card_result_us[];
+extern s32 D_L39_00240578;
+extern s32 save_screen_restore_state;
+__asm__(".extern save_screen_restore_state, 4");
+__asm__(".extern save_message_state, 16");
+extern s32 save_message_state;
+
+void mp_clear_card_result(void) {
+    mp_first_card_result_us[0] = 0;
+    save_message_state = 4;
+    save_screen_restore_state = 5;
+}
+#else
 extern s32 mp_first_card_result[];
 extern s32 mp_card_dialog_state;
 
@@ -12,6 +27,7 @@ void mp_clear_card_result(void) {
     mp_first_card_result[0] = 0;
     mp_card_dialog_state = 4;
 }
+#endif
 /* localdecomp:end mp_clear_card_result */
 
 /* localdecomp:start mp_select_card_dialog */

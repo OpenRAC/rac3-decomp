@@ -577,11 +577,11 @@ struct Moby *shotgun_pellet_fire(O_00547E10 *weapon, vu0_v4 *from, vu0_v4 *to, R
             }
             base_damage = weapon_row->damage;
             distance = vec_distance(&coll_result.pos, from);
-            a = ang - 0.0872664601f;
+            a = ang - DEG_TO_RAD(5.0f);
             if (a < 0.0f) {
                 a = 0.0f;
             }
-            angle_scale = a / 0.239982769f * 0.5f;
+            angle_scale = a / DEG_TO_RAD(13.75f) * 0.5f;
             angle_scale = 1.0f - angle_scale;
             max_range = 33.0f;
             func_L39_00546F30_00547E10(coll_result.moby, &near_range, &far_range);

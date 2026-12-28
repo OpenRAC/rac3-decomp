@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -110,14 +111,24 @@ void mission_screen_update(void *screen) {
             gui_screen_set_next(pause_menu_galaxy_map_screen());
         }
         gui_screen_set_stopped(screen);
-    } else if (buttons & 0xD00) {
+    } else if (buttons & 0xD00 ASIA_ONLY(|| pause_menu_close_requested())) {
+#ifdef VERSION_ASIA
+        if (pause_menu_close_requested()) {
+            pause_menu_clear_close_request();
+        }
+#endif
         if (mission_screen_mode != 0) {
             save_screen_request_level(level_current);
         }
         gui_screen_set_next(pause_menu_exit_screen());
         gui_screen_set_stopped(screen);
     } else if (mission_screen_mode == 0 && pause_menu_screen() != 2) {
-        if (hero_pad_0048EB90->menu_pressed & 2) {
+        if (hero_pad_0048EB90->menu_pressed & 2 ASIA_ONLY(|| pause_menu_close_requested())) {
+#ifdef VERSION_ASIA
+            if (pause_menu_close_requested()) {
+                pause_menu_clear_close_request();
+            }
+#endif
             level_sound_play(4, 0, 0);
             gui_screen_set_next(weapon_menu_screen());
             gui_screen_set_stopped(screen);

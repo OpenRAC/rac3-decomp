@@ -78,7 +78,7 @@ struct Moby *miniturret_turret_spawn_us(vu0_q *pos, vu0_q *rot) {
         v->unk_4C = 1;
         v->idle_frames = cnt;
         v->position2 = v->position;
-        v->unk_58 = 0.026179942f;
+        v->unk_58 = DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME;
         v->unk_48 = func_L01_004C4548_0032C320((s32)m, 0);
         if (v->unk_48 == -1) {
             moby_remove_us(m);

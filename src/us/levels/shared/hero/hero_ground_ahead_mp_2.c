@@ -32,7 +32,7 @@ s32 hero_ground_ahead_mp_us(struct MpHero *g) {
     if (g->flat_speed < g->radius / 20.0f) {
         return 0;
     }
-    if (angle_between_us(fast_atan2_us(g->outside_push.x, g->outside_push.y), g->rotation.z) > 0.5235988f) {
+    if (angle_between_us(fast_atan2_us(g->outside_push.x, g->outside_push.y), g->rotation.z) > DEG_TO_RAD(30.0f)) {
         return 0;
     }
     a.q = *(vu0_q *)&g->position;

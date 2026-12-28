@@ -219,11 +219,7 @@ void gatling_turret_event(struct Moby *turret, u32 *event) {
                 f32 max_health = (f32)pvars->max_health;
                 f32 health_left = hp - damage;
                 f32 new_health;
-                if (0.0f < health_left) {
-                    new_health = health_left;
-                } else {
-                    new_health = 0.0f;
-                }
+                new_health = 0.0f < health_left ? health_left : 0.0f;
                 pvars->new_health = new_health;
                 /* Dead store (hp is not read again), and the only use of cap, the s16 at vars + 0x34
                  * (`moby_guber_event_write_value` compares the damage it sends with 0.05 of it). flow deletes `hp = cap`;

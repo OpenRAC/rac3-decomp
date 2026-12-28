@@ -974,7 +974,7 @@ void vidcomic4_boss_state_turn(struct Moby *moby) {
                           vidcomic4_boss_max_fall_speed, forward_speed, 0.0f, vidcomic4_boss_ground_braking, 1, 1, 1, 0);
     k = vidcomic4_boss_forward_walk_anim_rate;
     rate = k * fabs_asm(pvars->velocity_90) / vidcomic4_boss_walk_speed_max;
-    turn_fraction = abs_error / 2.0943952f;
+    turn_fraction = abs_error / DEG_TO_RAD(120.0f);
     pvars->collision = collision;
     anim = lerp(rate, k, turn_fraction);
     lim = vidcomic4_boss_facing_tolerance;

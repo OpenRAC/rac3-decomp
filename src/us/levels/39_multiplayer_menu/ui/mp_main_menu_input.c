@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
@@ -93,7 +94,7 @@ s32 mp_main_menu_input_us(struct MpMainMenuInputItem *this, s32 arg)
         level_sound_play_now(0x17, 0, 0);
         return 1;
     }
-    if (arg == 7) {
+    if (arg == 7 KOREA_ONLY(|| arg == 6)) {
         level_sound_play_now(4, 0, 0);
         st = this->unk_290;
         if (st == 0) {

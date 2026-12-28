@@ -88,7 +88,7 @@ void camera_follow_vertical_us(struct Camera *cam, vu0_q *out) {
     case 2:
         if (hero->state == 17 ||
             (hero->unk_12A != 0 && 0.2f < hero->unk_114 &&
-             ((ang = camera_head_angle(cam, v->look_height)) < -0.01f || 1.57079637f < ang))) {
+             ((ang = camera_head_angle(cam, v->look_height)) < -0.01f || DEG_TO_RAD(90.0f) < ang))) {
             v->state = 1;
             v->blend_frames = 10;
             v->blend_rate = 0.1f;

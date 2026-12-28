@@ -125,9 +125,9 @@ void vehicle_camera_update_us(struct Moby *obj, s32 force) {
         if (force != 0) {
             camera_scripted_set(0, D_L24_001E2200_0034D870, D_L24_001E2200_0034D870 + 0x10, 3, 120, 0);
         }
-        camera_scripted_set_tuning(0, D_L24_001DD490, D_L24_001DD494 * 0.00027777778f, D_L24_001DD498_0034D870 * 0.016666668f,
-                          D_L24_001DD49C_0034D870, D_L24_001DD4A0_0034D870 * 0.017453292f * 0.00027777778f,
-                          D_L24_001DD4A4_0034D870 * 0.017453292f * 0.016666668f);
+        camera_scripted_set_tuning(0, D_L24_001DD490, D_L24_001DD494 * 0.00027777778f, D_L24_001DD498_0034D870 * NTSC_FRAME_TIME,
+                          D_L24_001DD49C_0034D870, D_L24_001DD4A0_0034D870 * DEG_TO_RAD(1.0f) * 0.00027777778f,
+                          D_L24_001DD4A4_0034D870 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         camera_scripted_set_position(0, &a);
         camera_scripted_set_angles(0, &b);
         return;
@@ -141,7 +141,7 @@ void vehicle_camera_update_us(struct Moby *obj, s32 force) {
         }
         vec_sub_ab(&a, &s->unk_170, &s->unk_190);
         vec_scale_us((f32 *)&a, &a, vehicle_camera_aim_follow_gain_us);
-        clamp_vector_length(&a, &a, D_L24_001DD4A8_0034D870 * 0.016666668f);
+        clamp_vector_length(&a, &a, D_L24_001DD4A8_0034D870 * NTSC_FRAME_TIME);
         vec_add_ba(&s->unk_190, &s->unk_190, &a);
         qzero(&b);
         qzero(&a);
@@ -166,9 +166,9 @@ void vehicle_camera_update_us(struct Moby *obj, s32 force) {
         if (force != 0) {
             camera_scripted_set(0, D_L24_001E2200_0034D870, D_L24_001E2200_0034D870 + 0x10, 3, 120, 0);
         }
-        camera_scripted_set_tuning(0, D_L24_001DD490, D_L24_001DD494 * 0.00027777778f, D_L24_001DD498_0034D870 * 0.016666668f,
-                          D_L24_001DD49C_0034D870, D_L24_001DD4A0_0034D870 * 0.017453292f * 0.00027777778f,
-                          D_L24_001DD4A4_0034D870 * 0.017453292f * 0.016666668f);
+        camera_scripted_set_tuning(0, D_L24_001DD490, D_L24_001DD494 * 0.00027777778f, D_L24_001DD498_0034D870 * NTSC_FRAME_TIME,
+                          D_L24_001DD49C_0034D870, D_L24_001DD4A0_0034D870 * DEG_TO_RAD(1.0f) * 0.00027777778f,
+                          D_L24_001DD4A4_0034D870 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         camera_scripted_set_position(0, &a);
         camera_scripted_set_angles(0, &b);
         return;

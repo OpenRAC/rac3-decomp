@@ -146,12 +146,12 @@ u8 scf_devkit_screen_type[] = {
 #include "data_inc/D_00141832.inc"
 };
 
-u8 scf_devkit_language[] = {
-#include "data_inc/D_00141834.inc"
-};
-
 u8 scf_devkit_summer_time[] = {
 #include "data_inc/D_00141836.inc"
+};
+
+u8 scf_devkit_language[] = {
+#include "data_inc/D_00141834.inc"
 };
 
 s32 display_is_50hz[] = {

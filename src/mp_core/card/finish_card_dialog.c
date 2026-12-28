@@ -1,5 +1,8 @@
 #include "common.h"
+#include "version.h"
 #include "structs/globals_save.h"
+#include "structs/frontbin_records.h"
+#include "structs/save_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -27,6 +30,20 @@ void mp_finish_card_dialog(void) {
 /* localdecomp:end mp_finish_card_dialog */
 
 /* localdecomp:start mp_wait_card_dialog_active */
+#ifdef VERSION_ASIA
+extern void mp_card_dialog_flags_clear(void);
+extern s32 overlay_message_id_warning;
+extern u8 overlay_message_flags_warning;
+__asm__(".extern overlay_message_id_warning, 16");
+__asm__(".extern overlay_message_flags_warning, 16");
+void mp_wait_card_dialog_active(void)
+{
+        if ((overlay_message_flags_warning ^ 1) & 1) {
+        mp_card_dialog_flags_clear();
+        overlay_message_id_warning = 4;
+    }
+}
+#else
 extern u8 mp_card_dialog_flags_00287D50;
 extern s32 mp_card_dialog_state_00287D50;
 /* Return to the card check in state 4 when the active bit clears. */
@@ -35,4 +52,5 @@ void mp_wait_card_dialog_active(void) {
         mp_card_dialog_state_00287D50 = 4;
     }
 }
+#endif
 /* localdecomp:end mp_wait_card_dialog_active */

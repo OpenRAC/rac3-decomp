@@ -73,11 +73,11 @@ void update_hero_joint_effect_us(void) {
             approach_float_us((f32 *)((*(HeroGlowEffectState *)&(*(struct Hero *)&hero_us)).effect + 0x2C), ((HeroJoint5AttachmentEffectUnk24 *)((struct HeroJoint5AttachmentEffect *)(*(HeroGlowEffectState *)&(*(struct Hero *)&hero_us)).effect)->unk_24)->unk_24 * scale, 0.02f);
         }
     }
-    hero_us.throw_glow_phase = angle_add_us(hero_us.throw_glow_phase, 0.04945099726319313f);
+    hero_us.throw_glow_phase = angle_add_us(hero_us.throw_glow_phase, DEG_TO_RAD(170.0f) * NTSC_FRAME_TIME);
     color0 = 0x281414C8;
     color1 = 0x1E00004B;
     if (!timer_tick_short_us(&hero_us.unk_28A8)) {
-        hero_us.throw_glow_phase = angle_add_us(hero_us.throw_glow_phase, 0.2036217451095581f);
+        hero_us.throw_glow_phase = angle_add_us(hero_us.throw_glow_phase, DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME);
         switch ((*(HeroGlowEffectState *)&(*(struct Hero *)&hero_us)).type) {
             case 1: color0 = 0x2814C814; color1 = 0x1E004B00; break;
             case 2: color0 = 0x2814C8C8; color1 = 0x1E004B4B; break;

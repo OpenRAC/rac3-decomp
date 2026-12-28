@@ -10,10 +10,10 @@ extern void func_L07_0044BF10(void *, void *, s32, f32, f32);
  * func_L07_0044BF10 on the block at offset 0x1B0. */
 void arena_boss_drive_joints_us(struct Moby *object) {
     struct ArenaBossVars *vars = object->pvar;
-    if (vars->layer.target.z > 1.3962634f) {
-        vars->layer.target.z = 1.3962634f;
-    } else if (vars->layer.target.z < -1.3962634f) {
-        vars->layer.target.z = -1.3962634f;
+    if (vars->layer.target.z > DEG_TO_RAD(80.0f)) {
+        vars->layer.target.z = DEG_TO_RAD(80.0f);
+    } else if (vars->layer.target.z < -DEG_TO_RAD(80.0f)) {
+        vars->layer.target.z = -DEG_TO_RAD(80.0f);
     }
     func_L07_0044BF10(object, &vars->layer, 1, 0.03f, 0.3f);
 }

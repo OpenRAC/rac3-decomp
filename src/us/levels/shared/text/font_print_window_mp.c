@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -6,6 +7,8 @@
 #include "structs/mp_ui_types.h"
 
 /* localdecomp:start func_L39_005921C0 */
+__asm__(".extern text_box_keep_width, 4");
+extern u8 text_box_keep_width;
 
 extern s32 font_decode_char_us(u8 *p, s32 off, s32 *out);
 extern s32 font_string_width_us(u8 *, s32, f32);
@@ -88,7 +91,7 @@ void font_print_window_mp_us(void *box, f32 sx, f32 sy, long color, char *text, 
     }
     nlines = 0;
     col = 0;
-    fitted = 0;
+    fitted = ASIA_OR(text_box_keep_width, 0);
     tried = 0;
     width0 = width;
     lastx = 0.0f;

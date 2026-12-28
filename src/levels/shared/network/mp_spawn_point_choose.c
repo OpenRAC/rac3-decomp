@@ -313,7 +313,7 @@ void mp_spawn_point_choose(void *ratchet, void *out_pos, void *out_rot, s32 init
                 }
             }
             if (tries >= 2) {
-                dir_from_angles(&v0, radius_00671448(player), (f32)player->player_index * 6.2831855f * 0.125f, 0.0f);
+                dir_from_angles(&v0, radius_00671448(player), (f32)player->player_index * DEG_TO_RAD(360.0f) * 0.125f, 0.0f);
                 vec_add_ab(pos, pos, &v0);
             }
             vec_scale(&v0, &mp_level_cuboids_00671448[point].axes[2], radius_00671448(player) * 1.05f);

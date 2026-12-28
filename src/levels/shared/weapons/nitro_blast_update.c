@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -364,7 +365,7 @@ void nitro_blast_ring_strip(struct Moby *blast) {
     if (shrink < 0.0f) shrink = 0.0f;
     *(vu0_q *)&hero_pos = *(vu0_q *)hero_position;
     gravity_direction(&hero_pos, &angles, 1);
-    angle_step = 0.31415927f;
+    angle_step = DEG_TO_RAD(18.0f);
     vec_set_length(&forward, ((struct VeldinEventsHeroPosition *)hero_position)->unk_2540 + 0xc0, 1.0f);
     radius = (1.0f - shrink) * 10.0f + 0.05f;
     depth = (1.0f - shrink) * 0.5f;
@@ -748,65 +749,60 @@ void nitro_blast_implosion_draw(struct Moby *blast) {
 /* localdecomp:end func_L01_00360A48 */
 
 /* localdecomp:start func_L01_003612E0 */
-extern f32 sphere_band_vertices[][3];
-extern s32 sphere_band_colours[];
-extern f32 sphere_band_uvs[];
-extern void packet_set_gs_register_003612E0(s32, unsigned long);
-extern long fx_tex0(s32);
-extern void fx_strip_vu1_setup(void);
-extern f32 angle_wrap_front(f32);
-extern f32 fast_cos(f32);
-extern void dir_from_angles(void *, f32, f32, f32);
-extern void vec4_transform(void *, void *, void *);
-extern void fx_strip(s32, void *, void *, void *, s32);
+extern f32 D_L01_0028C6B0[][3];
+extern s32 D_L01_0028C8A8[];
+extern f32 D_L01_0028C950[];
+extern void func_003A9440_003612E0(s32, unsigned long);
+extern long func_00389598(s32);
+extern void func_0038C750(void);
+extern f32 func_0038DB48(f32);
+extern f32 func_0038D098(f32);
+extern void func_00382760(void *, f32, f32, f32);
+extern void func_0038D028(void *, void *, void *);
+extern void func_003D3A24(s32, void *, void *, void *, s32);
 
 /* Draws a textured band of a sphere: 20 segments spanning the given sweep of yaw between two
    pitch angles (all in degrees), placed by matrix, in one color, added when blend is set. */
-void sphere_band_draw(vu0_q *matrix, f32 sweep_degrees, f32 pitch_low, f32 pitch_high, s32 texture, f32 unused, s32 colour, s32 additive)
+void func_L01_003612E0(vu0_q *matrix, f32 sweep_degrees, f32 pitch_low, f32 pitch_high, s32 texture, f32 unused, s32 colour, s32 additive)
 {
     vu0_v4 direction;
     vu0_v4 point;
-    f32 step, angle, t, u, radians_per_degree, segments;
+    f32 angle;
     s32 i;
 
-    packet_set_gs_register_003612E0(8, 0);
-    packet_set_gs_register_003612E0(20, 0xFF9000000260UL);
-    packet_set_gs_register_003612E0(71, 0x513F1);
-    packet_set_gs_register_003612E0(6, fx_tex0(texture));
+    func_003A9440_003612E0(8, 0);
+    func_003A9440_003612E0(20, 0xFF9000000260UL);
+    func_003A9440_003612E0(71, 0x513F1);
+    func_003A9440_003612E0(6, func_00389598(texture));
     if (additive) {
-        packet_set_gs_register_003612E0(66, 0x8000000048UL);
+        func_003A9440_003612E0(66, 0x8000000048UL);
     } else {
-        packet_set_gs_register_003612E0(66, 0x8000000041UL);
+        func_003A9440_003612E0(66, 0x8000000041UL);
     }
-    radians_per_degree = 0.017453292f;
-    fx_strip_vu1_setup();
-    segments = 20.0f;
-    step = sweep_degrees * radians_per_degree / segments;
+    func_0038C750();
     for (i = 0; i < 42; i += 2) {
-        t = i / 2;
-        angle = angle_wrap_front(t * step);
-        fast_cos(angle);
-        u = t / segments;
-        sphere_band_colours[i] = colour;
-        sphere_band_colours[i + 1] = colour;
-        sphere_band_uvs[i * 2] = u;
-        sphere_band_uvs[i * 2 + 1] = 0.0f;
-        sphere_band_uvs[i * 2 + 2] = u;
-        sphere_band_uvs[i * 2 + 3] = 1.0f;
-        dir_from_angles(&direction, 1.0f, angle, pitch_low * radians_per_degree);
+        angle = func_0038DB48((i / 2) * (sweep_degrees * (DEG_TO_RAD(1.0f)) / 20.0f));
+        func_0038D098(angle);
+        D_L01_0028C8A8[i] = colour;
+        D_L01_0028C8A8[i + 1] = colour;
+        D_L01_0028C950[i * 2] = (i / 2) / 20.0f;
+        D_L01_0028C950[i * 2 + 1] = 0.0f;
+        D_L01_0028C950[i * 2 + 2] = (i / 2) / 20.0f;
+        D_L01_0028C950[i * 2 + 3] = 1.0f;
+        func_00382760(&direction, 1.0f, angle, pitch_low * (DEG_TO_RAD(1.0f)));
         direction.w = 1.0f;
-        vec4_transform(&point, &direction, matrix);
-        sphere_band_vertices[i][0] = point.x;
-        sphere_band_vertices[i][1] = point.y;
-        sphere_band_vertices[i][2] = point.z;
-        dir_from_angles(&direction, 1.0f, angle, pitch_high * radians_per_degree);
+        func_0038D028(&point, &direction, matrix);
+        D_L01_0028C6B0[i][0] = point.x;
+        D_L01_0028C6B0[i][1] = point.y;
+        D_L01_0028C6B0[i][2] = point.z;
+        func_00382760(&direction, 1.0f, angle, pitch_high * (DEG_TO_RAD(1.0f)));
         direction.w = 1.0f;
-        vec4_transform(&point, &direction, matrix);
-        sphere_band_vertices[i + 1][0] = point.x;
-        sphere_band_vertices[i + 1][1] = point.y;
-        sphere_band_vertices[i + 1][2] = point.z;
+        func_0038D028(&point, &direction, matrix);
+        D_L01_0028C6B0[i + 1][0] = point.x;
+        D_L01_0028C6B0[i + 1][1] = point.y;
+        D_L01_0028C6B0[i + 1][2] = point.z;
     }
-    fx_strip(42, sphere_band_vertices, sphere_band_colours, sphere_band_uvs, 1);
+    func_003D3A24(42, D_L01_0028C6B0, D_L01_0028C8A8, D_L01_0028C950, 1);
 }
 /* localdecomp:end func_L01_003612E0 */
 
@@ -873,32 +869,32 @@ void nitro_blast_bands_draw(struct Moby *blast) {
     vu0_v4 rotation, from_hero;
     struct NitroBlastVars *vars=blast->pvar;
     s32 colour;
-    nitro_spin_angle_1=angle_add(nitro_spin_angle_1,rand_range(-1.0f,-2.0f)*0.017453292f);
-    nitro_spin_angle_4=angle_add(nitro_spin_angle_4,rand_range(-2.0f,-4.0f)*0.017453292f);
-    nitro_spin_angle_2=angle_add(nitro_spin_angle_2,rand_range(-1.0f,-3.0f)*0.017453292f);
-    nitro_spin_angle_5_00361690=angle_add(nitro_spin_angle_5_00361690,rand_range(-3.0f,-5.0f)*0.017453292f);
-    nitro_spin_angle_3=angle_add(nitro_spin_angle_3,rand_range(-1.0f,-3.0f)*0.017453292f);
-    nitro_spin_angle_6=angle_add(nitro_spin_angle_6,rand_range(-1.0f,-4.0f)*0.017453292f);
+    nitro_spin_angle_1=angle_add(nitro_spin_angle_1,rand_range(-1.0f,-2.0f)*DEG_TO_RAD(1.0f));
+    nitro_spin_angle_4=angle_add(nitro_spin_angle_4,rand_range(-2.0f,-4.0f)*DEG_TO_RAD(1.0f));
+    nitro_spin_angle_2=angle_add(nitro_spin_angle_2,rand_range(-1.0f,-3.0f)*DEG_TO_RAD(1.0f));
+    nitro_spin_angle_5_00361690=angle_add(nitro_spin_angle_5_00361690,rand_range(-3.0f,-5.0f)*DEG_TO_RAD(1.0f));
+    nitro_spin_angle_3=angle_add(nitro_spin_angle_3,rand_range(-1.0f,-3.0f)*DEG_TO_RAD(1.0f));
+    nitro_spin_angle_6=angle_add(nitro_spin_angle_6,rand_range(-1.0f,-4.0f)*DEG_TO_RAD(1.0f));
     if (((struct WeaponRow *)((u32)nitro_weapon_row[0] * 240 + (u32)weapon_table_l01_00361690))->level) {
         vec_sub_ab(&from_hero, &blast->position, hero_moby[0] + 0x10);
         blast = (struct Moby *)&blast->position;
         rotation.x=0.0f;
-        rotation.y=fast_atan2(vec_length_xy((f32 *)&from_hero),from_hero.z)+-0.34906584f;
+        rotation.y=fast_atan2(vec_length_xy((f32 *)&from_hero),from_hero.z)+-DEG_TO_RAD(20.0f);
         rotation.z=fast_atan2(from_hero.x,from_hero.y);
         rotation.w=1.0f;
         matrix_from_angles(matrix,&rotation);
         colour=(vars->blast_frames*14 << 24)|0x608070;
-        nitro_blast_band_angle_0=angle_add(nitro_blast_band_angle_0,0.1221730486f);
+        nitro_blast_band_angle_0=angle_add(nitro_blast_band_angle_0,DEG_TO_RAD(7.0f));
         sphere_band_draw_at((vu0_v4 *)blast,matrix,29,nitro_blast_band_angle_0,nitro_blast_band_radius*1.5f*0.2f,25.0f,35.0f,0.0f,colour,180.0f);
-        nitro_blast_band_angle_1=angle_add(nitro_blast_band_angle_1,0.2094395161f);
+        nitro_blast_band_angle_1=angle_add(nitro_blast_band_angle_1,DEG_TO_RAD(12.0f));
         sphere_band_draw_at((vu0_v4 *)blast,matrix,29,nitro_blast_band_angle_1,nitro_blast_band_radius*1.7f*0.2f,10.0f,20.0f,0.0f,colour,180.0f);
-        nitro_blast_band_angle_2=angle_add(nitro_blast_band_angle_2,0.2967059612f);
+        nitro_blast_band_angle_2=angle_add(nitro_blast_band_angle_2,DEG_TO_RAD(17.0f));
         sphere_band_draw_at((vu0_v4 *)blast,matrix,29,nitro_blast_band_angle_2,nitro_blast_band_radius*2.0f*0.2f,-2.0f,7.0f,0.0f,colour,180.0f);
-        nitro_blast_band_angle_3=angle_add(nitro_blast_band_angle_3,0.3316125572f);
+        nitro_blast_band_angle_3=angle_add(nitro_blast_band_angle_3,DEG_TO_RAD(19.0f));
         sphere_band_draw_at((vu0_v4 *)blast,matrix,29,nitro_blast_band_angle_3,nitro_blast_band_radius*1.8f*0.2f,-5.0f,-10.0f,0.0f,colour,180.0f);
-        nitro_blast_band_angle_4=angle_add(nitro_blast_band_angle_4,0.2792526782f);
+        nitro_blast_band_angle_4=angle_add(nitro_blast_band_angle_4,DEG_TO_RAD(16.0f));
         sphere_band_draw_at((vu0_v4 *)blast,matrix,29,nitro_blast_band_angle_4,nitro_blast_band_radius*1.7f*0.2f,-12.0f,-18.0f,0.0f,colour,180.0f);
-        nitro_blast_band_angle_5=angle_add(nitro_blast_band_angle_5,0.2094395161f);
+        nitro_blast_band_angle_5=angle_add(nitro_blast_band_angle_5,DEG_TO_RAD(12.0f));
         sphere_band_draw_at((vu0_v4 *)blast,matrix,29,nitro_blast_band_angle_5,nitro_blast_band_radius*1.5f*0.2f,5.0f,15.0f,0.0f,colour,180.0f);
     }
 }
@@ -1922,8 +1918,8 @@ void suck_cannon_collect_bolt_coins(u8 *cannon)
             vec_distance(&other->position, D_L01_0028E430_00363BF0 - 0x70) < 1.2f) {
             if (other != 0 && (u8 *)other->pclass != 0 &&
                 other->pclass->kind == 0x13 && other->state - 3 == 0) {
-                f32 yaw_jitter = rand_range(-5.0f, 5.0f) * 0.017453292f;
-                f32 pitch_jitter = rand_range(0.0f, 5.0f) * 0.017453292f;
+                f32 yaw_jitter = rand_range(-5.0f, 5.0f) * DEG_TO_RAD(1.0f);
+                f32 pitch_jitter = rand_range(0.0f, 5.0f) * DEG_TO_RAD(1.0f);
                 bolt_coin_start_collect(other, cannon, 1, yaw_jitter, pitch_jitter);
             }
         }

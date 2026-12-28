@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -65,7 +66,7 @@ void armor_buy(u8 *confirmed, u8 *quantity) {
         if ((hero_pad->menu_pressed & 0x10) && !(vendor_prev_pressed_buttons & 0x10)) {
             *confirmed = 0;
             ((VendorArmorBuyScreen *)vendor_screen)->state = 3;
-        } else if ((hero_pad->menu_pressed & 0x40) && !(vendor_prev_pressed_buttons_004BCAE8 & 0x40)) {
+        } else if ((hero_pad->menu_pressed & PAD_CONFIRM) && !(vendor_prev_pressed_buttons_004BCAE8 & PAD_CONFIRM)) {
             *confirmed = 1;
             ((VendorArmorBuyScreen *)vendor_screen)->state = 3;
         }
@@ -147,7 +148,7 @@ void skin_buy(u8 *confirmed, u8 *quantity) {
         if ((hero_pad->menu_pressed & 0x10) && !(vendor_prev_pressed_buttons & 0x10)) {
             *confirmed = 0;
             ((VendorSkinBuyScreen *)vendor_screen)->state = 3;
-        } else if ((hero_pad->menu_pressed & 0x40) && !(vendor_prev_pressed_buttons_004BCD08 & 0x40)) {
+        } else if ((hero_pad->menu_pressed & PAD_CONFIRM) && !(vendor_prev_pressed_buttons_004BCD08 & PAD_CONFIRM)) {
             *confirmed = 1;
             ((VendorSkinBuyScreen *)vendor_screen)->state = 3;
         }
@@ -250,8 +251,8 @@ void ship_upgrade_buy(u8 *confirmed, u8 *quantity) {
                 return;
             }
         }
-        if (hero_pad->menu_pressed & 0x40) {
-            if (!(vendor_prev_pressed_buttons_004BCFB0 & 0x40)) {
+        if (hero_pad->menu_pressed & PAD_CONFIRM) {
+            if (!(vendor_prev_pressed_buttons_004BCFB0 & PAD_CONFIRM)) {
                 *confirmed = 1;
                 vendor_screen_004BCFB0.state = 3;
             }

@@ -61,7 +61,7 @@ void orb_trail_update_us(struct Moby *self) {
     if (m->unk_42 != 0) {
         vec_scale_us(&self->position, t + 0x250, -0.75f);
         vec_add_ab(&self->position, t + 0xA0, &self->position);
-        self->rotation.w = 0.5235988f;
+        self->rotation.w = DEG_TO_RAD(30.0f);
         if (orb_trail_flares_update_us(self, t) != 0 && rand_below_mp_us(5) == 0) {
             orb_trail_emit_sparks_us(self, t);
         }

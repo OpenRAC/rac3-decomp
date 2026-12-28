@@ -123,7 +123,7 @@ void arena_controller_update_us(struct Moby *a) {
                     idx = k - 2;
                 }
                 if (enemy_spawner_is_open(D_L07_001DF41C_0032EE68 + (s->w[idx] << 8)) != 0) {
-                    if (angle_between_us(ang, (f32)k * 0.785398f) < 0.12217305f) {
+                    if (angle_between_us(ang, (f32)k * 0.785398f) < DEG_TO_RAD(7.0f)) {
                         D_001A7466[0] = s->unk_7C;
                     }
                 }

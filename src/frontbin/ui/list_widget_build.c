@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/list_widget_build.h"
 #include "structs/ui_types.h"
@@ -28,6 +29,7 @@ extern s32 gui_container_add_two(s32, s32, s32);
 extern s32 gui_element_set_visible_by_id(s32, s32);
 extern s32 gui_slot_assign(s32, s32);
 /* localdecomp:start func_003B9EC8 */
+extern s32 gui_text_set_flag_by_id(s32, s32, s32);
 /* Builds a list's GUI elements (column groups of text rows, row panels, the selection highlight
    with its two end images and a dimming overlay) and attaches them to its GUI slot. */
 void list_widget_build(ListWidgetBuildView *list) {
@@ -45,6 +47,9 @@ void list_widget_build(ListWidgetBuildView *list) {
         gui_container_add(0x4F00A8, list_widget_column_id((s32)list, column));
         for (row = 0; row < list->unk_10 + 2; row++) {
             gui_text_create(list_widget_text_id(list, column, row), list_widget_cell(list, column, row), 0x8066CCFF, list->unk_20[column], list->unk_50 + (f32)row * list->unk_54, list->unk_AC, list->unk_AC);
+#ifdef VERSION_ASIA
+            gui_text_set_flag_by_id(list_widget_text_id(list, column, row), 2, 0);
+#endif
             gui_text_set_fit(list_widget_text_id(list, column, row), list->unk_40[column], list->unk_30[column]);
             gui_text_set_shrink_to_fit_by_id(list_widget_text_id(list, column, row), 1);
             gui_element_set_shadow_enabled(list_widget_text_id(list, column, row), 1);

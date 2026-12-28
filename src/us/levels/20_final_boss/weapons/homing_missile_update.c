@@ -146,10 +146,10 @@ void homing_missile_update_us(struct Moby *p) {
         }
     }
     dir = p->position;
-    vec_rotate_axis_us(pv, pv, &pv->unk_10, 0.11635529f);
+    vec_rotate_axis_us(pv, pv, &pv->unk_10, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
     p->rotation.y = -fast_atan2_us(vec_length_xy_us(pv), pv->dir.z);
     p->rotation.z = fast_atan2_us(pv->dir.x, pv->dir.y);
-    p->rotation.x = angle_add_us(p->rotation.x, 0.11635529f);
+    p->rotation.x = angle_add_us(p->rotation.x, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
     vec_add_ba(&p->position, &p->position, pv);
     vec_set_length_us(&v, pv, 1.0f);
     damage_info_fill(info, p, 1, 45.0f, &v);

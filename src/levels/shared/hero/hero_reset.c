@@ -601,31 +601,31 @@ void hero_eyes_follow(void) {
 
     yaw = (*(HeroSpringLayout *)hero_joint_springs).neck.target_z * 0.25f;
     (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = yaw;
-    if (yaw > 0.148352981f) {
-        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = 0.148352981f;
-    } else if (yaw < -0.148352981f) {
-        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = -0.148352981f;
+    if (yaw > DEG_TO_RAD(8.5f)) {
+        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = DEG_TO_RAD(8.5f);
+    } else if (yaw < -DEG_TO_RAD(8.5f)) {
+        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = -DEG_TO_RAD(8.5f);
     }
     pitch = (*(HeroSpringLayout *)hero_joint_springs).neck.target_y / 2.79999995f;
     (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = pitch;
-    if (pitch > 0.296705961f) {
-        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = 0.296705961f;
+    if (pitch > DEG_TO_RAD(17.0f)) {
+        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = DEG_TO_RAD(17.0f);
     }
-    if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_y < -0.17453292f) {
-        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = -0.17453292f;
+    if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_y < -DEG_TO_RAD(10.0f)) {
+        (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = -DEG_TO_RAD(10.0f);
     }
     if ((u8)((*(HeroEyelidState *)&(*(HeroResetHeroBlock *)&hero)).moby->cur_seq - 1) < 2) {
-        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_z > 0.0349065848f) {
-            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = 0.0349065848f;
+        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_z > DEG_TO_RAD(2.0f)) {
+            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = DEG_TO_RAD(2.0f);
         }
-        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_z < -0.0349065848f) {
-            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = -0.0349065848f;
+        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_z < -DEG_TO_RAD(2.0f)) {
+            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_z = -DEG_TO_RAD(2.0f);
         }
-        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_y > 0.122173049f) {
-            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = 0.122173049f;
+        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_y > DEG_TO_RAD(7.0f)) {
+            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = DEG_TO_RAD(7.0f);
         }
-        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_y < -0.122173049f) {
-            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = -0.122173049f;
+        if ((*(HeroSpringLayout *)hero_joint_springs).eyes.target_y < -DEG_TO_RAD(7.0f)) {
+            (*(HeroSpringLayout *)hero_joint_springs).eyes.target_y = -DEG_TO_RAD(7.0f);
         }
     }
     hero_blink_timer();

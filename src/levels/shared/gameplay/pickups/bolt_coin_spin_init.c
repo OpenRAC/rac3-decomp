@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -2179,7 +2180,10 @@ extern void landing_marker_draw(struct BombLauncherVars *, u8 *, s32, s32, float
 /* Draw callback: draws the landing marker of the bomb gun when a landing point was found this
    frame. */
 void bomb_launcher_marker_draw(struct Moby *moby) {
-    struct BombLauncherVars *vars = moby->pvar;
+    struct BombLauncherVars *vars;
+
+    RETURN_IF_REMOVED(moby);
+    vars = moby->pvar;
     if (vars->unk_24 != 0) {
         landing_marker_draw(vars, vars->direction, 0, 1, 1.0f);
     }

@@ -6,28 +6,28 @@ f32 kerwan_pulse_phase_class_1dee[] = {
 #include "data_inc/D_L16_001D6AE0.inc"
 };
 
-f32 D_L16_001D6AE0_00431C70[] = {
-#include "data_inc/D_L16_001D6AE0_00431C70.inc"
-};
-
 f32 kerwan_pulse_phase_class_1977[] = {
 #include "data_inc/D_L16_001D6AE4.inc"
-};
-
-f32 D_L16_001D6AE4_00431C70[] = {
-#include "data_inc/D_L16_001D6AE4_00431C70.inc"
 };
 
 f32 kerwan_pulse_phase_class_1766[] = {
 #include "data_inc/D_L16_001D6AE8.inc"
 };
 
-f32 D_L16_001D6AE8_00431C70[] = {
-#include "data_inc/D_L16_001D6AE8_00431C70.inc"
-};
-
 f32 kerwan_pulse_phase_class_1efd[] = {
 #include "data_inc/D_L16_001D6AEC.inc"
+};
+
+f32 D_L16_001D6AE0_00431C70[] = {
+#include "data_inc/D_L16_001D6AE0_00431C70.inc"
+};
+
+f32 D_L16_001D6AE4_00431C70[] = {
+#include "data_inc/D_L16_001D6AE4_00431C70.inc"
+};
+
+f32 D_L16_001D6AE8_00431C70[] = {
+#include "data_inc/D_L16_001D6AE8_00431C70.inc"
 };
 
 f32 D_L16_001D6AEC_00431C70[] = {

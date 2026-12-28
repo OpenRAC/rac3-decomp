@@ -145,7 +145,7 @@ void searchlight_drone_draw_us(struct Moby *obj) {
             for (m = 0; m < 8; m++, T += 4) {
                 a = angle_wrap_us((f32)m * 0.89759785f);
                 t = (m * 17) % 5 + 2;
-                b = angle_wrap_us(a + (f32)t * 0.17453292f);
+                b = angle_wrap_us(a + (f32)t * DEG_TO_RAD(10.0f));
                 c = (f32)(m * 2);
                 u = c + a;
                 v = c + b;
@@ -153,8 +153,8 @@ void searchlight_drone_draw_us(struct Moby *obj) {
                 t1 = T[1];
                 t2 = T[2];
                 t3 = T[3];
-                d = fast_sin_us(angle_wrap_us(u + (f32)((frame_counter_thran_us >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
-                e = fast_sin_us(angle_wrap_us(v + (f32)((frame_counter_thran_us >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
+                d = fast_sin_us(angle_wrap_us(u + (f32)((frame_counter_thran_us >> 1) % 60) * 6.0f * DEG_TO_RAD(1.0f))) * 0.25f + 1.0f;
+                e = fast_sin_us(angle_wrap_us(v + (f32)((frame_counter_thran_us >> 1) % 60) * 6.0f * DEG_TO_RAD(1.0f))) * 0.25f + 1.0f;
                 f = fast_cos_us(angle_wrap_us(u));
                 s = fast_sin_us(angle_wrap_us(v));
                 w = pv->cone_width * 0.5f * (f * 0.2f + 0.7f);

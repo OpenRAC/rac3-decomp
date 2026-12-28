@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -35,23 +36,17 @@ void spinning_sprite_burst_us(f32 scale, u8 *obj, s32 count) {
     s32 k;
     s32 i;
     s32 c1;
-    s32 c2;
-    f32 s1;
-    f32 s2;
 
-    rand_direction_us(loc, D_001DF660_sda * 0.5f * 0.016666668f, D_001DF660_sda * 0.016666668f);
+    rand_direction_us(loc, D_001DF660_sda * 0.5f * NTSC_FRAME_TIME, D_001DF660_sda * NTSC_FRAME_TIME);
     for (i = 0; i < count; i++) {
-        rand_direction_us(loc, D_001DF668_sda * 0.5f * 0.016666668f, D_001DF668_sda * 0.016666668f);
+        rand_direction_us(loc, D_001DF668_sda * 0.5f * NTSC_FRAME_TIME, D_001DF668_sda * NTSC_FRAME_TIME);
         k = rand_int_us(-1, 1);
         if (rand_below_us(2) != 0) {
             c1 = D_001DF678_sda;
         } else {
             c1 = D_001DF67C_sda;
         }
-        c2 = D_001DF67C_sda;
-        s1 = D_001DF66C_sda * scale;
-        s2 = s1 * 0.35f;
-        r = particle_spawn_spinning_sprite(obj, loc, D_001DF670_sda, k, c1, c2 & 0xFFFFFF, s1 * 210000.0f, s2 * 210000.0f,
+        r = particle_spawn_spinning_sprite(obj, loc, D_001DF670_sda, k, c1, D_001DF67C_sda & 0xFFFFFF, (D_001DF66C_sda * scale) * 210000.0f, ((D_001DF66C_sda * scale) * 0.35f) * 210000.0f,
                               rand_range_us(D_001DF674_sda * 0.6f, D_001DF674_sda), 0);
         if (r != 0) {
             r->draw_range = 0xF2;

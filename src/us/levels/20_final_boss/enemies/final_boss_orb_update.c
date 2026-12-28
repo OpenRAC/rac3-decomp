@@ -96,8 +96,8 @@ void final_boss_orb_update_us(struct Moby *obj)
         return;
     }
 
-    v->angle = angle_add_us(v->angle, 0.02908882312476635f);
-    v->angle2 = angle_add_us(v->angle2, 0.0872664675f);
+    v->angle = angle_add_us(v->angle, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
+    v->angle2 = angle_add_us(v->angle2, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME);
 
     switch (obj->state) {
     case 0: {
@@ -118,7 +118,7 @@ void final_boss_orb_update_us(struct Moby *obj)
         vec_set_length_us(&a, &a, -25.0f);
         vec_add_ab(&v->unk_D50, &a, &v->unk_D50);
         for (j = 0; j < 12; j++) {
-            ((f32 *)&v->unk_C4C[196])[j] = rand_range_us(0.014544411562383175f, 0.0436332338f);
+            ((f32 *)&v->unk_C4C[196])[j] = rand_range_us(DEG_TO_RAD(50.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME);
             v->unk_2C = 2.0f;
             b.x = fast_cos_us(obj->rotation.z);
             b.y = fast_sin_us(obj->rotation.z);

@@ -103,7 +103,7 @@ void particle_update_damaging_fragment_mp_us(Particle *particle) {
 
             v = particle->position;
             vec_jitter_us(&v.x, scale);
-            rad = 0.017453292f;
+            rad = DEG_TO_RAD(1.0f);
             dp = &d;
             spread = D_001D7E6C_sda * scale;
             yaw = fast_atan2_us(data->velocity.x, data->velocity.y);

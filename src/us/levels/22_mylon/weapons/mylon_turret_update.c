@@ -33,8 +33,11 @@ void mylon_turret_red_flash_draw_us(struct Moby *self) {
             st->unk_178 = 1;
         }
     }
-    s = fast_sin_us((f32)st->unk_170 * 3.14159274f / 60.0f);
-    fill_screen_rgba_us(0x7F, 0, 0, (s32)(s * 0.85000002f * 16.0f));
+    s = fast_sin_us((f32)st->unk_170 * 3.1415927f / 60.0f);
+    {
+        f32 part = s * 0.85000002f;
+        fill_screen_rgba_us(0x7F, 0, 0, (s32)(part * 16.0f));
+    }
     packet_buffer_kick_us(0x47, 0x5360B);
 }
 /* localdecomp:end func_L22_003BB628 */

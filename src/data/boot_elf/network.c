@@ -38,20 +38,20 @@ s32 depth_blur_temp_buffer[] = {
 #include "data_inc/D_001D5634.inc"
 };
 
-u8 D_001D7960_003DA0A8[] = {
-#include "data_inc/D_001D7960_003DA0A8.inc"
-};
-
 f32 D_001D8434_003ACD00[] = {
 #include "data_inc/D_001D8434_003ACD00.inc"
 };
 
-f32 message_box_width_fraction_override_us[] = {
-#include "data_inc/D_U_001D8434.inc"
-};
-
 u32 D_001D8438_003ACD00[] = {
 #include "data_inc/D_001D8438_003ACD00.inc"
+};
+
+u8 D_001D7960_003DA0A8[] = {
+#include "data_inc/D_001D7960_003DA0A8.inc"
+};
+
+f32 message_box_width_fraction_override_us[] = {
+#include "data_inc/D_U_001D8434.inc"
 };
 
 f32 message_box_height_fraction_override_us[] = {

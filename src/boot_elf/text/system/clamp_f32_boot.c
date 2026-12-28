@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/system/clamp_f32_boot.h"
 #include "vu0.h"
@@ -7,6 +8,10 @@
 #include "structs/moby.h"
 #include "structs/network_types.h"
 #include "structs/system_types.h"
+#include "structs/frontbin_records.h"
+#include "structs/globals_system.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 *gui_context_construct(s32 *);
@@ -44,6 +49,39 @@ s32 *gui_context_construct(s32 *ref) {
 /* localdecomp:end func_003E5CD0 */
 
 /* localdecomp:start func_003E5CE0 */
+#ifdef VERSION_ASIA
+typedef struct {
+     u8 unk_00[0x50];
+     s32 *arr[35];
+     u8 pad[GUI_CONTEXT_SIZE - 0xDC];
+} GuiStaticContext;
+extern GuiStaticContext gui_static_contexts_003E5CE0[];
+extern GuiStaticContext gui_static_contexts_end[];
+extern s32 func_003E74D0();
+void gui_pages_destruct(void) {
+    GuiStaticContext *pages = gui_static_contexts_003E5CE0;
+    GuiStaticContext *page;
+    s32 **slot;
+    if (pages != 0) {
+        page = gui_static_contexts_end;
+        if (page != pages) {
+            do {
+                page--;
+                if (page->arr != 0) {
+                    slot = page->arr + 35;
+                    if (page->arr != slot) {
+                        do {
+                            slot--;
+                            if (*slot) func_003E74D0(*slot);
+                            *slot = 0;
+                        } while (page->arr != slot);
+                    }
+                }
+            } while (page != gui_static_contexts_003E5CE0);
+        }
+    }
+}
+#else
 typedef struct {
     /* 0x0000 */ u8 unk_00[0x50];
     /* 0x0050 */ s32 *arr[35];
@@ -77,6 +115,7 @@ void gui_pages_destruct(void) {
         }
     }
 }
+#endif
 /* localdecomp:end func_003E5CE0 */
 
 /* localdecomp:start func_003E5D80 */
@@ -99,17 +138,63 @@ void *gui_page_get(s32 index) {
             for (i = 0x22; i != -1; i--) *slot++ = 0;
             gui_element_table_construct(context + 0x1C4);
             gui_element_table_construct(context + 0x21CC);
-            context += 0x41DC;
+            context += GUI_CONTEXT_SIZE;
             contexts_left--;
         } while (contexts_left != -1);
         gui_contexts_constructed = 1;
         libc_atexit(gui_pages_destruct);
     }
-    return gui_static_contexts + index * 0x41DC;
+    return gui_static_contexts + index * GUI_CONTEXT_SIZE;
 }
 /* localdecomp:end func_003E5D80 */
 
 /* localdecomp:start func_003E5E58 */
+#ifdef VERSION_ASIA
+typedef struct {
+     GuiContextHeader hdr;
+     s32 a[16];
+     s32 b[16];
+     u8 unk_90[0x4C];
+     s32 c[16];
+     s32 d[16];
+     s32 e[16];
+     u8 f[16];
+     u8 g[16];
+     s32 unk_1BC;
+     u32 unk_1C0;
+     u8 unk_1C4[0x41D4 - 0x1C4];
+     s32 unk_41D4;
+     s32 unk_41D8;
+     u8 wide_correction;
+} GuiContextState;
+extern void func_003E6238();
+s32 gui_page_init(GuiContextState **page, u32 index) {
+    GuiContextHeader tmp;
+    s32 i;
+    if (index < 5) {
+        *page = func_003E5D80(index);
+        (*page)->hdr = tmp;
+        for (i = 0; i < 16; i++) (*page)->a[i] = 0;
+        for (i = 0; i < 16; i++) ((s32 *)(*page))[i + 20] = 0;
+        for (i = 0; i < 16; i++) {
+            (*page)->c[i] = 0;
+            (*page)->d[i] = 0;
+            (*page)->e[i] = 0;
+            (*page)->f[i] = 0;
+            (*page)->g[i] = 0;
+        }
+        (*page)->unk_1BC = 0;
+        (*page)->unk_1C0 = 0;
+        (*page)->unk_41D4 = 0;
+        (*page)->unk_1C0 = index;
+        (*page)->unk_41D8 = 0;
+        (*page)->wide_correction = 1;
+        func_003E6238(page);
+        return 1;
+    }
+    return 0;
+}
+#else
 typedef struct {
     /* 0x0000 */ MpMatchStateReceiveView hdr;
     /* 0x0010 */ s32 a[16];
@@ -156,6 +241,7 @@ s32 gui_page_init(GuiContextState **context_ref, u32 index) {
     }
     return 0;
 }
+#endif
 /* localdecomp:end func_003E5E58 */
 
 /* localdecomp:start func_003E5F88 */

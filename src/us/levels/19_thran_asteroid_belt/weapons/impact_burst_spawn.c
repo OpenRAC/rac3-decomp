@@ -78,16 +78,16 @@ void impact_burst_spawn_us(void *p, s32 n2, s32 n1, s32 flag, void *obj) {
             spin = rand_below_us(2);
             if (spin == 0)
                 spin--;
-            vec_rotate_axis_us(&vel, rand_range_us(-1.0471976f, 1.0471976f), &dir, &axis);
-            vec_set_length_us(&vel, &vel, rand_range_us(D_L19_001DEC80_003D0B20, thran_impact_spark_speed_max_us) * 0.0166666675f);
-            vel.z = rand_range_us(thran_impact_spark_rise_min_us, thran_impact_spark_rise_max_us) * 0.0166666675f;
+            vec_rotate_axis_us(&vel, rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f)), &dir, &axis);
+            vec_set_length_us(&vel, &vel, rand_range_us(D_L19_001DEC80_003D0B20, thran_impact_spark_speed_max_us) * NTSC_FRAME_TIME);
+            vel.z = rand_range_us(thran_impact_spark_rise_min_us, thran_impact_spark_rise_max_us) * NTSC_FRAME_TIME;
             particle_spawn_sparkle((u8 *)&a, 0x3C, rand_range_us(thran_impact_spark_size_min_us, thran_impact_spark_size_max_us), thran_impact_spark_size_max_us,
                               thran_impact_colour_us, 0, spin, &vel, D_L19_001DEC90_003D0B20, 0);
         }
     }
     for (j = 0; j < n2; j++) {
         {
-            vec_scale_us(&a, &hero_gravity_down_us, -(rand_range_us(0.1f, 1.5f) * 0.0166666675f));
+            vec_scale_us(&a, &hero_gravity_down_us, -(rand_range_us(0.1f, 1.5f) * NTSC_FRAME_TIME));
             k = (s32)rand_range_signed_us(1.0f, 2.0f);
             sz = rand_range_us(0.15f, 0.35f) * 210000.0f;
             c.x = pos->x + rand_range_signed_us(0.0f, 0.1f);
@@ -108,9 +108,9 @@ void impact_burst_spawn_us(void *p, s32 n2, s32 n1, s32 flag, void *obj) {
     }
     one = 1;
     for (j = 0; j < 2; j++) {
-        el = rand_range_us(-0.9599311f, -1.3962634f);
+        el = rand_range_us(-DEG_TO_RAD(55.0f), -DEG_TO_RAD(80.0f));
         ang = rand_angle_us();
-        dir_from_angles_us(&a, rand_range_us(0.0f, 0.5f) * 0.0166666675f, ang, el);
+        dir_from_angles_us(&a, rand_range_us(0.0f, 0.5f) * NTSC_FRAME_TIME, ang, el);
         vec_sub_ab(&c, &D_L19_001E2080_003D0B20, pos);
         vec_set_length_us(&c, &c, 0.3f);
         vec_add_ba(pos, pos, &c);

@@ -101,10 +101,10 @@ void weapon_upgrade_update_us(void) {
             game_camera_us.rotation[0] = game_camera_us.rotation[1] = game_camera_us.rotation[2] = 0.0f;
             *(vu0_q *)(u8 *)&m->rotation = *(vu0_q *)game_camera_us.rotation;
             if (weapon_upgrade_state_us.flag35) {
-                m->rotation.y = angle_add_us(m->rotation.y, -1.5707964f);
+                m->rotation.y = angle_add_us(m->rotation.y, -DEG_TO_RAD(90.0f));
             }
-            t = fast_sin_us(0.55501467f);
-            camera_half_fov_tangent_us[0] = t / fast_cos_us(0.55501467f);
+            t = fast_sin_us(DEG_TO_RAD(31.8f));
+            camera_half_fov_tangent_us[0] = t / fast_cos_us(DEG_TO_RAD(31.8f));
             view_projection_setup_us();
             m->mode_flags &= 0xFFBE;
             break;
@@ -147,7 +147,10 @@ void weapon_upgrade_update_us(void) {
     case 4:
         if (weapon_upgrade_state_us.moby) func_L01_004CA088_004C99F8(weapon_upgrade_state_us.moby);
         frame_draw_callback_add(upgrade_screen_flash, 0);
-        weapon_upgrade_state_us.unk_36 = (f32)weapon_upgrade_state_us.timer / 12.0f * 128.0f;
+        {
+            f32 part = (f32)weapon_upgrade_state_us.timer / 12.0f;
+            weapon_upgrade_state_us.unk_36 = part * 128.0f;
+        }
         if (timer_tick_short_us(&weapon_upgrade_state_us.timer)) {
             weapon_upgrade_state_us.unk_36 = 0;
             weapon_upgrade_state_us.state = 5;
@@ -184,7 +187,7 @@ void weapon_upgrade_update_us(void) {
     case 7:
         if (weapon_upgrade_state_us.timer++ >= upgrade_fade_frames_us) {
             fe_func_003A0EC0(0, 2, 0, 0, 0);
-            camera_fov_set_us(0, 0, 3, 1.11002934f, 0.00499999989f, 0.200000003f, 0.0f);
+            camera_fov_set_us(0, 0, 3, DEG_TO_RAD(63.6f), 0.00499999989f, 0.200000003f, 0.0f);
             D_L01_001D7B88 = 0xE0;
             zoom_scaled_distances_set(1);
         } else {

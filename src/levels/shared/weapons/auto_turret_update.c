@@ -139,7 +139,7 @@ struct Moby *auto_turret_spawn(s32 owner, vu0_q *pos, vu0_q *rot, s32 search_arg
         *(vu0_q *)&moby->position = *pos;
         moby_rot = &moby->rotation;
         *(vu0_q *)moby_rot = *rot;
-        moby->rotation.z = angle_add(moby->rotation.z, auto_turret_yaw_offset * 0.017453292f);
+        moby->rotation.z = angle_add(moby->rotation.z, auto_turret_yaw_offset * DEG_TO_RAD(1.0f));
         mat3_from_euler_vu0(moby->matrix, moby_rot);
         moby->glow_color = auto_turret_idle_colour;
         pvars->search_arg = search_arg;

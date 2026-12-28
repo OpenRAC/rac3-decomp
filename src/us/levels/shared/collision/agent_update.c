@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_collision_records.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -183,7 +184,7 @@ void agent_update_us(AgentMoby *m) {
                 if (m->unk_43 != 3) moby_anim_blend_us(m, 3, 0, 10);
                 moby_set_state((u8 *)m, 12, -1);
             } else {
-                walker_set_params(m, 0.00120370381f, v->unk_310 * 0.0166666675f, 0.00349065871f, 0.209439531f);
+                walker_set_params(m, 0.00120370381f, v->unk_310 * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                 target_mark_draw(&pos0, v->moby, 0);
                 walker_frame_move_to(m, &pos0);
             }
@@ -238,12 +239,12 @@ void agent_update_us(AgentMoby *m) {
             v->unk_68 |= 4;
             v->unk_64 = 0.5f;
             v->unk_30 = 0.25f;
-            v->unk_60 = 2.09439516f;
+            v->unk_60 = DEG_TO_RAD(120.0f);
             v->unk_38 = 0.75f;
             v->unk_3C = 1.0f;
             v->unk_5C = 0;
-            v->unk_40 = 6.28318548f;
-            walker_set_params(m, 0.00120370381f, v->unk_310 * 0.0166666675f, 0.00349065871f, 0.209439531f);
+            v->unk_40 = DEG_TO_RAD(360.0f);
+            walker_set_params(m, 0.00120370381f, v->unk_310 * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             walker_frame_move_to(m, &D_001A4BE0_003BD298.pos);
             if (vec_distance_us(&m->pos, &D_001A4BE0_003BD298.pos) < 1.75f) {
                 if (v->moby == 0) {
@@ -258,7 +259,7 @@ void agent_update_us(AgentMoby *m) {
                 if (m->unk_43 != 3) moby_anim_blend_us(m, 3, 0, 10);
                 moby_set_state((u8 *)m, 14, -1);
             } else {
-                walker_set_params(m, 0.00361111108f, v->unk_310 * 0.0166666675f, 0.00349065871f, 0.209439531f);
+                walker_set_params(m, 0.00361111108f, v->unk_310 * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                 target_mark_draw(&pos0, v->moby, 0);
                 walker_gravity_move_to(m, &pos0);
                 raycast_to_gravity_center_us(&m->pos, &m->pos, 0, 0.5f, 0);
@@ -269,7 +270,14 @@ void agent_update_us(AgentMoby *m) {
             m->flags |= 0x100;
             pp = &m->pos.q;
             v->unk_68 |= 1;
-            walker_set_params(m, 0.00361111108f, v->unk_310 * 0.0166666675f, 0.00349065871f, 0.209439531f);
+#ifdef VERSION_ASIA
+            /* Gives up more than 60 units from the centre of the round world. */
+            if (vec_distance_squared(pp, &D_001A4BE0_003BD298.gravity_point) > 3600.0f) {
+                agent_end((u8 *)m);
+                break;
+            }
+#endif
+            walker_set_params(m, 0.00361111108f, v->unk_310 * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             walker_gravity_move_to(m, &D_001A4BE0_003BD298.pos);
             raycast_to_gravity_center_us(pp, pp, 0, 0.5f, 0);
             if (vec_distance_us(pp, &D_001A4BE0_003BD298.pos) < 1.0f) {
@@ -300,7 +308,7 @@ void agent_update_us(AgentMoby *m) {
                 v->unk_1A0.q = p->pos.q;
                 agent_path_find((struct Moby *)m, 12.0f);
                 v->start_position.q = m->pos.q;
-                walker_set_params(m, 0.00361111108f, v->unk_310 * 0.0166666675f, 0.00349065871f, 0.209439531f);
+                walker_set_params(m, 0.00361111108f, v->unk_310 * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             }
             mode = func_L01_003C1BA8_003BD298((u8 *)m);
             if (mode == 0) {
@@ -332,7 +340,7 @@ void agent_update_us(AgentMoby *m) {
                 yp = &m->rot.f[2];
                 walker_step(m, vp, m->rot.f[2]);
                 ang = fast_atan2_us(v->target_position.f[0] - m->pos.f[0], v->target_position.f[1] - m->pos.f[1]);
-                angle_approach(yp, ang, v->goal, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                angle_approach(yp, ang, v->goal, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
             }
             if (vec_distance_xy_us(&m->pos, &D_001A4BE0_003BD298.pos) < rand_range_us(1.0f, 4.0f)) {
                 if (m->unk_43 != 5) moby_anim_blend_us(m, 5, 0, 10);
@@ -533,7 +541,7 @@ void agent_update_us(AgentMoby *m) {
             if (v->shot_target && v->shot_target->state != 0xFE && v->shot_target->state != 0xFD) {
                 yp = &m->rot.f[2];
                 ang = fast_atan2_us(v->shot_target->pos.f[0] - m->pos.f[0], v->shot_target->pos.f[1] - m->pos.f[1]);
-                angle_approach(yp, ang, v->goal3, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                angle_approach(yp, ang, v->goal3, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
             }
             hit = 0;
             if (m->anim == 5) {
@@ -595,7 +603,7 @@ void agent_update_us(AgentMoby *m) {
                 f32 a;
                 f32 b;
                 v->unk_64 = 0.400000006f;
-                walker_set_params(m, 0.000277777785f, 0.00416666688f, 0.00174532935f, 0.0174532942f);
+                walker_set_params(m, 0.000277777785f, 0.00416666688f, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
                 a = rand_angle_us();
                 b = rand_range_us(2.0f, 6.0f);
                 qzero(&v->unk_160);
@@ -607,7 +615,7 @@ void agent_update_us(AgentMoby *m) {
             walker_step(m, &v->unk_160, m->rot.f[2]);
             yp = &m->rot.f[2];
             ang = fast_atan2_us(v->unk_160.f[0] - m->pos.f[0], v->unk_160.f[1] - m->pos.f[1]);
-            angle_approach(yp, ang, v->goal, 0.00126051565f, 0.00126051565f, 0.0174532942f, 0);
+            angle_approach(yp, ang, v->goal, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, 0);
             if (vec_distance_xy_us(&m->pos, &v->unk_160) <= 0.5f) {
                 f32 a;
                 f32 b;
@@ -634,11 +642,11 @@ void agent_update_us(AgentMoby *m) {
             if (v->shot_target && v->shot_target->state != 0xFE && v->shot_target->state != 0xFD) {
                 yp = &m->rot.f[2];
                 ang = fast_atan2_us(v->shot_target->pos.f[0] - m->pos.f[0], v->shot_target->pos.f[1] - m->pos.f[1]);
-                angle_approach(yp, ang, v->goal3, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                angle_approach(yp, ang, v->goal3, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
             }
             if (moby_state_entered((u8 *)m) && v->moby) {
                 AgentMoby *p;
-                walker_set_params(m, 0.00361111108f, v->unk_314 * 0.0166666675f, 0.00349065871f, 0.209439531f);
+                walker_set_params(m, 0.00361111108f, v->unk_314 * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                 p = v->moby;
                 v->follow = p;
                 v->goal2.q = p->pos.q;
@@ -679,7 +687,7 @@ void agent_update_us(AgentMoby *m) {
                 yp = &m->rot.f[2];
                 walker_step(m, vp, m->rot.f[2]);
                 ang = fast_atan2_us(v->target_position.f[0] - m->pos.f[0], v->target_position.f[1] - m->pos.f[1]);
-                angle_approach(yp, ang, v->goal, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                angle_approach(yp, ang, v->goal, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
             }
             v->goal2.q = v->follow->pos.q;
             if (mode == 1) {
@@ -695,7 +703,7 @@ void agent_update_us(AgentMoby *m) {
                 m->speed = 0.5f;
                 yp = &m->rot.f[2];
                 ang = fast_atan2_us(v->goal2.f[0] - m->pos.f[0], v->goal2.f[1] - m->pos.f[1]);
-                angle_approach(yp, ang, v->goal, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                angle_approach(yp, ang, v->goal, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
             }
             if (v->moby) {
                 s = moby_damage_record_us(v->moby);
@@ -759,7 +767,7 @@ void agent_update_us(AgentMoby *m) {
                 }
                 m->flags |= 0x200;
                 m->unk_23 += 4;
-                m->rot.f[2] = angle_add_us(m->rot.f[2], rand_range_us(100.0f, 1440.0f) * 0.0174532924f * 0.0166666675f);
+                m->rot.f[2] = angle_add_us(m->rot.f[2], rand_range_us(100.0f, 1440.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
             } else {
                 m->unk_23 = 0x80;
                 m->flags &= ~0x200;
@@ -772,9 +780,9 @@ void agent_update_us(AgentMoby *m) {
             m->collision = 0;
             yp = &m->rot.f[2];
             func_L01_00445208_003BD298(&m->pos, &hero_side_points_us[v->side_slot], &v->saved, rand_range_us(2.0f, 3.0f) * 0.000277777785f,
-                              rand_range_us(1.0f, 2.0f) * 0.000277777785f, rand_range_us(3.5f, 5.0f) * 0.0166666675f);
+                              rand_range_us(1.0f, 2.0f) * 0.000277777785f, rand_range_us(3.5f, 5.0f) * NTSC_FRAME_TIME);
             ang = fast_atan2_us(D_001A4BE0_003BD298.pos.x - m->pos.f[0], D_001A4BE0_003BD298.pos.y - m->pos.f[1]);
-            angle_approach(yp, ang, v->goal3, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+            angle_approach(yp, ang, v->goal3, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
             if (vec_distance_xy_us(&m->pos, &hero_side_points_us[v->side_slot]) < 0.100000001f || agent_shared_ammo_us <= 0) {
                 moby_set_state((u8 *)m, 7, -1);
             }
@@ -812,7 +820,7 @@ void agent_update_us(AgentMoby *m) {
                 pos0.q = m->pos.q;
                 saved = v->saved;
                 func_L01_00445208_003BD298(&pos0, &hero_side_points_us[v->side_slot], &v->saved, rand_range_us(0.5f, 1.0f) * 0.000277777785f,
-                                  rand_range_us(0.5f, 1.0f) * 0.000277777785f, rand_range_us(3.0f, 6.0f) * 0.0166666675f);
+                                  rand_range_us(0.5f, 1.0f) * 0.000277777785f, rand_range_us(3.0f, 6.0f) * NTSC_FRAME_TIME);
                 vec_sub_ba(&t, &pos0, &m->pos);
                 vec_set_length_us(&t, &t, 0.200000003f);
                 vec_add_ab(&t2, &t, &m->pos);
@@ -826,17 +834,17 @@ void agent_update_us(AgentMoby *m) {
                 if (v->shot_target && v->shot_target->state != 0xFE && v->shot_target->state != 0xFD) {
                     yp = &m->rot.f[2];
                     ang = fast_atan2_us(v->shot_target->pos.f[0] - m->pos.f[0], v->shot_target->pos.f[1] - m->pos.f[1]);
-                    angle_approach(yp, ang, v->goal3, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                    angle_approach(yp, ang, v->goal3, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
                 } else if (vec_distance_us(&m->pos, &hero_side_points_us[v->side_slot]) < 0.100000001f) {
                     yp = &m->rot.f[2];
                     vec_add_ab(&pos0, &m->pos, &((struct AgentMoby *)D_001A4BE0_003BD298.body_moby)->unk_C0);
                     ang = fast_atan2_us(pos0.f[0] - m->pos.f[0], pos0.f[1] - m->pos.f[1]);
-                    angle_approach(yp, ang, v->goal3, 0.00387850963f, 0.00387850963f, 0.232710585f, 0);
+                    angle_approach(yp, ang, v->goal3, (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME), 0);
                 } else {
                     yp = &m->rot.f[2];
                     ang = fast_atan2_us(((AgentQuad *)hero_side_points_us)[v->side_slot].f[0] - m->pos.f[0],
                                         ((AgentQuad *)hero_side_points_us)[v->side_slot].f[1] - m->pos.f[1]);
-                    angle_approach(yp, ang, v->goal3, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                    angle_approach(yp, ang, v->goal3, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
                 }
             }
             if (agent_shared_ammo_us > 0) break;
@@ -867,7 +875,7 @@ void agent_update_us(AgentMoby *m) {
             if (hero_ground_carry_check()) vec_copy_unless_flag(&v->pos, &v->pos);
             a = rand_range_us(1.0f, 2.0f) * 0.000277777785f;
             b = rand_range_us(1.0f, 2.0f) * 0.000277777785f;
-            func_L01_00445208_003BD298(&m->pos, &v->pos, &v->saved, a, b, rand_range_us(3.0f, 4.0f) * 0.0166666675f);
+            func_L01_00445208_003BD298(&m->pos, &v->pos, &v->saved, a, b, rand_range_us(3.0f, 4.0f) * NTSC_FRAME_TIME);
             if (vec_distance_us(&m->pos, &v->pos) < 0.100000001f) {
                 v->on_slot = 0;
                 v->unk_68 |= 1;
@@ -901,7 +909,7 @@ void agent_update_us(AgentMoby *m) {
         }
         m->flags |= 0x200;
         m->unk_23 -= 4;
-        m->rot.f[2] = angle_add_us(m->rot.f[2], rand_range_us(100.0f, 1440.0f) * 0.0174532924f * 0.0166666675f);
+        m->rot.f[2] = angle_add_us(m->rot.f[2], rand_range_us(100.0f, 1440.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         if (v->life_frames <= 0) agent_remove((u8 *)m);
     }
     {

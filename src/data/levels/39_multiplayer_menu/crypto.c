@@ -14,6 +14,10 @@ s32 crypto_mem_flags[] = {
 #include "data_inc/D_L39_00464898.inc"
 };
 
+u32 D_L39_0046EBD8[] = {
+#include "data_inc/D_L39_0046EBD8.inc"
+};
+
 s8 bio_buffer_methods[] = {
 #include "data_inc/D_L39_0046A330.inc"
 };
@@ -102,10 +106,6 @@ u8 base64_decode_table[] = {
 #include "data_inc/D_L39_0046EB18.inc"
 };
 
-u32 D_L39_0046EBD8[] = {
-#include "data_inc/D_L39_0046EBD8.inc"
-};
-
 s32 crypto_method_for_flag_2[] = {
 #include "data_inc/D_L39_0046EE90.inc"
 };
@@ -184,6 +184,10 @@ u8 asn1_null_parameters[] = {
 
 u8 asn1_skip_slot_marker[] = {
 #include "data_inc/D_L39_0046F400.inc"
+};
+
+u32 crypto_calendar_fields[] = {
+#include "data_inc/D_L39_00478C68.inc"
 };
 
 s8 crypto_unknown_lock_name[] = {
@@ -306,8 +310,8 @@ u8 crypto_separated_time_format[] = {
 #include "data_inc/D_L39_00478C40.inc"
 };
 
-u32 crypto_calendar_fields[] = {
-#include "data_inc/D_L39_00478C68.inc"
+u32 D_L39_00478D68_004F0878[] = {
+#include "data_inc/D_L39_00478D68_004F0878.inc"
 };
 
 u8 x509_vfy_source_file[] = {
@@ -316,10 +320,6 @@ u8 x509_vfy_source_file[] = {
 
 s8 x509_asn1_source_file[] = {
 #include "data_inc/D_L39_00478D68.inc"
-};
-
-u32 D_L39_00478D68_004F0878[] = {
-#include "data_inc/D_L39_00478D68_004F0878.inc"
 };
 
 u32 D_00478E50[] = {

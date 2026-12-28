@@ -130,7 +130,7 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
         ratio = scalar_cubic(-2.0f, zero, 1.0f, zero, dist / range);
         f23 = zero;
         f22 = f23;
-        if (far_yaw < 3.1415927f || far_pitch < 3.1415927f) {
+        if (far_yaw < DEG_TO_RAD(180.0f) || far_pitch < DEG_TO_RAD(180.0f)) {
             if (non_flat_gravity_mp_sda == 0) {
                 f22 = angle_between(fast_atan2(d.x, d.y), aim_yaw);
                 thr = far_yaw;
@@ -456,7 +456,7 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
             w = scalar_cubic(-2.0f, 0.0f, 1.0f, 0.0f, dist / range);
             yaw_error = 0.0f;
             pitch_error = 0.0f;
-            if (far_yaw < 3.1415927f || far_pitch < 3.1415927f) {
+            if (far_yaw < DEG_TO_RAD(180.0f) || far_pitch < DEG_TO_RAD(180.0f)) {
                 yaw_error = angle_between(fast_atan2(d[0], d[1]), aim_yaw);
                 lim = far_yaw;
                 if (0.0f < near_yaw) {

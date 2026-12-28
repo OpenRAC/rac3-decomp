@@ -51,7 +51,7 @@ void obani_teleporter_square_draw(struct Moby *moby) {
     center.z = joint_pos.z;
     for (i = 0; i < 4; i++) {
         f32 r = fast_atan2(joint_pos.x - moby->position.x, joint_pos.y - moby->position.y);
-        f32 a = (f32)(i * 90) * 0.017453292f;
+        f32 a = (f32)(i * 90) * DEG_TO_RAD(1.0f);
         offset.x = fast_cos(angle_add(r, a)) * 1.8f;
         offset.y = fast_sin(angle_add(fast_atan2(joint_pos.x - moby->position.x, joint_pos.y - moby->position.y), a)) * 1.8f;
         offset.z = 0;

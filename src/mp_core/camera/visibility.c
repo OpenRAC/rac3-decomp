@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/globals_gameplay.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -142,7 +143,14 @@ extern u8 *mp_last_visibility_masks[2];
 extern s32 mp_visibility_grid_miss;
 extern s32 mp_visibility_fallback_mode_short;
 extern s32 mp_visibility_view_index;
+/* The combined mask: one for each view in the Asian versions. */
+#ifdef VERSION_ASIA
+extern u8 mp_combined_visibility_masks[][0x80];
+#define COMBINED_MASK mp_combined_visibility_masks[mp_visibility_view_index]
+#else
 extern u8 mp_combined_visibility_mask[];
+#define COMBINED_MASK mp_combined_visibility_mask
+#endif
 extern s32 mp_active_visibility_mask_short[];
 extern void func_00280130(void *, s32, s32);
 extern void func_00280158(void *, s32);
@@ -173,11 +181,11 @@ s32 mp_update_visibility_mask(void) {
             s32 yChoice = ((s32 (*)(s32, s32, s32, s32, s32, s32, f32))mp_probe_visibility_neighbors)(cellX, cellY - 1, cellZ, cellX, cellY + 1, cellZ, mp_active_camera.y * 0.25f - cellY);
             s32 zChoice = ((s32 (*)(s32, s32, s32, s32, s32, s32, f32))mp_probe_visibility_neighbors)(cellX, cellY, cellZ - 1, cellX, cellY, cellZ + 1, mp_active_camera.z * 0.25f - cellZ);
             if (xChoice != 0 || yChoice != 0 || zChoice != 0) {
-                func_00280158(mp_combined_visibility_mask, 0x80);
-                if (xChoice != 0) func_00280248(mp_combined_visibility_mask, mp_combined_visibility_mask, xChoice, 0x80);
-                if (yChoice != 0) func_00280248(mp_combined_visibility_mask, mp_combined_visibility_mask, yChoice, 0x80);
-                if (zChoice != 0) func_00280248(mp_combined_visibility_mask, mp_combined_visibility_mask, zChoice, 0x80);
-                mask = mp_combined_visibility_mask;
+                func_00280158(COMBINED_MASK, 0x80);
+                if (xChoice != 0) func_00280248(COMBINED_MASK, COMBINED_MASK, xChoice, 0x80);
+                if (yChoice != 0) func_00280248(COMBINED_MASK, COMBINED_MASK, yChoice, 0x80);
+                if (zChoice != 0) func_00280248(COMBINED_MASK, COMBINED_MASK, zChoice, 0x80);
+                mask = COMBINED_MASK;
                 mp_last_visibility_masks[mp_visibility_view_index] = mask;
                 func_00280220(mp_active_visibility_mask_short, mask, 0x80);
             }

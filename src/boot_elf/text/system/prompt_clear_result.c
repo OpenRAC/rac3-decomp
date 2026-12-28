@@ -1,7 +1,9 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/system/prompt_clear_result.h"
 #include "structs/pad.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 popup_update_input(void);
@@ -32,6 +34,32 @@ s32 popup_get_result(void) {
 /* localdecomp:end func_003B9A88 */
 
 /* localdecomp:start func_003B9A90 */
+#ifdef VERSION_ASIA
+extern s32 popup_confirm_buttons;
+extern s32 popup_cancel_buttons;
+void popup_set_buttons(s32 confirm_mask, s32 cancel_mask) {
+    popup_confirm_buttons = PAD_CONFIRM;
+    popup_cancel_buttons = 0x10;
+    if (confirm_mask != 0xFFFF) {
+        popup_confirm_buttons = confirm_mask;
+    }
+    if (cancel_mask != 0xFFFF)
+    popup_cancel_buttons = cancel_mask;
+}
+#else
+#ifdef VERSION_ASIA
+extern s32 popup_confirm_buttons;
+extern s32 popup_cancel_buttons;
+void popup_set_buttons(s32 confirm_mask, s32 cancel_mask) {
+    popup_confirm_buttons = PAD_CONFIRM;
+    popup_cancel_buttons = 0x10;
+    if (confirm_mask != 0xFFFF) {
+        popup_confirm_buttons = confirm_mask;
+    }
+    if (cancel_mask != 0xFFFF)
+    popup_cancel_buttons = cancel_mask;
+}
+#else
 extern s32 prompt_confirm_mask;
 extern s32 prompt_cancel_mask;
 /* Sets the pad button masks that confirm and cancel the prompt. The confirm mask defaults to
@@ -45,6 +73,8 @@ void popup_set_buttons(s32 confirm_mask, s32 cancel_mask) {
     }
     prompt_cancel_mask = cancel_mask;
 }
+#endif
+#endif
 /* localdecomp:end func_003B9A90 */
 
 /* localdecomp:start func_003B9AB8 */

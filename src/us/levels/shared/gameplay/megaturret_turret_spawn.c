@@ -69,7 +69,7 @@ struct Moby *megaturret_turret_spawn_us(u8 *self, vu0_q *pos, vu0_q *rot) {
         v->unk_92 = 0;
         v->idle_frames = cnt;
         v->position2 = v->position;
-        v->unk_58 = 0.0261799414f;
+        v->unk_58 = DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME;
         v->unk_48 = joint_layer_alloc((s32)m, 0);
         if (v->unk_48 == -1) {
             moby_remove_us(m);

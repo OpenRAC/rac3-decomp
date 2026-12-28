@@ -66,7 +66,7 @@ void whip_link_place_us(struct Moby *owner, struct Moby *m, s32 kind, WhipLinkVe
         *(vu0_q *)&m->matrix[1].x = side.q;
         *(vu0_q *)&m->matrix[2].x = up.q;
     } else {
-        yaw = angle_add_us(fast_atan2_us(hit.v[3].f[0] - m->position.x, hit.v[3].f[1] - m->position.y), 3.1415927f);
+        yaw = angle_add_us(fast_atan2_us(hit.v[3].f[0] - m->position.x, hit.v[3].f[1] - m->position.y), DEG_TO_RAD(180.0f));
         if (hero_us.state == 19) {
             weight = 2 / count;
             vec_sub_ab(&up, &*(vu0_q *)&D_L01_001E1AA0_00357778->position, &*(vu0_q *)&vars->unk_00);
@@ -78,7 +78,7 @@ void whip_link_place_us(struct Moby *owner, struct Moby *m, s32 kind, WhipLinkVe
         m->rotation.z = yaw;
         m->rotation.y = fast_atan2_us(vec_distance_xy_us(&*(vu0_q *)&m->position, &hit.v[3]), hit.v[3].f[2] - m->position.z);
         if (hero_us.state == 19) *(s32 *)&m->rotation.y = 0;
-        m->rotation.x = 1.5707964f;
+        m->rotation.x = DEG_TO_RAD(90.0f);
         if (hero_us.state == 19) *(s32 *)&m->rotation.x = 0;
         mat3_from_euler_vu0_us(&*(vu0_q *)&m->matrix[0].x, &m->rotation.x);
     }

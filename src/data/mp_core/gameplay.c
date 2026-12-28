@@ -6,10 +6,6 @@ u8 mp_fade_packet[] = {
 #include "data_inc/D_001A3940.inc"
 };
 
-s32 mp_memcard_block[] = {
-#include "data_inc/D_001A43E0.inc"
-};
-
 s32 mp_first_level_save_enabled[] = {
 #include "data_inc/D_001A455C.inc"
 };

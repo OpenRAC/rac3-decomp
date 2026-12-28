@@ -36,7 +36,7 @@ Particle *particle_spawn_bubble_us(vu0_v4 *pos, f32 *velocity, s32 color, f32 si
             else data->surface_z = hero_us.water_height;
         } else data->surface_z = ground;
         data->wobble_phase = rand_angle_us();
-        data->wobble_speed = rand_range_us(0.02908882312476635f, 0.1163552924990654f);
+        data->wobble_speed = rand_range_us(DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         data->wobble_amplitude = rand_range_us(0.008333333767950535f, 0.023333333432674408f);
         data->velocity[0] = velocity[0];
         data->velocity[1] = velocity[1];

@@ -2,6 +2,106 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+s32 vidcomic_spawner_anim_blend_ticks[] = {
+#include "data_inc/D_L32_001DEF70.inc"
+};
+
+f32 vidcomic_spawner_anim_loop_frame[] = {
+#include "data_inc/D_L32_001DEF74.inc"
+};
+
+f32 vidcomic_spawner_open_anim_speed[] = {
+#include "data_inc/D_L32_001DEF78.inc"
+};
+
+f32 vidcomic_spawner_anim_loop_keyframe[] = {
+#include "data_inc/D_L32_001DEF7C.inc"
+};
+
+f32 D_L32_001DEF80[] = {
+#include "data_inc/D_L32_001DEF80.inc"
+};
+
+f32 vidcomic_spawner_spawn_offset_z[] = {
+#include "data_inc/D_L32_001DEF84.inc"
+};
+
+s32 vidcomic4_path_push_max_tries[] = {
+#include "data_inc/D_L32_001DEF88.inc"
+};
+
+f32 flame_jet_fire_rate[] = {
+#include "data_inc/D_L32_001DF1B4.inc"
+};
+
+f32 flame_jet_damage[] = {
+#include "data_inc/D_L32_001DF1B8.inc"
+};
+
+f32 flame_jet_column_height[] = {
+#include "data_inc/D_L32_001DF1C0.inc"
+};
+
+s32 flame_jet_damage_frames[] = {
+#include "data_inc/D_L32_001DF1CC.inc"
+};
+
+s32 D_L32_001DF214[] = {
+#include "data_inc/D_L32_001DF214.inc"
+};
+
+s32 flame_jet_fire_color_a[] = {
+#include "data_inc/D_L32_001DF218.inc"
+};
+
+s32 flame_jet_fire_color_b[] = {
+#include "data_inc/D_L32_001DF21C.inc"
+};
+
+f32 D_L32_001DF220[] = {
+#include "data_inc/D_L32_001DF220.inc"
+};
+
+s32 D_L32_001DF224[] = {
+#include "data_inc/D_L32_001DF224.inc"
+};
+
+s32 D_L32_001DF228[] = {
+#include "data_inc/D_L32_001DF228.inc"
+};
+
+f32 D_L32_001DF22C[] = {
+#include "data_inc/D_L32_001DF22C.inc"
+};
+
+f32 flame_jet_fire_size_max[] = {
+#include "data_inc/D_L32_001DF230.inc"
+};
+
+f32 flame_jet_fire_size_min[] = {
+#include "data_inc/D_L32_001DF234.inc"
+};
+
+f32 flame_jet_fire_end_size_scale[] = {
+#include "data_inc/D_L32_001DF238.inc"
+};
+
+f32 flame_jet_fire_speed_x_max[] = {
+#include "data_inc/D_L32_001DF23C.inc"
+};
+
+f32 flame_jet_fire_speed_x_min[] = {
+#include "data_inc/D_L32_001DF240.inc"
+};
+
+f32 flame_jet_fire_speed_z_max[] = {
+#include "data_inc/D_L32_001DF244.inc"
+};
+
+f32 flame_jet_fire_speed_z_min[] = {
+#include "data_inc/D_L32_001DF248.inc"
+};
+
 f32 vidcomic_edge_band_height_scale[] = {
 #include "data_inc/D_L32_001DD6A0.inc"
 };
@@ -214,34 +314,6 @@ s32 ride_platform_smoke_texture[] = {
 #include "data_inc/D_L32_001DEF5C.inc"
 };
 
-s32 vidcomic_spawner_anim_blend_ticks[] = {
-#include "data_inc/D_L32_001DEF70.inc"
-};
-
-f32 vidcomic_spawner_anim_loop_frame[] = {
-#include "data_inc/D_L32_001DEF74.inc"
-};
-
-f32 vidcomic_spawner_open_anim_speed[] = {
-#include "data_inc/D_L32_001DEF78.inc"
-};
-
-f32 vidcomic_spawner_anim_loop_keyframe[] = {
-#include "data_inc/D_L32_001DEF7C.inc"
-};
-
-f32 D_L32_001DEF80[] = {
-#include "data_inc/D_L32_001DEF80.inc"
-};
-
-f32 vidcomic_spawner_spawn_offset_z[] = {
-#include "data_inc/D_L32_001DEF84.inc"
-};
-
-s32 vidcomic4_path_push_max_tries[] = {
-#include "data_inc/D_L32_001DEF88.inc"
-};
-
 s32 vidcomic_spawner_anim_blend_ticks_us[] = {
 #include "data_inc/D_L32_001DEFB0.inc"
 };
@@ -270,42 +342,6 @@ s32 vidcomic4_path_push_max_tries_us[] = {
 #include "data_inc/D_L32_001DEFC8.inc"
 };
 
-f32 flame_jet_fire_rate[] = {
-#include "data_inc/D_L32_001DF1B4.inc"
-};
-
-f32 flame_jet_damage[] = {
-#include "data_inc/D_L32_001DF1B8.inc"
-};
-
-f32 flame_jet_column_height[] = {
-#include "data_inc/D_L32_001DF1C0.inc"
-};
-
-f32 flame_jet_column_half_width[] = {
-#include "data_inc/D_L32_001DF1C4.inc"
-};
-
-s32 flame_jet_burn_frames[] = {
-#include "data_inc/D_L32_001DF1C8.inc"
-};
-
-s32 flame_jet_damage_frames[] = {
-#include "data_inc/D_L32_001DF1CC.inc"
-};
-
-s32 flame_jet_flare_frames[] = {
-#include "data_inc/D_L32_001DF1D4.inc"
-};
-
-f32 flame_jet_base_spin_a[] = {
-#include "data_inc/D_L32_001DF1E0.inc"
-};
-
-f32 flame_jet_base_spin_b[] = {
-#include "data_inc/D_L32_001DF1E4.inc"
-};
-
 f32 flame_jet_fire_rate_us[] = {
 #include "data_inc/D_L32_001DF1F4.inc"
 };
@@ -318,64 +354,28 @@ f32 D_L32_001DF200_003BCCF8[] = {
 #include "data_inc/D_L32_001DF200_003BCCF8.inc"
 };
 
+f32 flame_jet_column_half_width[] = {
+#include "data_inc/D_L32_001DF1C4.inc"
+};
+
+s32 flame_jet_burn_frames[] = {
+#include "data_inc/D_L32_001DF1C8.inc"
+};
+
 s32 flame_jet_damage_frames_us[] = {
 #include "data_inc/D_L32_001DF20C.inc"
 };
 
-s32 D_L32_001DF214[] = {
-#include "data_inc/D_L32_001DF214.inc"
+s32 flame_jet_flare_frames[] = {
+#include "data_inc/D_L32_001DF1D4.inc"
 };
 
-s32 flame_jet_fire_color_a[] = {
-#include "data_inc/D_L32_001DF218.inc"
+f32 flame_jet_base_spin_a[] = {
+#include "data_inc/D_L32_001DF1E0.inc"
 };
 
-s32 flame_jet_fire_color_b[] = {
-#include "data_inc/D_L32_001DF21C.inc"
-};
-
-f32 D_L32_001DF220[] = {
-#include "data_inc/D_L32_001DF220.inc"
-};
-
-s32 D_L32_001DF224[] = {
-#include "data_inc/D_L32_001DF224.inc"
-};
-
-s32 D_L32_001DF228[] = {
-#include "data_inc/D_L32_001DF228.inc"
-};
-
-f32 D_L32_001DF22C[] = {
-#include "data_inc/D_L32_001DF22C.inc"
-};
-
-f32 flame_jet_fire_size_max[] = {
-#include "data_inc/D_L32_001DF230.inc"
-};
-
-f32 flame_jet_fire_size_min[] = {
-#include "data_inc/D_L32_001DF234.inc"
-};
-
-f32 flame_jet_fire_end_size_scale[] = {
-#include "data_inc/D_L32_001DF238.inc"
-};
-
-f32 flame_jet_fire_speed_x_max[] = {
-#include "data_inc/D_L32_001DF23C.inc"
-};
-
-f32 flame_jet_fire_speed_x_min[] = {
-#include "data_inc/D_L32_001DF240.inc"
-};
-
-f32 flame_jet_fire_speed_z_max[] = {
-#include "data_inc/D_L32_001DF244.inc"
-};
-
-f32 flame_jet_fire_speed_z_min[] = {
-#include "data_inc/D_L32_001DF248.inc"
+f32 flame_jet_base_spin_b[] = {
+#include "data_inc/D_L32_001DF1E4.inc"
 };
 
 s32 flame_jet_fire_alpha_us[] = {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -225,7 +226,7 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         }
     }
 
-    if (input == 7 && self->focus >= 0 && self->focus <= self->last_tab) {
+    if ((input == 7 KOREA_ONLY(|| input == 6)) && self->focus >= 0 && self->focus <= self->last_tab) {
         level_sound_play_now(4, 0, 0);
         level_sound_play_now(0x15, 0, 0);
         self->tab = self->focus;
@@ -267,7 +268,7 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         level_sound_play_now(3, 0, 0);
     }
 
-    if ((input == 7 || input == 4) && self->focus == 7) {
+    if (((input == 7 KOREA_ONLY(|| input == 6)) || input == 4) && self->focus == 7) {
         u8 *strs;
         s32 sel;
         s32 type;
@@ -352,6 +353,12 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
             if (self->first_rank > self->last_rank - 10) {
                 self->first_rank = self->last_rank - 10;
             }
+#ifdef VERSION_ASIA
+            /* Fewer than ten rows no longer give a rank below one. */
+            if (self->first_rank <= 0) {
+                self->first_rank = 1;
+            }
+#endif
             if (self->clan_mode == 1) {
                 self->request_clans = 1;
             } else {
@@ -394,7 +401,7 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         return 1;
     }
 
-    if (input == 7 && mp_stats_has_row_focus(self)) {
+    if ((input == 7 KOREA_ONLY(|| input == 6)) && mp_stats_has_row_focus(self)) {
         level_sound_play_now(4, 0, 0);
         if (!self->clan_mode) {
             s32 idx = mp_stats_current_row(self);
@@ -419,7 +426,9 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
                 if (slot >= 0 && name != 0 && game->is_leader) {
                     u8 msg[80];
                     u8 buf[128];
+#ifndef VERSION_ASIA
                     u8 user_name[80];
+#endif
                     StatsClanIdData7 *entry;
                     StatsOnlineData *rec;
                     s32 user;
@@ -453,9 +462,13 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
                         mp_menu_message_box(D_L39_00247A74_006C31B8, buf, mp_stats_empty_text_us, 4, 0.6f, 0);
                         return 1;
                     }
+#ifdef VERSION_ASIA
+                    mp_sprintf_us(buf, mp_stats_challenge_message_format_us, 0x43, game->first_clan, &game->unk_04);
+#else
                     buf[0] = 0x43;
                     mp_sprintf_us(user_name, text_get_us(0x1696), &game->unk_04);
                     mp_sprintf_us(buf + 1, mp_stats_challenge_message_format_us, game->first_clan, user_name);
+#endif
                     if (mp_player_lookup_send_private_us(mp_lobby_context_us->accounts, user, buf, 0)) {
                         if (mp_channel_join_challenge(D_001E1FD0_sda->channels, game->first_clan, entry->clan_id, &out)) {
                             mp_clan_set_opponent(game, entry->clan_id, user);

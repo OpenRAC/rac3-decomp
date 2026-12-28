@@ -178,7 +178,7 @@ void bolt_coin_update_us(struct Moby *self) {
         vec_add_ab(&self->position, &self->position, &st->vel);
         mat3_rotate_by_quat(&self->matrix[0], &self->matrix[1], &self->matrix[2], &self->matrix[0], &self->matrix[1], &self->matrix[2], &st->spin);
         if (self->position.z < st->floor - 2.0f && self->position.z < D_001A4BE0_002F78B0.pos.z - 2.0f) {
-            bolt_coin_start_collect_us((u8 *)self, (u8 *)D_001A4BE0_002F78B0.body_moby, 0, rand_range_us(-0.261799395f, 0.261799395f), 0.0f);
+            bolt_coin_start_collect_us((u8 *)self, (u8 *)D_001A4BE0_002F78B0.body_moby, 0, rand_range_us(-(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME), 0.0f);
         } else if (coll_sphere_push(&self->position, 0x22, self, 0.25f) != 0) {
             vec_sub_ab(&a, &self->position, &coll_result_us->pos);
             vec_reflect(&st->vel, &st->vel, &a);
@@ -188,8 +188,8 @@ void bolt_coin_update_us(struct Moby *self) {
                     || collision_hit_material_us() != -1)) {
                 vec_set_length_us(&st->vel, &st->vel, 0.13333334f);
                 bolt_coin_start_collect_us((u8 *)self, (u8 *)D_001A4BE0_002F78B0.body_moby, 0, 0.0f, 0.0f);
-            } else if (fe_func_0038D160(a.z, vec_length_xy_us(&a)) < 0.785398185f
-                       && fe_func_0038D160(coll_result_us->normal.z, vec_length_xy_us(&coll_result_us->normal)) < 0.785398185f) {
+            } else if (fe_func_0038D160(a.z, vec_length_xy_us(&a)) < DEG_TO_RAD(45.0f)
+                       && fe_func_0038D160(coll_result_us->normal.z, vec_length_xy_us(&coll_result_us->normal)) < DEG_TO_RAD(45.0f)) {
                 qzero(&b);
                 b.y = fe_func_0038D160(coll_result_us->normal.z, vec_length_xy_us(&coll_result_us->normal));
                 b.y = angle_add_us(b.y, D_L01_002BE708_002F78B0[bolt_coin_kind(self)].pitch);
@@ -311,7 +311,8 @@ void bolt_coin_update_us(struct Moby *self) {
         }
         mat3_rotate_by_quat(&self->matrix[0], &self->matrix[1], &self->matrix[2], &self->matrix[0], &self->matrix[1], &self->matrix[2], &st->spin);
         vec_add_ab(&self->position, &self->position, &st->vel);
-        if (!(st->flags & 8) || !(vec_distance_squared(st->target + 0x10, &self->position) < 0.25f)) {
+        if (st->flags & 8 && vec_distance_squared(st->target + 0x10, &self->position) < 0.25f) {
+        } else {
             if (((struct Moby *)st->target)->oclass == 0) {
                 vec_sub_ab(&a, &hero_pickup_point_us, &self->position);
             } else {
@@ -325,7 +326,7 @@ void bolt_coin_update_us(struct Moby *self) {
                     {
                         f32 y = st->curve_pitch;
                         q2.y = y;
-                        if (ang < 1.57079637f && ang > -1.57079637f) {
+                        if (ang < 1.5707964f && ang > -1.5707964f) {
                             q2.y = -y;
                         }
                     }

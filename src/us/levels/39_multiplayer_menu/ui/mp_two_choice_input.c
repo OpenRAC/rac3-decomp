@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/ui_types.h"
@@ -36,7 +37,7 @@ s32 mp_two_choice_input_us(MpTwoChoiceScreen *p, s32 event) {
     s32 sel;
 
     mp_profile_editor_set_preview_clip(1, 0, 0x190, 0, 0x82);
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         p->result = p->focus;
         ((DataView2View2View2View2 *)D_L39_00247A74_0069C140)->unk_284 = 0x2C;
         return 1;

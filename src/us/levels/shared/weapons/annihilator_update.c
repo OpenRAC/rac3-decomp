@@ -129,7 +129,7 @@ void annihilator_update_us(struct Moby *self)
         v->aiming = 1;
         reticle_marker_add(0, self, crosshair_colour_us(0.97f, 150.0f), 0, 0x44, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f,
                           40.0f, 40.0f);
-        cone = cone2 = 0.06981317f;
+        cone = cone2 = DEG_TO_RAD(4.0f);
         if (D_001A4BE0_0036E578.gun_points_up != 0 && D_001A4BE0_0036E578.look_cam_mode != 2) {
             vec_scale_us(&a, &self->matrix[1], -1.0f);
         } else {
@@ -142,8 +142,8 @@ void annihilator_update_us(struct Moby *self)
         D_001A4BE0_0036E578.crosshair_phase = 0;
         D_001A4BE0_0036E578.crosshair_alpha = 0;
         v->aiming = 0;
-        cone = 0.31415927f;
-        cone2 = 0.29670596f;
+        cone = DEG_TO_RAD(18.0f);
+        cone2 = DEG_TO_RAD(17.0f);
         if (D_001A4BE0_0036E578.gun_points_up != 0 && D_001A4BE0_0036E578.look_cam_mode != 2) {
             vec_scale_us(&a, &self->matrix[1], -1.0f);
         } else {
@@ -172,7 +172,7 @@ void annihilator_update_us(struct Moby *self)
             if (D_001A4BE0_0036E578.look_cam_mode == 0) {
                 d = vec_distance_us(&D_L01_001E2A40_0036E578, &target->position) / 150.0f;
                 target_mark_draw(&w, target, 0);
-                v->spin = angle_add_us(v->spin, 0.034906585f);
+                v->spin = angle_add_us(v->spin, DEG_TO_RAD(2.0f));
                 reticle_marker_add(0, self, 0xFF0FFF0F, &w, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -v->spin, 90.0f,
                                   0.5f, 0.5f, 40.0f, 40.0f);
             }
@@ -262,12 +262,12 @@ void annihilator_update_us(struct Moby *self)
         n = v->flash;
         if (n > 12) {
             f32 t = (f32)(15 - n);
-            cg = t * 0.8f * 0.33333334f;
+            cg = t * (48.0f / 60.0f) * 0.33333334f;
             cr = t * 0.33333334f;
             cb = t * 0.5f * 0.33333334f;
         } else {
             f32 t = (f32)n;
-            cg = t * 0.8f * 0.0833333358f;
+            cg = t * (48.0f / 60.0f) * 0.0833333358f;
             cr = t * 0.0833333358f;
             cb = t * 0.5f * 0.0833333358f;
         }

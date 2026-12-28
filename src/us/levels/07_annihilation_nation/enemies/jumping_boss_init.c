@@ -31,12 +31,12 @@ void jumping_boss_init_us(struct Moby *a0) {
     p->walker.clearance = 1.2f;
     p->walker.step_up = 1.2f;
     p->walker.step_down = 1.2f;
-    p->walker.max_slope = 3.1415927f;
-    p->walker.turn_limit = 0.7853982f;
+    p->walker.max_slope = DEG_TO_RAD(180.0f);
+    p->walker.turn_limit = DEG_TO_RAD(45.0f);
     p->walker.gravity = 0.0027222223579883575f;
     p->walker.stop_distance = 0.2f;
     p->base_health = t;
-    walker_set_params(a0, 0.05000000074505806f, 0.3333333432674408f, 0.0008726646774448454f, 0.05235988274216652f);
+    walker_set_params(a0, 0.05000000074505806f, 0.3333333432674408f, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
     p->unk_194 = jumping_boss_start;
     p->unk_198 = jumping_boss_reset;
     p->unk_1AD = 0xFF;

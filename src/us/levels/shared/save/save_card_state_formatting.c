@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_save.h"
 
@@ -15,10 +16,10 @@ void save_card_state_formatting_us(void) {
         return;
     }
     if (state->error != 0) {
-        *(s32 *)0x00240578 = 0x13;
-        D_001D4CEC_sda = *(s32 *)0x0024057C | 0x40;
+        *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = 0x13;
+        D_001D4CEC_sda = *(s32 *)BY_VERSION(0x0024057C, 0x246AFC, 0x286D7C) | 0x40;
         return;
     }
-    *(s32 *)0x00240578 = 0x10;
+    *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = 0x10;
 }
 /* localdecomp:end func_L39_005A3790 */

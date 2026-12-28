@@ -49,7 +49,7 @@ f32 hero_time_to_land(f32 frames, f32 gravity, f32 target_z) {
             d = ratchet->pos;
             coll_segment_clip_positive(&d, &predicted_pos);
             d = ratchet->pos;
-            if (coll_line(&d, &predicted_pos, 0xD22, 0, 0) != 0 && hero_frame_angle_from_up(coll_hit_point_z.x80) <= 0.87266463f) {
+            if (coll_line(&d, &predicted_pos, 0xD22, 0, 0) != 0 && hero_frame_angle_from_up(coll_hit_point_z.x80) <= DEG_TO_RAD(50.0f)) {
                 target_z = coll_hit_point_z.target_z;
             }
         }

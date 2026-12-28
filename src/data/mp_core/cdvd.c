@@ -114,10 +114,6 @@ s32 mp_cd_media_reply_size[] = {
 #include "data_inc/D_001A17B0.inc"
 };
 
-s8 mp_cd_wait_special_message[] = {
-#include "data_inc/D_001B5BD8_00138580.inc"
-};
-
 s8 mp_cd_normal_lock_option[] = {
 #include "data_inc/D_001B5AD0.inc"
 };
@@ -144,6 +140,10 @@ s8 mp_cd_normal_bind_error[] = {
 
 u8 mp_cd_wait_message[] = {
 #include "data_inc/D_001B5BC8.inc"
+};
+
+s8 mp_cd_wait_special_message[] = {
+#include "data_inc/D_001B5BD8_00138580.inc"
 };
 
 s8 mp_cd_special_busy_format[] = {

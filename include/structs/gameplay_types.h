@@ -3,6 +3,7 @@
 
 /* Types that several gameplay files use. */
 
+#include "version.h"
 #include "structs/enemy.h"
 #include "structs/shared_gameplay_records.h"
 #include "common.h"
@@ -2267,7 +2268,7 @@ typedef struct {
     /* 0x000 */ u8 pad0[0x694];
     /* 0x694 */ s32 base;
     /* 0x698 */ u8 unk_698[0x5B8];
-    /* 0xC50 */ DiscFileEntry t0[6];
+    /* 0xC50 */ DiscFileEntry t0[6 + DISC_TOC_SHIFT / 8];
     /* 0xC80 */ DiscFileEntry t1[13];
 } InfoSlideshowUpdateDiscToc;
 

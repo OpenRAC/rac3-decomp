@@ -146,7 +146,7 @@ void wave_enemy_update_us(struct Moby *m)
             }
         }
         if (v->timer == 0) {
-            v->heading = rand_range_us(-3.1415927f, 3.1415927f);
+            v->heading = rand_range_us(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
             v->timer = rand_int_us(0x3C, 240);
         }
         if (!(((WaveEnemyUpdateVars *)holostar_boss_moby->pvar)->unk_30 <= 0.0f) && v->unk_24C != 0) {
@@ -249,7 +249,7 @@ void wave_enemy_update_us(struct Moby *m)
         }
         if ((frame_counter_holostar & 7) == (((s32)m >> 8) & 7)) {
             a = fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y);
-            StepAngleTowardTarget(&a, 0, hero_us.rot.z + v->unk_244, 0.34906584f);
+            StepAngleTowardTarget(&a, 0, hero_us.rot.z + v->unk_244, DEG_TO_RAD(20.0f));
             v->target.x = fast_cos_us(a) * D_L23_001DE08C_003A2CA8;
             v->target.y = fast_sin_us(a) * D_L23_001DE08C_003A2CA8;
             v->target.z = 0;

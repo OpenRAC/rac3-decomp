@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -82,7 +83,12 @@ extern s32 pause_menu_list_buffer_size(void);
 extern s32 save_screen_text_buffer(s32);
 extern s32 list_widget_get(s32);
 extern s32 list_widget_setup(s32, void *);
+#ifdef VERSION_ASIA
+extern void list_widget_set_highlight_with_offset(s32, f32, f32, f32, f32, f32, f32, s32);
+extern void list_widget_set_panel_style(s32, s32, f32, f32, f32);
+#else
 extern void list_widget_set_highlight(s32, f32, f32, f32, f32, f32, s32);
+#endif
 extern void list_widget_set_rect(s32, f32, f32, f32, f32);
 extern s32 list_widget_cell(s32, s32, s32);
 extern void list_widget_set_row_state(s32, s32, s32);
@@ -133,7 +139,7 @@ void cheats_menu_start(void) {
         cheats_menu_list_desc.column_count = 2;
         cheats_menu_list_desc.text_scale = 1.0f;
         cheats_menu_list_desc.list_width = 0.45f;
-        cheats_menu_list_desc.row_spacing = 0.053f;
+        cheats_menu_list_desc.row_spacing = ASIA_OR(0.054f, 0.053f);
         cheats_menu_list_desc.column_x[0] = col0;
         cheats_menu_list_desc.column_x[1] = col1;
         cheats_menu_list_desc.unk_34[0] = 0.35f;
@@ -146,8 +152,14 @@ void cheats_menu_start(void) {
     cheats_menu_list_desc.buffer_size = pause_menu_list_buffer_size();
     cheats_menu_list_desc.cell_buffer = save_screen_text_buffer(0);
     list_widget_setup(list_widget_get(0), &cheats_menu_list_desc);
+#ifdef VERSION_ASIA
+    list_widget_set_highlight_with_offset(list_widget_get(0), 0.5f, 0.79f, 0.042f, -0.003f, 0.38f, 0.35f, 1);
+    list_widget_set_rect(list_widget_get(0), 0.5f, 0.58f, 0.81f, 0.56f);
+    list_widget_set_panel_style(list_widget_get(0), 1, 0.03f, 0.00666f, 0.01f);
+#else
     list_widget_set_highlight(list_widget_get(0), 0.5f, 0.79f, 0.045f, 0.38f, 0.35f, 1);
     list_widget_set_rect(list_widget_get(0), 0.5f, 0.58f, 0.81f, 0.56f);
+#endif
     for (i = 0; i < 7; i++) {
         row = &cheats_menu_rows[i];
         if (cheats_menu_rows[i].check != 0 && row->check(cheats_menu_rows[i].cost) != 0) {
@@ -213,12 +225,18 @@ void cheats_menu_update(void *screen) {
 
     list_widget_update(list_widget_get(0), hero_pad->menu_pressed);
     selected = list_widget_selected_row(list_widget_get(0));
+#ifdef VERSION_ASIA
+    if ((u32)selected >= 8) {
+        selected = 7;
+    }
+
+#endif
     if (cheats_menu_rows[selected].enabled) {
         gui_element_set_sprite(0x520003, cheats_menu_rows[selected].sprite);
     } else {
         gui_element_set_sprite(0x520003, 1);
     }
-    if (hero_pad->menu_pressed & 0x40) {
+    if (hero_pad->menu_pressed & PAD_CONFIRM) {
         selected = list_widget_selected_row(list_widget_get(0));
         e = &cheats_menu_rows[selected];
         if (e->enabled) {

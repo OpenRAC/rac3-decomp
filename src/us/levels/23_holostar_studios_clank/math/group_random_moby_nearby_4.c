@@ -36,8 +36,8 @@ void enemy_1be3_init_us(void *obj)
     v->unk_70 = g;
     v->unk_78 = 0.5f;
     v->unk_A4 = h;
-    v->unk_80 = 1.553343f;
-    v->unk_A0 = 0.17453292f;
+    v->unk_80 = DEG_TO_RAD(89.0f);
+    v->unk_A0 = DEG_TO_RAD(10.0f);
     v->unk_9C = 0.0027222224f;
     v->unk_74 = g;
     v->unk_170 = 11;

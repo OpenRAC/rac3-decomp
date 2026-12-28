@@ -89,7 +89,7 @@ struct Moby *n90_bullet_spawn_us(vu0_q *position, struct Moby *owner, struct Mob
         moby->state = 0;
         vars->unk_3C = 0;
         h = &hero_us;
-        speed = (weapon_table_l01_us + item_weapon_rows_us[0x2F])->shot_speed * 0.0166666675f;
+        speed = (weapon_table_l01_us + item_weapon_rows_us[0x2F])->shot_speed * NTSC_FRAME_TIME;
         if (((s16 *)h->w)[0x2874 / 2] == 1) {
             vec_set_length_us(vars->vel, &*(vu0_q *)&owner->matrix[1], -speed);
             *(vu0_q *)&moby->position = *position;
@@ -100,7 +100,7 @@ struct Moby *n90_bullet_spawn_us(vu0_q *position, struct Moby *owner, struct Mob
             *(vu0_q *)&moby->position = *position;
         } else {
             if (h->w[0x16B0 / 4]) {
-                aim_bend_to_point(vars->vel, position, speed, 35.0f, 1.3962634f);
+                aim_bend_to_point(vars->vel, position, speed, 35.0f, DEG_TO_RAD(80.0f));
             } else {
                 vec_set_length_us(vars->vel, &h->w[0x6F0 / 4], speed);
             }

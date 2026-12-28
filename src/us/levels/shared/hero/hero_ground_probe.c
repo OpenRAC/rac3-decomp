@@ -220,7 +220,7 @@ void hero_ground_probe_us(void) {
                 ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_clearance = -((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_clearance;
             if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_clearance < 0.02f) {
                 ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->frames_off_any = 0;
-                if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_slope <= 0.87266463f || ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->gravity_mode != 0) {
+                if (((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_slope <= DEG_TO_RAD(50.0f) || ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->gravity_mode != 0) {
                     ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->air_frames = 0;
                     ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->last_landed_moby = ((CollisionHit *)D_L01_001EAA00_3A8)->moby;
                 }
@@ -274,12 +274,12 @@ after_hit:
         if (stype == 0 || stype == 12 || stype == 9 || stype == 7 || (stype == 4 && ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->landed_frames != 0) || stype == 1) {
             s32 i;
             hero_local_tilt_angles(&((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_normal, (f32 *)&tmp20);
-            if (tmp20.y > -0.7853981852531433f && tmp20.y < 0.7853981852531433f)
+            if (tmp20.y > -DEG_TO_RAD(45.0f) && tmp20.y < DEG_TO_RAD(45.0f))
                 ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_pitch = tmp20.y;
-            if (tmp20.x > -0.7853981852531433f && tmp20.x < 0.7853981852531433f)
+            if (tmp20.x > -DEG_TO_RAD(45.0f) && tmp20.x < DEG_TO_RAD(45.0f))
                 ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->ground_roll = tmp20.x;
             for (i = 0; i < 2; i++) {
-                f32 yaw = 1.5707963705062866f;
+                f32 yaw = DEG_TO_RAD(90.0f);
                 if (i == 1) yaw = -yaw;
                 hero_point_in_front(&probeA, 0.2f, yaw, 0.45f, 1);
                 hero_point_in_front(&probeB, 0.2f, yaw, -0.45f, 1);
@@ -292,9 +292,9 @@ after_hit:
                         ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[i] = 0.0f;
                     func_0012FE98(&norm60, &((CollisionHit *)D_L01_001EAA00_3A8)->normal);
                     hero_local_tilt_angles(&norm60, (f32 *)&ang50);
-                    if (ang50.y > -0.7853981852531433f && ang50.y < 0.7853981852531433f)
+                    if (ang50.y > -DEG_TO_RAD(45.0f) && ang50.y < DEG_TO_RAD(45.0f))
                         ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_328[i] = ang50.y;
-                    if (ang50.x > -0.7853981852531433f && ang50.x < 0.7853981852531433f)
+                    if (ang50.x > -DEG_TO_RAD(45.0f) && ang50.x < DEG_TO_RAD(45.0f))
                         ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_330[i] = ang50.x;
                 } else {
                     ((HeroGroundProbeHero *)&(*(struct HeroGroundProbeHero *)&hero_us))->unk_320[i] = 0.0f;

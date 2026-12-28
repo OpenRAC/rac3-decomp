@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_24.h"
 #include "names/levels/frontbin.h"
@@ -144,8 +145,11 @@ extern void landing_marker_draw(char *, char *, unsigned int *, float, int);
    its lobbed shot is known. */
 void vehicle_aim_marker_draw(struct Moby *moby)
 {
-    struct VehicleAimMarkerVars *pvars = moby->pvar;
+    struct VehicleAimMarkerVars *pvars;
     unsigned int color;
+
+    RETURN_IF_REMOVED(moby);
+    pvars = moby->pvar;
     if (pvars->unk_1A4 != 0) {
         color = 0x80008000;
         landing_marker_draw(pvars->position, pvars->direction, &color, 1.0f, 1);

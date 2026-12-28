@@ -100,14 +100,14 @@ void kerwan_cinematic_update_us(void) {
             }
             if (m->oclass == 0xFA0) {
                 if (m->pvar != 0) {
-                    moby_colour_pulse(m, m->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.06108652800321579f);
+                    moby_colour_pulse(m, m->pvar + 0xC, 0x80AAAAD2, 0x80396464, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
                 }
             } else if (m->oclass == 0x1DEE || m->oclass == 0x19BC) {
-                moby_colour_pulse(m, &D_L16_001D6AE0_00431C70, 0x80505080, 0x80404038, 0.03199770301580429f);
+                moby_colour_pulse(m, &D_L16_001D6AE0_00431C70, 0x80505080, 0x80404038, DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
             } else if (m->oclass == 0x1977) {
-                moby_colour_pulse(m, &D_L16_001D6AE4_00431C70, 0x8080AAAA, 0x80464646, 0.03781547024846077f);
+                moby_colour_pulse(m, &D_L16_001D6AE4_00431C70, 0x8080AAAA, 0x80464646, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
             } else if (m->oclass == 0x1766) {
-                moby_colour_pulse(m, &D_L16_001D6AE8_00431C70, 0x80AAAAFF, 0x80646496, 0.11053752899169922f);
+                moby_colour_pulse(m, &D_L16_001D6AE8_00431C70, 0x80AAAAFF, 0x80646496, DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
             } else if (m->oclass == 0x195B || m->oclass == 0x1B58 || m->oclass == 0x195C || m->oclass == 0x175A) {
                 draw_callback2_add(moby_joint2_glow_draw, m);
             }
@@ -116,7 +116,7 @@ void kerwan_cinematic_update_us(void) {
     {
         struct Moby *o = moby_find_class(0x1EFD);
         if (o != 0) {
-            moby_colour_pulse(o, &D_L16_001D6AEC_00431C70, -0x191A, -0x7374, 0.033452145755290985f);
+            moby_colour_pulse(o, &D_L16_001D6AEC_00431C70, -0x191A, -0x7374, (DEG_TO_RAD(115.0f) * NTSC_FRAME_TIME));
         }
     }
     if (level_current_us != 0x10) {
@@ -203,8 +203,8 @@ void kerwan_cinematic_update_us(void) {
             for (k = 0; k < 100; k++) {
                 f32 a, b, r, s;
                 vb0 = vd0;
-                a = (f32)rand_below_us(0x168) * 0.017453292f;
-                b = (f32)rand_below_us(0x168) * 0.017453292f;
+                a = (f32)rand_below_us(0x168) * DEG_TO_RAD(1.0f);
+                b = (f32)rand_below_us(0x168) * DEG_TO_RAD(1.0f);
                 r = fast_sin_us(b);
                 ve0.x = r * 3.0f * fast_cos_us(a);
                 ve0.y = r * 3.0f * fast_sin_us(a);

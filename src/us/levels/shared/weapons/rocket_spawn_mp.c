@@ -204,7 +204,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(struct Moby *a0, vu0_v4 *a1, struct Mo
     } else {
         e = Entry_0054AC10(4);
     }
-    scale = e->unk_24 * 0.016666668f;
+    scale = e->unk_24 * NTSC_FRAME_TIME;
     vars->team = -1;
     vars->unk_64 = -1;
     if (a4->is_local != 0) {
@@ -241,7 +241,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(struct Moby *a0, vu0_v4 *a1, struct Mo
 
                     dme_get_median_ping_us(&tmp, t->info->team);
                     r6 = 6.0f / d;
-                    tmp += (s32)((f32)(t->info->unk_C38 * 4) * 16.666666f);
+                    tmp += (s32)((f32)(t->info->unk_C38 * 4) * (1000.0f / 60.0f));
                     c = r6 * 3.0f;
                     if (c > 3.0f) {
                         c = 3.0f;
@@ -284,7 +284,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(struct Moby *a0, vu0_v4 *a1, struct Mo
         } else {
             m->matrix[0] = a3;
             if (a4->look_cam_mode != 0 && a4->wading == 0) {
-                direction_clamped_to_cone((u8 *)a4, (f32 *)(r0), a1, 1.0f, 75.0f, 0.52359879f);
+                direction_clamped_to_cone((u8 *)a4, (f32 *)(r0), a1, 1.0f, 75.0f, DEG_TO_RAD(30.0f));
             }
             vec3_cross_us(r1, r0, &a4->unk_3A0);
             vec_set_length_us(r1, r1, 1.0f);

@@ -98,11 +98,11 @@ void flame_jet_ember_update(FlameJetEmber *particle, FlameJetEmberInfo *info) {
         particle->pos.z += info->unk_10;
     }
     drift = info->drift;
-    if (drift < 0.0f) {
-        d = flame_jet_ember_drift_drag;
+    if (!(drift < 0.0f)) {
+        d = -flame_jet_ember_drift_drag;
         new_drift = drift + d;
     } else {
-        d = -flame_jet_ember_drift_drag;
+        d = flame_jet_ember_drift_drag;
         new_drift = drift + d;
     }
     alpha = flame_jet_ember_alpha * (1.0f - age_fraction);

@@ -252,8 +252,8 @@ void hero_orientation_update_mp_us(struct MpHero *s) {
             return;
         }
         buf.q = *(vu0_q *)&s->rotation;
-        angle_spring((s32)&buf.f[0], 0.0f, (s32)(&s->direction_C0), 0.0149999997f, 0.300000012f, 0.0872664675f, 0);
-        angle_spring((s32)&buf.f[1], 0.0f, (s32)(&s->direction_C0.y), 0.0149999997f, 0.300000012f, 0.0872664675f, 0);
+        angle_spring((s32)&buf.f[0], 0.0f, (s32)(&s->direction_C0), 0.0149999997f, 0.300000012f, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
+        angle_spring((s32)&buf.f[1], 0.0f, (s32)(&s->direction_C0.y), 0.0149999997f, 0.300000012f, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
         hero_rotate_mp(s, s->direction_C0.x, s->direction_C0.y, 0.0f);
         break;
     case 1:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
@@ -32,7 +33,7 @@ void flutter_pieces_update_mp_us(struct Moby *o) {
     FlutterPiecesVarsMp *s;
     s32 i;
     s32 done;
-    f32 a, b, c, ang, sn, sn2, r, e, f, g;
+    f32 a, b, c, ang, sn, e, f, g;
 
     s = o->pvar;
     w = o->position;
@@ -60,7 +61,7 @@ void flutter_pieces_update_mp_us(struct Moby *o) {
             if (timer_tick_us(&q->timer)) {
                 vec_scale_us(&t, q->unk_30, -b);
                 vec_add_ab(q->acc, &t, q->pos);
-                q->unk_58 = 1.5707964f;
+                q->unk_58 = DEG_TO_RAD(90.0f);
                 q->acc[2] -= b * 0.5f;
                 q->unk_5C = 3.1415927f / (a + a);
                 q->state = 2;
@@ -71,7 +72,6 @@ void flutter_pieces_update_mp_us(struct Moby *o) {
         case 2: {
             FlutterPieceMp *q;
             FlutterPieceMp *u = &s->p[i];
-            f32 k;
             u->acc[2] -= c;
             ang = angle_wrap(u->unk_5C * a);
             sn = fast_sin_us(ang);
@@ -81,21 +81,19 @@ void flutter_pieces_update_mp_us(struct Moby *o) {
             } else {
                 e = b * (-sqrt_asm(-sn) + g) * 0.25f;
             }
-            k = 1.5707964f;
             f = b * sn;
             f = f * sn;
             q = &s->p[i];
-            q->unk_44 = -(q->unk_58 * sn + k);
-            f = f * (q->unk_58 / k);
+            q->unk_44 = -(q->unk_58 * sn + DEG_TO_RAD(90.0f));
+            f = f * (q->unk_58 / DEG_TO_RAD(90.0f));
             f = f * 0.5f;
-            sn2 = fast_sin_us(angle_wrap(2.0f * (q->unk_5C * a)));
-            q->angle = -(q->unk_58 * sn2 + k);
+            q->angle = -(q->unk_58 * (fast_sin_us(angle_wrap(2.0f * (q->unk_5C * a)))) + DEG_TO_RAD(90.0f));
             vec_scale_us(&t, D_L39_00242AE0, f);
             vec_add_ab(q->pos, &t, q->acc);
             vec_scale_us(&t, q->unk_30, e);
             vec_add_ab(q->pos, &t, q->pos);
             if (fabs_asm(ang) < 0.1f) {
-                q->unk_58 = rand_range_mp_us(30.0f, 60.0f) * 0.017453292f;
+                q->unk_58 = rand_range_mp_us(30.0f, 60.0f) * DEG_TO_RAD(1.0f);
             }
             if (q->pos[2] < s->unk_3D4 || timer_tick_us(&q->timer)) {
                 q->state = 3;
@@ -105,7 +103,7 @@ void flutter_pieces_update_mp_us(struct Moby *o) {
         }
         case 3: {
             FlutterPieceMp *q = &s->p[i];
-            q->unk_44 = (q->unk_44 + 1.5707964f) * 0.95f - 1.5707964f;
+            q->unk_44 = (q->unk_44 + DEG_TO_RAD(90.0f)) * 0.95f - DEG_TO_RAD(90.0f);
             q->unk_55 = (s32)((f32)q->timer / 60.0f * 127.0f);
             if (timer_tick_us(&q->timer)) {
                 q->timer = 0;

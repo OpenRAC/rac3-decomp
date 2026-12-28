@@ -50,10 +50,10 @@ void plasma_coil_sparkles_us(vu0_v4 *position, s32 count, f32 scale) {
         size=rand_range_us(plasma_sparkle_size_min_us,D_L01_001DC818_003175C0);
         sign=rand_below_us(2);
         if (!sign) sign--;
-        angle=rand_range_us(-1.0471976f,1.0471976f);
+        angle=rand_range_us(-DEG_TO_RAD(60.0f),DEG_TO_RAD(60.0f));
         vec_rotate_axis_us(&velocity,&direction,&axis,angle);
-        vec_set_length_us((f32 *)&velocity,(f32 *)&velocity,rand_range_us(plasma_sparkle_speed_min_us,plasma_sparkle_speed_max_us)*0.0166666675f);
-        velocity.z=rand_range_us(plasma_sparkle_rise_min_us,D_L01_001DC810_003175C0)*0.0166666675f;
+        vec_set_length_us((f32 *)&velocity,(f32 *)&velocity,rand_range_us(plasma_sparkle_speed_min_us,plasma_sparkle_speed_max_us)*NTSC_FRAME_TIME);
+        velocity.z=rand_range_us(plasma_sparkle_rise_min_us,D_L01_001DC810_003175C0)*NTSC_FRAME_TIME;
         qzero(&velocity);
         brightness=scale;
         particle=particle_spawn_sparkle(position,60,size*0.1f,size,0x7F7F2020,0,sign,&velocity,brightness,1);

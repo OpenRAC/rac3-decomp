@@ -46,9 +46,9 @@ Particle *particle_spawn_fire_vent_us(vu0_v4 *pos, u8 a1, u8 a2, u8 a3, u8 t0, u
             break;
         case 2:
             f12 = rand_range_us(3.0f, 9.0f) * f13;
-            f12 = f12 * 0.016666668f;
+            f12 = f12 * NTSC_FRAME_TIME;
             f13 = rand_angle_us();
-            dir_from_angles_us(&data->velocity, f12, f13, rand_range_us(1.3439035f, 1.7976891f));
+            dir_from_angles_us(&data->velocity, f12, f13, rand_range_us(DEG_TO_RAD(77.0f), DEG_TO_RAD(103.0f)));
             particle->size = 42000.0f;
             v = (random_next_us() & 0x1F) + 0x10;
             data->alpha = v;

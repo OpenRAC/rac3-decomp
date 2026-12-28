@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -10,7 +11,7 @@
 #include "structs/globals_ui.h"
 
 typedef struct {
-    u8 pad0[0x4954];
+    u8 pad0[0x4954 + DISC_TOC_SHIFT];
     s32 unk_4954;
     u8 pad1[0x7058 - 0x4958];
     u8 fX[1];
@@ -132,7 +133,7 @@ extern void gui_screen_set_stopped_0049C160(void *p);
 /* Input of the unlockable-entries menu: cross activates the selected entry; triangle, select or
    start goes back to screen `pause_list_menu_get`. */
 void unlock_menu_handle_input(void *screen) {
-    if (unlock_menu_selected_entry >= 0 && (hero_pad[0]->menu_pressed & 0x40)) {
+    if (unlock_menu_selected_entry >= 0 && (hero_pad[0]->menu_pressed & PAD_CONFIRM)) {
         unlock_menu_activate_entry(screen);
     }
     if (hero_pad[0]->menu_pressed & 0x910) {

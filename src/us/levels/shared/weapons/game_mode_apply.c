@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -41,6 +42,10 @@ extern s32 dma_packet_buffer_size_veldin_us;
 extern CutscenePlayback playing_scene_us;
 extern f32 camera_half_fov_tangent_us[];
 extern s32 D_L01_001EA9CC[];
+#ifdef VERSION_ASIA
+KOREA_ONLY(__asm__(".extern game_mode_update_count, " GP_IN_KOREA);)
+extern s32 game_mode_update_count;
+#endif
 
 extern void held_item_mode_cleanup(void);
 extern void pause_menu_close(void);
@@ -85,6 +90,9 @@ void game_mode_apply_us(void) {
     s32 next;
     s32 stay;
 
+#ifdef VERSION_ASIA
+    game_mode_update_count++;
+#endif
     held_item_mode_cleanup();
     prev = game_mode_current_us;
     next = game_mode_requested_us;
@@ -113,13 +121,13 @@ void game_mode_apply_us(void) {
     case 1:
         finish_movie_playback_us();
         camera_half_fov_tangent_us[0] = 0.62f;
-        camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set_us(0, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
         view_projection_setup_us();
         break;
     case 2:
         scripted_scene_end_us();
         camera_half_fov_tangent_us[0] = 0.62f;
-        camera_fov_set_us(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set_us(0, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
         view_projection_setup_us();
         break;
     case 6:
@@ -257,6 +265,9 @@ void game_mode_apply_us(void) {
         game_mode_current_us = game_mode_requested_us;
         game_mode_requested_us = -2;
         game_mode_done_flag = 0;
+#ifdef VERSION_ASIA
+        game_mode_update_count = 0;
+#endif
     }
 }
 /* localdecomp:end func_L01_00456C70 */

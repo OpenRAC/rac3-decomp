@@ -195,7 +195,7 @@ void vidcomic_flamethrower_emit_us(struct Moby *self) {
     vec_set_length_us(&v30, &dir, frac * 7.0f);
     v40 = pos;
     v40.z -= vidcomic_flame_damage_drop_us;
-    vec_set_length_us(&v50, &dir, rand_range_us(D_L30_001DDA20_003512E0, D_L30_001DDA24_003512E0) * 0.0166666675f);
+    vec_set_length_us(&v50, &dir, rand_range_us(D_L30_001DDA20_003512E0, D_L30_001DDA24_003512E0) * NTSC_FRAME_TIME);
     v60 = *(vu0_v4 *)&hero_us.vel;
     v60.z = 0.0f;
     vec_add_ab(&v50, &v50, &v60);
@@ -217,7 +217,7 @@ void vidcomic_flamethrower_emit_us(struct Moby *self) {
     v90 = ((VidcomicFlamethrowerFirePuffView *)hero_us.body_moby)->unk_E0;
     vec_scale_us(&v90, &v90, D_L30_001DD9C4_003512E0);
     v70 = pos;
-    vec_set_length_us(&v80, &dir, rand_range_us(D_L30_001DD9D8_003512E0, D_L30_001DD9DC_003512E0) * 0.0166666675f);
+    vec_set_length_us(&v80, &dir, rand_range_us(D_L30_001DD9D8_003512E0, D_L30_001DD9DC_003512E0) * NTSC_FRAME_TIME);
     vec_sub_ab(&v80, &v80, &v90);
     vec_add_ab(&v80, &v80, &v60);
     for (i = 0; i < D_L30_001DDA30_003512E0; i++) {
@@ -247,8 +247,8 @@ void vidcomic_flamethrower_emit_us(struct Moby *self) {
         vC0.x = fast_cos_us(t->angle) * rad;
         vC0.z = fast_sin_us(t->angle) * rad;
         vC0.y = 0.0f;
-        vec_set_length_us(&vD0, &vC0, rand_range_us(D_L30_001DDA20_003512E0 * D_L30_001DDA28_003512E0, D_L30_001DDA24_003512E0 * D_L30_001DDA28_003512E0) * 0.0166666675f);
-        vec_rotate_axis_us(&vD0, &vD0, D_L30_001E2120_003512E0, rand_range_us(-0.14835298f, 0.04363323f));
+        vec_set_length_us(&vD0, &vC0, rand_range_us(D_L30_001DDA20_003512E0 * D_L30_001DDA28_003512E0, D_L30_001DDA24_003512E0 * D_L30_001DDA28_003512E0) * NTSC_FRAME_TIME);
+        vec_rotate_axis_us(&vD0, &vD0, D_L30_001E2120_003512E0, rand_range_us(-DEG_TO_RAD(8.5f), DEG_TO_RAD(2.5f)));
         if (vidcomic_flame_stream3_enabled_us) {
             s32 life = rand_below_us(0x1E);
             f32 a = D_L30_001DD9E0_003512E0 * 210000.0f;
@@ -271,7 +271,7 @@ void vidcomic_flamethrower_emit_us(struct Moby *self) {
     vF0.x = fast_cos_us(t->angle) * rad;
     vF0.z = fast_sin_us(t->angle) * rad;
     vF0.y = 0.0f;
-    vec_set_length_us(&v100, &vF0, rand_range_us(D_L30_001DDA20_003512E0 * D_L30_001DDA2C_003512E0, D_L30_001DDA24_003512E0 * D_L30_001DDA2C_003512E0) * 0.0166666675f);
+    vec_set_length_us(&v100, &vF0, rand_range_us(D_L30_001DDA20_003512E0 * D_L30_001DDA2C_003512E0, D_L30_001DDA24_003512E0 * D_L30_001DDA2C_003512E0) * NTSC_FRAME_TIME);
     vec_scale_us(&v110, D_L30_001E2120_003512E0, D_L30_001DD9F8_003512E0);
     vec_add_ba(&v100, &v110, &v100);
     vec_scale_us(&v110, D_L30_001E2120_003512E0, D_L30_001DD9F4_003512E0);

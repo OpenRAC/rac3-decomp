@@ -14,7 +14,7 @@ void florana_flame_hazard_init_us(struct Moby *self) {
 
     if (self->state == 0) {
         s = self->pvar;
-        s->spin_speed = rand_range_us(0.026179941f, 0.104719765f);
+        s->spin_speed = rand_range_us(DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         s->remove_timer = 0x78;
         s->radius = 0.65f;
         s->collision_delay = 0x3C;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -212,7 +213,7 @@ struct MpStatsScreen *mp_stats_init(s32 storage) {
     label_006C4818(&title, mp_stats_blank_cell, 0.3f, 0.18f, 0.4f, 0.05f, mp_stats_blank_cell);
     box_006C4818(&box0, mp_stats_blank_cell, D_001DDF18_sda, D_001DDF1C_sda, D_001DDF20_sda, D_001DDF24_sda, 6);
     box_006C4818(&box1, mp_stats_blank_cell, D_001DDF28_sda, D_001DDF2C_sda, D_001DDF30_sda, D_001DDF34_sda, 0x49);
-    label_006C4818(&captions[0], mp_stats_blank_cell, 0.71f, 0.18f, 0.2f, 0.05f, text_get(0xF89));
+    label_006C4818(&captions[0], mp_stats_blank_cell, 0.71f, 0.18f, ASIA_OR(0.4f, 0.2f), 0.05f, text_get(0xF89));
     label_006C4818(&captions[1], mp_stats_blank_cell, 0.893f, 0.18f, 0.2f, 0.05f, text_get(0x133F));
     label_006C4818(&captions[2], mp_stats_blank_cell, 0.71f, 0.23f, 0.2f, 0.05f, mp_stats_blank_cell);
     label_006C4818(&captions[3], mp_stats_blank_cell, 0.515f, 0.77f, 0.2f, 0.05f, mp_stats_blank_cell);

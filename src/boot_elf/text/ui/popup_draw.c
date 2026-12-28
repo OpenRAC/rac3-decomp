@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -40,7 +41,7 @@ void popup_draw(void) {
         char *a, *b, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; box_value = (s32)(gui_y_scale * 100.0f + 0.5f + (gui_aspect_mode == 1 ? z0 : z1)); }
         font_set_window_forward(box, 0xF0, 0x1E0, prompt_left, prompt_right, 0x100, box_value, 0x10, 3);
-        if ((a = (char *)prompt_confirm_label) == 0) a = (char *)text_get(0x8E2);
+        if ((a = (char *)prompt_confirm_label) == 0) a = (char *)text_get(ASIA_OR(0x8E3, 0x8E2));
         if ((b = (char *)prompt_cancel_label) == 0) b = (char *)text_get(0x8DF);
         if ((c = (char *)D_001D8BCC) == 0) c = (char *)text_get(0x17C);
         gui_draw_framed_message(box, 0x8066CCFF, c, 1, 1, -1, 0, a, b, *(u8 *)&prompt_draw_flag);
@@ -50,7 +51,7 @@ void popup_draw(void) {
         char *a, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; box_value = (s32)(gui_y_scale * 100.0f + 0.5f + (gui_aspect_mode == 1 ? z0 : z1)); }
         font_set_window_forward(box, 0xF0, 0x1E0, prompt_left, prompt_right, 0x100, box_value, 0x10, 3);
-        if ((a = (char *)prompt_confirm_label) == 0) a = (char *)text_get(0x8E2);
+        if ((a = (char *)prompt_confirm_label) == 0) a = (char *)text_get(ASIA_OR(0x8E3, 0x8E2));
         if ((c = (char *)D_001D8BCC) == 0) c = (char *)text_get(0x17C);
         gui_draw_framed_message(box, 0x8066CCFF, c, 1, 1, -1, 0, a, 0, *(u8 *)&prompt_draw_flag);
         break;

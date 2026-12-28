@@ -49,7 +49,7 @@ void florana_flame_hazard_spawn_us(int spot, int variant) {
     o = moby_spawn_us(0x1976, 0x80);
     if (o != 0) {
         p = o->pvar;
-        p->spin_speed = rand_range_us(0.0261799414f, 0.104719765f);
+        p->spin_speed = rand_range_us(DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         p->remove_timer = 120;
         p->radius = (variant == 0) ? 0.65f : 0.98f;
         p->collision_delay = 0x3C;

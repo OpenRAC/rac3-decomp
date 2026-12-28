@@ -151,9 +151,9 @@ void laser_bot_charge_effect(struct Moby *moby) {
         f32 speed, angle, pitch;
         s32 life;
         speed = rand_range(3.0f, 5.0f);
-        angle = rand_range(-0.785398185f, 0.785398185f);
+        angle = rand_range(-DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         angle = angle_wrap_front(moby->rotation.z + vars->unk_288 + angle);
-        pitch = rand_range(-0.785398185f, 0.785398185f);
+        pitch = rand_range(-DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         dir_from_angles(&offset, speed, angle, pitch);
         life = rand_int(20, 30);
         if (vars->life < life) life = vars->life;

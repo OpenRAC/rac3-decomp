@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/save/save_card_run_state.h"
 #include "structs/boot_elf_records.h"
@@ -6,6 +7,7 @@
 #include "structs/globals_save.h"
 #include "structs/weapon.h"
 #include "structs/save_types.h"
+#include "structs/frontbin_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void save_card_run_state(void);
@@ -27,7 +29,28 @@ extern void (*save_card_state_handlers[])(void);
 /* Runs the save screen once per frame: notes card trouble, moves to the failure states when a
    save or load has failed, calls the current state's handler and counts the frames spent in that
    state. */
+extern s32 save_card_settle_frames;
+__asm__(".extern save_card_settle_frames, 4");
+extern s32 save_screen_flags_g;
+__asm__(".extern save_screen_flags_g, 4");
+extern s32 save_screen_flags_lui;
+__asm__(".extern save_screen_flags_lui, 16");
 void save_card_run_state(void) {
+#ifdef VERSION_ASIA
+    s32 previous_state;
+    s32 flags;
+    s32 frames = save_card_settle_frames - 1;
+    save_card_settle_frames = frames >= 0 ? frames : 0;
+    if (memory_card_state_0039B1C0->message != 0 ||
+        (memory_card_state_0039B1C0->type == 2 && memory_card_state_0039B1C0->unk_10 != 0) ||
+        memory_card_state_0039B1C0->unk_24 > 0) {
+        do { save_card_trouble = 1; } while (0);
+        flags = save_screen_flags_lui;
+    } else {
+        flags = save_screen_flags_g;
+    }
+    previous_state = save_card_step_g_00395FF0;
+#else
     struct MemoryCardState *card = memory_card_state_0039B1C0;
     s32 previous_state;
     s32 flags;
@@ -36,6 +59,18 @@ void save_card_run_state(void) {
     }
     previous_state = save_card_step_g_00395FF0;
     flags = save_screen_flags_0039B1C0;
+#endif
+#ifdef VERSION_ASIA
+    if (flags & 0x80) {
+        save_card_step_0039B1C0 = 0x18;
+        save_screen_flags_lui = (flags & ~0x80) | 0x40;
+    }
+    flags = save_screen_flags_lui;
+    if (flags & 0x100) {
+        save_card_step_0039B1C0 = 0x16;
+        save_screen_flags_lui = (flags & ~0x100) | 0x40;
+    }
+#else
     if (flags & 0x80) {
         save_card_step_0039B1C0 = 0x18;
         save_screen_flags_0039B1C0 = (flags & -129) | 0x40;
@@ -45,6 +80,7 @@ void save_card_run_state(void) {
         save_card_step_0039B1C0 = 0x16;
         save_screen_flags_0039B1C0 = (flags & -257) | 0x40;
     }
+#endif
     save_card_state_handlers[save_card_step_0039B1C0]();
     save_screen_state_frames_g_00395FF0 = save_screen_state_frames + 1;
     if (save_card_step_0039B1C0 != previous_state) {
@@ -55,6 +91,19 @@ void save_card_run_state(void) {
 
 
 /* localdecomp:start func_0039B2D0 */
+#ifdef VERSION_ASIA
+extern struct MemoryCardState memory_card_state;
+extern s32 save_card_settle_frames;
+__asm__(".extern save_card_settle_frames, 4");
+void save_card_state_init(void)
+{
+        struct MemoryCardState *card = &memory_card_state;
+    card->unk_17C = 0;
+    card->unk_10 = 0;
+    *(s32 *)CORE_ADDRESS(0x001D4CE8) = 4;
+    save_card_settle_frames = 5;
+}
+#else
 
 extern struct MemoryCardState memory_card_state;
 extern s32 save_card_step_g;
@@ -66,6 +115,7 @@ void save_card_state_init(void) {
     card->unk_17C = 0;
     card->unk_10 = 0;
 }
+#endif
 /* localdecomp:end func_0039B2D0 */
 
 /* localdecomp:start func_0039B2F0 */
@@ -143,12 +193,27 @@ void save_card_state_after_load(void) {
 extern u8 save_screen_flags_0039B468;
 extern s32 save_card_step_0039B468;
 /* localdecomp:start func_0039B468 */
+#ifdef VERSION_ASIA
+extern void func_0039C3D0(void);
+extern s32 overlay_message_id_warning;
+extern u8 overlay_message_flags_warning;
+__asm__(".extern overlay_message_id_warning, 16");
+__asm__(".extern overlay_message_flags_warning, 16");
+void save_card_state_warning_front(void)
+{
+        if ((overlay_message_flags_warning ^ 1) & 1) {
+        func_0039C3D0();
+        overlay_message_id_warning = 4;
+    }
+}
+#else
 /* Save screen state 3, a warning is showing: goes to state 4 once flag bit 0 is cleared. */
 void save_card_state_warning_front(void) {
     if ((save_screen_flags_0039B468 ^ 1) & 1) {
         save_card_step_0039B468 = 4;
     }
 }
+#endif
 /* localdecomp:end func_0039B468 */
 
 /* localdecomp:start func_0039B490 */
@@ -174,6 +239,45 @@ void save_card_state_clear_jobs_alt(void) {
 /* localdecomp:end func_0039B4B8 */
 
 /* localdecomp:start func_0039B4E0 */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_id_0039B4E0;
+extern s32 overlay_message_id_g;
+extern s32 overlay_message_flags_g;
+extern volatile s32 overlay_message_flags_0039B4E0;
+__asm__(".extern overlay_message_flags_0039B4E0, 16");
+__asm__(".extern overlay_message_id_0039B4E0, 16");
+
+void save_card_state_check_card(void) {
+    extern s32 save_card_settle_frames;
+    extern struct MemoryCardState memory_card_state_check[];
+    struct MemoryCardState *card;
+    struct MemoryCardState *state;
+    s32 none; s32 zero;
+    overlay_message_flags_g = overlay_message_flags_0039B4E0 & ~0x20;
+    card = memory_card_state_check;
+    none = 0;
+    if (card->type != 2) return;
+    if (card->unk_10 != 0 && card->held == 0) {
+        card->unk_10 = 0;
+        overlay_message_id_0039B4E0 = 7;
+    }
+    zero = 0;
+    if (card->held == none) {
+        overlay_message_id_g = 7;
+        return;
+    }
+    if (memory_card_state_check->type == 2) {
+        if (memory_card_state_check->unk_10 != 0 && memory_card_state_check->held != 0) {
+            memory_card_state_check->unk_10 = zero;
+            overlay_message_id_g = 0xB;
+            return;
+        }
+        state = memory_card_state_check;
+        if (state->type == 2 && state->unk_10 != zero) return;
+    }
+    if (save_card_settle_frames > zero) overlay_message_id_0039B4E0 = 0xB;
+}
+#else
 extern s32 memory_card_state_0039B4E0[];
 extern s32 save_card_step_0039B4E0;
 extern s32 save_screen_flags_0039B4E0;
@@ -195,9 +299,32 @@ void save_card_state_check_card(void) {
         save_card_step_0039B4E0 = 0xB;
     }
 }
+#endif
 /* localdecomp:end func_0039B4E0 */
 
 /* localdecomp:start func_0039B548 */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_id_g;
+extern s32 overlay_message_flags_0039B548;
+extern s32 overlay_message_id_0039B548;
+__asm__(".extern overlay_message_flags_0039B548, 16");
+__asm__(".extern overlay_message_id_0039B548, 16");
+extern s32 memory_card_type[];
+extern u8 D_001D5BDD;
+void save_card_state_unformatted_front(void) {
+    extern struct MemoryCardState memory_card_state_unformatted[];
+    struct MemoryCardState *card = memory_card_state_unformatted;
+    if (card->type != 2) {
+        overlay_message_id_g = 4;
+        return;
+    }
+    if (card->unk_10 != 0) {
+        overlay_message_id_g = 5;
+        return;
+    }
+    if (D_001D5BDD != 0 || (overlay_message_flags_0039B548 & 0x12)) overlay_message_id_0039B548 = 8;
+}
+#else
 extern SaveCardFlagBits save_screen_flags_f;
 extern s32 memory_card_type[];
 extern u8 D_001D5BDD;
@@ -209,9 +336,72 @@ void save_card_state_unformatted_front(void) {
     }
     if (D_001D5BDD != 0 || (*(s32 *)&save_screen_flags_f & 0x12)) save_card_step_g = 8;
 }
+#endif
 /* localdecomp:end func_0039B548 */
 
 /* localdecomp:start func_0039B598 */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags_0039B598;
+extern u8 front_end_active_0039B598;
+extern s32 overlay_message_id_0039B598_lui;
+__asm__(".extern overlay_message_flags_0039B598, 16");
+__asm__(".extern front_end_active_0039B598, 16");
+__asm__(".extern overlay_message_id_0039B598_lui, 16");
+extern s32 memory_card_state_0039B598[];
+extern s32 overlay_message_id_0039B598;
+extern void func_0039C408(void);
+void save_card_state_prompt_format_front(void) {
+    s32 flags;
+    if (memory_card_state_0039B598[2] != 2) {
+        overlay_message_id_0039B598 = 4;
+        return;
+    }
+    if (memory_card_state_0039B598[4] != 0) {
+        overlay_message_id_0039B598 = 5;
+        return;
+    }
+    flags = overlay_message_flags_0039B598;
+    if (flags & 0x20) {
+        func_0039C408();
+        if (front_end_active_0039B598) overlay_message_id_0039B598 = 0x1A;
+        else overlay_message_id_0039B598 = 7;
+    } else if (flags & 8) {
+        overlay_message_flags_0039B598 = flags ^ 8;
+        overlay_message_id_0039B598_lui = 9;
+    }
+}
+#else
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags_0039B1B8;
+extern u8 front_end_active_0039B1B8;
+extern s32 overlay_message_id_0039B1B8_lui;
+__asm__(".extern D_001D4CEC_0039B1B8, 16");
+__asm__(".extern D_001D5BDC_0039B1B8, 16");
+__asm__(".extern D_001D4CE8_0039B1B8_lui, 16");
+extern s32 memory_card_state_0039B1B8[];
+extern s32 overlay_message_id_0039B1B8;
+extern void func_0039C408(void);
+void save_card_state_prompt_format_front(void) {
+    s32 flags;
+    if (memory_card_state_0039B1B8[2] != 2) {
+        overlay_message_id_0039B1B8 = 4;
+        return;
+    }
+    if (memory_card_state_0039B1B8[4] != 0) {
+        overlay_message_id_0039B1B8 = 5;
+        return;
+    }
+    flags = overlay_message_flags_0039B1B8;
+    if (flags & 0x20) {
+        func_0039C408();
+        if (front_end_active_0039B1B8) overlay_message_id_0039B1B8 = 0x1A;
+        else overlay_message_id_0039B1B8 = 7;
+    } else if (flags & 8) {
+        overlay_message_flags_0039B1B8 = flags ^ 8;
+        overlay_message_id_0039B1B8_lui = 9;
+    }
+}
+#else
 extern s32 memory_card_state_0039B598[];
 extern s32 save_card_step_0039B598;
 extern s32 save_screen_flags_0039B598;
@@ -235,6 +425,8 @@ void save_card_state_prompt_format_front(void) {
         save_card_step_0039B598 = 9;
     }
 }
+#endif
+#endif
 /* localdecomp:end func_0039B598 */
 
 /* localdecomp:start func_0039B628 */
@@ -314,10 +506,24 @@ extern struct MemoryCardState memory_card_state_0039B760[];
 extern s32 save_card_step_0039B760;
 /* Save screen state 13: waits for the search, then goes to the has-save, no-save or
    not-enough-room state. */
+extern void save_card_clear_requests(void);
 void save_card_state_looking(void) {
     struct MemoryCardState *card = memory_card_state_0039B760;
     if (card->state != 2) return;
     if (card->timer >= 0) return;
+#ifdef VERSION_ASIA
+    if (card->message != 0) {
+        save_card_clear_requests();
+        save_card_step_0039B760 = 4;
+    } else if (card->type != 2) {
+        save_card_step_0039B760 = 4;
+    } else if (card->save_slot == -2) {
+        if (card->unk_0C + card->unk_20 >= 0x258) save_card_step_0039B760 = 0xE;
+        else save_card_step_0039B760 = 0x15;
+    } else if (card->save_slot >= -1) {
+        save_card_step_0039B760 = 0x12;
+    }
+#else
     if (card->message != 0) {
         save_card_step_0039B760 = 0xE;
         return;
@@ -337,6 +543,7 @@ void save_card_state_looking(void) {
     if (card->save_slot >= -1) {
         save_card_step_0039B760 = 0x12;
     }
+#endif
 }
 /* localdecomp:end func_0039B760 */
 
@@ -417,6 +624,26 @@ cb:
 /* localdecomp:end func_0039B850 */
 
 /* localdecomp:start func_0039B950 */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags_g;
+extern s32 overlay_message_id_g;
+extern s32 overlay_message_id_0039B950;
+__asm__(".extern overlay_message_id_0039B950, 16");
+void save_card_state_no_save(void) {
+    extern struct MemoryCardState memory_card_state_no_save[];
+    struct MemoryCardState *card = memory_card_state_no_save;
+    if (card->state != 2 || card->timer >= 0) return;
+    if (card->type != 2) {
+        overlay_message_id_g = 4;
+        return;
+    }
+    if (card->unk_10 != 0) {
+        overlay_message_id_g = 5;
+        return;
+    }
+    if (overlay_message_flags_g & 0x12) overlay_message_id_0039B950 = 15;
+}
+#else
 extern s32 save_screen_flags_g;
 /* Save screen state 14, formatted card without a save: offers to create one when the player
    wants to save. */
@@ -427,6 +654,7 @@ void save_card_state_no_save(void) {
     }
     if (save_screen_flags_g & 0x12) save_card_step_g = 15;
 }
+#endif
 /* localdecomp:end func_0039B950 */
 
 /* localdecomp:start func_0039B990 */
@@ -465,6 +693,41 @@ void save_card_state_create_save_pending(void) {
 /* localdecomp:end func_0039BA00 */
 
 /* localdecomp:start func_0039BA60 */
+#ifdef VERSION_ASIA
+extern struct MemoryCardState memory_card_state_0039BA60;
+extern s32 overlay_message_flags_0039BA60;
+extern s32 overlay_message_flags_0039BA60_lui;
+extern s32 overlay_message_id_0039BA60_lui;
+__asm__(".extern overlay_message_flags_0039BA60_lui, 16");
+__asm__(".extern overlay_message_id_0039BA60_lui, 16");
+extern void (*save_card_create_done_callback)(void);
+__asm__(".extern D_001D6304_0039B850, 4");
+extern s32 save_card_slot_to_keep;
+__asm__(".extern save_card_slot_to_keep, 4");
+
+void save_card_state_creating_save(void) {
+        struct MemoryCardState *card = &memory_card_state_0039BA60;
+    if (card->state == 2 && card->timer < 0) {
+        if (card->message != 0) {
+            overlay_message_id_0039BA60_lui = 0x14;
+            overlay_message_flags_0039BA60 = ASIA_OR(overlay_message_flags_0039BA60, overlay_message_flags_0039BA60_lui) | 0x40;
+        } else {
+            card->job_card2 = 0;
+            card->save_slot = 0;
+            if (overlay_message_flags_0039BA60_lui & 0x1000) {
+                card->save_slot = save_card_slot_to_keep;
+                overlay_message_flags_0039BA60_lui = overlay_message_flags_0039BA60_lui & ~0x1000;
+                save_card_slot_to_keep = -1;
+            }
+            overlay_message_id_0039BA60_lui = 0x12;
+        }
+        if (save_card_create_done_callback != 0) {
+            save_card_create_done_callback();
+            save_card_create_done_callback = 0;
+        }
+    }
+}
+#else
 extern struct MemoryCardState memory_card_state_0039BA60;
 extern s32 save_screen_flags_0039BA60;
 extern s32 save_card_step_0039BA60;
@@ -483,6 +746,7 @@ void save_card_state_creating_save(void) {
         }
     }
 }
+#endif
 /* localdecomp:end func_0039BA60 */
 
 /* localdecomp:start func_0039BAC8 */
@@ -514,7 +778,7 @@ void save_card_state_save_pending(void) {
             *(u16 *)&card->save_slot = save_card_request_slot;
             save_card_step_0039BAC8 = 0x19;
         } else {
-            save_card_step_0039BAC8 = 0x21;
+            save_card_step_0039BAC8 = ASIA_OR(0x1F, 0x21);
         }
     }
 }
@@ -545,6 +809,40 @@ void save_card_state_load_pending(void) {
 /* localdecomp:end func_0039BB88 */
 
 /* localdecomp:start func_0039BBF8 */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags_g;
+extern s32 overlay_message_id_g;
+extern s32 overlay_message_flags_0039BBF8;
+extern s32 overlay_message_id_0039BBF8;
+__asm__(".extern overlay_message_flags_0039BBF8, 16");
+__asm__(".extern overlay_message_id_0039BBF8, 16");
+extern struct MemoryCardState memory_card_state_0039BBF8;
+void save_card_state_has_save(void) {
+    s32 flags = overlay_message_flags_0039BBF8;
+    if (flags & 4) overlay_message_id_0039BBF8 = 0x1E;
+    if (flags & 2) overlay_message_id_0039BBF8 = 0x1D;
+    if (flags & 0x800) overlay_message_id_0039BBF8 = 0xC;
+    if (flags & 0x80) {
+        overlay_message_id_0039BBF8 = 0x18;
+        overlay_message_flags_g = (flags ^ 0x80) | 0x40;
+        return;
+    }
+    if (flags & 0x100) {
+        overlay_message_id_0039BBF8 = 0x16;
+        overlay_message_flags_g = (flags ^ 0x100) | 0x40;
+        return;
+    }
+    if (memory_card_state_0039BBF8.type != 2) {
+        overlay_message_id_g = 4;
+        return;
+    }
+    if (memory_card_state_0039BBF8.unk_10 != 0) {
+        overlay_message_id_g = 5;
+        return;
+    }
+    if (memory_card_state_0039BBF8.unk_17C) overlay_message_id_0039BBF8 = 1;
+}
+#else
 extern struct MemoryCardState memory_card_state_0039BBF8;
 extern s32 save_card_step_0039BBF8;
 extern s32 save_screen_flags_0039BBF8;
@@ -571,4 +869,5 @@ void save_card_state_has_save(void) {
     }
     if (memory_card_state_0039BBF8.unk_17C) save_card_step_0039BBF8 = 1;
 }
+#endif
 /* localdecomp:end func_0039BBF8 */

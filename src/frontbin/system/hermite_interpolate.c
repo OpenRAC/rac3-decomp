@@ -14,7 +14,8 @@ extern void assert_fail(void *, s32, void *);
    Asserts when `t` is outside 0 to 1. */
 f32 hermite_interpolate(f32 t, f32 start_value, f32 start_tangent, f32 end_tangent, f32 end_value) {
     f32 t2, t3;
-    if (!(t >= 0.0f && t <= 1.0f)) {
+    if (t >= 0.0f && t <= 1.0f) {
+    } else {
         assert_fail(hermite_assert_file, 0x24, hermite_assert_expression);
     }
     t2 = t * t;

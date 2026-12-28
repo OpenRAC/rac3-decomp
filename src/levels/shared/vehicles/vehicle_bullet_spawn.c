@@ -272,7 +272,7 @@ void vehicle_bullet_draw(struct Moby *bullet)
 
     pos = &bullet->position;
     /* 1 degree a frame */
-    vars->roll = angle_add(vars->roll, 0.017453292f);
+    vars->roll = angle_add(vars->roll, DEG_TO_RAD(1.0f));
     /* grey 0x7F at alpha 0x20 */
     fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-vars->roll * 1.5f, 0.0f));
     fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->roll * 0.5f);

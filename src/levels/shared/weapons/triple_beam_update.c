@@ -406,7 +406,7 @@ void find_open_move_point(struct Moby *moby, f32 min_length) {
         if (length < min_length) {
             length = min_length;
         }
-        sweep_rad = sweep_deg * 0.017453292f;
+        sweep_rad = sweep_deg * DEG_TO_RAD(1.0f);
         probe.f[0] = fast_cos(angle_add(sweep_rad, yaw)) * length;
         probe.f[1] = fast_sin(angle_add(sweep_rad, yaw)) * length;
         probe.f[2] = 0.0f;
@@ -438,7 +438,7 @@ void find_open_move_point(struct Moby *moby, f32 min_length) {
                 *(vu0_q *)&pvars->unk_320 = collision_hit_point.q;
             }
         }
-        sweep_rad = -(sweep_deg * 0.017453292f);
+        sweep_rad = -(sweep_deg * DEG_TO_RAD(1.0f));
         probe.f[0] = fast_cos(angle_add(sweep_rad, yaw)) * length;
         probe.f[1] = fast_sin(angle_add(sweep_rad, yaw)) * length;
         probe.f[2] = 0.0f;

@@ -141,7 +141,7 @@ void arena_challenge_rules_update_us(struct Moby *a) {
                 hud_health_show_us(3);
             }
             if (s->new_rule_mask != 0) {
-                s->angle = angle_add_us(s->angle, 0.20943953f);
+                s->angle = angle_add_us(s->angle, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                 color = colour_lerp_us(0x8066CCFF, 0x80FFFFFF, (1.0f - fast_cos_us(s->angle)) * 0.5f);
                 for (i = 0; i < 8; i++) {
                     if ((s->new_rule_mask >> i) & 1) {

@@ -80,7 +80,7 @@ void mp_hero_state_jump_us(struct MpHero *g) {
     if (g->landed_frames != 0 || (g->state_timer < g->jump_push_frames && (dec_51E8E0(&g->state) ^ 0xB) != 0 && (dec_51E8E0(&g->state) ^ 0x10) != 0 &&
                             (dec_51E8E0(&g->state) ^ 0xC) != 0 && (dec_51E8E0(&g->state) ^ 0x11) != 0 && (dec_51E8E0(&g->state) ^ 0x1B) != 0)) {
         f32 save;
-        hero_turn_towards_mp_us(0.0149999996647f, 0.20000000298f, 0.250163882971f, g, 0);
+        hero_turn_towards_mp_us(0.0149999996647f, 0.20000000298f, DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME, g, 0);
         save = g->ground_speed;
         if (g->landed_frames >= 2) {
             g->ground_speed = save * 0.4f;

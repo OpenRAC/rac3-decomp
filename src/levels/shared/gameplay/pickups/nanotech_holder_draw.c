@@ -118,7 +118,7 @@ void nanotech_holder_draw(struct Moby *moby)
         } else {
             s.unk_40 = s.unk_44 = s.unk_48 = s.unk_4C = nanotech_glow_quad_color;
         }
-        roll = angle_add(nanotech_glow_roll, rand_range(-0.15f, -0.3f) * 0.017453292f);
+        roll = angle_add(nanotech_glow_roll, rand_range(-0.15f, -0.3f) * DEG_TO_RAD(1.0f));
         nanotech_glow_roll = roll;
         fx_billboard(&pvars->position, 0x59, pvars->unk_57 != 0 ? 0x4F7F207F : 0x4FFF2020, 1, 0.4f, 0.0f, roll);
         if (nanotech_holder_is_riding(moby) != 0) {

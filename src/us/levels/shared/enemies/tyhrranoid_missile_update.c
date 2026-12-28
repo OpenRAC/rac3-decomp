@@ -92,10 +92,10 @@ void tyhrranoid_missile_update_us(struct Moby *o) {
         u8 *pos;
         a = o->position;
         pos = &o->position;
-        vec_rotate_axis_us(s, s, &s->unk_10, 0.11635529f);
+        vec_rotate_axis_us(s, s, &s->unk_10, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         o->rotation.y = -fast_atan2_us(vec_length_xy_us(s), s->unk_00.z);
         o->rotation.z = fast_atan2_us(s->unk_00.x, s->unk_00.y);
-        o->rotation.x = angle_add_us(o->rotation.x, 0.11635529f);
+        o->rotation.x = angle_add_us(o->rotation.x, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         vec_add_ba(&o->position, &o->position, s);
         owner = (s32)o->parent;
         moby_list_coll_on();

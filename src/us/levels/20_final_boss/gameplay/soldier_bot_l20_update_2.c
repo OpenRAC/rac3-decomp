@@ -327,8 +327,8 @@ void soldier_bot_l20_update_us(struct Moby *m) {
     switch (m->state) {
     case 1:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, soldier_bot_l20_patrol_accel_us * 0.00027777778450399637f, D_L20_001DF610_003F9418 * 0.01666666753590107f,
-                              D_L20_001DF61C_003F9418 * 0.017453292f * 0.00027777778450399637f, D_L20_001DF618_003F9418 * 0.017453292f * 0.01666666753590107f);
+            walker_set_params(m, soldier_bot_l20_patrol_accel_us * 0.00027777778450399637f, D_L20_001DF610_003F9418 * NTSC_FRAME_TIME,
+                              D_L20_001DF61C_003F9418 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L20_001DF618_003F9418 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
             if (pv->patrol_path != -1) {
                 struct MapPathTable *p;
                 f32 d;
@@ -485,8 +485,8 @@ void soldier_bot_l20_update_us(struct Moby *m) {
         break;
     case 9:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, soldier_bot_l20_patrol_accel_us * 0.00027777778450399637f, D_L20_001DF610_003F9418 * 0.01666666753590107f,
-                              D_L20_001DF61C_003F9418 * 0.017453292f * 0.00027777778450399637f, D_L20_001DF618_003F9418 * 0.017453292f * 0.01666666753590107f);
+            walker_set_params(m, soldier_bot_l20_patrol_accel_us * 0.00027777778450399637f, D_L20_001DF610_003F9418 * NTSC_FRAME_TIME,
+                              D_L20_001DF61C_003F9418 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L20_001DF618_003F9418 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         }
         {
         if (vec_distance_xy_us(&m->position, &pv->start_point) > 0.5f) {
@@ -500,8 +500,8 @@ void soldier_bot_l20_update_us(struct Moby *m) {
             if (pv->walker.turn_limit < fabs_asm(angle_between_us(m->rotation.z, pv->start_yaw))) {
                 walker_turn_towards(m, pv->start_yaw);
             } else {
-                walker_set_params(m, soldier_bot_l20_combat_accel_us * 0.00027777778450399637f, soldier_bot_l20_combat_speed_us * 0.01666666753590107f,
-                                  soldier_bot_l20_combat_turn_accel_us * 0.017453292f * 0.00027777778450399637f, soldier_bot_l20_combat_turn_speed_us * 0.017453292f * 0.01666666753590107f);
+                walker_set_params(m, soldier_bot_l20_combat_accel_us * 0.00027777778450399637f, soldier_bot_l20_combat_speed_us * NTSC_FRAME_TIME,
+                                  soldier_bot_l20_combat_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, soldier_bot_l20_combat_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                 moby_set_state(m, 1, 0);
                 soldier_bot_anim_blend(m, 0, 0, 10);
             }
@@ -514,17 +514,17 @@ void soldier_bot_l20_update_us(struct Moby *m) {
             m->pending_flags &= 0xFE;
             soldier_bot_l20_alert_group(m);
             if (pv->legs_and_torso != 0) {
-                walker_set_params(m, soldier_bot_l20_patrol_accel_us * 0.00027777778450399637f, D_L20_001DF610_003F9418 * 0.01666666753590107f,
-                                  D_L20_001DF61C_003F9418 * 0.017453292f * 0.00027777778450399637f, D_L20_001DF618_003F9418 * 0.017453292f * 0.01666666753590107f);
+                walker_set_params(m, soldier_bot_l20_patrol_accel_us * 0.00027777778450399637f, D_L20_001DF610_003F9418 * NTSC_FRAME_TIME,
+                                  D_L20_001DF61C_003F9418 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L20_001DF618_003F9418 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
             } else if (soldier_bot_l20_in_thruster_anim(m) != 0) {
-                walker_set_params(m, soldier_bot_l20_flight_accel_us * 0.00027777778450399637f, D_L20_001DF620_003F9418 * 0.01666666753590107f,
-                                  soldier_bot_l20_flight_turn_accel_us * 0.017453292f * 0.00027777778450399637f, D_L20_001DF628_003F9418 * 0.017453292f * 0.01666666753590107f);
+                walker_set_params(m, soldier_bot_l20_flight_accel_us * 0.00027777778450399637f, D_L20_001DF620_003F9418 * NTSC_FRAME_TIME,
+                                  soldier_bot_l20_flight_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L20_001DF628_003F9418 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
             } else {
-                walker_set_params(m, soldier_bot_l20_combat_accel_us * 0.00027777778450399637f, soldier_bot_l20_combat_speed_us * 0.01666666753590107f,
-                                  soldier_bot_l20_combat_turn_accel_us * 0.017453292f * 0.00027777778450399637f, soldier_bot_l20_combat_turn_speed_us * 0.017453292f * 0.01666666753590107f);
+                walker_set_params(m, soldier_bot_l20_combat_accel_us * 0.00027777778450399637f, soldier_bot_l20_combat_speed_us * NTSC_FRAME_TIME,
+                                  soldier_bot_l20_combat_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, soldier_bot_l20_combat_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
             }
             pv->step = 0;
-            a = rand_range_us(5.0f, 10.0f) * 0.017453292f;
+            a = rand_range_us(5.0f, 10.0f) * DEG_TO_RAD(1.0f);
             if (rand_below_us(2) != 0) {
                 a = -a;
             }
@@ -674,8 +674,8 @@ void soldier_bot_l20_update_us(struct Moby *m) {
                 }
                 p = D_L20_0021E880_003F9418[pv->enter_path];
                 if (soldier_bot_l20_in_thruster_anim(m) != 0) {
-                    walker_set_params(m, soldier_bot_l20_flight_accel_us * 0.00027777778450399637f, pv->enter_speed * 0.01666666753590107f,
-                                      soldier_bot_l20_flight_turn_accel_us * 0.017453292f * 0.00027777778450399637f, D_L20_001DF628_003F9418 * 0.017453292f * 0.01666666753590107f);
+                    walker_set_params(m, soldier_bot_l20_flight_accel_us * 0.00027777778450399637f, pv->enter_speed * NTSC_FRAME_TIME,
+                                      soldier_bot_l20_flight_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L20_001DF628_003F9418 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                 }
                 if (pv->mode_done != 0) {
                     f32 d;
@@ -847,7 +847,7 @@ void soldier_bot_l20_update_us(struct Moby *m) {
         {
         f32 lim = 0.0f;
         if (soldier_bot_l20_in_thruster_anim(m) == 0) {
-            lim = soldier_bot_l20_aim_tolerance_degrees_us * 0.017453292f;
+            lim = soldier_bot_l20_aim_tolerance_degrees_us * DEG_TO_RAD(1.0f);
         }
         if (lim < angle_between_us(m->rotation.z, fast_atan2_us(pv->aim_point.x - m->position.x, pv->aim_point.y - m->position.y))) {
             point[0] = *(vu0_q *)&pv->aim_point;
@@ -879,7 +879,7 @@ void soldier_bot_l20_update_us(struct Moby *m) {
         {
         f32 lim = 0.0f;
         if (soldier_bot_l20_in_thruster_anim(m) == 0) {
-            lim = soldier_bot_l20_aim_tolerance_degrees_us * 0.017453292f;
+            lim = soldier_bot_l20_aim_tolerance_degrees_us * DEG_TO_RAD(1.0f);
         }
         if (lim < angle_between_us(m->rotation.z, fast_atan2_us(pv->aim_point.x - m->position.x, pv->aim_point.y - m->position.y))) {
             point[0] = *(vu0_q *)&pv->aim_point;
@@ -918,7 +918,7 @@ void soldier_bot_l20_update_us(struct Moby *m) {
                 moby_anim_blend_us(pv->torso, 2, 0, 10);
             }
         }
-        if (angle_between_us(m->rotation.z, fast_atan2_us(pv->aim_point.x - m->position.x, pv->aim_point.y - m->position.y)) > soldier_bot_l20_aim_tolerance_degrees_us * 0.017453292f) {
+        if (angle_between_us(m->rotation.z, fast_atan2_us(pv->aim_point.x - m->position.x, pv->aim_point.y - m->position.y)) > soldier_bot_l20_aim_tolerance_degrees_us * DEG_TO_RAD(1.0f)) {
             point[0] = *(vu0_q *)&pv->aim_point;
             soldier_bot_face_point(m, point);
         } else {

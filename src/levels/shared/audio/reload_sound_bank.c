@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/audio/reload_sound_bank.h"
 
@@ -7,7 +8,7 @@ typedef struct SoundBankHandles {
     u32 handles[4];
 } SoundBankHandles;
 typedef struct SoundBankSectorTable {
-    u8 pad0[0x79A4];
+    u8 pad0[0x79A4 + DISC_TOC_SHIFT];
     s32 base;
     u8 pad1[0x40];
     s32 entries[1][2];

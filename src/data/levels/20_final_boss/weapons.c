@@ -38,10 +38,6 @@ s32 energy_orb_strike_max_frames[] = {
 #include "data_inc/D_L20_001DF3FC.inc"
 };
 
-u32 D_L20_001DF408[] = {
-#include "data_inc/D_L20_001DF408.inc"
-};
-
 f32 D_L20_001DF410_003F0878[] = {
 #include "data_inc/D_L20_001DF410_003F0878.inc"
 };
@@ -76,4 +72,8 @@ s32 D_L20_001DF438_003F0878[] = {
 
 s32 D_L20_001DF43C_003F0878[] = {
 #include "data_inc/D_L20_001DF43C_003F0878.inc"
+};
+
+u32 D_L20_001DF408[] = {
+#include "data_inc/D_L20_001DF408.inc"
 };

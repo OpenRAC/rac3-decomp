@@ -36,20 +36,20 @@ void hero_slope_lean_us(void) {
         v.v.z = -1.0f;
         vec4_transform_us(&v.v.x, &v, &hero_us.unk_10[48]);
         hero_waist_spring_set_gains(0.0130000003f, 0.300000012f);
-        limit = 0.366519153f; /* 21 deg */
+        limit = DEG_TO_RAD(21.0f); /* 21 deg */
         if (hero_us.state == 0x72) {
-            limit = 0.0872664601f; /* 5 deg */
+            limit = DEG_TO_RAD(5.0f); /* 5 deg */
         } else if (hero_us.state == 0x73 || hero_us.state == 4) {
-            limit = 0.191986218f; /* 11 deg */
+            limit = DEG_TO_RAD(11.0f); /* 11 deg */
         }
-        if (hero_us.hold_type != 0 && limit > 0.122173049f) {
-            limit = 0.122173049f; /* 7 deg with a gun */
+        if (hero_us.hold_type != 0 && limit > DEG_TO_RAD(7.0f)) {
+            limit = DEG_TO_RAD(7.0f); /* 7 deg with a gun */
         }
-        if (hero_us.ground_moby != 0 && limit > 0.157079637f) {
-            limit = 0.157079637f; /* 9 deg on a moby */
+        if (hero_us.ground_moby != 0 && limit > DEG_TO_RAD(9.0f)) {
+            limit = DEG_TO_RAD(9.0f); /* 9 deg on a moby */
         }
         if (hero_us.gun_points_up == 0) {
-            lean = v.v.x * 0.698131680f; /* 40 deg */
+            lean = v.v.x * DEG_TO_RAD(40.0f); /* 40 deg */
             if (lean > limit) {
                 lean = limit;
             } else if (lean < -limit) {
@@ -62,7 +62,7 @@ void hero_slope_lean_us(void) {
                 hero_joint_springs_us.gun_clavicle.target_y = -lean;
             }
         }
-        tilt = -v.v.y * 0.698131680f;
+        tilt = -v.v.y * DEG_TO_RAD(40.0f);
         if (tilt > limit) {
             tilt = limit;
         } else if (tilt < -limit) {
@@ -70,31 +70,31 @@ void hero_slope_lean_us(void) {
         }
         hero_joint_springs_us.waist.target_x = tilt;
         hero_joint_springs_us.neck.target_x = -tilt * 0.25f;
-        tail = -v.v.x * 1.22173047f; /* 70 deg */
-        if (tail > 0.994837642f) {
-            tail = 0.994837642f; /* 57 deg */
+        tail = -v.v.x * DEG_TO_RAD(70.0f); /* 70 deg */
+        if (tail > DEG_TO_RAD(57.0f)) {
+            tail = DEG_TO_RAD(57.0f); /* 57 deg */
         }
-        if (tail < -0.122173049f) {
-            tail = -0.122173049f;
+        if (tail < -DEG_TO_RAD(7.0f)) {
+            tail = -DEG_TO_RAD(7.0f);
         }
         if (v.v.z > 0.850000024f) {
-            if (tail < 1.39626336f) {
-                tail = 1.39626336f; /* 80 deg */
+            if (tail < DEG_TO_RAD(80.0f)) {
+                tail = DEG_TO_RAD(80.0f); /* 80 deg */
             }
         } else if (v.v.z > 0.5f) {
-            if (tail < 1.22173047f) {
-                tail = 1.22173047f;
+            if (tail < DEG_TO_RAD(70.0f)) {
+                tail = DEG_TO_RAD(70.0f);
             }
         }
-        tilt = v.v.y * 1.22173047f;
+        tilt = v.v.y * DEG_TO_RAD(70.0f);
         hero_joint_springs_us.tail[0].target_y = tail * 0.569999993f;
         hero_joint_springs_us.tail[1].target_y = tail * 0.5f;
         hero_joint_springs_us.tail[2].target_y = tail * 0.5f;
         hero_joint_springs_us.tail[3].target_y = tail * 0.349999994f;
-        if (tilt > 1.22173047f) {
-            tilt = 1.22173047f;
-        } else if (tilt < -1.22173047f) {
-            tilt = -1.22173047f;
+        if (tilt > DEG_TO_RAD(70.0f)) {
+            tilt = DEG_TO_RAD(70.0f);
+        } else if (tilt < -DEG_TO_RAD(70.0f)) {
+            tilt = -DEG_TO_RAD(70.0f);
         }
         hero_joint_springs_us.tail[3].target_x = tilt;
         hero_joint_springs_us.tail[0].target_x = tilt * 0.699999988f;
@@ -113,10 +113,10 @@ void hero_slope_lean_us(void) {
         if (hero_us.hold_type != 0 && near) {
             hero_joint_springs_us.gun_clavicle.gain = 0.0500000007f;
             hero_joint_springs_us.gun_clavicle.damping = 0.300000012f;
-            hero_joint_springs_us.gun_clavicle.target_y = -0.226892799f;
+            hero_joint_springs_us.gun_clavicle.target_y = -DEG_TO_RAD(13.0f);
             hero_joint_springs_us.other_clavicle.gain = 0.0500000007f;
             hero_joint_springs_us.other_clavicle.damping = 0.300000012f;
-            hero_joint_springs_us.other_clavicle.target_y = -0.226892799f;
+            hero_joint_springs_us.other_clavicle.target_y = -DEG_TO_RAD(13.0f);
         }
     }
 }

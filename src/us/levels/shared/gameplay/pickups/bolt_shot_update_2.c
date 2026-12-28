@@ -89,16 +89,16 @@ void arc_shot_impact_effect_us(void *p, s32 n2, s32 n1, s32 flag, ShotTargetMoby
             spin = rand_below_us(2);
             if (spin == 0)
                 spin--;
-            vec_rotate_axis_us(&vel, rand_range_us(-1.0471976f, 1.0471976f), &dir, &axis);
-            vec_set_length_us((f32 *)&vel, &vel, rand_range_us(arc_shot_impact_speed_min_us, arc_shot_impact_speed_max_us) * 0.0166666675f);
-            vel.z = rand_range_us(arc_shot_impact_rise_min_us, arc_shot_impact_rise_max_us) * 0.0166666675f;
+            vec_rotate_axis_us(&vel, rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f)), &dir, &axis);
+            vec_set_length_us((f32 *)&vel, &vel, rand_range_us(arc_shot_impact_speed_min_us, arc_shot_impact_speed_max_us) * NTSC_FRAME_TIME);
+            vel.z = rand_range_us(arc_shot_impact_rise_min_us, arc_shot_impact_rise_max_us) * NTSC_FRAME_TIME;
             particle_spawn_sparkle((u8 *)&a, 60, rand_range_us(arc_shot_impact_size_min_us, arc_shot_impact_size_max_us), arc_shot_impact_size_max_us,
                               arc_shot_impact_sparkle_color_us, 0, spin, &vel, D_L01_001DF1FC, 0);
         }
     }
     for (j = 0; j < n2; j++) {
         {
-            vec_scale_us(&a, &D_001A4EC0_003CC4F0, -(rand_range_us(0.1f, 1.5f) * 0.0166666675f));
+            vec_scale_us(&a, &D_001A4EC0_003CC4F0, -(rand_range_us(0.1f, 1.5f) * NTSC_FRAME_TIME));
             k = (s32)rand_range_signed_us(1.0f, 2.0f);
             sz = rand_range_us(arc_shot_impact_smoke_size_min_us, arc_shot_impact_smoke_size_max_us) * 210000.0f;
             c.x = pos->x + rand_range_signed_us(0.0f, 0.1f);
@@ -119,9 +119,9 @@ void arc_shot_impact_effect_us(void *p, s32 n2, s32 n1, s32 flag, ShotTargetMoby
     }
     if (enable != 0) {
         for (m = 0; m < 2; m++) {
-            el = rand_range_us(-0.9599311f, -1.3962634f);
+            el = rand_range_us(-DEG_TO_RAD(55.0f), -DEG_TO_RAD(80.0f));
             ang = rand_angle_us();
-            dir_from_angles_us(&a, rand_range_us(0.0f, 0.5f) * 0.0166666675f, ang, el);
+            dir_from_angles_us(&a, rand_range_us(0.0f, 0.5f) * NTSC_FRAME_TIME, ang, el);
             vec_sub_ab(&c, &D_L01_001E2A40_003CC4F0, pos);
             vec_set_length_us((f32 *)&c, &c, 0.3f);
             vec_add_ba(pos, pos, &c);

@@ -533,7 +533,7 @@ f32 hero_ticks_to_land(f32 cap, f32 gravity, f32 ground_z)
             coll_segment_clip_positive(&path_start, &path_end);
             path_start = *(GatlingVec4 *)&ratchet->pos;
             if (coll_line(&path_start, &path_end, 0x22, 0, 0)) {
-                if (hero_frame_angle_from_up(&coll_hit_normal) <= 0.87266463f) {
+                if (hero_frame_angle_from_up(&coll_hit_normal) <= DEG_TO_RAD(50.0f)) {
                     ground_z = *((f32 *)&coll_hit_normal - 6);
                 }
             }

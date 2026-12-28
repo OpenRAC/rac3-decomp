@@ -83,7 +83,7 @@ void hero_state_movement_florana_us(void) {
         f32 d;
 
         if (hero_us.state_timer >= 41) {
-            hero_turn_towards(0, 0.04f, 0.2f, 0.25016388f);
+            hero_turn_towards(0, 0.04f, 0.2f, DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME);
             hero_air_steer_us(0.0055555557f);
         }
         d = hero_us.anim_frame;
@@ -107,7 +107,7 @@ void hero_state_movement_florana_us(void) {
         } else {
             hero_us.move_angle = hero_us.flip_yaw;
             hero_us.move_dir = hero_us.flip_facing_vec;
-            hero_turn_towards(0, 0.04f, 0.2f, 0.11635529f);
+            hero_turn_towards(0, 0.04f, 0.2f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         }
         if (hero_us.flip_direction != 3) {
             hero_us.speed = hero_us.flip_target_speed;
@@ -175,7 +175,7 @@ void hero_state_movement_florana_us(void) {
         hero_us.move_angle = hero_us.wall_jump_normal.w;
         hero_us.move_dir = hero_us.wall_jump_normal;
         if (hero_us.state_timer >= 10) {
-            hero_turn_towards(-1, 0.042f, 0.2f, 0.19780399f);
+            hero_turn_towards(-1, 0.042f, 0.2f, DEG_TO_RAD(680.0f) * NTSC_FRAME_TIME);
         }
         if (hero_us.state_timer >= 9) {
             if (hero_us.gravity_boots_on == 0) {
@@ -198,7 +198,7 @@ void hero_state_movement_florana_us(void) {
             f32 r;
 
             a50 = hero_us.rot.z;
-            hero_us.turn_left = angle_spring(&a50, hero_us.move_angle, &hero_us.yaw_rate, 0.018f, 0.2f, 0.122173056f, 0);
+            hero_us.turn_left = angle_spring(&a50, hero_us.move_angle, &hero_us.yaw_rate, 0.018f, 0.2f, DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME, 0);
             r = angle_sub_us(a50, hero_us.rot.z);
             hero_rotate_about_centre(0.0f, 0.0f, r);
         } else {
@@ -224,7 +224,7 @@ void hero_state_movement_florana_us(void) {
         speed = 0.0055555557f;
         hero_push_decay(0.7f, 0.0f);
         *(vu0_q *)&hero_us.momentum = *(vu0_q *)&hero_us.move_impulse;
-        if (hero_us.speed_target < D_L02_001DBD18_004C2E90 * 0.016666668f * 0.2f) {
+        if (hero_us.speed_target < D_L02_001DBD18_004C2E90 * NTSC_FRAME_TIME * 0.2f) {
             if (hero_us.state_type == 2) {
                 f32 rate;
 
@@ -262,9 +262,9 @@ void hero_state_movement_florana_us(void) {
                 speed = 0.00083333335f;
                 hero_stick_move(0, 0.041666668f);
             }
-            if (hero_us.ground_slope > 0.2617994f) {
+            if (hero_us.ground_slope > (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
                 hero_us.speed_target = 0.0f;
-                speed = hero_us.ground_slope * 0.0025f / 0.7853982f;
+                speed = hero_us.ground_slope * 0.0025f / DEG_TO_RAD(45.0f);
             }
         }
         hero_air_steer_us(speed);

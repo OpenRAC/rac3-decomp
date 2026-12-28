@@ -272,7 +272,7 @@ void shield_update_mp_us(u8 *moby)
             shield_arc_points_mp_us[b][0].w = 0.04f;
             for (n = 1; n < 10; n++) {
                 vec_sub_ab(&a, &shield_arc_points_mp_us[b][n - 1], &view_camera_mp_us);
-                vec_rotate_axis_us(&dir, &dir, &a, rand_range_mp_us(0.08726646f, 1.3089969f) * sign);
+                vec_rotate_axis_us(&dir, &dir, &a, rand_range_mp_us(DEG_TO_RAD(5.0f), DEG_TO_RAD(75.0f)) * sign);
                 sign = -sign;
                 vec_add_ab(&shield_arc_points_mp_us[b][n], &shield_arc_points_mp_us[b][n - 1], &dir);
                 shield_arc_points_mp_us[b][n].w = 0.04f;

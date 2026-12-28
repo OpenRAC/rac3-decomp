@@ -21,16 +21,16 @@ void set_video_timing_mp_us(s32 a0) {
         frame_time_scale_mp_us = 1.0f;
         frame_time_scale_squared_mp_us = 1.0f;
         frame_time_scale_inverse_mp_us = 1.0f;
-        video_frame_seconds_us = 0.0166666675f;
+        video_frame_seconds_us = NTSC_FRAME_TIME;
         frame_seconds_squared_mp_us = 0.000277777785f;
         frame_seconds_cubed_mp_us = 4.62962953e-06f;
         D_L39_00241318 = 5;
-        D_L39_0024131C = 0.0166666675f;
+        D_L39_0024131C = NTSC_FRAME_TIME;
     } else {
         mp_player_settings_us[0] = 1;
         frame_time_scale_mp_us = 1.20000005f;
         frame_time_scale_squared_mp_us = 1.44000006f;
-        frame_time_scale_inverse_mp_us = 0.833333313f;
+        frame_time_scale_inverse_mp_us = (50.0f / 60.0f);
         video_frame_seconds_us = 0.0200000014f;
         frame_seconds_squared_mp_us = 0.000400000019f;
         frame_seconds_cubed_mp_us = 7.99999998e-06f;

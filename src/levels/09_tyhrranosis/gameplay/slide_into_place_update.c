@@ -45,7 +45,7 @@ void slide_into_place_update(struct Moby *moby) {
             break;
         }
         pvars->from = moby->position;
-        angle = angle_add(moby->rotation.z, pvars->other_side != 0 ? 4.712389f : 1.5707964f);
+        angle = angle_add(moby->rotation.z, pvars->other_side != 0 ? DEG_TO_RAD(270.0f) : DEG_TO_RAD(90.0f));
         offset.x = fast_cos(angle) * 20.0f;
         offset.y = fast_sin(angle) * 20.0f;
         offset.z = 0.0f;

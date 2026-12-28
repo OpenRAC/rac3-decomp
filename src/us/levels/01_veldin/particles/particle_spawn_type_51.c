@@ -71,9 +71,9 @@ Part *particle_spawn_type_51_us(vu0_q *pos, u8 a1, u8 a2, s16 a3, u8 t0, u8 t1, 
             break;
         case 1:
             f12 = rand_range_us(3.0f, 9.0f) * f13;
-            f12 = f12 * 0.016666668f;
+            f12 = f12 * NTSC_FRAME_TIME;
             f13 = rand_angle_us();
-            dir_from_angles_us(in, f12, f13, rand_range_us(1.3439035f, 1.7976891f));
+            dir_from_angles_us(in, f12, f13, rand_range_us(DEG_TO_RAD(77.0f), DEG_TO_RAD(103.0f)));
             p->unk_0C = 42000.0f;
             v = (random_next_us() & 0x1F) + 0x10;
             in->unk_16 = v;

@@ -47,7 +47,7 @@ void camera_steer_zone_update(struct Moby *self) {
     } else if (state == 2) {
         s32 cuboid = vars->cuboid;
         hero.look_lockout = 10;
-        camera_steer_at(0, &cuboids[cuboid], 0.05235988f, 0.0f);
+        camera_steer_at(0, &cuboids[cuboid], DEG_TO_RAD(3.0f), 0.0f);
         if (hero.state == 0x11) {
             vars->unk_04 = 1;
         } else if (hero.ground_frames != 0) {

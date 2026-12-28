@@ -153,7 +153,7 @@ s32 sound_update_mp_us(void) {
         if (k != j) {
             do {
                 vec_sub_ab(&d, &((SoundStateMp *)mp_sound_state_us)->ring[j], &((SoundStateMp *)mp_sound_state_us)->ring[k]);
-                if (!(vec_length_us(&d) < base + 1.0f)) {
+                if (((vec_length_us(&d) < base + 1.0f) == 0)) {
                     break;
                 }
                 j = k;

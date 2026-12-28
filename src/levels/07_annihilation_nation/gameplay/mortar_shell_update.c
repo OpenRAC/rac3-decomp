@@ -318,7 +318,7 @@ s32 mortar_shell_pick_landing(struct Moby *moby, MortarLandingVars *out) {
             f32 distance, angle;
             vec_set_length(&offset, target + 0xC0, -4.0f);
             distance = rand_range(0.0f, 15.0f);
-            angle = angle_add(((struct Moby *)target)->rotation.z, rand_range(-0.7853981853f, 0.7853981853f));
+            angle = angle_add(((struct Moby *)target)->rotation.z, rand_range(-DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f)));
             pos.x = fast_cos(angle) * distance;
             pos.y = fast_sin(angle) * distance;
             pos.z = 0.0f;

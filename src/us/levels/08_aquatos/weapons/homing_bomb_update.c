@@ -68,7 +68,7 @@ void homing_bomb_update_us(void *arg) {
         vu0_v4 v __attribute__((aligned(16)));
         s32 flag;
         vec_sub_ba(&v, &hero_us.body_center, &m->position);
-        vec_set_length_us(&v, &v, p->speed * 0.01666666753590107f);
+        vec_set_length_us(&v, &v, p->speed * NTSC_FRAME_TIME);
         vec_add_ba(&m->position, &v, &m->position);
         flag = 0;
         if (coll_sphere_push(&m->position, 1, (u8 *)m, 1.5f) != 0 && D_L08_001E8A98_003B22F0 == (s32)hero_us.body_moby) {
@@ -106,6 +106,6 @@ void homing_bomb_update_us(void *arg) {
         moby_remove_us(m);
         return;
     }
-    moby_bob(m, &p->angle, &p->offset_x, homing_bomb_bob_amplitude_us, homing_bomb_bob_degrees_per_second_us * 0.017453292f * 0.01666666753590107f, -1.0f);
+    moby_bob(m, &p->angle, &p->offset_x, homing_bomb_bob_amplitude_us, homing_bomb_bob_degrees_per_second_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, -1.0f);
 }
 /* localdecomp:end func_L08_003B22F0 */

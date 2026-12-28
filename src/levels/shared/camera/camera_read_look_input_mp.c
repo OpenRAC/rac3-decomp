@@ -129,7 +129,7 @@ void camera_look_turn_mp(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
         f23 = 0.02f;
     }
     w->velocity = spring_step_mp(w->velocity, w->unk_0C, input_y, 2.0f, 4.0f, f23);
-    t = w->velocity * 0.6981317f;
+    t = w->velocity * DEG_TO_RAD(40.0f);
     if (input_x == 0.0f) {
         vec_rotate_axis(v, v, e->unk_20, w->unk_20);
         vec = e->unk_20;
@@ -144,7 +144,7 @@ void camera_look_turn_mp(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
     input_y = fast_atan2(input_y, f21);
     if (__builtin_fabsf(input_y) < __builtin_fabsf(t)) {
         if (f23 == 0.01f) {
-            w->velocity = input_y / 0.6981317f;
+            w->velocity = input_y / DEG_TO_RAD(40.0f);
         }
     }
     if (input_y < t) {

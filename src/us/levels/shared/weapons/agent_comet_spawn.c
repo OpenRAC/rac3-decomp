@@ -52,7 +52,7 @@ WeaponUpgradeFxDrawView *agent_comet_spawn_us(WeaponUpgradeFxDrawView *owner, s3
         m->update_dist = 0xFF;
         m->draw_dist = 0xFF;
         pv->angle = rand_angle_us();
-        pv->unk_58 = rand_range_us(0.372336924f, 0.628318548f);
+        pv->unk_58 = rand_range_us(DEG_TO_RAD(1280.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(36.0f));
         pv->oclass = ((struct Moby *)owner)->oclass;
         pv->unk_6C = 0;
         pv->unk_74 = a5;
@@ -90,7 +90,7 @@ WeaponUpgradeFxDrawView *agent_comet_spawn_us(WeaponUpgradeFxDrawView *owner, s3
         v = *dir;
         v.x += rand_range_us(-0.150000005960f, 0.150000005960f);
         v.y += rand_range_us(-0.150000005960f, 0.150000005960f);
-        vec_set_length_us(&v, &v, rand_range_us(D_L01_001DE0F8 * 0.0166666675f, acid_arc_point_count * 0.0166666675f) * 0.5f);
+        vec_set_length_us(&v, &v, rand_range_us(D_L01_001DE0F8 * NTSC_FRAME_TIME, acid_arc_point_count * NTSC_FRAME_TIME) * 0.5f);
         pv->unk_5C = 0x60;
         pv->unk_50 = 0x2A8;
         pv->unk_68 = ((s32 (*)(void *, f32, f32, f32, s32))projectile_curve_acquire)(m, 1.0f, 1.0f, 1.0f, 0);

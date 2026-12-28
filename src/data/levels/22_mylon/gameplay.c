@@ -26,6 +26,10 @@ s32 joba_ring_first_corners_mylon[] = {
 #include "data_inc/D_L22_001DD240.inc"
 };
 
+s32 joba_ring_second_corners_mylon[] = {
+#include "data_inc/D_L22_001DD280.inc"
+};
+
 s32 D_L22_001DD240_0034C148[] = {
 #include "data_inc/D_L22_001DD240_0034C148.inc"
 };
@@ -44,10 +48,6 @@ s32 joba_pulse_ring_first_colour_us[] = {
 
 s32 joba_pulse_ring_second_colour_us[] = {
 #include "data_inc/D_L22_001DD278.inc"
-};
-
-s32 joba_ring_second_corners_mylon[] = {
-#include "data_inc/D_L22_001DD280.inc"
 };
 
 s32 D_L22_001DD280_0034C148[] = {

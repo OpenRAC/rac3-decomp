@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_enter.h"
 #include "structs/globals_ui.h"
@@ -118,7 +119,7 @@ void save_screen_handle_input(s32 screen) {
             if (found) break;
         } while (tried < 4);
         level_sound_play(3, 0, 0);
-    } else if (pressed & 0x40) {
+    } else if (pressed & ASIA_OR(0x20, 0x40)) {
         SaveSlotEnabled *f = D_001D8A48_003B78D8;
         if (f[save_slot_selected].on) {
             NewGameKeepProgressView *t = save_slot_action_handlers;

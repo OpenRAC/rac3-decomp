@@ -40,9 +40,9 @@ void arc_burst_spawn_effects_us(struct Moby *self) {
     gravity_direction_us(&self->position, &tmp, 1);
     for (i = 2; i >= 0; i--) {
         col = 0x4F808080;
-        el = rand_range_us(-0.9599311f, -1.3962634f);
+        el = rand_range_us(-DEG_TO_RAD(55.0f), -DEG_TO_RAD(80.0f));
         ang = rand_angle_us();
-        dir_from_angles_us(&vel, rand_range_us(0.0f, 0.5f) * 0.0166666675f, ang, el);
+        dir_from_angles_us(&vel, rand_range_us(0.0f, 0.5f) * NTSC_FRAME_TIME, ang, el);
         sz = rand_range_us(0.65f, 0.85f) * 210000.0f;
         pos.x = self->position.x + rand_range_signed_us(0.0f, 0.3f);
         pos.y = self->position.y + rand_range_signed_us(0.0f, 0.3f);

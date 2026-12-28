@@ -632,7 +632,7 @@ void thruster_flames_spawn(struct Moby *moby) {
         vec_scale(&point, &point, moby->scale);
         vec_rotate_by_matrix(&point, &point, moby->matrix);
         vec_add_ba(&point, &moby->position, &point);
-        thruster_flame_burst((u8 *)&point, angle_add(moby->rotation.z, 3.1415927f), thruster_flame_sizes[table_index]);
+        thruster_flame_burst((u8 *)&point, angle_add(moby->rotation.z, DEG_TO_RAD(180.0f)), thruster_flame_sizes[table_index]);
         i++;
     } while (i < 5);
 }

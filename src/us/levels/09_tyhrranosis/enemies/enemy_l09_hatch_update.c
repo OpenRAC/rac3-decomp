@@ -62,7 +62,7 @@ void enemy_l09_hatch_update_us(struct Moby *a0) {
     }
     case 1:
         if (moby_state_entered(a0) != 0) {
-            a0->rotation.x = -1.5707964f;
+            a0->rotation.x = -DEG_TO_RAD(90.0f);
         }
         break;
     case 2:
@@ -73,7 +73,7 @@ void enemy_l09_hatch_update_us(struct Moby *a0) {
         if (timer_tick_us(&s->timer) != 0) {
             moby_set_state(a0, 3, -1);
         } else {
-            a0->rotation.x = cosine_ease_us(0.0f, -1.5707964f, (f32)s->timer * s->unk_0C);
+            a0->rotation.x = cosine_ease_us(0.0f, -DEG_TO_RAD(90.0f), (f32)s->timer * s->unk_0C);
         }
         break;
     case 3:
@@ -159,7 +159,7 @@ void enemy_l09_hatch_update_us(struct Moby *a0) {
         if (timer_tick_us(&s->timer) != 0) {
             moby_set_state(a0, 1, -1);
         } else {
-            a0->rotation.x = cosine_ease_us(-1.5707964f, 0.0f, (f32)s->timer * s->unk_0C);
+            a0->rotation.x = cosine_ease_us(-DEG_TO_RAD(90.0f), 0.0f, (f32)s->timer * s->unk_0C);
         }
         break;
     }

@@ -156,7 +156,7 @@ void suck_vortex_update_us(struct Moby *moby, vu0_v4 *pos) {
         d.w = 1.0f;
         e.x = 1.0f;
         e.w = 1.0f;
-        rot = angle_add_us(D_L01_001E1B60_00363E98, rand_range_us(45.0f, 315.0f) * 0.01745329238474369f);
+        rot = angle_add_us(D_L01_001E1B60_00363E98, rand_range_us(45.0f, 315.0f) * DEG_TO_RAD(1.0f));
         vec_rotate_axis_us(&D_L01_001E1B50, &d, &e, rot);
         D_L01_001E1B60_00363E98 = rot;
         suck_wander_frame_us = 0;
@@ -176,11 +176,11 @@ void suck_vortex_update_us(struct Moby *moby, vu0_v4 *pos) {
         e = step;
         vec3_cross_us(&axis, &e, &d);
         len = vec3_dot_us(&d, &e);
-        ang = 1.5707963705062866f - fast_asin_us(len / (vec_length_us(&d) * suck_ring_spacing_us));
+        ang = 1.5707964f - fast_asin_us(len / (vec_length_us(&d) * suck_ring_spacing_us));
         turn = camera_angle_spring_us(&suck_ring_bend_spring_us[i], 0.0f, ang, 0.05999999865889549f, 0.20000000298023224f, 0.0f);
         dt = angle_sub_us(ang, turn);
-        if (fabs_asm(dt) > 0.3141592741012573f) {
-            turn = angle_add_us(turn, angle_sub_us(dt, 0.3141592741012573f));
+        if (fabs_asm(dt) > DEG_TO_RAD(18.0f)) {
+            turn = angle_add_us(turn, angle_sub_us(dt, DEG_TO_RAD(18.0f)));
         }
         vec_rotate_axis_us(&bend, &d, &axis, turn);
         vec_set_length_us(&v100, &bend, suck_ring_spacing_us);

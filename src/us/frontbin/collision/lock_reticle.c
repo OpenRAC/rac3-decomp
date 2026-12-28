@@ -67,13 +67,13 @@ void lock_reticle_us(void) {
     s32 i;
     if (hero_us.lockon_target == 0 && hero_us.reticle_fade == 0.0f) return;
     if (hero_us.lockon_target != hero_us.reticle_target) {
-        approach_float(&hero_us.reticle_fade, 0.0f, reticle_fade_speed_us * 0.0166666675f);
+        approach_float(&hero_us.reticle_fade, 0.0f, reticle_fade_speed_us * NTSC_FRAME_TIME);
         if (hero_us.reticle_fade <= 0.0f) hero_us.reticle_target = hero_us.lockon_target;
     } else if (hero_us.lockon_target != 0 && hero_us.reticle_fade < 1.0f) {
-        approach_float(&hero_us.reticle_fade, 1.0f, reticle_fade_speed_us * 0.0166666675f);
-        hero_us.reticle_spin = ((f32 (*)(f32, f32))angle_add)(hero_us.reticle_spin, reticle_spin_speed_us * 0.017453292f * 0.0166666675f);
+        approach_float(&hero_us.reticle_fade, 1.0f, reticle_fade_speed_us * NTSC_FRAME_TIME);
+        hero_us.reticle_spin = ((f32 (*)(f32, f32))angle_add)(hero_us.reticle_spin, reticle_spin_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     }
-    hero_us.reticle_spin = ((f32 (*)(f32, f32))angle_add)(hero_us.reticle_spin, reticle_spin_speed_us * 0.017453292f * 0.0166666675f);
+    hero_us.reticle_spin = ((f32 (*)(f32, f32))angle_add)(hero_us.reticle_spin, reticle_spin_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     obj = hero_us.reticle_target;
     if (obj == 0) return;
     if (hero_us.reticle_fade == 0.0f) return;
@@ -108,7 +108,7 @@ void lock_reticle_us(void) {
         switch (i) {
         case 0: ang = hero_us.reticle_spin; break;
         case 1: ang = -hero_us.reticle_spin; break;
-        case 2: default: ang = reticle_outer_ring_angle_us * 0.017453292f; break;
+        case 2: default: ang = reticle_outer_ring_angle_us * DEG_TO_RAD(1.0f); break;
         }
         tex = fx_tex0(i + 0x33);
         rgba = ((s32 (*)(s32, s32, f32))colour_lerp)((&reticle_ring_faded_colours_us)[i], (&reticle_ring_colours_us)[i], hero_us.reticle_fade);

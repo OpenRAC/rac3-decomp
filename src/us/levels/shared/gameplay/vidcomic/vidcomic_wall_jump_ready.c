@@ -46,7 +46,7 @@ s32 vidcomic_wall_jump_ready_us(void) {
     if (0.1f < buf[0]) {
         return 0;
     }
-    if (angle_between_us(fast_atan2_us(D_L30_001E9000_004E1ED8.unk_40, D_L30_001E9000_004E1ED8.unk_44), hero_us.rot.z) < 1.5707964f) {
+    if (angle_between_us(fast_atan2_us(D_L30_001E9000_004E1ED8.unk_40, D_L30_001E9000_004E1ED8.unk_44), hero_us.rot.z) < DEG_TO_RAD(90.0f)) {
         return 0;
     }
     return 1;

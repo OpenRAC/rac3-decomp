@@ -58,7 +58,7 @@ void ninjabot_projectile_update_us(struct Moby *a0) {
     }
     switch (a0->state) {
     case 0:
-        vec_set_length_us(&d, v, 0.016666668f);
+        vec_set_length_us(&d, v, NTSC_FRAME_TIME);
         p = particle_spawn_sprite_us(&a0->position, &d, 0x14, 0x406080, 0, 0x30, 0, 105000.0f, 5250.0f, 0.0f, 0);
         if (p != 0) {
             p->texture = *D_L06_0021E63C[0];
@@ -67,13 +67,13 @@ void ninjabot_projectile_update_us(struct Moby *a0) {
         vec_set_length_us(&d, &d, -1.0f);
         vec_set_length_us(&d, &d, 0.25f);
         vec_add_ab(&e, &d, &a0->position);
-        vec_set_length_us(&d, v, 0.016666668f);
+        vec_set_length_us(&d, v, NTSC_FRAME_TIME);
         p = particle_spawn_sprite_us(&e, &d, 0x14, 0x406080, 0, 0x30, 0, 105000.0f, 5250.0f, 0.0f, 0);
         if (p != 0) {
             p->texture = *D_L06_0021E63C[0];
             p->blend = 0x48;
         }
-        a0->rotation.z = angle_add_us(a0->rotation.z, 0.93084234f);
+        a0->rotation.z = angle_add_us(a0->rotation.z, DEG_TO_RAD(3200.0f) * NTSC_FRAME_TIME);
         vec_add_ba(&np, &a0->position, v);
         damage_info_fill(&dd, a0, v->push_strength, v->damage, v);
         dd.unk_18 = v->unk_34;

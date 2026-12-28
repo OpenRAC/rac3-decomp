@@ -59,7 +59,7 @@ void ranger_bot_squad_send_create_us(vu0_v4 *pos, s32 idx, s32 a2, s32 *out, s32
         s++;
     }
     if (msg == 0) return;
-    ang = 3.1415927f;
+    ang = DEG_TO_RAD(180.0f);
     uid = net_next_object_id_us(2);
     second = net_next_object_id_us(2);
     ids[0] = uid;
@@ -86,7 +86,7 @@ void ranger_bot_squad_send_create_us(vu0_v4 *pos, s32 idx, s32 a2, s32 *out, s32
         v.x = fast_cos_us(ang) * 2.0f;
         v.y = fast_sin_us(ang) * 2.0f;
         v.z = 0.0f;
-        ang = angle_add_us(ang, 0.5235988f);
+        ang = angle_add_us(ang, DEG_TO_RAD(30.0f));
         vec_add_ab(&v, &v, p);
         msg = net_msg_alloc();
         if (msg == 0) return;

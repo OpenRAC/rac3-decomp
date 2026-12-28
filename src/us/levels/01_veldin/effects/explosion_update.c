@@ -148,9 +148,9 @@ void explosion_update_us(struct Moby *obj) {
                 v10[1] = obj->position.y + D_L01_002AF490[D_001DCF40_sda] * p->unk_0C;
                 D_001DCF40_sda = (D_001DCF40_sda + 1) % 44;
                 v10[2] = obj->position.z + D_L01_002AF490[D_001DCF40_sda] * p->unk_0C;
-                ra = rand_range_us(0.0166666675f, 0.0333333358f) * p->unk_0C;
-                rb = rand_range_signed_us(0.0f, 1.39626336f);
-                rc = rand_range_signed_us(0.0f, 1.57079637f);
+                ra = rand_range_us(NTSC_FRAME_TIME, 0.0333333358f) * p->unk_0C;
+                rb = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
+                rc = rand_range_signed_us(0.0f, DEG_TO_RAD(90.0f));
                 dir_from_angles_us(v20, ra, angle_add_us(ang, rc), rb);
                 vec_add_ab(v20, v20, v0);
                 e = particle_spawn_smoke_us(v10, 0.0f, 1.0f, 1.01000001f, p->unk_0C * 1.5f * 210000.0f, sign, v20, p->grow_max, 0);
@@ -168,10 +168,10 @@ void explosion_update_us(struct Moby *obj) {
         }
         if (p->type == 0x38) {
             for (j = 0; j < p->unk_30; j++) {
-                a = rand_range_us(0.436332315f, 0.785398185f);
+                a = rand_range_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(45.0f));
                 b = rand_angle_us();
                 c = rand_range_us(10.0f, 20.0f);
-                dir_from_angles_us(v10, c * 0.0166666675f * p->unk_0C, b, a);
+                dir_from_angles_us(v10, c * NTSC_FRAME_TIME * p->unk_0C, b, a);
                 vec_add_ab(v10, v10, v0);
                 debris_piece_spawn_us((u8 *)&obj->position, v10, rand_int_us(120, 150), 2, 0, 1);
             }
@@ -213,7 +213,7 @@ void explosion_update_us(struct Moby *obj) {
                 for (m = 0; m < 100; m++) {
                     n2 = (s32)rand_range_signed_us(2.0f, 5.0f);
                     vec_rotate_axis_us(v50, v40, v10, a);
-                    vec_set_length_us(v50, v50, rand_range_us(5.0f, 9.0f) * 0.0166666675f * p->unk_0C);
+                    vec_set_length_us(v50, v50, rand_range_us(5.0f, 9.0f) * NTSC_FRAME_TIME * p->unk_0C);
                     if (m % 3 == 0) {
                         o = particle_spawn_sprite_us(v20, v50, rand_int_us(20, 27), p->color, n2, 0x4F, 0, p->unk_0C * 231000.0f,
                                               p->unk_0C * 252000.016f, 0.0f, 1);

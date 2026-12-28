@@ -110,7 +110,10 @@ void mp_trail_projectile_update_us(struct Moby *m) {
     m->rotation.y = angle_add_us(m->rotation.y, t.b);
     d = s->unk_14 - s->timer;
     if (d < 13) {
-        f = (f32)d / 13.0f * 0.15f;
+        {
+            f32 part = (f32)d / 13.0f;
+            f = part * 0.15f;
+        }
     } else {
         f = 0.15f;
     }

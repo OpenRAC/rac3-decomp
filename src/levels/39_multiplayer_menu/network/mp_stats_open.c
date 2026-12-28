@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -70,7 +71,7 @@ void mp_stats_open(StatsScreen *screen)
     mp_menu_slot_push(0x430000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xF68));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_sprintf(text, mp_stats_subtitle_format, text_get(0x1340));
     mp_menu_footer_centre_set(screen, text, 0x706EC8FF, 0.8f, 0.9f);
     mp_menu_set_footer_right(screen, text_get(0xCD5));

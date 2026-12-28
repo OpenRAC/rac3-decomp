@@ -106,13 +106,13 @@ void explosion_mini_burst_us(struct Moby *mb)
             pos.z = m->position.z + rand_range_signed_us(0.0f, 0.1f) * v->unk_14;
             speed = rand_range_us(0.6f, 1.0f) * v->unk_14;
             mag = rand_range_us(9.0f, 12.0f) * v->unk_14;
-            heading = angle_add_us(head, rand_range_signed_us(0.0f, 1.3962634f));
-            mag = mag * 0.016666668f;
+            heading = angle_add_us(head, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            mag = mag * NTSC_FRAME_TIME;
             vel.x = fast_cos_us(heading) * mag;
             vel.y = fast_sin_us(heading) * mag;
             vel.z = 0.0f;
             mag = rand_range_us(0.0f, 12.0f) * v->unk_14;
-            vel.z = mag * 0.016666668f;
+            vel.z = mag * NTSC_FRAME_TIME;
             particle_spawn_sprite_us(&pos, &vel, n, 0xFF7F40,
                               r, 0x7F, 0x7F, speed * 210000.0f, v->unk_14 * 0.01f * 210000.0f, 0.004055556f, 1);
             speed *= 6.0f;
@@ -138,13 +138,13 @@ void explosion_mini_burst_us(struct Moby *mb)
             pos.z = m->position.z + rand_range_signed_us(0.0f, 0.1f) * v->unk_14;
             speed = rand_range_us(0.75f, 1.5f) * v->unk_14;
             mag = rand_range_us(9.0f, 12.0f) * v->unk_14;
-            heading = angle_add_us(head, rand_range_signed_us(0.0f, 1.3962634f));
-            mag = mag * 0.016666668f;
+            heading = angle_add_us(head, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            mag = mag * NTSC_FRAME_TIME;
             vel.x = fast_cos_us(heading) * mag;
             vel.y = fast_sin_us(heading) * mag;
             vel.z = 0.0f;
             mag = rand_range_us(0.0f, 12.0f) * v->unk_14;
-            vel.z = mag * 0.016666668f;
+            vel.z = mag * NTSC_FRAME_TIME;
             particle_spawn_sprite_us(&pos, &vel, n, 0xFF8F00,
                               r, 0x7F, 0x7F, speed * 210000.0f, v->unk_14 * 0.01f * 210000.0f, 0.004055556f, 5);
         }
@@ -163,13 +163,13 @@ void explosion_mini_burst_us(struct Moby *mb)
             pos.z = m->position.z + rand_range_signed_us(0.0f, 0.1f) * v->unk_14;
             speed = rand_range_us(0.6f, 1.0f) * v->unk_14;
             mag = rand_range_us(9.0f, 12.0f) * v->unk_14;
-            heading = angle_add_us(head, rand_range_signed_us(0.0f, 1.3962634f));
-            mag = mag * 0.016666668f;
+            heading = angle_add_us(head, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            mag = mag * NTSC_FRAME_TIME;
             vel.x = fast_cos_us(heading) * mag;
             vel.y = fast_sin_us(heading) * mag;
             vel.z = 0.0f;
             mag = rand_range_us(0.0f, 12.0f) * v->unk_14;
-            vel.z = mag * 0.016666668f;
+            vel.z = mag * NTSC_FRAME_TIME;
             particle_spawn_sprite_us(&pos, &vel, n, 0xFF6430,
                               r, 0x7F, 0x7F, speed * 210000.0f, v->unk_14 * 2100.0f, 0.004055556f, 3);
         }
@@ -180,9 +180,9 @@ void explosion_mini_burst_us(struct Moby *mb)
         for (i = 0; i < v->unk_30; i++) {
             struct ExplosionMiniBurstRecord2 *rr;
             speed = rand_range_us(15.0f, 20.0f) * v->unk_14;
-            vec_scale_us(&pos, &m->matrix[0], speed * 0.016666668f);
-            qa = rand_range_signed_us(0.2617994f, 1.3962634f);
-            qb = rand_range_signed_us(0.2617994f, 1.3962634f);
+            vec_scale_us(&pos, &m->matrix[0], speed * NTSC_FRAME_TIME);
+            qa = rand_range_signed_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
+            qb = rand_range_signed_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
             quaternion_from_axis_angle_us(&tmp, &m->matrix[1], qa);
             quat_rotate_vec_us(&vel, &pos, &tmp);
             quaternion_from_axis_angle_us(&tmp, &m->matrix[0], qb);
@@ -193,7 +193,7 @@ void explosion_mini_burst_us(struct Moby *mb)
     }
     if (v->unk_34 != 0) {
         *(vu0_q *)&vel = 0;
-        vel.z = v->unk_14 * 8.0f * 0.016666668f;
+        vel.z = v->unk_14 * 8.0f * NTSC_FRAME_TIME;
         pos = vel;
         explosion_dome_spawn_us(v->unk_14 * 3.5f, mb, &m->position.x, &pos, 0x10,
                           0, 0, 0xFF, 0x28);
@@ -216,9 +216,9 @@ void explosion_mini_burst_us(struct Moby *mb)
             pos.x = m->position.x + rand_range_signed_us(0.0f, 1.0f) * v->unk_14;
             pos.y = m->position.y + rand_range_signed_us(0.0f, 1.0f) * v->unk_14;
             pos.z = m->position.z + rand_range_signed_us(0.0f, 1.0f) * v->unk_14;
-            speed = rand_range_us(0.016666668f, 0.033333335f) * v->unk_14;
-            tilt = rand_range_signed_us(0.0f, 1.3962634f);
-            angle = angle_add_us(heading, rand_range_signed_us(0.0f, 1.5707964f));
+            speed = rand_range_us(NTSC_FRAME_TIME, 0.033333335f) * v->unk_14;
+            tilt = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
+            angle = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(90.0f)));
             dir_from_angles_us(&vel, speed, angle, tilt);
             rr = particle_spawn_smoke_us(&pos, 0.0f, 1.0f, 1.01f, v->unk_14 * 1.5f * 210000.0f,
                                    r, &vel, 0x7FFFA060, 0);

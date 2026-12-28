@@ -47,10 +47,10 @@ s32 splitter_medium_init_us(struct Moby *self) {
     t->walker.clearance = 0.25f;
     t->walker.step_up = 1.25f;
     t->walker.step_down = 1.5f;
-    t->walker.max_slope = 1.57079637f;
-    t->walker.turn_limit = 0.34906584f;
+    t->walker.max_slope = DEG_TO_RAD(90.0f);
+    t->walker.turn_limit = DEG_TO_RAD(20.0f);
     t->walker.gravity = 0.00272222236f;
-    walker_set_params(self, 0.00444444455f, 0.0666666701f, 0.00698131742f, 0.209439531f);
+    walker_set_params(self, 0.00444444455f, 0.0666666701f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     t->damage.look_distance = 0x14;
     t->damage.look_height = 0xE;
     if (t->damage.max_health == 0) {

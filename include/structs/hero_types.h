@@ -3,6 +3,7 @@
 
 /* Types that several hero files use. */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/effects_types.h"
@@ -306,7 +307,7 @@ typedef struct {
 } FloorThranMobyClass;
 
 typedef struct {
-    /* 0x0000 */ u8 pad[0x458C];
+    /* 0x0000 */ u8 pad[0x458C + DISC_TOC_SHIFT];
     /* 0x458C */ s32 unk_458C;
     /* 0x4590 */ struct DiscTocGadgets el[0x30];
 } GadgetDiscToc;

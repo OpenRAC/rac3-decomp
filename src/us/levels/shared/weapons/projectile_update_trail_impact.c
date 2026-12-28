@@ -61,7 +61,7 @@ void projectile_update_trail_impact_us(struct Moby *self) {
     if (self->state != 0) {
         return;
     }
-    rot = angle_add_us(self->rotation.x, 0.104719765f);
+    rot = angle_add_us(self->rotation.x, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     d = frame_load_ratio_l01_us;
     self->rotation.x = rot;
     vec_add_ba(&f.p, &self->position, st);
@@ -73,7 +73,7 @@ void projectile_update_trail_impact_us(struct Moby *self) {
         f.q.unk_20.v.y = rand_range_us(-1.0f, 1.0f);
         f.q.unk_20.v.z = rand_range_us(-1.0f, 1.0f);
         f.q.unk_10.v = f.q.unk_20.v;
-        vec_set_length_us(&f.q.unk_10.v, &f.q.unk_10.v, rand_range_us(0.04f, 0.08f) * 0.016666668f);
+        vec_set_length_us(&f.q.unk_10.v, &f.q.unk_10.v, rand_range_us(0.04f, 0.08f) * NTSC_FRAME_TIME);
         vec_scale_us(&f.q.pos, st, rand_range_us(0.2f, 0.99f));
         vec_add_ba(&f.q.unk_10.v, &f.q.unk_10.v, &f.q.pos);
         vec_set_length_us(&f.q.pos, st, rand_range_us(0.0f, 1.0f) * len);

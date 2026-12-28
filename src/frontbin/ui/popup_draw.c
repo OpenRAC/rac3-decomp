@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -42,7 +43,7 @@ void popup_draw(void) {
         char *left_label, *right_label, *body;
         { f32 z0 = 0.0f, z1 = 0.0f; alpha = (s32)(gui_aspect_scale_x * 100.0f + 0.5f + (gui_widescreen_enabled == 1 ? z0 : z1)); }
         font_set_window_forward(box, 0xF0, 0x1E0, popup_left_edge, popup_right_edge, 0x100, alpha, 0x10, 3);
-        if ((left_label = (char *)popup_left_label) == 0) left_label = (char *)text_get(0x8E2);
+        if ((left_label = (char *)popup_left_label) == 0) left_label = (char *)text_get(ASIA_OR(0x8E3, 0x8E2));
         if ((right_label = (char *)popup_right_label) == 0) right_label = (char *)text_get(0x8DF);
         if ((body = (char *)D_001D8BCC) == 0) body = (char *)text_get(0x17C);
         gui_draw_framed_message(box, 0x8066CCFF, body, 1, 1, -1, 0, left_label, right_label, *(u8 *)&prompt_draw_flag);
@@ -52,7 +53,7 @@ void popup_draw(void) {
         char *left_label, *body;
         { f32 z0 = 0.0f, z1 = 0.0f; alpha = (s32)(gui_aspect_scale_x * 100.0f + 0.5f + (gui_widescreen_enabled == 1 ? z0 : z1)); }
         font_set_window_forward(box, 0xF0, 0x1E0, popup_left_edge, popup_right_edge, 0x100, alpha, 0x10, 3);
-        if ((left_label = (char *)popup_left_label) == 0) left_label = (char *)text_get(0x8E2);
+        if ((left_label = (char *)popup_left_label) == 0) left_label = (char *)text_get(ASIA_OR(0x8E3, 0x8E2));
         if ((body = (char *)D_001D8BCC) == 0) body = (char *)text_get(0x17C);
         gui_draw_framed_message(box, 0x8066CCFF, body, 1, 1, -1, 0, left_label, 0, *(u8 *)&prompt_draw_flag);
         break;

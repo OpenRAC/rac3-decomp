@@ -1,9 +1,10 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_00676068 */
 typedef struct {
-    u8 pad0[0x6A8];
+    u8 pad0[0x6A8 + MP_LOADING_SHIFT];
     u8 enabled[8];
 } MenuOptions;
 

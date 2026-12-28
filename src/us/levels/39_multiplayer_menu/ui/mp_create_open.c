@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -6,6 +7,10 @@
 #include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00697960 */
+extern u8 mp_create_name_format[]; /* Asia only */
+extern u8 font_color_codes_locked;
+__asm__(".extern font_color_codes_locked, 4");
+extern void font_color_codes_set(s32);
 typedef struct CreateScreen {
     u8 pad0[0x110];
     struct MpWidget *objs[14];
@@ -45,16 +50,20 @@ void mp_create_open_us(CreateScreen *menu)
     s32 v;
     s32 i;
 
+#ifdef VERSION_ASIA
+    font_color_codes_locked = 1;
+    font_color_codes_set(0);
+#endif
     mp_menu_slot_push(0x2D0000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(menu, text_get_us(0xFE5));
-    mp_menu_set_footer_left(menu, text_get_us(0x124));
-    mp_menu_footer_centre_set(menu, text_get_us(0x132B), 1.0f, 1.0f, 0x706EC8FF);
+    mp_menu_set_footer_left(menu, text_get_us(ASIA_OR(0x1FE9, 0x124)));
+    mp_menu_footer_centre_set(menu, text_get_us(ASIA_OR(0x1FE5, 0x132B)), 1.0f, 1.0f, 0x706EC8FF);
     mp_menu_set_footer_right(menu, text_get_us(0xCD5));
     mp_menu_scroll_arrow_set(menu, 0, 0.293000013f, 0.5f, 0.409999996f, 0.725000024f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 1, 0.708000004f, 0.266000003f, 0.405000001f, 0.254999995f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 2, 0.708000004f, 0.630999982f, 0.405000001f, 0.460999995f, 0x332299DE);
-    mp_menu_row_bars_set(menu, 0, 10, 0.293000013f, 0.19685711f, 0.050357163f, 0.389999986f, 0x332299DE);
+    mp_menu_row_bars_set(menu, 0, 10, 0.293000013f, BY_VERSION(0.19685711f, 0.19685711f, 0.19685708f), BY_VERSION(0.050357163f, 0.050357163f, 0.050357193f), 0.389999986f, 0x332299DE);
     mp_menu_row_bars_set(menu, 1, 2, 0.293000013f, 0.700428605f, 0.050357163f, 0.389999986f, 0x332299DE);
     mp_menu_highlight_set(menu, 0, 3, 3, 1.5f, 1.5f, 0.389999986f, 0.0350000001f, 0.0410000011f, 0.100000001f);
     mp_menu_enter(menu);
@@ -63,7 +72,13 @@ void mp_create_open_us(CreateScreen *menu)
     o->vtable->set_value(o, menu->time_limit);
     o = menu->objs[8];
     o->vtable->set_on(o, 0);
+#ifdef VERSION_ASIA
+    /* The text is no longer the format: the name is copied alone. */
+    text_get_us(0x1423);
+    mp_sprintf_us(menu->buf, mp_create_name_format, 14, mp_default_game_name_format_us);
+#else
     mp_sprintf_us(menu->buf, (u8 *)text_get_us(0x1423), 14, mp_default_game_name_format_us);
+#endif
     o = menu->objs[0];
     o->vtable->set_text(o, menu->buf);
     tbl = mp_default_passwords_us;

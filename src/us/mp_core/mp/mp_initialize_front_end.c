@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/mp_core.h"
 #include "enums/image_header.h"
 #include "structs/system_types.h"
@@ -273,6 +274,7 @@ void mp_initialize_front_end_us(void) {
     func_U_0028C578();
     func_U_002858C8();
     func_U_002879D0();
+#ifndef VERSION_ASIA
     if (!D_U_0024151D) {
         switch (func_U_00192030()) {
         case 2: D_U_001A5990.language = 2; break;
@@ -280,10 +282,16 @@ void mp_initialize_front_end_us(void) {
         case 1: default: D_U_001A5990.language = 0; break;
         }
     }
+#endif
     if (!D_U_0024151D) {
         switch (func_U_00192098()) {
         case 1: D_U_001A5990.mode = 1; break;
+#ifdef VERSION_ASIA
+        case 0: D_U_001A5990.mode = 0; break;
+        case 2: D_U_001A5990.mode = 0; break;
+#else
         case 0: case 2: D_U_001A5990.mode = 0; break;
+#endif
         }
     }
     func_U_00280170(D_U_002477C0, 0x80808080, 0x100);

@@ -27,7 +27,7 @@ void hero_model_color_pulse_us(HeroPointInFront2Object *object) {
     s32 color;
     struct Moby *linked;
 
-    value = angle_add_us(state->unk_2810, 0.061086528f);
+    value = angle_add_us(state->unk_2810, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
     state->unk_2810 = value;
     factor = fast_sin_us(value) * 0.5f + 0.5f;
     color = colour_lerp_us(0x808C8C8C, 0x80464646, factor);

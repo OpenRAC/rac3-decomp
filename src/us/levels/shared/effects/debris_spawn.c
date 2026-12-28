@@ -59,8 +59,8 @@ u8 *debris_spawn_us(vu0_q *pos, vu0_q *origin, s32 life, s32 kind, s32 a4, s32 a
         moby_set_colour(moby, 0x7F, 0x7F, 0x7F);
         *(vu0_q *)&moby->position = *pos;
         vars->origin = *origin;
-        vars->spin_x = rand_range_us(0.104719765f, 0.209439531f);
-        vars->spin_y = rand_range_us(0.104719765f, 0.209439531f);
+        vars->spin_x = rand_range_us(DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
+        vars->spin_y = rand_range_us(DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         vars->life = life;
         vars->life2 = life;
         vars->kind = kind;

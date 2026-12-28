@@ -97,7 +97,7 @@ s32 camera_look_cond_mp_us(MpCameraObject *o, MpCameraObject *a) {
             v.x = fast_cos_us(f->angle);
             v.y = fast_sin_us(f->angle);
             v.z = 0.0f;
-            camera_steer_at(o->player, &v.x, 0.06981317f, v.z);
+            camera_steer_at(o->player, &v.x, DEG_TO_RAD(4.0f), v.z);
         } else {
             r->frames_asked[o->player] = 0;
             r->was_asked[o->player] = 0;
@@ -124,7 +124,7 @@ s32 camera_look_cond_mp_us(MpCameraObject *o, MpCameraObject *a) {
                     len *= vec_length_us(&d1);
                 }
                 if (len != 0.0f) {
-                    if (1.5707964f - fast_asin_us(vec3_dot_us(&d2, &d1) / len) >= 1.3962634f) {
+                    if (1.5707964f - fast_asin_us(vec3_dot_us(&d2, &d1) / len) >= DEG_TO_RAD(80.0f)) {
                         camera_reset_follow_mp(o->player, 1);
                         return 0;
                     }
@@ -138,7 +138,7 @@ s32 camera_look_cond_mp_us(MpCameraObject *o, MpCameraObject *a) {
         v.x = fast_cos_us(f->angle);
         v.y = fast_sin_us(f->angle);
         v.z = 0.0f;
-        camera_steer_at(o->player, &v.x, 0.13962634f, v.z);
+        camera_steer_at(o->player, &v.x, DEG_TO_RAD(8.0f), v.z);
     }
     return 0;
 }

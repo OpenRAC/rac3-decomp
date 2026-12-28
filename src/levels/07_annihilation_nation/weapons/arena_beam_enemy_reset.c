@@ -220,7 +220,7 @@ void arena_beam_enemy_approach(struct Moby *moby, f32 radius) {
     if ((pvars->walker_flags & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
         angle = fast_atan2(moby->position.x - old_position.x, moby->position.y - old_position.y);
         if (angle_between(fast_atan2(pvars->target_info.position.x - moby->position.x,
-                                        pvars->target_info.position.y - moby->position.y), angle) > 1.5707964f) {
+                                        pvars->target_info.position.y - moby->position.y), angle) > DEG_TO_RAD(90.0f)) {
             angle = angle_add(angle, 3.1415927f);
         }
         angle_approach(&moby->rotation.z, pvars->unk_204, 0, angle, pvars->accel, pvars->top, pvars->max_turn_speed);
@@ -263,10 +263,10 @@ void arena_beam_enemy_pick_aim(struct Moby *moby) {
     }
     angle = fast_atan2(pvars->target_info.position.x - muzzle.x, pvars->target_info.position.y - muzzle.y);
     angle = angle_wrap_front(angle - pvars->unk_2A8 - moby->rotation.z);
-    if (angle > 0.2617994f) {
-        angle = 0.2617994f;
-    } else if (angle < -0.2617994f) {
-        angle = -0.2617994f;
+    if (angle > (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+        angle = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
+    } else if (angle < -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+        angle = -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
     }
     angle = angle_wrap_front(angle + pvars->unk_2A8 + moby->rotation.z);
     offset.x = fast_cos(angle) * (distance + 1.0f);

@@ -95,8 +95,8 @@ void vidcomic_gunship_update_us(struct Moby *self) {
         moby_set_state(self, 3, -1);
         break;
     case 1:
-        s->unk_64 = 0.2617994f;
-        angle_approach(&self->rotation.z, &s->rate, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
+        s->unk_64 = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
+        angle_approach(&self->rotation.z, &s->rate, 0, -DEG_TO_RAD(90.0f), (DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
         approach_eased_us(&self->position.z, &s->unk_170, s->target, 0.004166667f, 0.0019444445f, 0.116666675f);
         vidcomic_gunship_spin_joints_us(self);
         if (fabs_asm(self->position.z - s->target) < 2.5f) {
@@ -104,8 +104,8 @@ void vidcomic_gunship_update_us(struct Moby *self) {
         }
         break;
     case 2:
-        s->unk_64 = 0.7853982f;
-        angle_approach(&self->rotation.z, &s->rate, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
+        s->unk_64 = DEG_TO_RAD(45.0f);
+        angle_approach(&self->rotation.z, &s->rate, 0, -DEG_TO_RAD(90.0f), (DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
         approach_eased_us(&self->position.z, &s->unk_170, s->target, 0.004166667f, 0.0019444445f, 0.083333336f);
         approach_eased_us(&self->position.y, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
         vidcomic_gunship_spin_joints_us(self);
@@ -119,7 +119,7 @@ void vidcomic_gunship_update_us(struct Moby *self) {
         approach_eased_us(&self->position.y, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
         if (s->unk_17C == 0) {
             if (timer_tick_us(&s->timer) != 0) {
-                if (angle_between_us(self->rotation.z, fast_atan2_us(hero_us.pos.x - self->position.x, hero_us.pos.y - self->position.y)) < 1.5707964f) {
+                if (angle_between_us(self->rotation.z, fast_atan2_us(hero_us.pos.x - self->position.x, hero_us.pos.y - self->position.y)) < DEG_TO_RAD(90.0f)) {
                     if (fabs_asm(hero_us.pos.x - self->position.x) < 3.0f) {
                         s->unk_17C = 1;
                         s->unk_180 = 3;

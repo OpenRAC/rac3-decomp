@@ -31,7 +31,7 @@ void view_anchor_park_moby_us(struct ClassL01_00303c18Record *m) {
         vec_scale_us(&p, s->frame + 0xE0, t);
         vec_sub_ab(&d, &d, &p);
         if (fabs_asm(t) < 2.5f) {
-            if (vec_length_us(&d) < 0.1f || angle_between_us(s->unk_1A8, s->yaw) < 2.3561945f || s->unk_260 < 0.0016666668f) {
+            if (vec_length_us(&d) < 0.1f || angle_between_us(s->unk_1A8, s->yaw) < DEG_TO_RAD(135.0f) || s->unk_260 < 0.0016666668f) {
                 m->unk_10.z = 15.0f;
                 m->unk_10.y = 15.0f;
                 m->unk_10.x = 15.0f;

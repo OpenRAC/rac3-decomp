@@ -34,6 +34,22 @@ u32 D_L09_001DBCEC[] = {
 #include "data_inc/D_L09_001DBCEC.inc"
 };
 
+u32 D_L09_001DBDC4[] = {
+#include "data_inc/D_L09_001DBDC4.inc"
+};
+
+u32 D_L09_001DBDCC[] = {
+#include "data_inc/D_L09_001DBDCC.inc"
+};
+
+u32 D_L09_001DBDF0[] = {
+#include "data_inc/D_L09_001DBDF0.inc"
+};
+
+u32 D_L09_001DBDF8[] = {
+#include "data_inc/D_L09_001DBDF8.inc"
+};
+
 u32 hero_jump_height_level0_tyhrranosis_us[] = {
 #include "data_inc/D_L09_001DBCF0.inc"
 };
@@ -52,22 +68,6 @@ u32 hero_state86_jump_height_tyhrranosis_us[] = {
 
 u32 hero_state86_jump_gravity_tyhrranosis_us[] = {
 #include "data_inc/D_L09_001DBD2C.inc"
-};
-
-u32 D_L09_001DBDC4[] = {
-#include "data_inc/D_L09_001DBDC4.inc"
-};
-
-u32 D_L09_001DBDCC[] = {
-#include "data_inc/D_L09_001DBDCC.inc"
-};
-
-u32 D_L09_001DBDF0[] = {
-#include "data_inc/D_L09_001DBDF0.inc"
-};
-
-u32 D_L09_001DBDF8[] = {
-#include "data_inc/D_L09_001DBDF8.inc"
 };
 
 u32 radar_marker_color_tyhrranosis[] = {

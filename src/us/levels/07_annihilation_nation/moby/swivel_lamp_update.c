@@ -38,20 +38,20 @@ void swivel_lamp_update_us(struct Moby *obj) {
     if(game_mode_in_cutscene()) delta=0.0f;
     else if(dist2_xy(pos,hero_position_us)<state->unk_04*state->unk_04) {
         delta=angle_sub_us(fast_atan2_us(((struct Hero *)(hero_position_us-0x80))->pos.x-obj->position.x,((struct Hero *)(hero_position_us-0x80))->pos.y-obj->position.y),state->angle);
-        if(delta>state->unk_08*0.01745329238f) delta=state->unk_08*0.01745329238f;
-        else if(delta<-(state->unk_0C*0.01745329238f)) delta=-(state->unk_0C*0.01745329238f);
+        if(delta>state->unk_08*DEG_TO_RAD(1.0f)) delta=state->unk_08*DEG_TO_RAD(1.0f);
+        else if(delta<-(state->unk_0C*DEG_TO_RAD(1.0f))) delta=-(state->unk_0C*DEG_TO_RAD(1.0f));
         state->pulse+=0.0299999993f;
         if(state->pulse>=2.0f) state->pulse-=2.0f;
     } else {
         if(timer_tick_short_us(&state->timer)) {
-            state->turn=rand_range_us(-state->unk_0C,state->unk_08)*0.01745329238f*0.75f;
+            state->turn=rand_range_us(-state->unk_0C,state->unk_08)*DEG_TO_RAD(1.0f)*0.75f;
             state->timer=rand_below_us(60)+120;
         }
         state->pulse*=0.99000001f;
         delta=state->turn;
     }
-    delta=angle_wrap_us(state->angle+delta+3.141592741f);
-    angle_approach(delta,0.000218166169f,0.000218166169f,0.0130899707f,&obj->rotation.z,(f32 *)state->top,0);
+    delta=angle_wrap_us(state->angle+delta+3.1415927f);
+    angle_approach(delta,DEG_TO_RAD(0.75f) * NTSC_FRAME_TIME,DEG_TO_RAD(0.75f) * NTSC_FRAME_TIME,DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME,&obj->rotation.z,(f32 *)state->top,0);
     phase=state->pulse;
     phase=fast_cos_us(phase>1.0f ? 2.0f-phase : phase);
     obj->glow_color=colour_lerp_us(0x202020,0xFF0000FF,(1.0f-phase)*0.5f);

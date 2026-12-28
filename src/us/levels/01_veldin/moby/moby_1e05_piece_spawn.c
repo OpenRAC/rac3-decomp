@@ -38,7 +38,7 @@ struct Moby *moby_1e05_piece_spawn_us(vu0_q *pos, vu0_q *dir) {
         moby->rotation.z = rand_angle_us();
         moby->opacity = 0x40;
         mat3_from_euler_vu0_us(moby->matrix, &moby->rotation);
-        r = rand_range_us(0.043633234f, 0.08726647f);
+        r = rand_range_us(DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME);
         quaternion_from_axis_angle_us(vars->unk_10, &moby->matrix[1], r);
         r = rand_range_us(0.25f, 0.3f);
         moby->scale = moby->pclass->scale * r;

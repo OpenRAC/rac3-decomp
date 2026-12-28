@@ -67,7 +67,7 @@ s32 galactic_ranger_init_us(struct Moby *self, struct Moby *other) {
     s0->reaction.state = 0x1B;
     s0->reaction.hit_acceleration = 0.0069444445f;
     k15 = 0.15f;
-    k02 = 0.0166666675f;
+    k02 = NTSC_FRAME_TIME;
     s0->reaction.death_sequence = 8;
     s0->reaction.probe_offset = 0.5f;
     s0->reaction.repel = k15;
@@ -82,8 +82,8 @@ s32 galactic_ranger_init_us(struct Moby *self, struct Moby *other) {
     s0->clearance = 0.3f;
     s0->step_up = 2.2f;
     s0->step_down = 2.0f;
-    s0->max_slope = 1.5707964f;
-    s0->turn_limit = 3.1415927f;
+    s0->max_slope = DEG_TO_RAD(90.0f);
+    s0->turn_limit = DEG_TO_RAD(180.0f);
     s0->gravity = 0.00272222236f;
     s0->stop_distance = 2.0f;
     if (level_current_us == 4) {

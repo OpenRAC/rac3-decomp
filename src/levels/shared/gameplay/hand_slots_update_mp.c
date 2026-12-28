@@ -397,7 +397,7 @@ void hero_place_item_mobys_mp(struct MpHero *ratchet, u8 *target)
                     }
                 } else {
                     qzero(&mat[0]);
-                    mat[0].y += -1.5707964f;
+                    mat[0].y += -DEG_TO_RAD(90.0f);
                     mat3_from_euler_vu0(p + 0xC0, mat);
                     ((MpHeroUnk251C *)ratchet->unk_251C)->unk_10 = *(vu0_q *)&ratchet->position;
                 }

@@ -73,7 +73,7 @@ void *explosion_mini_spawn_us(f32 size, vu0_q *pos, s32 notify, s32 w20, s32 w24
             if (v->unk_18 != 0) {
                 vec_sub_ab(&diff, &self->position, &annihilation_camera_us[current_view_index_us].x);
                 vec_set_length_us(&diff, &diff, 1.0f);
-                if (1.5707964f - fast_asin_us(vec3_dot_us(&diff, &annihilation_camera_us[current_view_index_us].direction)) < 0.4537856f) {
+                if (1.5707964f - fast_asin_us(vec3_dot_us(&diff, &annihilation_camera_us[current_view_index_us].direction)) < DEG_TO_RAD(26.0f)) {
                     v->unk_18 = 1;
                 } else {
                     v->unk_18 = 0;

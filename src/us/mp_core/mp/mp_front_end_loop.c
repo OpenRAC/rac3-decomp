@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/mp_core.h"
 
 /* NTSC-U version of func_0027B1C0 (src/mp_core/mp/front_end.c): the loop does not call func_0027B100, which NTSC-U does not have */
@@ -97,10 +98,15 @@ void mp_front_end_loop_us(void) {
         if (D_U_00241B88 != 0) {
             mp_update_startup_card_prompt_us();
         } else {
+#ifdef VERSION_ASIA
+            ((void (*)(s32, s32, long, s32, s32, f32))func_U_00283068)(mp_screen_width_us >> 1, (s32)((f32)mp_screen_height_us * 0.61f), (s32)0x8066CCFF,
+                          (s32)D_U_00243BA8[D_U_001A5990.unk_B7], -1, 1.2f);
+#else
             /* The colour as a 64-bit value, as `mp_layout_text_box_us` takes it: an SImode constant is
                split into lui/ori before scheduling, retail's DImode one stays one li issued last. */
             ((void (*)(s32, s32, long, s32, s32, f32))func_U_00283068)(mp_screen_width_us >> 1, (s32)((f32)mp_screen_height_us * 0.61f), (s32)0x8066CCFF,
                           (s32)D_U_00243BA8[D_U_001A5990.unk_B7], -1, 1.2f);
+#endif
             if ((u8)++D_U_00241B8C >= 5) {
                 done = 1;
             }
@@ -114,8 +120,10 @@ void mp_front_end_loop_us(void) {
     } while (done == 0);
     mem = func_U_0012B9B0(0, 0x26000, 0);
     func_U_00198388(0x1000000, mem);
+#ifndef VERSION_ASIA
     func_U_00136D58();
     func_U_001371F8();
+#endif
     func_U_0012BA30(mem);
     D_U_00241EC4 = 1;
     D_U_002444C0 = 0x27;

@@ -99,7 +99,7 @@ void rail_camera_setup(struct RailCameraRecord2 *camera) {
     if (params->alt_hero_path) g80->unk_4C = rail_camera_alt_look_height; else g80->unk_4C = 1.5f;
     if (params->mode == 3) g80->unk_4C = 0.5f;
     s74 = camera->unk_74;
-    g80->unk_48 = 0.20943952f;
+    g80->unk_48 = DEG_TO_RAD(12.0f);
     gE0 = (u8 *)camera->unk_70 + 0xE0;
     gE0->unk_00 = 6.0f;
     gE0->unk_04 = 0.5f;

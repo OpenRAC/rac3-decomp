@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/boot_elf/single/d_001d4bc4.h"
 #include "names/variants/boot_elf/text/render/transition_draw_overlay.h"
@@ -468,7 +469,7 @@ extern void reset_draw_queues(void);
    sound bank, removes the interrupt handlers and calls the transition's finish callback. */
 void level_transition_finish(void) {
     s32 loaded;
-    *(s32 *)0x1D4B4C = 0;
+    *(s32 *)CORE_ADDRESS(0x1D4B4C) = 0;
     if (transition_loader_done == 0) {
         do {
             flush_cache_syscall(0);

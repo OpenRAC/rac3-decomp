@@ -13,23 +13,23 @@ void megabot_cannon_clamp_angles(s32 moby, s32 pvars, s32 side, struct MegabotCa
     f32 limit;
     angles->unk_00 = 0;
     angle = angles->angle;
-    if (1.0471976f < angle) {
-        angles->angle = 1.0471976f;
-    } else if (angle < -1.0471976f) {
-        angles->angle = -1.0471976f;
+    if (DEG_TO_RAD(60.0f) < angle) {
+        angles->angle = DEG_TO_RAD(60.0f);
+    } else if (angle < -DEG_TO_RAD(60.0f)) {
+        angles->angle = -DEG_TO_RAD(60.0f);
     }
     angle = angles->angle2;
     if (side == 0) {
-        if (0.4886922f < angle) {
-            angles->angle2 = 0.4886922f;
-        } else if (angle < -0.7853982f) {
-            angles->angle2 = -0.7853982f;
+        if (DEG_TO_RAD(28.0f) < angle) {
+            angles->angle2 = DEG_TO_RAD(28.0f);
+        } else if (angle < -DEG_TO_RAD(45.0f)) {
+            angles->angle2 = -DEG_TO_RAD(45.0f);
         }
     } else {
-        if (0.7853982f < angle) {
-            angles->angle2 = 0.7853982f;
-        } else if (angle < -0.4886922f) {
-            angles->angle2 = -0.4886922f;
+        if (DEG_TO_RAD(45.0f) < angle) {
+            angles->angle2 = DEG_TO_RAD(45.0f);
+        } else if (angle < -DEG_TO_RAD(28.0f)) {
+            angles->angle2 = -DEG_TO_RAD(28.0f);
         }
     }
 }

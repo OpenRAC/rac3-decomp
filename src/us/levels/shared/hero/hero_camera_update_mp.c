@@ -189,13 +189,13 @@ void hero_camera_update_mp_us(struct MpHero *a) {
                 if (DecEq_00644D08(a->state_type, 0x14) || DecEq_00644D08(&a->state, 0x7A)) {
                     ang = -10.0f;
                 }
-                t = -(ang * 0.017453292f);
+                t = -(ang * DEG_TO_RAD(1.0f));
                 if (a->look_cam_limit_up != t) {
-                    approach_float_us(&a->look_cam_limit_up, t, 0.0349065885f);
+                    approach_float_us(&a->look_cam_limit_up, t, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
                 }
             } else {
-                if (a->look_cam_limit_up != -1.2217305f) {
-                    approach_float_us(&a->look_cam_limit_up, -1.2217305f, 0.0349065885f);
+                if (a->look_cam_limit_up != -DEG_TO_RAD(70.0f)) {
+                    approach_float_us(&a->look_cam_limit_up, -DEG_TO_RAD(70.0f), DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
                 }
             }
             Steer_00644D08(a, v, scale);

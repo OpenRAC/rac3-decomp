@@ -2,10 +2,6 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
-u8 D_L05_001D9AE0[] = {
-#include "data_inc/D_L05_001D9AE0.inc"
-};
-
 f32 swaying_spinner_spin_accel[] = {
 #include "data_inc/D_L05_001DD580.inc"
 };
@@ -30,76 +26,20 @@ s32 swaying_spinner_sway_kick_scale[] = {
 #include "data_inc/D_L05_001DD5C0.inc"
 };
 
-f32 D_L05_001DD5C0_003546C8[] = {
-#include "data_inc/D_L05_001DD5C0_003546C8.inc"
-};
-
-f32 swaying_spinner_spin_speed_us[] = {
-#include "data_inc/D_L05_001DD5C4.inc"
-};
-
 s32 swaying_spinner_sway_limits[] = {
 #include "data_inc/D_L05_001DD5D0.inc"
-};
-
-s32 D_L05_001DD5D0_003546C8[] = {
-#include "data_inc/D_L05_001DD5D0_003546C8.inc"
 };
 
 s32 swaying_spinner_wobble_amplitude[] = {
 #include "data_inc/D_L05_001DD5E0.inc"
 };
 
-s32 D_L05_001DD5E0_003546C8[] = {
-#include "data_inc/D_L05_001DD5E0_003546C8.inc"
-};
-
 s32 swaying_spinner_wobble_rate[] = {
 #include "data_inc/D_L05_001DD5F0.inc"
 };
 
-s32 D_L05_001DD5F0_003546C8[] = {
-#include "data_inc/D_L05_001DD5F0_003546C8.inc"
-};
-
-s32 D_L05_001DD600_003546C8[] = {
-#include "data_inc/D_L05_001DD600_003546C8.inc"
-};
-
-s32 D_L05_001DD630[] = {
-#include "data_inc/D_L05_001DD630.inc"
-};
-
-f32 thruster_flame_offsets_x[] = {
-#include "data_inc/D_L05_001DD840.inc"
-};
-
-f32 thruster_flame_offsets_y[] = {
-#include "data_inc/D_L05_001DD850.inc"
-};
-
-f32 thruster_flame_offsets_z[] = {
-#include "data_inc/D_L05_001DD860.inc"
-};
-
-u32 thruster_flame_sizes[] = {
-#include "data_inc/D_L05_001DD870.inc"
-};
-
 f32 auto_aim_cone_angle_daxx[] = {
 #include "data_inc/D_L05_001DDFD0.inc"
-};
-
-s32 D_L05_001DEE74_003CB758[] = {
-#include "data_inc/D_L05_001DEE74_003CB758.inc"
-};
-
-s32 D_L05_001DEE78_003CB758[] = {
-#include "data_inc/D_L05_001DEE78_003CB758.inc"
-};
-
-s32 D_L05_001DEE7C_003CB758[] = {
-#include "data_inc/D_L05_001DEE7C_003CB758.inc"
 };
 
 f32 breakable_wreck_1e51_effect_height[] = {
@@ -132,6 +72,66 @@ f32 breakable_1e85_blast_offset_z[] = {
 
 f32 breakable_1e85_blast_size[] = {
 #include "data_inc/D_L05_001DF178.inc"
+};
+
+u8 D_L05_001D9AE0[] = {
+#include "data_inc/D_L05_001D9AE0.inc"
+};
+
+f32 D_L05_001DD5C0_003546C8[] = {
+#include "data_inc/D_L05_001DD5C0_003546C8.inc"
+};
+
+f32 swaying_spinner_spin_speed_us[] = {
+#include "data_inc/D_L05_001DD5C4.inc"
+};
+
+s32 D_L05_001DD5D0_003546C8[] = {
+#include "data_inc/D_L05_001DD5D0_003546C8.inc"
+};
+
+s32 D_L05_001DD5E0_003546C8[] = {
+#include "data_inc/D_L05_001DD5E0_003546C8.inc"
+};
+
+s32 D_L05_001DD5F0_003546C8[] = {
+#include "data_inc/D_L05_001DD5F0_003546C8.inc"
+};
+
+s32 D_L05_001DD600_003546C8[] = {
+#include "data_inc/D_L05_001DD600_003546C8.inc"
+};
+
+s32 D_L05_001DD630[] = {
+#include "data_inc/D_L05_001DD630.inc"
+};
+
+f32 thruster_flame_offsets_x[] = {
+#include "data_inc/D_L05_001DD840.inc"
+};
+
+f32 thruster_flame_offsets_y[] = {
+#include "data_inc/D_L05_001DD850.inc"
+};
+
+f32 thruster_flame_offsets_z[] = {
+#include "data_inc/D_L05_001DD860.inc"
+};
+
+u32 thruster_flame_sizes[] = {
+#include "data_inc/D_L05_001DD870.inc"
+};
+
+s32 D_L05_001DEE74_003CB758[] = {
+#include "data_inc/D_L05_001DEE74_003CB758.inc"
+};
+
+s32 D_L05_001DEE78_003CB758[] = {
+#include "data_inc/D_L05_001DEE78_003CB758.inc"
+};
+
+s32 D_L05_001DEE7C_003CB758[] = {
+#include "data_inc/D_L05_001DEE7C_003CB758.inc"
 };
 
 f32 daxx_breakable_1e51_debris_rise[] = {

@@ -47,7 +47,7 @@ void flutter_piece_update_us(struct Moby *o) {
     o->rotation.z = angle_add_us(o->rotation.z, g->angle);
     t = angle_add_us(o->rotation.x, g->swing_speed * (f32)g->swing_direction);
     o->rotation.x = t;
-    if (0.7853982f < fabs_asm(t)) {
+    if (DEG_TO_RAD(45.0f) < fabs_asm(t)) {
         g->swing_direction = -g->swing_direction;
     }
     if (timer_tick_us(&g->life_frames) != 0 || o->in_view == 0) {

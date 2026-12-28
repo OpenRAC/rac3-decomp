@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
@@ -180,10 +181,10 @@ s32 arena_obstacles_unsettled(struct Moby *controller) {
 
     for (; i < 3; i++) {
         for (member = annihilation_group_members[pvars->ids[i]];
-             (pvars->ids[i] & 0xFF) != 0xFF && pvars->ids[i] <= *(s32 *)0x1DF458 && member != 0 &&
+             (pvars->ids[i] & 0xFF) != 0xFF && pvars->ids[i] <= *(s32 *)BY_VERSION(0x1DF458, 0x1E87D8, 0x225DD8) && member != 0 &&
              ((s16)member[-1] >= 0 || member == annihilation_group_members[pvars->ids[i]]);
              member++) {
-            moby = *(u8 **)0x1DF41C + ((*member & 0x7FFF) << 8);
+            moby = *(u8 **)BY_VERSION(0x1DF41C, 0x1E879C, 0x225D9C) + ((*member & 0x7FFF) << 8);
             if (moby == 0)
                 break;
             block = arena_obstacle_block(moby);

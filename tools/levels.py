@@ -88,9 +88,9 @@ NAMES = {
     52: ("outpost_x12_splitscreen", "Outpost X12 (split screen)"),
     53: ("korgon_outpost_splitscreen", "Korgon Outpost (split screen)"),
 }
-# the NTSC-U disc has two more multiplayer maps, split-screen builds of 44 and 45 (their .text is
+# the NTSC discs have two more multiplayer maps, split-screen builds of 44 and 45 (their .text is
 # the same size as 44's and 45's, linked 0x11000 higher, as 50-53 are of 40-43)
-if version.is_us():
+if not version.is_pal():
     NAMES[54] = ("metropolis_splitscreen", "Metropolis (split screen)")
     NAMES[55] = ("blackwater_city_splitscreen", "Blackwater City (split screen)")
 MULTIPLAYER = range(39, 56)
@@ -263,6 +263,10 @@ MP_CORE_SHA1 = {
             "9ba8c749b45e1c512c3318d8620f389b1d10c595"),
     "us": ("71f3ecfc54c3d24d1475ef9efe8228fbfe59d65f", "944590a632c4210cd3c3068c405dbe256f864070",
            "fffadb1f90fa9361bdb4901b787f13ec334d5f3e"),
+    "jp": ("fe926b02ca986dc95132722a39be9409077910ee", "e3407647b78eedd8783a4a66c46525694b021af1",
+           "f63ffb5013f9ca7229072b6b471f3bb20284e26a"),
+    "kr": ("c836f47106ee8244bca1190063c3b0d5b13d6b50", "fd39d175e59d0550ade7b6240d9d8fc4341c0e70",
+           "2f3ebe1fb5c458ee7b555229a084072ed096273b"),
 }
 
 
@@ -271,7 +275,8 @@ def mp_core_image(loader, v=None):
     the loader of version V (pal: SCES-52456, us: SCUS-97353)."""
     import unpack_wad
     v = v or version.V
-    label = {"pal": "PAL I5BOOTN.ELF (SCES-52456)", "us": "NTSC-U I5BOOTN.ELF (SCUS-97353)"}[v]
+    label = {"pal": "PAL I5BOOTN.ELF (SCES-52456)", "us": "NTSC-U I5BOOTN.ELF (SCUS-97353)",
+             "jp": "Japanese I5BOOTN.ELF (SCPS-15084)", "kr": "Korean I5BOOTN.ELF (SCKA-20037)"}[v]
     want_loader, want_payload, want_elf = MP_CORE_SHA1[v]
     if hashlib.sha1(loader).hexdigest() != want_loader:
         raise ValueError("expected the %s" % label)
@@ -382,7 +387,7 @@ def dump_core(write=True):
     for name, (elf, raw, ep) in read_core().items():
         path = core_elf_path(name)
         h = hashlib.sha1(elf).hexdigest()
-        if not version.is_us():
+        if version.is_pal():
             import targets
             if h != targets.EXECUTABLES[name].sha1:
                 sys.exit("%s: the dump's SHA-1 is %s, tools/targets.py has %s" % (name, h, targets.EXECUTABLES[name].sha1))
@@ -506,15 +511,15 @@ TABLE_HEAD = """# The level overlays (tools/levels.py config): number, directory
 
 
 def write_config():
-    rows, core = dump(write="both") if version.is_us() else (dump(write=False), None)
+    rows, core = (dump(write=False), None) if version.is_pal() else dump(write="both")
     lines = [TABLE_HEAD.rstrip("\n")]
     for number, entry, secs, elf_sha1, raw_sha1, elf_size in rows:
         lines.append("\t".join([str(number), dirname(number), NAMES[number][1], elf_sha1, raw_sha1, "%08X" % entry,
                                 ",".join("%s:%08X:%X:%X" % s for s in secs), "%X" % elf_size]))
     os.makedirs(os.path.dirname(TABLE), exist_ok=True)
     open(TABLE, "w", newline="\n").write("\n".join(lines) + "\n")
-    if version.is_us():
-        # NTSC-U is built from assembly (tools/asm_build.py), not with splat: only the tables
+    if not version.is_pal():
+        # the others are built from assembly (tools/asm_build.py), not with splat: only the tables
         plines = [PROGRAMS_HEAD.rstrip("\n")]
         for name, rel, h, hraw, ep, code in core:
             plines.append("\t".join([name, rel, h, hraw, "%08X" % ep,

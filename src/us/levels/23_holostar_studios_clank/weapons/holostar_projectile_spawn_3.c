@@ -179,11 +179,10 @@ void holostar_boss_update_us(struct Moby *m) {
             vec_sub_ab(&w[0], &hero_us.pos, &cuboid_array_holostar_us[v->cuboid_index].position);
             a = fast_atan2_us(w[0].x, w[0].y);
             vec_sub_ab(&w[1], &m->position, &cuboid_array_holostar_us[v->cuboid_index].position);
-            b = fast_atan2_us(w[1].x, w[1].y);
-            if (angle_between_us(b, a) < 0.0f) {
-                c = angle_sub_us(a, 2.0943952f);
+            if (angle_between_us(fast_atan2_us(w[1].x, w[1].y), a) < 0.0f) {
+                c = angle_sub_us(a, DEG_TO_RAD(120.0f));
             } else {
-                c = angle_add_us(a, 2.0943952f);
+                c = angle_add_us(a, DEG_TO_RAD(120.0f));
             }
             v->target.x = fast_cos_us(c) * (100.0f - vec_length_us(&w[0]));
             v->target.y = fast_sin_us(c) * (100.0f - vec_length_us(&w[0]));
@@ -262,7 +261,7 @@ void holostar_boss_update_us(struct Moby *m) {
                 }
             } else {
                 v->mode = 3;
-                if (1.5707964f < fabs_asm(angle_between_us(fast_atan2_us(v->target.x - m->position.x, v->target.y - m->position.y), v->aim_yaw))) {
+                if (DEG_TO_RAD(90.0f) < fabs_asm(angle_between_us(fast_atan2_us(v->target.x - m->position.x, v->target.y - m->position.y), v->aim_yaw))) {
                     if (m->cur_seq != 6) {
                         moby_anim_blend_us(m, 6, 0, 10);
                     }
@@ -308,7 +307,7 @@ void holostar_boss_update_us(struct Moby *m) {
         v->target = *(vu0_v4 *)&hero_us.pos;
         v->aim_yaw = fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y);
         if (v->mode == 3) {
-            if (1.5707964f < fabs_asm(angle_between_us(fast_atan2_us(v->target.x - m->position.x, v->target.y - m->position.y), v->aim_yaw))) {
+            if (DEG_TO_RAD(90.0f) < fabs_asm(angle_between_us(fast_atan2_us(v->target.x - m->position.x, v->target.y - m->position.y), v->aim_yaw))) {
                 if (m->cur_seq != 6) {
                     moby_anim_blend_us(m, 6, 0, 10);
                 }
@@ -338,8 +337,8 @@ void holostar_boss_update_us(struct Moby *m) {
             if (m->cur_seq != 6) {
                 moby_anim_blend_us(m, 6, 0, 10);
             }
-            v->target.x = fast_cos_us(angle_add_us(rand_range_signed_us(0.0f, 1.0471976f), fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y))) * v->unk_32C;
-            v->target.y = fast_sin_us(angle_add_us(rand_range_signed_us(0.0f, 1.0471976f), fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y))) * v->unk_32C;
+            v->target.x = fast_cos_us(angle_add_us(rand_range_signed_us(0.0f, DEG_TO_RAD(60.0f)), fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y))) * v->unk_32C;
+            v->target.y = fast_sin_us(angle_add_us(rand_range_signed_us(0.0f, DEG_TO_RAD(60.0f)), fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y))) * v->unk_32C;
             v->target.z = 0.0f;
             vec_add_ab(&v->target, &v->target, &hero_us.pos);
             v->aim_yaw = fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y);
@@ -601,14 +600,13 @@ void holostar_boss_update_us(struct Moby *m) {
             if (m->cur_seq != 24) moby_anim_blend_us(m, 24, 0, 0);
         }
         if (m->class_byte == 2) {
-            f32 k = 15.0f;
             moby_joint_matrix_us(m, 2, &w[0]);
             hero = (struct Hero *)&hero_us;
             for (i = 0; i < 4; i++) {
                 f32 t = (f32)(holostar_boss_beam_frames_us - v->beam_frames) / 60.0f;
                 f32 r = (f32)((frame_counter_holostar + i * 4) % 16);
                 f32 s, g;
-                s = (1.0f < t ? r : t * r) / k;
+                s = (1.0f < t ? r : t * r) / 15.0f;
                 vec_scale_us(&w[4], &w[0], holostar_boss_beam_length_us - holostar_boss_beam_end_radius_us);
                 w[4].z = 0.0f;
                 vec_add_ab(&w[4], &w[4], &w[3]);
@@ -623,12 +621,10 @@ void holostar_boss_update_us(struct Moby *m) {
                 }
             }
             for (j = 0; j < holostar_boss_beam_particle_count_us; j++) {
-                f32 t, a, rad;
+                f32 t, a;
                 w[4] = w[3];
-                t = (f32)(holostar_boss_beam_frames_us - v->beam_frames) / 20.0f;
-                a = rand_range_us(0.0f, 1.0f < t ? 1.0f : t);
-                rad = holostar_boss_beam_particle_spread_us;
-                rand_direction_us(&w[5], 0.0f, rad);
+                a = rand_range_us(0.0f, 1.0f < ((f32)(holostar_boss_beam_frames_us - v->beam_frames) / 20.0f) ? 1.0f : ((f32)(holostar_boss_beam_frames_us - v->beam_frames) / 20.0f));
+                rand_direction_us(&w[5], 0.0f, holostar_boss_beam_particle_spread_us);
                 w[5].x += w[0].x;
                 w[5].y += w[0].y;
                 vec_set_length_us(&w[5], &w[5], holostar_boss_beam_particle_speed_us);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/shared_gameplay_records.h"
@@ -27,7 +28,7 @@ void net_msg_send_flush_us(s32 n) {
         do {
             if (global->offline == 0) {
                 dme_send_app_us(global->reliable | 0x50, global->connection, -1,
-                              *(s32 *)0x00240744, q[0], q);
+                              *(s32 *)BY_VERSION(0x00240744, 0x246C84, 0x286F44), q[0], q);
             }
             net_msg_receive(0, 0, 0, q);
             i++;

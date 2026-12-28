@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/gui_page_release_root.h"
 #include "structs/ui_types.h"
@@ -178,7 +179,11 @@ typedef struct {
     /* 0x01BC */ s32 unk_1BC;
     /* 0x01C0 */ u8 p2[0x41D8 - 0x1C0];
     /* 0x41D8 */ s32 skip_draw_frames;
+#ifdef VERSION_ASIA
+    /* 0x41DC */ u8 wide_correction;
+#endif
 } GuiPageDrawView;
+extern void widget3d_set_wide_correction(s32);
 extern void gui_screen_run_pre_draw();
 extern void gui_screen_run_post_draw();
 extern void gui_element_draw_if_visible();
@@ -211,6 +216,9 @@ void gui_page_draw(GuiPageDrawView **page) {
             }
         }
     }
+#ifdef VERSION_ASIA
+    widget3d_set_wide_correction((*page)->wide_correction);
+#endif
     n = (*page)->skip_draw_frames;
     if (n <= 0) {
         (*page)->unk_1BC = -1;

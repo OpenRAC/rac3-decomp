@@ -196,8 +196,8 @@ void pickup_update_us(struct Moby *self) {
                 vu0_v4 tmp;
                 vu0_v4 v;
                 tmp = self->matrix[2];
-                o->held_model->rotation.z = angle_add_us(o->held_model->rotation.z, 0.07853981853f);
-                quaternion_from_axis_angle_us(&w, &tmp, 0.07853981853f);
+                o->held_model->rotation.z = angle_add_us(o->held_model->rotation.z, DEG_TO_RAD(4.5f));
+                quaternion_from_axis_angle_us(&w, &tmp, DEG_TO_RAD(4.5f));
                 v.x = o->held_model->position.x - o->held_model->bsphere.x * 0.0009765625f;
                 v.y = o->held_model->position.y - o->held_model->bsphere.y * 0.0009765625f;
                 v.z = o->held_model->position.z - o->held_model->bsphere.z * 0.0009765625f;

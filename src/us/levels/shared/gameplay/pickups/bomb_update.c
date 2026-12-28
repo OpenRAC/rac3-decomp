@@ -26,9 +26,9 @@ void bomb_update_us(char *object)
         } else {
             bomb_update_flight_us(moby);
         }
-        result = angle_add_us(moby->rotation.x, 0.03490658849477768f);
+        result = angle_add_us(moby->rotation.x, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
         moby->rotation.x = result;
-        result = angle_add_us(moby->rotation.y, 0.13089969754219055f);
+        result = angle_add_us(moby->rotation.y, DEG_TO_RAD(7.5f));
         moby->rotation.y = result;
         bomb_update_tint_us(moby);
         break;

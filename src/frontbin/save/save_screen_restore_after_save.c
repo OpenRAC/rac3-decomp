@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_restore_after_save.h"
 #include "structs/globals_save.h"
@@ -12,9 +13,12 @@
 extern s32 save_backup_buffer;
 extern s32 save_card_message_active(void);
 extern void save_data_restore(s32);
+extern void save_screen_restore(s32);
 /* Save completion callback: if card flag 0x40 is set, restores the game from the card buffer. */
 void save_screen_restore_after_save(void) {
-    if (save_card_message_active()) save_data_restore(save_backup_buffer);
+    if (save_card_message_active()) {
+        ASIA_OR(save_screen_restore, save_data_restore)(save_backup_buffer);
+    }
 }
 /* localdecomp:end func_003B6548 */
 
@@ -47,7 +51,9 @@ void save_screen_write_game(void) {
     s32 slot;
     if (buffer != 0) {
         slot = save_slot_selected;
+#ifndef VERSION_ASIA
         memory_card_state.unk_17C = 1;
+#endif
         memory_card_state.e[slot].bolts = old_save_bonus_record.score;
         memory_card_state.e[slot].unk_00 = level_current_003B6588;
         memory_card_state.e[slot].unk_0C = D_001D5528;

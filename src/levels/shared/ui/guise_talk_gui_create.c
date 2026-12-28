@@ -309,18 +309,18 @@ void guise_talk_note_draw(s32 id, s32 kind, s32 pulse, f32 x0, f32 x1, f32 y) {
         break;
     case 6:
         sprite = 0xED2B;
-        icon_angle = -1.5707964f;
+        icon_angle = -DEG_TO_RAD(90.0f);
         icon_colour = guise_talk_arrow_icon_color;
         break;
     case 7:
         sprite = 0xED2B;
-        icon_angle = 3.1415927f;
+        icon_angle = DEG_TO_RAD(180.0f);
         icon_colour = guise_talk_arrow_icon_color;
         break;
     case 8:
         icon_colour = guise_talk_arrow_icon_color;
         sprite = 0xED2B;
-        icon_angle = 1.5707964f;
+        icon_angle = DEG_TO_RAD(90.0f);
         break;
     }
 
@@ -351,12 +351,10 @@ void guise_talk_note_draw(s32 id, s32 kind, s32 pulse, f32 x0, f32 x1, f32 y) {
     gui_element_set_colour(id + guise_talk_bar_top_id_offset, colour_lerp_003B7C20(bar_colour2 & 0xFFFFFF, bar_colour2, alpha));
     gui_element_set_rotation(id, icon_angle);
     gui_element_set_rotation(id + guise_talk_shadow_id_offset, icon_angle);
-    if (0.5f < x0) {
-        icon_x = x0;
-    } else if (0.5f < x1) {
-        icon_x = 0.5f;
+    if (!(0.5f < x0)) {
+        icon_x = 0.5f < x1 ? 0.5f : x1;
     } else {
-        icon_x = x1;
+        icon_x = x0;
     }
     length = x1 - x0;
     gui_element_set_position(id, icon_x + guise_talk_icon_offset_x, y + guise_talk_icon_offset_y);

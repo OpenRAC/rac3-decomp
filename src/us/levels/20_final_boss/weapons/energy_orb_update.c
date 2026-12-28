@@ -129,13 +129,13 @@ void energy_orb_update_us(struct Moby *m) {
         moby_remove_us(m);
         return;
     }
-    s->angle0 = angle_add_us(s->angle0, 0.029088823f);
-    s->angle1 = angle_add_us(s->angle1, 0.087266468f);
+    s->angle0 = angle_add_us(s->angle0, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
+    s->angle1 = angle_add_us(s->angle1, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME);
     switch (m->behavior) {
     case 0:
         s->base = hero_beam_target_block_us;
         for (i = 0; i < 12; i++) {
-            s->rates[i] = rand_range_us(0.014544412f, 0.043633234f);
+            s->rates[i] = rand_range_us(DEG_TO_RAD(50.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME);
             s->scale = 2.0f;
             old.x = fast_cos_us(m->rotation.z);
             old.y = fast_sin_us(m->rotation.z);

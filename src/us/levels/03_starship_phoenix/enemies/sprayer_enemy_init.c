@@ -29,15 +29,15 @@ void sprayer_enemy_init_us(struct Moby *a) {
         p->reaction.finish_frame = 0xFF;
         p->reaction.death_sequence = 0xFF;
         p->reaction.hit_speed = 0.25f;
-        p->reaction.hit_up_speed = 0.01666666753590107f;
+        p->reaction.hit_up_speed = NTSC_FRAME_TIME;
         p->reaction.hit_acceleration = 0.0069444444961845875f;
         p->reaction.hit_fall_acceleration = 0.009722222574055195f;
         p->reaction.damping = 0.0005555555690079927f;
         p->look_distance = 0x14;
         p->look_height = 0xE;
         p->aim_height = 1.0f;
-        p->max_slope = 1.57079637f;
-        p->turn_limit = 0.244346097f;
+        p->max_slope = DEG_TO_RAD(90.0f);
+        p->turn_limit = DEG_TO_RAD(14.0f);
         p->gravity = 0.16333334147930145f;
         p->reaction.probe_range = 0.5f;
         p->reaction.probe_offset = 0.5f;
@@ -48,7 +48,7 @@ void sprayer_enemy_init_us(struct Moby *a) {
         p->stop_distance = 0.5f;
         p->unk_254 = sprayer_enemy_activate;
         p->unk_258 = sprayer_enemy_reset;
-        walker_set_params(a, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
+        walker_set_params(a, 0.0008333333535119891f, 0.05000000447034836f, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         p->walker_flags |= 0x10;
         sprayer_enemy_reset(a);
         p->weapon = 0;

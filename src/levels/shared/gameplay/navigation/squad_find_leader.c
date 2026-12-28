@@ -68,9 +68,9 @@ f32 squad_bot_avoidance_turn(struct Moby *bot, AvoidanceObstacleList *obstacles,
     if (ratchet != 0) {
         away_angle = fast_atan2(ratchet->t->position.x - bot->position.x, ratchet->t->position.y - bot->position.y);
         angle_diff = angle_between(away_angle, heading);
-        if (vec_distance(&bot->position.x, &ratchet->t->position.x) < squad_bot_hero_avoid_distance && angle_diff < 1.5707964f) {
-            left = angle_add(away_angle, 1.5707964f);
-            right = angle_sub(away_angle, 1.5707964f);
+        if (vec_distance(&bot->position.x, &ratchet->t->position.x) < squad_bot_hero_avoid_distance && angle_diff < DEG_TO_RAD(90.0f)) {
+            left = angle_add(away_angle, DEG_TO_RAD(90.0f));
+            right = angle_sub(away_angle, DEG_TO_RAD(90.0f));
             left_diff = angle_between(heading, left);
             right_diff = angle_between(heading, right);
             away_angle = right;

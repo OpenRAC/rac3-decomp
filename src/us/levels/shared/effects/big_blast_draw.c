@@ -380,7 +380,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
                 iW = 1.0f / 8590.0f;
                 c = v->ray_frames * v->ray_per_frame;
                 col = (s32)(c * 64.0f) << 24;
-                vec_rotate_axis_us(&ax, &cam, &d, 0.7853982f);
+                vec_rotate_axis_us(&ax, &cam, &d, DEG_TO_RAD(45.0f));
                 fx_quad_setup_us(&q, 0xB, 1, 0x80);
                 q.unk_70 = 5;
                 q.uv[0][0] = 0.0f;
@@ -441,7 +441,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
                     vec_sub_ab(&q.v[3], &o, &sd);
                     fx_quad_draw_us(&q, 0, 0);
                     if (i < 3) {
-                        vec_rotate_axis_us(&ax, &ax, &d, 1.5707964f);
+                        vec_rotate_axis_us(&ax, &ax, &d, DEG_TO_RAD(90.0f));
                     }
                 }
             }

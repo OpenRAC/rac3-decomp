@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/card_message_handle_input.h"
 #include "structs/globals_save.h"
@@ -30,7 +31,7 @@ void card_message_handle_input(void) {
     u32 pressed;
     switch (overlay_message_id) {
     case 3:
-        if (pad_player->pressed2 & 0x40) {
+        if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
             overlay_message_flags.unk_00 = 0;
             front_task_step++;
         }
@@ -60,7 +61,7 @@ void card_message_handle_input(void) {
         }
         break;
     case 22:
-        if (pad_player->pressed2 & 0x40) {
+        if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
             overlay_message_flags.b6 = 0;
             overlay_message_flags.b10 = 0;
             overlay_message_flags.b1 = 0;
@@ -91,7 +92,7 @@ void card_message_handle_input(void) {
     case 21:
         if (front_end_active != 0 && save_card_is_load == 0) {
             pressed = pad_player->pressed2;
-            if (pressed & 0x40) {
+            if (pressed & ASIA_OR(0x20, 0x40)) {
                 game_reset_to_new();
                 overlay_message_flags.b1 = 0;
                 overlay_message_flags.b2 = 0;
@@ -105,7 +106,7 @@ void card_message_handle_input(void) {
                 front_task_step++;
             }
         } else if (D_001D5BDD) {
-            if (pad_player->pressed2 & 0x40) request_level_1();
+            if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) request_level_1();
         } else if (pad_player->pressed2 & 0x10) {
             overlay_message_flags.b1 = 0;
             overlay_message_flags.b2 = 0;
@@ -114,7 +115,7 @@ void card_message_handle_input(void) {
         break;
     case 26: case 27:
         pressed = pad_player->pressed2;
-        if (pressed & 0x40) {
+        if (pressed & ASIA_OR(0x20, 0x40)) {
             game_reset_to_new();
             overlay_message_flags.b1 = 0;
             overlay_message_flags.b2 = 0;
@@ -127,7 +128,7 @@ void card_message_handle_input(void) {
         break;
     case 6:
         if (front_end_active != 0) {
-            if (save_card_is_load == 0 && (pad_player->pressed2 & 0x40)) {
+            if (save_card_is_load == 0 && (pad_player->pressed2 & ASIA_OR(0x20, 0x40))) {
                 game_reset_to_new();
                 overlay_message_flags.b1 = 0;
                 overlay_message_flags.b2 = 0;
@@ -152,7 +153,10 @@ void card_message_handle_input(void) {
         if (!overlay_message_flags.b1 && !overlay_message_flags.b2) front_task_step++;
         break;
     case 2: case 9: case 10: case 12: case 13: case 16: case 17: case 23: case 25:
-    case 28: case 29: case 30: case 31: case 32:
+    case 28: case 29: case 30:
+#ifndef VERSION_ASIA
+    case 31: case 32:
+#endif
         break;
     }
 }

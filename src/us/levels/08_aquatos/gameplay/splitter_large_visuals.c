@@ -48,7 +48,7 @@ void splitter_large_visuals_us(struct Moby *moby) {
             moby->shadow_range = 0x16;
         }
     }
-    r = angle_add_us(v17->phase, 0.127990812f);
+    r = angle_add_us(v17->phase, DEG_TO_RAD(440.0f) * NTSC_FRAME_TIME);
     v17->phase = r;
     r = fast_sin_us(r);
     moby->glow_color = colour_lerp_us((r + 1.0f) * 0.5f, 0x8000A0A0, 0x80005050);

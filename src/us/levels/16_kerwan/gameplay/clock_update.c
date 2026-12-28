@@ -164,9 +164,9 @@ void clock_update_us(ClockMoby *m) {
         m->counter = 0;
     }
 
-    m->rotation.f[0] = angle_add_us(0.0f, (f32)(p->sec * 6) * 0.017453292f);
+    m->rotation.f[0] = angle_add_us(0.0f, (f32)(p->sec * 6) * DEG_TO_RAD(1.0f));
     mat3_from_euler_vu0_us(&m->matrix, &m->rotation);
-    p->minHand->rotation.f[0] = angle_add_us(0.0f, ((f32)p->min * 6.0f + (f32)p->sec * 0.1f) * 0.017453292f);
+    p->minHand->rotation.f[0] = angle_add_us(0.0f, ((f32)p->min * 6.0f + (f32)p->sec * 0.1f) * DEG_TO_RAD(1.0f));
     mat3_from_euler_vu0_us(&p->minHand->matrix, &p->minHand->rotation);
     moby_update_bounds_us(p->minHand);
     hh = (f32)p->hour;
@@ -175,7 +175,7 @@ void clock_update_us(ClockMoby *m) {
     }
     hh *= 30.0f;
     hh += (f32)p->min * 0.5f;
-    p->hourHand->rotation.f[0] = angle_add_us(0.0f, hh * 0.017453292f);
+    p->hourHand->rotation.f[0] = angle_add_us(0.0f, hh * DEG_TO_RAD(1.0f));
     mat3_from_euler_vu0_us(&p->hourHand->matrix, &p->hourHand->rotation);
     moby_update_bounds_us(p->hourHand);
     if (m->counter < 0xFFFF) {

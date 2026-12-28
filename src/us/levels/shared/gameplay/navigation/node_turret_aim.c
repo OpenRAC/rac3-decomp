@@ -65,12 +65,12 @@ void node_turret_aim_us(void *a0, struct NodeTurretAimRecord *a1) {
             off = 0.0f;
         }
         len = vec_distance_us(&q, &v);
-        vec_scale_us(&d.x, m + 0x140, len / (dist * 0.016666668f));
+        vec_scale_us(&d.x, m + 0x140, len / (dist * NTSC_FRAME_TIME));
         vec_scale_us(&d.x, &d, off);
         vec_add_ab(&pos, &pos, &d);
     }
     vec_sub_ab(&d, &pos, &v);
-    a1->angle = angle_add_us(fast_atan2_us(d.x, d.y), D_L39_0024B4F0 * 0.017453292f);
+    a1->angle = angle_add_us(fast_atan2_us(d.x, d.y), D_L39_0024B4F0 * DEG_TO_RAD(1.0f));
     a1->unk_214 = -fast_atan2_us(vec_length_xy_us(&d), d.z);
     if (a1->unk_230 != 0) {
         if (D_L39_0024B510_0055EE28 < a1->unk_214) {

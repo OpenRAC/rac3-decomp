@@ -20,8 +20,8 @@ void camera_set_extra_yaw_us(s32 index, f32 angle, f32 vertical, f32 horizontal)
     if (object->unk_86 == 0) {
         struct CameraSetExtraLookup *parts = ((u8 *)object->unk_70) + 32;
         parts->yaw = angle;
-        parts->unk_34 = vertical * 0.0174532925f * 0.0002777777845f;
-        parts->unk_38 = horizontal * 0.0174532925f * 0.0002777777845f;
+        parts->unk_34 = vertical * (3.1415927f / 180.0f) * 0.0002777777845f;
+        parts->unk_38 = horizontal * (3.1415927f / 180.0f) * 0.0002777777845f;
     }
 }
 /* localdecomp:end func_L01_003E6E60 */

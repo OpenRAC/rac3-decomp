@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -384,7 +385,7 @@ s32 mission_menu_confirm_pressed(u8 *controller, struct MissionMenuVars *data) {
     }
     ((s32 (*)(u8 *controller))timer_tick)(data->unk_48);
     ((s32 (*)(u8 *controller))timer_tick)(data->unk_4C);
-    if (((s32 (*)(u8 *controller))timer_tick)(data->unk_44) != 0 && (hero_pad->menu_pressed & 0x40)) {
+    if (((s32 (*)(u8 *controller))timer_tick)(data->unk_44) != 0 && (hero_pad->menu_pressed & PAD_CONFIRM)) {
         return 1;
     }
     return 0;

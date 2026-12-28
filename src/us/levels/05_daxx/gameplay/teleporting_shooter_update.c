@@ -120,7 +120,7 @@ void teleporting_shooter_update_us(struct Moby *obj) {
             u8 *n = (u8 *)map_path_table_daxx_us[s->map_path_index];
             x = vec_distance_us(n + 0x10, n + 0x20);
             s->unk_A4 = 0.0f;
-            s->unk_A8 = s->unk_A0 * 0.016666668f / x;
+            s->unk_A8 = s->unk_A0 * NTSC_FRAME_TIME / x;
             spline_sample_map_path(s->map_path_index, 0, &obj->position, &obj->rotation, 0, s->unk_A4);
         } else {
             s->unk_A8 = s->unk_A0 / 60.0f;

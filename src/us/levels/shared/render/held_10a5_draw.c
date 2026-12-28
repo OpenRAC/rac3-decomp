@@ -69,7 +69,7 @@ void linked_hidden_object_update_mp_us(struct Moby *a0) {
         break;
     case 1:
         if (a0->oclass == 0x323 || a0->oclass == 0x19C4 || a0->oclass == 0x2F6) {
-            a0->rotation.z = angle_add_us(a0->rotation.z, 0.0523598827f);
+            a0->rotation.z = angle_add_us(a0->rotation.z, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         }
         break;
     case 2:

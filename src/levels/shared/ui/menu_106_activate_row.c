@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -130,7 +131,7 @@ extern s32 menu_106_second_image_buffer;
 extern u8 disc_toc[];
 
 typedef struct {
-    /* 0x0000 */ u8 pad_00[0x4954];
+    /* 0x0000 */ u8 pad_00[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
 } Menu106ActivateRowDiscTable;
 
@@ -145,7 +146,7 @@ void menu_106_images_load(void) {
     menu_106_second_image_buffer = buffer_pool_take(0);
     loader = image_loader_get(0);
     disc_table = disc_toc;
-    image_loader_configure(loader, menu_106_image_buffer, menu_106_second_image_buffer, ((Menu106ActivateRowDiscTable *)disc_table)->unk_4954, disc_table + 0x7070);
+    image_loader_configure(loader, menu_106_image_buffer, menu_106_second_image_buffer, ((Menu106ActivateRowDiscTable *)disc_table)->unk_4954, disc_table + 0x7070 + DISC_TOC_SHIFT);
 }
 /* localdecomp:end func_L01_004A1CA8 */
 

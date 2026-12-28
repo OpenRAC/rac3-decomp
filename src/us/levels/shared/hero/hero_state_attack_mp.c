@@ -114,14 +114,14 @@ void hero_state_attack_mp_us(HeroAttackView *p)
         }
         p->move_yaw = p->attack_target_yaw;
         p->move_dir = p->attack_dir;
-        hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
+        hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, DEG_TO_RAD(970.0f) * NTSC_FRAME_TIME);
     } else {
         turn = 1;
         if (t->step == 1 && p->anim_changing == 0 && 7.0f < p->anim_frame) {
             turn = 0;
         }
         if (turn) {
-            hero_auto_aim_mp(p, 5.0f, 0.785398185f, 0.785398185f);
+            hero_auto_aim_mp(p, 5.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         }
     }
     hero_approach_speed_mp(p, 0.010277777910232544f, 0.007777777966111898f);

@@ -53,11 +53,11 @@ void collectable_sparkle_us(struct Moby *o) {
 
     pos = o->position;
     if (rand_below_us(4) == 0) {
-        vec_random_direction_length(&v10, sewer_crystal_spark_speed_min_us * 0.0166666675f, sewer_crystal_spark_speed_max_us * 0.0166666675f);
+        vec_random_direction_length(&v10, sewer_crystal_spark_speed_min_us * NTSC_FRAME_TIME, sewer_crystal_spark_speed_max_us * NTSC_FRAME_TIME);
         i = 2;
         particle_spawn_drift(&pos, &v10, sewer_crystal_spark_color_us, sewer_crystal_spark_size_us, sewer_crystal_spark_life_us, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         do {
-            vec_random_direction_length(&v20, sewer_crystal_scatter_speed_min_us * 0.0166666675f, sewer_crystal_scatter_speed_max_us * 0.0166666675f);
+            vec_random_direction_length(&v20, sewer_crystal_scatter_speed_min_us * NTSC_FRAME_TIME, sewer_crystal_scatter_speed_max_us * NTSC_FRAME_TIME);
             vec_add_ab(&v10, &v10, &v20);
             particle_spawn_drift(&pos, &v10, sewer_crystal_scatter_color_us, sewer_crystal_scatter_size_us, sewer_crystal_spark_life_us, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         } while (--i >= 0);

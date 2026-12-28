@@ -58,18 +58,18 @@ void tyhrranoid_three_eyed_volley_fire_us(struct Moby *o, C_360940 *c, s32 n, s3
     qcopy_360940(&v80, &m.r[0]);
     muzzle_flash_spawn(o, &v70, &v80, 0.65f);
     vec_sub_ba(&a, &c->unk_220, &m.r[3]);
-    vec_set_length_us(&a, &a, D_001DD724_sda * 0.016666668f);
+    vec_set_length_us(&a, &a, D_001DD724_sda * NTSC_FRAME_TIME);
     if (c->unk_4E4 == 0) {
         diff = angle_between_us(o->rotation.z, fast_atan2_us(c->unk_220.x - o->position.x, c->unk_220.y - o->position.y));
-        if (1.0471976f < diff) {
-            vec_set_length_us(&a, &m, D_001DD724_sda * 0.016666668f);
+        if (DEG_TO_RAD(60.0f) < diff) {
+            vec_set_length_us(&a, &m, D_001DD724_sda * NTSC_FRAME_TIME);
         }
     }
-    vec_set_length_us(&b, &m, D_001DD724_sda * 0.016666668f);
+    vec_set_length_us(&b, &m, D_001DD724_sda * NTSC_FRAME_TIME);
     vec3_lerp_us(&c2, &a, &b, (f32)n / (f32)d);
     if (level_current_us == 13) {
-        if (c2.z < -0.17453292f) {
-            c2.z = -0.17453292f;
+        if (c2.z < -DEG_TO_RAD(10.0f)) {
+            c2.z = -DEG_TO_RAD(10.0f);
         }
     }
     moby_point_position_us(c->unk_2FC, 0, &v80);

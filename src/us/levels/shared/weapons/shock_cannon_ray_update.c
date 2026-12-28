@@ -4,6 +4,7 @@
 #include "pvars/shared_weapons.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "structs/weapons_types.h"
 extern u8 zero_vector_us_l01[8];
@@ -71,7 +72,7 @@ void shock_cannon_ray_update_us(struct Moby *obj) {
             t=rand_range_us(0.0f,1.0f);
             vec3_lerp_us(&w.spawn,vars,&w.center,t);
             spin=rand_below_us(255);
-            angle=-(vars->unk_60*180.0f/3.1415927f);
+            angle=-(vars->unk_60*180.0f/DEG_TO_RAD(180.0f));
             t*=20.0f;
             t-=angle;
             angle*=0.01f;

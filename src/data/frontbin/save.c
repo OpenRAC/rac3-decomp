@@ -2,6 +2,30 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+u8 D_U_001D88A0[] = {
+#include "data_inc/D_U_001D88A0.inc"
+};
+
+u8 D_U_001D88A8[] = {
+#include "data_inc/D_U_001D88A8.inc"
+};
+
+u8 D_U_001D88B8[] = {
+#include "data_inc/D_U_001D88B8.inc"
+};
+
+u8 D_U_001D88D0[] = {
+#include "data_inc/D_U_001D88D0.inc"
+};
+
+s8 save_dialog_empty_message_us[] = {
+#include "data_inc/D_U_001D8B78.inc"
+};
+
+s8 save_message_format_us[] = {
+#include "data_inc/D_U_001D8B80.inc"
+};
+
 s32 boot_prompt_active_us[] = {
 #include "data_inc/D_U_001D568C.inc"
 };
@@ -18,10 +42,6 @@ s8 text_empty_string[] = {
 #include "data_inc/D_001D5788.inc"
 };
 
-s32 save_card_chosen_slot[] = {
-#include "data_inc/D_001D62F0.inc"
-};
-
 s32 save_card_save_start_callback[] = {
 #include "data_inc/D_001D62F4.inc"
 };
@@ -36,10 +56,6 @@ s32 save_card_load_start_callback[] = {
 
 s32 save_card_load_done_callback[] = {
 #include "data_inc/D_001D6300.inc"
-};
-
-s32 save_card_create_done_callback[] = {
-#include "data_inc/D_001D6304.inc"
 };
 
 s32 save_card_request_slot[] = {
@@ -70,24 +86,12 @@ s32 card_load_prompt_delay[] = {
 #include "data_inc/D_001D8898.inc"
 };
 
-u8 D_U_001D88A0[] = {
-#include "data_inc/D_U_001D88A0.inc"
+s32 save_preview_first_buffers[] = {
+#include "data_inc/D_001D8A20.inc"
 };
 
-u8 D_U_001D88A8[] = {
-#include "data_inc/D_U_001D88A8.inc"
-};
-
-u8 D_U_001D88B8[] = {
-#include "data_inc/D_U_001D88B8.inc"
-};
-
-u8 D_U_001D88D0[] = {
-#include "data_inc/D_U_001D88D0.inc"
-};
-
-s32 save_screen_mode[] = {
-#include "data_inc/D_001D8A18.inc"
+s32 save_preview_second_buffers[] = {
+#include "data_inc/D_001D8A30.inc"
 };
 
 s32 save_card_next_step[] = {
@@ -100,14 +104,6 @@ u32 D_001D8A48_003B6E78[] = {
 
 u32 save_slot_action_handlers[] = {
 #include "data_inc/D_001D8A4C.inc"
-};
-
-s32 save_preview_first_buffers[] = {
-#include "data_inc/D_001D8A20.inc"
-};
-
-s32 save_preview_second_buffers[] = {
-#include "data_inc/D_001D8A30.inc"
 };
 
 f32 save_row_spacing[] = {
@@ -144,10 +140,6 @@ f32 save_time_y[] = {
 
 f32 save_bolts_x[] = {
 #include "data_inc/D_001D8A88.inc"
-};
-
-u8 save_write_started[] = {
-#include "data_inc/D_001D8AB8.inc"
 };
 
 f32 save_bolts_y[] = {
@@ -188,6 +180,10 @@ s32 save_temp_buffer[] = {
 
 s32 save_slot_selected[] = {
 #include "data_inc/D_001D8AB4.inc"
+};
+
+u8 save_write_started[] = {
+#include "data_inc/D_001D8AB8.inc"
 };
 
 u8 save_load_from_new_game[] = {
@@ -248,14 +244,6 @@ s8 save_row_counter_format_us[] = {
 
 s32 save_preview_blocks[] = {
 #include "data_inc/D_001D8B38.inc"
-};
-
-s8 save_dialog_empty_message_us[] = {
-#include "data_inc/D_U_001D8B78.inc"
-};
-
-s8 save_message_format_us[] = {
-#include "data_inc/D_U_001D8B80.inc"
 };
 
 s8 level_save_picture_ids[] = {

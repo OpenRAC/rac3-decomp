@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
@@ -50,7 +51,7 @@ void phoenix_use_prompt_spot_update(struct Moby *moby) {
                             message = text_get(0x8DE);
                             option_text = text_get(0x18CB);
                             overlay_screen_set_texts(message, 0, option_text, 1);
-                            overlay_screen_set_size(0x40, 0);
+                            overlay_screen_set_size(ASIA_OR(0x60, 0x40), 0);
                             game_mode_push(4, 1, 10, 0, 0);
                         }
                     }

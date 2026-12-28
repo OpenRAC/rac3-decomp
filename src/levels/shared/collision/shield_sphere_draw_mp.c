@@ -222,7 +222,7 @@ void shield_trails_draw_mp(struct Moby *moby) {
             trail[n - j].w = 0.05f;
         }
         v = shield_trail_offsets[i];
-        quaternion_from_axis_angle(&rotation, &shield_trail_axis_0_mp[i], 0.10471976f);
+        quaternion_from_axis_angle(&rotation, &shield_trail_axis_0_mp[i], DEG_TO_RAD(6.0f));
         quat_rotate_vec(v, v, &rotation);
         vec_jitter(v, 0.025f);
         length = vec_length(v);

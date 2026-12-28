@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/options_load_images.h"
 #include "structs/globals_ui.h"
@@ -70,6 +71,13 @@ extern u8 options_list_rows_003B5BC0[];
 extern u8 options_message_buffer[];
 extern s32 options_selected_row_003B5BC0;
 extern s32 options_screen_state;
+/* The Asian versions keep the rows in small data; the first access starts at the action field. */
+typedef struct {
+    /* 0x00 */ void (*action)(void);
+    /* 0x04 */ s32 unk_04[3];
+} OptionsListRowAction;
+extern OptionsListRowAction options_list_row_actions[];
+extern s32 options_list_rows_near[2];
 extern s32 libc_sprintf();
 __asm__(".extern D_001D89B8_003B5BC0, 4");
 __asm__(".extern D_001D89E4_003B5BC0, 4");
@@ -79,18 +87,25 @@ void options_handle_buttons(s32 screen, s32 pressed) {
     s32 entry_offset;
     s32 left_text;
     u8 *entries;
-    if (pressed & 0x40) {
+    if (pressed & PAD_CONFIRM) {
         level_sound_play(4, 0, 0);
+#ifdef VERSION_ASIA
+        if (options_list_row_actions[options_selected_row_003B5BC0].action != 0) {
+            entries = (u8 *)options_list_rows_near;
+            ((void (*)(void))((s32 *)(entries + options_selected_row_003B5BC0 * 16))[2])();
+        }
+#else
         entries = options_list_rows_003B5BC0;
         entry_offset = options_selected_row_003B5BC0 * 16;
         if (((s32 *)(options_list_rows_003B5BC0 + entry_offset))[2] != 0) {
             ((void (*)(s32, u8 *))((s32 *)(entries + entry_offset))[2])(entry_offset, entries);
         }
+#endif
     } else if (pressed & 8) {
         libc_sprintf(options_message_buffer, text_get(0xB3B));
  left_text = text_get(0x8DE);
  popup_open(1, left_text, text_get(0x8DF), options_message_buffer, 0);
-        popup_set_buttons(0x40, 0x10);
+        popup_set_buttons(PAD_CONFIRM, 0x10);
         options_screen_state = 5;
     }
     if (pressed & 0x10) {
@@ -103,6 +118,7 @@ void options_handle_buttons(s32 screen, s32 pressed) {
 
 /* localdecomp:start func_003B5CD8 */
 extern struct OptionsListRows options_list_rows[];
+extern s32 options_list_row_images[];
 extern s32 options_selected_row;
 extern s32 options_preview_delay;
 extern s32 list_widget_selected_row(s32 *);
@@ -119,7 +135,8 @@ void options_update_preview(void) {
     }
     if (options_preview_delay != 0) {
         if (--options_preview_delay == 0) {
-            gui_sprite_set_sprite_by_id(0x1C0003, options_list_rows[options_selected_row].image);
+            gui_sprite_set_sprite_by_id(0x1C0003, ASIA_OR(options_list_row_images[options_selected_row * 4],
+                                                          options_list_rows[options_selected_row].image));
             gui_element_set_visible_by_id(0x1C0003, 1);
         }
     }

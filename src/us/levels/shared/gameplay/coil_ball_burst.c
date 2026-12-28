@@ -59,11 +59,11 @@ void coil_ball_burst_us(u8 *pos, s32 count, s32 small) {
         size = rand_range_us(coil_burst_sparkle_size_min_us, coil_burst_sparkle_size_max_us);
         spin = rand_below_us(2);
         if (spin == 0) spin--;
-        yaw = rand_range_us(-1.0471976f, 1.0471976f);
+        yaw = rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f));
         vec_rotate_axis_us(&velocity, &delta, &axis, yaw);
-        speed = rand_range_us(coil_burst_sparkle_speed_min_us, D_L01_001DC6A8_0030E388) * 0.0166666675f;
+        speed = rand_range_us(coil_burst_sparkle_speed_min_us, D_L01_001DC6A8_0030E388) * NTSC_FRAME_TIME;
         vec_set_length_us(&velocity, &velocity, speed);
-        velocity.z = rand_range_us(coil_burst_sparkle_rise_min_us, coil_burst_sparkle_rise_max_us) * 0.0166666675f;
+        velocity.z = rand_range_us(coil_burst_sparkle_rise_min_us, coil_burst_sparkle_rise_max_us) * NTSC_FRAME_TIME;
         *(vu0_q *)&at = *(vu0_q *)pos;
         at.x += rand_range_signed_us(0.0f, 0.15f);
         at.y += rand_range_signed_us(0.0f, 0.15f);

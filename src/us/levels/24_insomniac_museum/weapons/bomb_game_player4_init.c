@@ -36,13 +36,13 @@ void bomb_game_player4_init_us(struct Moby *a0) {
     p->walker.radius = 0.5f;
     p->walker.step_up = 0.5f;
     p->walker.step_down = 1.0f;
-    p->walker.max_slope = 0.7853982f;
-    p->walker.turn_limit = 0.34906584f;
+    p->walker.max_slope = DEG_TO_RAD(45.0f);
+    p->walker.turn_limit = DEG_TO_RAD(20.0f);
     p->walker.gravity = 0.0027222223579883575f;
     p->unk_168 = D_L24_001DD5C4_003B6568;
     p->unk_16C = D_L24_001DD5C0_003B6568;
     *(vu0_q *)&((BombGamePlayer4InitData *)p)->unk_190 = *(vu0_q *)&a0->position;
-    walker_set_params(m, D_L24_001DD5BC, D_L24_001DD5BC, 0.41887906193733215f, 0.41887906193733215f);
+    walker_set_params(m, D_L24_001DD5BC, D_L24_001DD5BC, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
     if (m->cur_seq != 0) moby_anim_blend_us(m, 0, 0, 4);
     moby_set_state(m, 1, -1);
 }

@@ -134,8 +134,8 @@ void lobbed_l05_shot_update_us(struct Moby *o) {
         vec_cubic(&o->position, &v->end_point, &v->unk_20, &v->unk_30, &v->bow,
                           (f32)v->timer * v->t_per_frame);
         vec_sub_ba(&d, &o->position, &p);
-        v->spin = angle_add_us(v->spin, D_L05_001DDA08_00360748 * 0.017453292f * 0.016666668f);
-        o->rotation.x = angle_add_us(o->rotation.x, D_L05_001DDA04_00360748 * 0.017453292f * 0.016666668f);
+        v->spin = angle_add_us(v->spin, D_L05_001DDA08_00360748 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+        o->rotation.x = angle_add_us(o->rotation.x, D_L05_001DDA04_00360748 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         o->rotation.z = fast_atan2_us(d.x, d.y);
         o->rotation.y = -fast_atan2_us(vec_distance_xy_us(&p, &o->position), d.z);
         *(vu0_q *)&r = 0;
@@ -143,8 +143,8 @@ void lobbed_l05_shot_update_us(struct Moby *o) {
         r.y = rand_range_us(-1.0f, 1.0f);
         r.z = rand_range_us(-1.0f, 1.0f);
         b = r;
-        vec_set_length_us(&b, &b, rand_range_us(0.1f, 0.2f) * 0.016666668f);
-        vec_set_length_us(&a, &vel, -rand_range_us(0.0016666668f, 0.016666668f));
+        vec_set_length_us(&b, &b, rand_range_us(0.1f, 0.2f) * NTSC_FRAME_TIME);
+        vec_set_length_us(&a, &vel, -rand_range_us(0.0016666668f, NTSC_FRAME_TIME));
         vec_add_ba(&b, &b, &a);
         vec_set_length_us(&a, &vel, rand_range_us(0.0f, 1.0f) * vec_length_us(&d));
         vec_add_ab(&a, &a, &o->position);
@@ -178,14 +178,14 @@ void lobbed_l05_shot_update_us(struct Moby *o) {
         for (i = 0; i < D_L05_001DDA28_00360748; i++) {
             d = p;
             vec_jitter_us(&d, sharpshooter_bolt_ripple_chance);
-            dir_from_angles_us(&a, lobbed_l05_shot_debris_speed_us * 0.016666668f, rand_angle_us(), rand_range_us(lobbed_l05_shot_blast_angle_min_us * 3.1415927f, 3.1415927f));
+            dir_from_angles_us(&a, lobbed_l05_shot_debris_speed_us * NTSC_FRAME_TIME, rand_angle_us(), rand_range_us(lobbed_l05_shot_blast_angle_min_us * 3.1415927f, 3.1415927f));
             particle_spawn_ember_us(&d, &a, sharpshooter_bolt_ripple_size_max, D_L05_001DDA30_00360748, D_L05_001DDA34_00360748, rand_below_us(2) ? -1 : 1,
                               lobbed_l05_shot_debris_size_us * 210000.0f, 0.0f, sharpshooter_bolt_speed, sharpshooter_bolt_tail_speed * 0.00027777778f, 0.0f);
         }
         for (j = 0; j < D_L05_001DDA2C_00360748; j++) {
             d = p;
             vec_jitter_us(&d, sharpshooter_bolt_ripple_chance);
-            dir_from_angles_us(&a, lobbed_l05_shot_spark_speed_us * 0.016666668f, rand_angle_us(), rand_range_us(lobbed_l05_shot_blast_angle_min_us * 3.1415927f, 3.1415927f));
+            dir_from_angles_us(&a, lobbed_l05_shot_spark_speed_us * NTSC_FRAME_TIME, rand_angle_us(), rand_range_us(lobbed_l05_shot_blast_angle_min_us * 3.1415927f, 3.1415927f));
             particle_spawn_sprite_us(&d, &a, sharpshooter_bolt_ripple_size_max, D_L05_001DDA34_00360748, rand_below_us(2) ? -1 : 1, D_L05_001DDA30_00360748, 0, lobbed_l05_shot_spark_size_us * 210000.0f,
                               lobbed_l05_shot_spark_size_us * 0.5f * 210000.0f, sharpshooter_bolt_extend_frames * 0.00027777778f, 0);
         }

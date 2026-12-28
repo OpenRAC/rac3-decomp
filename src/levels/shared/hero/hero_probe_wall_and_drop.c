@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -670,12 +671,12 @@ s32 hero_strafe_side(void) {
         } else {
             stick_angle = angle_sub(hero.move_angle, hero.rot.z);
         }
-        quarter_pi = 0.7853982f;
-        if (angle_between(stick_angle, 3.1415927f) < quarter_pi) {
+        quarter_pi = DEG_TO_RAD(45.0f);
+        if (angle_between(stick_angle, DEG_TO_RAD(180.0f)) < quarter_pi) {
             side = 3;
-        } else if (angle_between(stick_angle, -1.5707964f) < quarter_pi) {
+        } else if (angle_between(stick_angle, -DEG_TO_RAD(90.0f)) < quarter_pi) {
             side = 1;
-        } else if (angle_between(stick_angle, 1.5707964f) < quarter_pi) {
+        } else if (angle_between(stick_angle, DEG_TO_RAD(90.0f)) < quarter_pi) {
             side = 0;
         }
     }
@@ -745,13 +746,13 @@ void hero_find_swingshot_node(void) {
         if (16.0f < distance) {
             continue;
         }
-        cone = 1.2217305f;
+        cone = DEG_TO_RAD(70.0f);
         if (ratchet->state == 44) {
-            cone = 1.5707964f;
+            cone = DEG_TO_RAD(90.0f);
         }
-        rise = 1.3962634f;
+        rise = DEG_TO_RAD(80.0f);
         if (ratchet->state == 1 || ratchet->state == 29) {
-            rise = 0.08726646f;
+            rise = DEG_TO_RAD(5.0f);
             cone = rise;
         }
         own_range = pv->range;
@@ -862,10 +863,10 @@ s32 hero_find_active_swingshot_node(void) {
         distance = vec_distance(&hero_position, &moby->position);
         if (pv->range != 0.0f && pv->range < distance) continue;
         if (30.0f < distance) continue;
-        cone = 0.52359879f;
+        cone = DEG_TO_RAD(30.0f);
         rise = -1.0f;
         if (hero_position.state == 1 || hero_position.state == 29) {
-            cone = rise = 0.08726646f;
+            cone = rise = DEG_TO_RAD(5.0f);
         }
         aim_yaw = (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).f152;
         if ((*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).mode == 15) aim_yaw = (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).f1516;
@@ -926,10 +927,10 @@ s32 hero_find_blue_swingshot_target(void) {
         if (moby->mode_flags & 1) continue;
         if (moby_is_triggered(moby)) continue;
         if (vec_distance(&hero_position, &moby->position) > 30.0f) continue;
-        cone = 0.52359879f;
+        cone = DEG_TO_RAD(30.0f);
         rise = -1.0f;
         if (hero_position.state == 1 || hero_position.state == 29) {
-            cone = rise = 0.08726646f;
+            cone = rise = DEG_TO_RAD(5.0f);
         }
         aim_yaw = (*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).f152;
         if ((*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).state_type == 15) aim_yaw = (*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).f1516;
@@ -1004,7 +1005,8 @@ s32 hero_find_visible_target(void) {
         }
         if (level_current!=11 && sphere_frustum_classify(&sphere,screen_radius)==-1) continue;
         reachable=1;
-        if (coll_line(camera_transform,&*(vu0_q *)&moby->position,6,(s32)moby,0)) {
+        if (ASIA_ONLY((vec_distance_004FFF58(camera_transform, &*(vu0_q *)&moby->position) < 64.0f || level_current != 11) &&)
+            coll_line(camera_transform,&*(vu0_q *)&moby->position,6,(s32)moby,0)) {
             if ((s32)coll_result.moby==0 || (s32)((struct Hero *)&hero)->body_moby!=(s32)coll_result.moby)
                 reachable=0;
         }

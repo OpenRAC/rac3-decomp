@@ -5,6 +5,7 @@
  * Globals of menus, the HUD and text. A struct has the fields that the code reads and writes; the rest is unknown.
  */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -437,6 +438,10 @@ struct HelpBoxMp {
     /* 0x3C */ u8 unk_3C[4];
     /* 0x40 */ s32 unk_40;
     /* 0x44 */ s32 yoff_timer;
+#ifdef VERSION_ASIA
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ f32 text_scale;
+#endif
     /* 0x48 */ s32 display_time;
 };
 
@@ -486,6 +491,10 @@ struct HelpState {
     /* 0x3C */ s32 timer3_c;
     /* 0x40 */ s32 unk_40;
     /* 0x44 */ s32 unk_44;
+#ifdef VERSION_ASIA
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ f32 text_scale;
+#endif
     /* 0x48 */ s32 shown;
 };
 
@@ -1395,7 +1404,7 @@ struct MpDiscDirectory {
     /* 0x0678 */ u8 unk_678[0x10];
     /* 0x0688 */ s32 archive_sector;
     /* 0x068C */ s32 archive_sectors;
-    /* 0x0690 */ u8 unk_690[0xBF4];
+    /* 0x0690 */ u8 unk_690[0xBF4 + DISC_TOC_SHIFT];
     /* 0x1284 */ s32 base_sector;
     /* 0x1288 */ u8 unk_1288[0x30];
     /* 0x12B8 */ struct MpDiscDirectoryScenes scenes[1];
@@ -1464,7 +1473,7 @@ struct MpDiscDirectoryLevel {
     /* 0x0010 */ u8 unk_10[0x684];
     /* 0x0694 */ s32 base_694;
     /* 0x0698 */ u8 unk_698[0x5B8];
-    /* 0x0C50 */ struct MpDiscDirectoryLevelUnkC50 unk_C50[6];
+    /* 0x0C50 */ struct MpDiscDirectoryLevelUnkC50 unk_C50[6 + DISC_TOC_SHIFT / 8];
     /* 0x0C80 */ struct MpDiscDirectoryLevelUnkC80 unk_C80[13];
     /* 0x0CE8 */ u8 unk_CE8[0x59C];
     /* 0x1284 */ s32 unk_1284;

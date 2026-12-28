@@ -27,12 +27,12 @@ void bangle_break_off_us(struct Moby *obj, s32 idx) {
 
     obj->bangles &= ~m;
     ((u16 *)obj->pvar)[0x36 / 2]--;
-    f20 = angle_add_us(rand_range_signed_us(90.0f, 120.0f) * 0.017453292f, D_L14_001E20D8[0]);
-    f21 = rand_range_us(2.0f, 4.0f) * 0.016666668f;
+    f20 = angle_add_us(rand_range_signed_us(90.0f, 120.0f) * DEG_TO_RAD(1.0f), D_L14_001E20D8[0]);
+    f21 = rand_range_us(2.0f, 4.0f) * NTSC_FRAME_TIME;
     vec[0] = fast_cos_us(f20) * f21;
     vec[1] = fast_sin_us(f20) * f21;
     vec[2] = 0.0f;
-    vec[2] = rand_range_us(5.0f, 8.0f) * 0.016666668f;
+    vec[2] = rand_range_us(5.0f, 8.0f) * NTSC_FRAME_TIME;
     r = debris_moby_spawn_us(obj, 1, obj->oclass, idx, &obj->position, &obj->rotation, vec, 0xFF, 10.0f, 15.0f, 0x50, 0, 0x80);
     if (r != 0)
         ((struct Moby *) r)->update = drop_piece_update;

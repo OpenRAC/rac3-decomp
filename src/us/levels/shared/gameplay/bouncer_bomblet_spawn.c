@@ -61,7 +61,7 @@ struct Moby *bouncer_bomblet_spawn_us(u8 *pos, f32 *velocity, s32 index, s32 hea
         bomblet->rotation.z = rand_angle_us();
         vars->annihilator = annihilator;
         mat3_from_euler_vu0_us(bomblet->matrix, &bomblet->rotation);
-        spin = rand_range_us(0.052359883f, 0.104719765f);
+        spin = rand_range_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         quaternion_from_axis_angle_us(vars->quat, &bomblet->matrix[1], spin);
         vars->heavy = heavy;
         vars->arm_frames = index + D_L01_001DC904;

@@ -56,7 +56,7 @@ void shockwave_ring_update_us(struct Moby *obj) {
             return;
         }
         draw_callback2_add(shockwave_ring_draw, obj);
-        k = D_001DF280_sda * 0.016666668f;
+        k = D_001DF280_sda * NTSC_FRAME_TIME;
         vars->unk_1C = vars->unk_1C + k;
         vars->unk_20 = vars->unk_20 + k;
         sc = 2.0f;
@@ -71,7 +71,7 @@ void shockwave_ring_update_us(struct Moby *obj) {
         q.x = fast_cos_us(ang) * vars->unk_1C;
         q.y = fast_sin_us(ang) * vars->unk_1C;
         q.z = 0.0f;
-        ang = 0.5235988f;
+        ang = DEG_TO_RAD(30.0f);
         vec_add_ba(&q, &q, &obj->position);
         for (i = 11; i >= 0; i--) {
             r.x = fast_cos_us(ang) * vars->unk_1C;
@@ -79,7 +79,7 @@ void shockwave_ring_update_us(struct Moby *obj) {
             r.z = 0.0f;
             vec_add_ba(&r, &r, &obj->position);
             coll_line_us(&q, &r, 9, obj, buf);
-            ang = angle_add_us(ang, 0.5235988f);
+            ang = angle_add_us(ang, DEG_TO_RAD(30.0f));
             q = r;
         }
         break;

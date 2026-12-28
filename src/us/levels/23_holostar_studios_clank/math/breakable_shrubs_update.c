@@ -68,12 +68,12 @@ void breakable_shrubs_update_us(struct Moby *self)
 
                     explosion_at_point((u8 *)&m->pos, e->unk_0C * 0.75f);
                     scale = e->unk_0C * 2.0f * rand_range_us(0.9f, 1.1f);
-                    ang = rand_range_us(-3.1415927f, 3.1415927f);
+                    ang = rand_range_us(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
                     m->a.x = fast_cos_us(ang) * scale;
                     m->a.y = fast_sin_us(ang) * scale;
                     m->a.z = 0.0f;
-                    m->b.x = fast_cos_us(angle_add_us(ang, 1.5707964f)) * scale;
-                    m->b.y = fast_sin_us(angle_add_us(ang, 1.5707964f)) * scale;
+                    m->b.x = fast_cos_us(angle_add_us(ang, DEG_TO_RAD(90.0f))) * scale;
+                    m->b.y = fast_sin_us(angle_add_us(ang, DEG_TO_RAD(90.0f))) * scale;
                     qzero(&m->c);
                     m->b.z = 0.0f;
                     m->c.z = scale;
@@ -107,7 +107,7 @@ void breakable_shrubs_update_us(struct Moby *self)
 
                     hit = 1;
                     ang = fast_atan2_us(m->pos.x - hero_us.pos.x, m->pos.y - hero_us.pos.y);
-                    angle_add_us(ang, rand_range_us(-0.5235988f, 0.5235988f));
+                    angle_add_us(ang, rand_range_us(-DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f)));
                     vel.x = fast_cos_us(ang) * rand_range_us(0.06666667f, 0.13333334f);
                     vel.y = fast_sin_us(ang) * rand_range_us(0.06666667f, 0.13333334f);
                     vel.z = 0.0f;
@@ -120,7 +120,7 @@ void breakable_shrubs_update_us(struct Moby *self)
                     hit = 1;
                     ang = fast_atan2_us(m->pos.x - holostar_boss_moby->position.x,
                                         m->pos.y - holostar_boss_moby->position.y);
-                    angle_add_us(ang, rand_range_us(-0.5235988f, 0.5235988f));
+                    angle_add_us(ang, rand_range_us(-DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f)));
                     vel.x = fast_cos_us(ang) * rand_range_us(0.06666667f, 0.13333334f);
                     vel.y = fast_sin_us(ang) * rand_range_us(0.06666667f, 0.13333334f);
                     vel.z = 0.0f;

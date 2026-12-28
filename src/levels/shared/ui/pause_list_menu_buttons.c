@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -15,7 +16,7 @@ struct ImageLoader {
 
 /* localdecomp:start func_L01_00492FE0 */
 typedef struct {
-    u8 pad0[0x4954];
+    u8 pad0[0x4954 + DISC_TOC_SHIFT];
     s32 unk_4954;
     u8 pad1[0x6F08 - 0x4958];
     u8 unk_6F08[1];
@@ -71,7 +72,7 @@ extern void gui_screen_set_stopped(s32 a0);
 void pause_list_menu_buttons(s32 screen, s32 buttons) {
     PauseMenuRow *row;
 
-    if (buttons & 0x40) {
+    if (buttons & PAD_CONFIRM) {
         row = &pause_list_menu_rows[pause_list_menu_selection];
         if (row->unk_04 != 0 && pause_list_menu_rows[pause_list_menu_selection].fn != 0) {
             row->fn();

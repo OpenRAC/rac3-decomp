@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -75,7 +76,7 @@ void mp_clan_lobby_screen_enter(S_00696AF0_O *menu)
     mp_menu_slot_push(0x2A0000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(menu, mp_lobby_context->clan->clan_name);
-    mp_menu_set_footer_left(menu, text_get(0x124));
+    mp_menu_set_footer_left(menu, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(menu, text_get(0xCD5));
     mp_menu_scroll_arrow_set(menu, 0, 0.274f, 0.5f, 0.365f, 0.72f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 1, 0.688f, 0.314f, 0.445f, 0.348f, 0x332299DE);

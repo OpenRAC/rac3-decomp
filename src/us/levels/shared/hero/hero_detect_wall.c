@@ -73,9 +73,9 @@ void hero_detect_wall_us(void) {
     type=collision_hit_material_us();
     if (type==10 || type==12) return;
     (*(HeroWallProbeView *)((u8 *)&hero_us)).hit_moby=(void *)coll_result_us.moby;
-    if (hero_frame_angle_from_up(&coll_result_us.normal)<1.3089969f /* 75 degrees */) return;
+    if (hero_frame_angle_from_up(&coll_result_us.normal)<DEG_TO_RAD(75.0f) /* 75 degrees */) return;
     vec4_transform_us(&local_normal,&coll_result_us.normal,&hero_us.unk_10[48]);
-    if (angle_between_us(fast_atan2_us(local_normal.f[0],local_normal.f[1]),3.1415927f)>0.87266463f /* 50 degrees */) return;
+    if (angle_between_us(fast_atan2_us(local_normal.f[0],local_normal.f[1]),3.1415927f)>DEG_TO_RAD(50.0f) /* 50 degrees */) return;
     limit=0.72f;
     if (hero_us.state==17) limit=0.95f;
     hero_point_in_front((char *)&pos,0.0f,0.0f,0.2f,1);
@@ -90,7 +90,7 @@ void hero_detect_wall_us(void) {
     vec_add_ab(&delta, &delta, &pos);
     if (coll_line_us(&pos,&delta,2,0,0)) (*(HeroWallProbeView *)((u8 *)&hero_us)).reach=vec_distance_xy_us((vu0_v4 *)&pos,(vu0_v4 *)&delta);
     if (hero_us.state_type==4 || hero_us.prev_state_type==4 || hero_us.prev_state_type2==4) {
-        if ((*(HeroWallProbeView *)((u8 *)&hero_us)).attached && angle_between_us(hero_us.wall_jump_normal.w,hero_us.wall_normal.w)<2.9670596f /* 170 degrees */) return;
+        if ((*(HeroWallProbeView *)((u8 *)&hero_us)).attached && angle_between_us(hero_us.wall_jump_normal.w,hero_us.wall_normal.w)<DEG_TO_RAD(170.0f) /* 170 degrees */) return;
         hero_us.unk_285E=0;
         if(type==15) hero_us.unk_285E=1;
         else if(hero_us.unk_285F) return;

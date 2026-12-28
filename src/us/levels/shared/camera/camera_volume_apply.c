@@ -78,7 +78,7 @@ void camera_volume_apply_us(struct Moby *moby) {
     }
     if (st->unk_36 &&
         angle_between_us((&level_cameras_florana_us[*(s16 *)&moby->bsphere_class.y])->angle,
-                      ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana_us + *(s32 *)&moby->prev_state * 0x460))->unk_18) >= 1.3962634f) {
+                      ((CameraVolumeViewRecord *)((u8 *)camera_transform_florana_us + *(s32 *)&moby->prev_state * 0x460))->unk_18) >= DEG_TO_RAD(80.0f)) {
         if (st->counter) st->unk_4A = 1;
         st->counter = 0;
         camera_follow_release(moby);
@@ -182,10 +182,10 @@ void camera_volume_apply_us(struct Moby *moby) {
     v.x = fast_cos_us((&level_cameras_florana_us[*(s16 *)&moby->bsphere_class.y])->angle);
     v.y = fast_sin_us((&level_cameras_florana_us[*(s16 *)&moby->bsphere_class.y])->angle);
     v.z = 0.0f;
-    ang = st->unk_00 * 0.017453292f * ((f32)st->counter / scale);
+    ang = st->unk_00 * DEG_TO_RAD(1.0f) * ((f32)st->counter / scale);
     type = st->unk_2C;
     if ((type != 1 && type != 7 && type != 9) || !flag) {
-        camera_steer_at(*(s32 *)&moby->prev_state, (f32 *)&v, ang, st->unk_20 * 0.017453292f);
+        camera_steer_at(*(s32 *)&moby->prev_state, (f32 *)&v, ang, st->unk_20 * DEG_TO_RAD(1.0f));
     }
     if (st->distance != 0.0f) {
         if (st->unk_2C == 6 || st->unk_2C == 8) {
@@ -211,7 +211,7 @@ void camera_volume_apply_us(struct Moby *moby) {
         }
     }
     if (st->unk_50 != 0.0f) {
-        camera_set_tilt(*(s32 *)&moby->prev_state, st->unk_50 * 0.017453292f);
+        camera_set_tilt(*(s32 *)&moby->prev_state, st->unk_50 * DEG_TO_RAD(1.0f));
     }
     if (st->unk_54) {
         hero54 = (struct CameraVolumeApplyHero *)((CameraVolumeViewRecord *)((u8 *)camera_transform_florana_us + hero54->unk_94 * 0x460))->unk_50;

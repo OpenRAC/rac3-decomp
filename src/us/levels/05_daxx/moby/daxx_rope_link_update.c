@@ -78,12 +78,12 @@ void daxx_rope_link_update_us(struct Moby *o) {
             vec_set_length_us(&t, &a->unk_D0, daxx_rope_link_length_us);
             vec_add_ba(&o->position, (u8 *)v->linked_C + 0x10, &t);
             o->rotation = ((struct Moby *)v->linked_C)->rotation;
-            o->rotation.y = angle_add_us(o->rotation.y, 1.5707964f);
+            o->rotation.y = angle_add_us(o->rotation.y, DEG_TO_RAD(90.0f));
         }
         if (((struct TetherLinkLinked8 *)v->linked_8)->oclass == 0x16C7) {
             *(vu0_q *)&o->position = ((DaxxRopeLinkVarsLinked8 *)v->linked_8)->unk_10;
             *(vu0_q *)&o->rotation = ((DaxxRopeLinkVarsLinked8 *)v->linked_8)->unk_F0;
-            o->rotation.z = angle_add_us(o->rotation.z, 1.5707964f);
+            o->rotation.z = angle_add_us(o->rotation.z, DEG_TO_RAD(90.0f));
         }
     }
 }

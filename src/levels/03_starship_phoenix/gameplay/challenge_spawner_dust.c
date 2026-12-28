@@ -221,7 +221,7 @@ void challenge_spawner_draw_floor_bolts(void *moby_arg) {
             end.z = pvars->unk_44;
             draw_lightning_bolt(&centre, &end);
         }
-        angle = angle_add(angle, 1.5707964f);
+        angle = angle_add(angle, DEG_TO_RAD(90.0f));
     }
 }
 /* localdecomp:end func_L03_0039A4C8 */

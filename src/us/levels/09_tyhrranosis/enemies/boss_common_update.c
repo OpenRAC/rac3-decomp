@@ -50,7 +50,7 @@ s32 boss_common_update_us(struct Moby *a0) {
         struct CameraTransformTyhrranosi *g = camera_transform_tyhrranosis_us;
         if (g->boss != 0) {
             camera_set_distance(0, 0, 7.7f, 0.003f);
-            camera_set_tilt(0, 0.0755727515f);
+            camera_set_tilt(0, DEG_TO_RAD(4.33f));
         }
     }
     if (((u8)a0->mode_flags ^ 1) & 1) {

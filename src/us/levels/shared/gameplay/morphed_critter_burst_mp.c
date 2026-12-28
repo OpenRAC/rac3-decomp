@@ -52,12 +52,12 @@ void morphed_critter_burst_mp_us(struct MorphedCritterBurstRecord *self) {
         b.y = self->unk_10.y + rand_range_signed_mp_us(0.0f, 0.15f);
         b.z = self->unk_10.z + rand_range_signed_mp_us(0.0f, 0.15f);
         s = rand_range_mp_us(3.0f, 7.0f);
-        ang = angle_add_us(dir, rand_range_signed_mp_us(0.0f, 2.6179938f));
-        s *= 0.0166666675f;
+        ang = angle_add_us(dir, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(150.0f)));
+        s *= NTSC_FRAME_TIME;
         a.x = fast_cos_us(ang) * s;
         a.y = fast_sin_us(ang) * s;
         a.z = 0.0f;
-        a.z = rand_range_mp_us(5.0f, 10.0f) * 0.0166666675f;
+        a.z = rand_range_mp_us(5.0f, 10.0f) * NTSC_FRAME_TIME;
         particle_spawn_fluttering_scrap_us(&b, &a, 0xAA);
     }
     flutter_pieces_spawn_from_moby_us(self, 0x4E, 0x4F, 10, 1, 1.5f, 1.2f);
@@ -65,8 +65,8 @@ void morphed_critter_burst_mp_us(struct MorphedCritterBurstRecord *self) {
         dir_from_angles_us(&a, rand_range_mp_us(0.0f, 0.35f), func_L39_005B25C8_00556E10(), func_L39_005B25C8_00556E10());
         a.z += 0.25f;
         vec_add_ba(&a, &a, &self->unk_10);
-        dir_from_angles_us(&b, rand_range_mp_us(0.050000004f, 0.10000001f), func_L39_005B25C8_00556E10(), 1.2217305f);
-        b.z = rand_range_mp_us(3.0f, 5.0f) * 0.0166666675f;
+        dir_from_angles_us(&b, rand_range_mp_us(0.050000004f, 0.10000001f), func_L39_005B25C8_00556E10(), DEG_TO_RAD(70.0f));
+        b.z = rand_range_mp_us(3.0f, 5.0f) * NTSC_FRAME_TIME;
         moby_1ac_piece_spawn_us(self, &a, &b);
     }
     morphed_critter_list_remove((int)self);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/mp_core_records.h"
 #include "structs/mp_loading_match_screen.h"
 #include "structs/globals_gameplay.h"
@@ -12,6 +13,39 @@ extern void mp_draw_splash_caption(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_draw_splash_caption */
+#ifdef VERSION_ASIA
+extern u8 mp_caption_1_ucs2[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_1_ucs2, 4");
+extern u8 mp_caption_1_text[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_1_text, 4");
+extern u8 mp_caption_2_ucs2[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_2_ucs2, 4");
+extern u8 mp_caption_2_text[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_2_text, 4");
+extern void ucs2_to_charset(void *, void *);
+extern void font_print_centered_mp(s32, s32, s32, s32, s32, f32);
+extern s32 mp_splash_caption_alpha_us;
+__asm__(".extern mp_splash_caption_alpha_us, 4");
+extern s32 mp_splash_caption_pulse_dir_us;
+__asm__(".extern mp_splash_caption_pulse_dir_us, 4");
+extern f32 mp_splash_caption_height_fraction_us;
+__asm__(".extern mp_splash_caption_height_fraction_us, 4");
+extern s32 D_L39_00246780_00296270[] __attribute__((section(".sdata")));
+__asm__(".extern D_L39_00246780_00296270, 4");
+extern s32 D_L39_00240480;
+extern s32 D_L39_00240484;
+extern u8 mp_menu_language_index_us[];
+
+void mp_draw_splash_caption(void) {
+    s32 col = (mp_splash_caption_alpha_us << 24) | 0x66CCFF;
+    s32 half = D_L39_00240480 >> 1;
+    mp_splash_caption_alpha_us += mp_splash_caption_pulse_dir_us * 2;
+    if (mp_splash_caption_alpha_us < 32) { mp_splash_caption_pulse_dir_us = 1; } else if (mp_splash_caption_alpha_us > 128) { mp_splash_caption_pulse_dir_us = -1; }
+    ucs2_to_charset(mp_caption_1_ucs2, mp_caption_1_text);
+    ucs2_to_charset(mp_caption_2_ucs2, mp_caption_2_text);
+    font_print_centered_mp(half, (s32)(mp_splash_caption_height_fraction_us * (f32)D_L39_00240484), col, D_L39_00246780_00296270[mp_menu_language_index_us[0]], -1, 1.2f);
+}
+#else
 extern void mp_draw_centered_text(s32, s32, s32, s32, s32, f32);
 extern s32 mp_splash_text_alpha;
 __asm__(".extern mp_splash_text_alpha, 4");
@@ -36,6 +70,7 @@ void mp_draw_splash_caption(void) {
     if (mp_splash_text_alpha < 32) { mp_splash_pulse_direction = 1; } else if (mp_splash_text_alpha > 128) { mp_splash_pulse_direction = -1; }
     mp_draw_centered_text(centerX, (s32)(mp_splash_caption_y * (f32)mp_screen_height), colour, mp_loading_strings[mp_menu_language_index[0]], -1, 1.2f);
 }
+#endif
 /* localdecomp:end mp_draw_splash_caption */
 
 /* localdecomp:start mp_init_match_loading_screen */
@@ -597,6 +632,34 @@ void mp_draw_splash_backdrop(void) {
 /* localdecomp:end mp_draw_splash_backdrop */
 
 /* localdecomp:start mp_draw_match_loading_caption */
+#ifdef VERSION_ASIA
+extern s32 D_L39_00246780_00297E28[] __attribute__((section(".sdata")));
+extern u8 mp_caption_1_ucs2[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_1_ucs2, 4");
+extern u8 mp_caption_1_text[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_1_text, 4");
+extern u8 mp_caption_2_ucs2[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_2_ucs2, 4");
+extern u8 mp_caption_2_text[] __attribute__((section(".sdata")));
+__asm__(".extern mp_caption_2_text, 4");
+extern void ucs2_to_charset(void *, void *);
+__asm__(".extern D_L39_00246780_00297E28, 4");
+extern s32 mp_match_loading_caption_alpha_us;
+__asm__(".extern mp_match_loading_caption_alpha_us, 4");
+extern s32 mp_match_loading_caption_pulse_dir_us;
+__asm__(".extern mp_match_loading_caption_pulse_dir_us, 4");
+extern f32 mp_match_loading_caption_height_fraction_us;
+__asm__(".extern mp_match_loading_caption_height_fraction_us, 4");
+
+void mp_draw_match_loading_caption(s32 *p) {
+    s32 col = (mp_match_loading_caption_alpha_us << 24) | 0x66CCFF;
+    mp_match_loading_caption_alpha_us += mp_match_loading_caption_pulse_dir_us * 2;
+    if (mp_match_loading_caption_alpha_us < 32) { mp_match_loading_caption_pulse_dir_us = 1; } else if (mp_match_loading_caption_alpha_us > 128) { mp_match_loading_caption_pulse_dir_us = -1; }
+    ucs2_to_charset(mp_caption_1_ucs2, mp_caption_1_text);
+    ucs2_to_charset(mp_caption_2_ucs2, mp_caption_2_text);
+    font_print_centered_mp(*p, (s32)(mp_match_loading_caption_height_fraction_us * (f32)D_L39_00240484), col, D_L39_00246780_00297E28[mp_menu_language_index_us[0]], -1, 1.2f);
+}
+#else
 __asm__(".extern mp_loading_strings, 4");
 __asm__(".extern mp_screen_height, 16");
 __asm__(".extern mp_loading_strings, 4");
@@ -614,6 +677,7 @@ void mp_draw_match_loading_caption(s32 *centerX) {
     if (mp_match_caption_alpha < 32) { mp_match_pulse_direction = 1; } else if (mp_match_caption_alpha > 128) { mp_match_pulse_direction = -1; }
     mp_draw_centered_text(*centerX, (s32)(mp_match_caption_y * (f32)mp_screen_height), colour, mp_loading_strings[mp_menu_language_index[0]], -1, 1.2f);
 }
+#endif
 /* localdecomp:end mp_draw_match_loading_caption */
 
 /* localdecomp:start mp_draw_loading_grid */

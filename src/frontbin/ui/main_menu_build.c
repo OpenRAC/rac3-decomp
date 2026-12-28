@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/main_menu_build.h"
 #include "structs/globals_ui.h"
@@ -166,7 +167,7 @@ void main_menu_update(void *screen) {
             if (menu_screen_entries[menu_selected_item].unk_08) found = 1;
         } while (found == 0);
         level_sound_play(3, 0, 0);
-    } else if (pressed & 0x40) {
+    } else if (pressed & PAD_CONFIRM) {
         if (menu_screen_entries[menu_selected_item].unk_08 && menu_screen_entries[menu_selected_item].fnC) {
             menu_screen_entries[menu_selected_item].fnC();
             level_sound_play(4, 0, 0);

@@ -62,7 +62,7 @@ void moby_hero_scene_start_us(struct Moby *a0) {
     vec_add_ab(v2, v2, q);
     v2[2] = v2[2] + 1.0f;
     qzero(w2);
-    w2[2] = angle_sub_us(q->angle, 1.5707964f);
+    w2[2] = angle_sub_us(q->angle, DEG_TO_RAD(90.0f));
     camera_scripted_set(0, v2, w2, 1, 0, 0);
     camera_scripted_set_position(0, v2);
     camera_scripted_set_angles(0, w2);

@@ -32,10 +32,10 @@ void phoenix_collectible_b2_sparkle_burst_us(f32 *position, s32 count) {
         size=rand_range_us(0.5f, 2.0f);
         spin=rand_below_us(2);
         if(spin==0) spin--;
-        angle=rand_range_us(-1.0471976f, 1.0471976f);
+        angle=rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f));
         vec_rotate_axis_us(&velocity, &delta, &axis, angle);
-        vec_set_length_us(&velocity, &velocity, rand_range_us(0.05f, 3.0f)*0.016666668f);
-        velocity.z=rand_range_us(1.0f,5.0f)*0.016666668f;
+        vec_set_length_us(&velocity, &velocity, rand_range_us(0.05f, 3.0f)*NTSC_FRAME_TIME);
+        velocity.z=rand_range_us(1.0f,5.0f)*NTSC_FRAME_TIME;
         vec_add_ab(&at, position, &base);
         position[0]+=rand_range_signed_us(0.0f,0.15f);
         position[1]+=rand_range_signed_us(0.0f,0.15f);

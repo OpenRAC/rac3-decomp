@@ -6,6 +6,10 @@ u8 D_001D7FC0_003A8770[] = {
 #include "data_inc/D_001D7FC0_003A8770.inc"
 };
 
+s32 streak_screen_exit_scene[] = {
+#include "data_inc/D_001D8DF0.inc"
+};
+
 f32 D_001D8E00_003BF148[] = {
 #include "data_inc/D_001D8E00_003BF148.inc"
 };
@@ -36,10 +40,6 @@ s32 streak_alpha2_min[] = {
 
 s32 streak_alpha2_max[] = {
 #include "data_inc/D_001D8E1C_003BF148.inc"
-};
-
-s32 streak_screen_exit_scene[] = {
-#include "data_inc/D_001D8DF0.inc"
 };
 
 f32 D_001D8E20_003BF148[] = {

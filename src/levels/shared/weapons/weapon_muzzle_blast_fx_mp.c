@@ -237,8 +237,8 @@ void weapon_muzzle_beam_draw_mp(struct Moby *moby) {
         }
     }
     beam_alpha = (f32)vars->unk_0A * vars->fade_step;
-    vars->angle2 = angle_add(vars->angle2, D_L39_0024AFC8_00548648 * 0.017453292f);
-    vars->angle22 = angle_add(vars->angle22, muzzle_beam_second_spin_degrees * 0.017453292f);
+    vars->angle2 = angle_add(vars->angle2, D_L39_0024AFC8_00548648 * DEG_TO_RAD(1.0f));
+    vars->angle22 = angle_add(vars->angle22, muzzle_beam_second_spin_degrees * DEG_TO_RAD(1.0f));
     fx_quad_setup(&quad, 0x38, 1, 0x80);
     colour = ((s32)(beam_alpha * 20.0f) << 24) | 0x8080FF;
     quad.uv[0][0] = 0.0f;

@@ -74,11 +74,11 @@ void linked_hidden_object_update_us(struct Moby *a0) {
         if (id == 0x323 || id == 0x19C4 || id == 0x2F6) {
             if (level_custom_gravity_us_l03 != 0) {
                 qzero(&v);
-                v.f[2] = 0.0523598827f;
+                v.f[2] = DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME;
                 mat3_from_euler_vu0_us(m, &v);
                 matrix_multiply_us(a0->matrix, a0->matrix, m);
             } else {
-                a0->rotation.z = angle_add_us(a0->rotation.z, 0.0523598827f);
+                a0->rotation.z = angle_add_us(a0->rotation.z, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
             }
         }
         if (hero_us.state != 0x2B) {

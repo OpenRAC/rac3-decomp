@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -157,7 +158,7 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
             }
         }
     }
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         level_sound_play_now(4, 0, 0);
         switch (menu->highlighted_widget) {
         case 2:

@@ -103,12 +103,12 @@ void glow_collectible_florana_update_us(struct Moby *o) {
                 }
             }
             if (o->state == 1) {
-                o->rotation.x = angle_add_us(o->rotation.x, 0.0349065885f);
-                o->rotation.y = angle_add_us(o->rotation.y, 0.011635529f);
-                o->rotation.z = angle_add_us(o->rotation.z, 0.00581776444f);
-                o->rotation.w = angle_add_us(o->rotation.w, 0.0261799414f);
+                o->rotation.x = angle_add_us(o->rotation.x, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
+                o->rotation.y = angle_add_us(o->rotation.y, DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME);
+                o->rotation.z = angle_add_us(o->rotation.z, DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME);
+                o->rotation.w = angle_add_us(o->rotation.w, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
                 glow_collectible_florana_draw_us(o);
-                moby_bob(o, st, st->offset, 0.25f, 0.0232710578f, st->position_z);
+                moby_bob(o, st, st->offset, 0.25f, DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME, st->position_z);
                 o->state_time = 0;
             } else if (o->state == 2) {
                 if (sound_stream_state_us.unk_76 == 0 && sound_stream_state_us.unk_9E == 3 && sound_stream_state_us.unk_98 < 0x1B58) {

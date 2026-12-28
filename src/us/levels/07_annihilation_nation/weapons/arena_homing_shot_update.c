@@ -45,12 +45,12 @@ void arena_homing_shot_update_us(struct Moby *obj) {
 
     if (d->unk_0E) return;
     func_L07_003BD9D0_003BD538(obj, &d->segment->bsphere);
-    obj->rotation.y = angle_add_us(obj->rotation.y, 0.20943953f);
+    obj->rotation.y = angle_add_us(obj->rotation.y, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     switch (obj->state) {
     case 1:
         if (moby_state_entered(obj)) moby_play_sound_us(0, 4, obj);
         arena_homing_shot_animate_us(obj);
-        arena_homing_shot_turn_toward(obj, d->target, 0.0043633235f, 0);
+        arena_homing_shot_turn_toward(obj, d->target, DEG_TO_RAD(15.0f) * NTSC_FRAME_TIME, 0);
         if (timer_tick_short_us(&d->timer)) {
             obj->state = 2;
             d->timer = 300;
@@ -69,7 +69,7 @@ void arena_homing_shot_update_us(struct Moby *obj) {
             vec3_cross_us(&direction, &world_up_vector_l07_us, &obj->matrix[1]);
             vec_set_length_us(&direction, &direction, d->unk_08);
             vec_add_ba(&obj->position, &obj->position, &direction);
-            arena_homing_shot_turn_toward(obj, d->target, 0.017453294f, &direction);
+            arena_homing_shot_turn_toward(obj, d->target, DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, &direction);
             count = ball_damage_pushed(obj, &obj->position, 1, 0, 1.0f, (f32)d->push_strength, 1.0f, 1, 9);
             if (count > 0) {
                 s32 remaining;

@@ -22,7 +22,7 @@ void hover_drone_init_us(struct HoverDroneRecord3 *a0) {
     s->rotation = a0->rotation;
     s->unk_220 = a0->unk_10;
     s->angle = rand_angle_us();
-    s->unk_278 = rand_range_us(0.03490659f, 0.06981318f);
+    s->unk_278 = rand_range_us(DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
     s->unk_27C = rand_range_us(0.35f, 0.65f);
     p = &s->walker.radius;
     t = p->radius;
@@ -31,9 +31,9 @@ void hover_drone_init_us(struct HoverDroneRecord3 *a0) {
     p->unk_28 = 0.16666667f;
     p->radius = t | 0x414;
     p->unk_24 = 0.0013888889f;
-    p->unk_1C = 0.104719765f;
-    p->unk_14 = 0.0017453294f;
-    p->unk_18 = 0.0017453294f;
+    p->unk_1C = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+    p->unk_14 = DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME;
+    p->unk_18 = DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME;
     s->walker.radius = 2.2f;
     p->unk_04 = -2.2f;
     hover_drone_deactivate(a0);

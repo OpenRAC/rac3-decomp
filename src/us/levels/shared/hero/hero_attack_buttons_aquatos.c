@@ -170,7 +170,8 @@ s32 hero_attack_buttons_aquatos_us(void) {
         if ((z = hero_us.item_slots[0].thrown) != 0) {
             break;
         }
-        if (!((f32)(e)->unk_10 <= hero_us.anim_frame)) {
+        if ((f32)(e)->unk_10 <= hero_us.anim_frame) {
+        } else {
             break;
         }
         n = ((s32)hero_us.anim_frame - e->unk_0C) * 2;
@@ -261,7 +262,8 @@ s32 hero_attack_buttons_aquatos_us(void) {
         if ((z2 = hero_us.item_slots[0].thrown) != 0) {
             break;
         }
-        if (!((f32)(e2)->unk_10 <= hero_us.anim_frame)) {
+        if ((f32)(e2)->unk_10 <= hero_us.anim_frame) {
+        } else {
             break;
         }
         n2 = ((s32)hero_us.anim_frame - e2->unk_0C) * 2;

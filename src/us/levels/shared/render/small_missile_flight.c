@@ -189,7 +189,7 @@ void small_missile_flight_us(struct Moby *self) {
     vec_set_length_us(&self->matrix[1], &self->matrix[1], 1.0f);
     vec3_cross_us(&self->matrix[2], &self->matrix[1], self->matrix);
     if (v->weave != 0) {
-        f32 k1 = 0.017453292f;
+        f32 k1 = DEG_TO_RAD(1.0f);
         len = vec_length_us(v);
         info.v.a = self->matrix[0];
         v->weave_phase = angle_add_us(v->weave_phase, v->weave_rate * k1);
@@ -296,9 +296,9 @@ void small_missile_flight_us(struct Moby *self) {
     {
         f32 s;
         if (v->max_speed < v->speed) {
-            s = v->max_speed * 0.016666668f;
+            s = v->max_speed * NTSC_FRAME_TIME;
         } else {
-            s = v->speed * 0.016666668f;
+            s = v->speed * NTSC_FRAME_TIME;
         }
         vec_set_length_us(v, v, s);
     }

@@ -87,7 +87,7 @@ void weather_update_us(struct Moby *self)
         rate = 0.2f;
         top = 5.0f;
         low = 0.5f;
-        spread = 0.016666668f;
+        spread = NTSC_FRAME_TIME;
         more = 0;
         break;
     case 0:
@@ -141,7 +141,7 @@ void weather_update_us(struct Moby *self)
             if (d <= 8.0f) {
                 vel.x = weather_drift_us.x + rand_range_us(-spread, spread);
                 vel.y = weather_drift_us.y + rand_range_us(-spread, spread);
-                vel.z = -(top * 0.016666668f);
+                vel.z = -(top * NTSC_FRAME_TIME);
                 vel.w = 0.0f;
             } else {
                 h = (d - 8.0f) * rate;
@@ -151,7 +151,7 @@ void weather_update_us(struct Moby *self)
                 }
                 vel.x = weather_drift_us.x + rand_range_us(-spread, spread);
                 vel.y = weather_drift_us.y + rand_range_us(-spread, spread);
-                vel.z = -(h * 0.016666668f);
+                vel.z = -(h * NTSC_FRAME_TIME);
                 vel.w = 0.0f;
             }
             if (point_in_cuboid_us(&pos, vars->cuboid_index, 0) != 0) {
@@ -160,11 +160,7 @@ void weather_update_us(struct Moby *self)
             weather_floor_z_us = game_camera_thran_us.pos.z - weather_floor_depth_us;
             y = weather_ground_height(&pos);
             if (y < game_camera_thran_us.pos.z + weather_spawn_height_us) {
-                if (y < weather_floor_z_us) {
-                    floor = weather_floor_z_us;
-                } else {
-                    floor = y;
-                }
+                floor = y < weather_floor_z_us ? weather_floor_z_us : y;
                 kind = 0;
                 if (8.0f < d) {
                     kind = weather_far_particle_kind_us;
@@ -183,7 +179,7 @@ void weather_update_us(struct Moby *self)
         for (n = 0; n < count; n++) {
             dist.x = weather_drift_us.x + rand_range_us(-spread, spread);
             dist.y = weather_drift_us.y + rand_range_us(-spread, spread);
-            dist.z = -(top * 0.016666668f);
+            dist.z = -(top * NTSC_FRAME_TIME);
             dist.w = 0.0f;
             pos = tmp;
             pos.x += fast_cos_us(rand_range_us(0.0f, 6.2831855f)) * rand_range_us(0.0f, 8.0f);
@@ -194,11 +190,7 @@ void weather_update_us(struct Moby *self)
             weather_floor_z_us = game_camera_thran_us.pos.z - weather_floor_depth_us;
             y = weather_ground_height(&pos);
             if (y < game_camera_thran_us.pos.z + weather_spawn_height_us) {
-                if (y < weather_floor_z_us) {
-                    floor = weather_floor_z_us;
-                } else {
-                    floor = y;
-                }
+                floor = y < weather_floor_z_us ? weather_floor_z_us : y;
                 if (mode == 0) {
                     particle_spawn_rain_streak(&pos, 0, floor, &dist);
                 }

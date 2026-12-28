@@ -34,10 +34,10 @@ f32 D_U_001D8EA0_003BA850[] = {
 #include "data_inc/D_U_001D8EA0_003BA850.inc"
 };
 
-u8 D_U_0037C0B0_003BA850[] = {
-#include "data_inc/D_U_0037C0B0_003BA850.inc"
-};
-
 u8 engine_nozzle_offsets[] = {
 #include "data_inc/D_00380060_003BFD60.inc"
+};
+
+u8 D_U_0037C0B0_003BA850[] = {
+#include "data_inc/D_U_0037C0B0_003BA850.inc"
 };

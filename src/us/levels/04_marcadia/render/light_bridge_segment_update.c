@@ -118,9 +118,9 @@ void light_bridge_segment_update_us(struct Moby *a0) {
     case 4:
         if (a0->prev_seq != a0->cur_seq) break;
         if (54.0f < moby_anim_frame_number(a0)) {
-            f0 = rand_range_signed_us(0.0f, D_001DF200_sda) * 0.0174532924f;
+            f0 = rand_range_signed_us(0.0f, D_001DF200_sda) * DEG_TO_RAD(1.0f);
             s0->unk_7C = 1.0f;
-            s0->unk_78 = f0 * 0.0166666675f;
+            s0->unk_78 = f0 * NTSC_FRAME_TIME;
             if (s0->moby_index != -1 && moby_is_triggered(moby_array_base_marcadia_us + (s0->moby_index << 8)) != 0) {
                 s0->unk_8C = 0.0f;
             } else {
@@ -147,7 +147,7 @@ void light_bridge_segment_update_us(struct Moby *a0) {
             r = rand_int_us(D_001DF204_sda, D_001DF208_sda);
             s0->timer = r;
         } else {
-            approach_float_us(0.0f, D_001DF20C_sda * 0.0166666675f, &s0->unk_7C);
+            approach_float_us(0.0f, D_001DF20C_sda * NTSC_FRAME_TIME, &s0->unk_7C);
         }
         vp = &a0->rotation;
         loc = *vp;
@@ -155,17 +155,17 @@ void light_bridge_segment_update_us(struct Moby *a0) {
         light_bridge_swing_step((u8 *)a0, f0);
         moby_record_motion_us(s0->unk_30, D_L04_001D66B0_003E32C8, &loc, vp);
         if (s0->moby_index != -1 && moby_is_triggered(D_001DFE1C_sda + (s0->moby_index << 8)) == 0) {
-            approach_float_us(1.0f, D_001DF214_sda * 0.0166666675f, &s0->unk_8C);
+            approach_float_us(1.0f, D_001DF214_sda * NTSC_FRAME_TIME, &s0->unk_8C);
             if (s0->unk_88 != 0 && moby_group_all_on_sequence((u8 *)a0, 3) != 0) {
                 moby_set_state(a0, 6, -1);
                 a0->collision = 0;
             }
         } else {
-            approach_float_us(0.0f, D_001DF210_sda * 0.0166666675f, &s0->unk_8C);
+            approach_float_us(0.0f, D_001DF210_sda * NTSC_FRAME_TIME, &s0->unk_8C);
         }
         break;
     case 6:
-        StepAngleTowardTarget(&a0->rotation, 0, 0.0f, 0.0174532942f);
+        StepAngleTowardTarget(&a0->rotation, 0, 0.0f, DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
         if (a0->cur_seq == 3) {
             s32 old = a0->state_time++;
             if (s0->unk_74 * 15 < old) moby_anim_blend_us(a0, 4, 0, 5);

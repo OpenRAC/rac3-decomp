@@ -17,7 +17,7 @@ void deployable_10a9_draw_flying_mp(struct Moby *moby) {
     if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD) {
         pvars = moby->pvar;
         if (pvars != 0) {
-            pvars->angle = angle_add(pvars->angle, 0.017453292f);
+            pvars->angle = angle_add(pvars->angle, DEG_TO_RAD(1.0f));
             pos = &moby->position;
             fx_billboard(pos, 0x39, 0x40505050, 1, 0.5f, 0.08f,
                           angle_add(pvars->angle * 2.5f, 0.0f));

@@ -42,7 +42,7 @@ s32 agent_of_doom_seek_enemy_us(M_35BA90 *self) {
     if (self->state != 5) {
         void *p;
         pos = self->pos;
-        p = target_search_level(&pos, 0, 1.5707964f, 20.0f, -1.0f, -1.0f);
+        p = target_search_level(&pos, 0, DEG_TO_RAD(90.0f), 20.0f, -1.0f, -1.0f);
         v->moby = p;
         if (p && self->state != 8 && self->state != 7) {
             v->goal_moby = p;

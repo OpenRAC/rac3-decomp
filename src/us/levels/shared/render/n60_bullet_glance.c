@@ -36,9 +36,9 @@ void n60_bullet_glance_us(vu0_v4 *pos) {
         kind=(s32)rand_range_signed_us(1.0f,2.0f);
         rand_range_us(0.05f,0.2f);
         lifetime=210000.0f;
-        angle=rand_range_us(0.0f,1.39626336f);
-        azimuth=angle_add_us(heading,rand_range_signed_us(0.0f,1.39626336f));
-        dir_from_angles_us(&velocity,scale*0.0166666675f,azimuth,angle);
+        angle=rand_range_us(0.0f,DEG_TO_RAD(80.0f));
+        azimuth=angle_add_us(heading,rand_range_signed_us(0.0f,DEG_TO_RAD(80.0f)));
+        dir_from_angles_us(&velocity,scale*NTSC_FRAME_TIME,azimuth,angle);
         spawn.x=pos->x+rand_range_signed_us(0.0f,0.1f);
         spawn.y=pos->y+rand_range_signed_us(0.0f,0.1f);
         spawn.z=pos->z+rand_range_signed_us(0.0f,0.1f);

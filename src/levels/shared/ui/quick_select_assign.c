@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -139,7 +140,7 @@ void quick_select_input_update(void) {
     } else if (pressed & 8) {
         level_sound_play(3, 0, 0);
         quick_select_edit_cursor_004895E8 = quick_select_edit_cursor_004895E8 + 1;
-    } else if (pressed & 0x40) {
+    } else if (pressed & PAD_CONFIRM) {
         level_sound_play(4, 0, 0);
         quick_select_assign_004895E8();
     } else if (pressed & 0x80) {

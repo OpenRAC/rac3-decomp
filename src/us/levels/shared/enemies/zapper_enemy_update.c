@@ -85,7 +85,7 @@ static __inline__ void fly_003C0EA8(struct Moby *m, struct ZapperVars *p) {
     p->step_up = 0.7f;
     p->step_down = 0.7f;
     m->mode_flags |= 0x100;
-    p->max_slope = 12.566371f;
+    p->max_slope = DEG_TO_RAD(720.0f);
     p->move_flags |= 1;
 }
 
@@ -204,7 +204,7 @@ void zapper_enemy_update_us(struct Moby *m) {
             if (p->unk_2F4 != 0) {
                 fly_003C0EA8(m, p);
             }
-            walker_set_params(m, 0.00222222228f, 0.0416666679f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00222222228f, 0.0416666679f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (p->unk_2F4 != 0) {
             vec_set_length_us(&vA0, m->matrix, 3.0f);
@@ -212,8 +212,8 @@ void zapper_enemy_update_us(struct Moby *m) {
             walker_frame_move_to(m, &v90);
             if (angle_between_us(m->rotation.z,
                               fast_atan2_us(p->goal_2E0.x - m->position.x,
-                                            p->goal_2E0.y - m->position.y)) > 0.17453292f) {
-                f32 turn = 0.0756309405f;
+                                            p->goal_2E0.y - m->position.y)) > DEG_TO_RAD(10.0f)) {
+                f32 turn = DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME;
 
                 vec_rotate_axis_us(m->matrix, m->matrix, &m->matrix[2], turn);
                 vec_rotate_axis_us(&m->matrix[1], &m->matrix[1], &m->matrix[2], turn);
@@ -227,7 +227,7 @@ void zapper_enemy_update_us(struct Moby *m) {
             rz = &m->rotation.z;
             ang = fast_atan2_us(p->goal_2E0.x - m->position.x,
                                 p->goal_2E0.y - m->position.y);
-            angle_approach(rz, &p->rate, ang, 0.00126051565f, 0.00126051565f, 0.0174532942f, 0);
+            angle_approach(rz, &p->rate, ang, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, 0);
         }
         if (vec_distance_xy_us(&m->position, &p->goal_2E0) < 0.75f) {
             target_003C0EA8(p, 2.0f, 6.0f);
@@ -252,7 +252,8 @@ void zapper_enemy_update_us(struct Moby *m) {
             if (D_001D545C_003BEE80 != 6) {
                 break;
             }
-            if (!(vec_distance_xy_us(&m->position, &p->target_info.position) < 5.0f)) {
+            if (vec_distance_xy_us(&m->position, &p->target_info.position) < 5.0f) {
+            } else {
                 break;
             }
         }
@@ -276,7 +277,7 @@ void zapper_enemy_update_us(struct Moby *m) {
             if (p->unk_2F4 != 0) {
                 fly_003C0EA8(m, p);
             }
-            walker_set_params(m, 0.00222222228f, 0.0416666679f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00222222228f, 0.0416666679f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (p->unk_2F4 != 0) {
             vec_set_length_us(&vA0, m->matrix, 3.0f);
@@ -284,8 +285,8 @@ void zapper_enemy_update_us(struct Moby *m) {
             walker_frame_move_to(m, &v90);
             if (angle_between_us(m->rotation.z,
                               fast_atan2_us(p->goal_2E0.x - m->position.x,
-                                            p->goal_2E0.y - m->position.y)) > 0.17453292f) {
-                f32 turn = 0.0756309405f;
+                                            p->goal_2E0.y - m->position.y)) > DEG_TO_RAD(10.0f)) {
+                f32 turn = DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME;
 
                 vec_rotate_axis_us(m->matrix, m->matrix, &m->matrix[2], turn);
                 vec_rotate_axis_us(&m->matrix[1], &m->matrix[1], &m->matrix[2], turn);
@@ -299,7 +300,7 @@ void zapper_enemy_update_us(struct Moby *m) {
             rz = &m->rotation.z;
             ang = fast_atan2_us(p->goal_2E0.x - m->position.x,
                                 p->goal_2E0.y - m->position.y);
-            angle_approach(rz, &p->rate, ang, 0.00126051565f, 0.00126051565f, 0.0174532942f, 0);
+            angle_approach(rz, &p->rate, ang, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, 0);
         }
         if (vec_distance_xy_us(&m->position, &p->goal_2E0) < 0.75f) {
             target_003C0EA8(p, 2.0f, 6.0f);
@@ -313,7 +314,7 @@ void zapper_enemy_update_us(struct Moby *m) {
         break;
     case 7:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.00444444455f, 0.0833333358f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00444444455f, 0.0833333358f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             if (m->class_byte == 0) {
                 if (m->group != 0xFF) {
                     alert_group_e81e0(m->group, 1);
@@ -332,13 +333,14 @@ void zapper_enemy_update_us(struct Moby *m) {
             lim = 1.8f;
         } else {
             walker_step_facing_point(m, &p->target_info.position);
-            if (!(vec_distance_xy_us(&m->position, &p->target_info.position) < 1.8f)) {
+            if (vec_distance_xy_us(&m->position, &p->target_info.position) < 1.8f) {
+            } else {
                 break;
             }
             d = angle_between_us(m->rotation.z,
                               fast_atan2_us(p->target_info.position.x - m->position.x,
                                             p->target_info.position.y - m->position.y));
-            lim = 0.2617994f;
+            lim = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
         }
         if (d < lim) {
             moby_set_state(m, 8, -1);
@@ -371,11 +373,11 @@ void zapper_enemy_update_us(struct Moby *m) {
         if (p->unk_2F4 != 0 &&
             angle_between_us(m->rotation.z,
                           fast_atan2_us(p->goal_2E0.x - m->position.x,
-                                        p->goal_2E0.y - m->position.y)) > 0.17453292f) {
+                                        p->goal_2E0.y - m->position.y)) > DEG_TO_RAD(10.0f)) {
             vec_sub_ba(&v90, &p->target_info.position, &m->position);
             d = moby_relative_yaw(m, &v90, 0);
             fE0 = 0.0f;
-            angle_approach(&fE0, &p->rate, d, 0.00698131742f, 0.00698131742f, 3.1415927f, 0);
+            angle_approach(&fE0, &p->rate, d, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, 3.1415927f, 0);
             qzero(&vA0);
             vA0.z = p->rate;
             mat3_from_euler_vu0_us(mB0, &vA0);

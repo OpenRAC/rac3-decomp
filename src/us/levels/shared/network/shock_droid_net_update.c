@@ -74,13 +74,10 @@ void shock_droid_net_update_us(struct Moby *m) {
     struct GuberRecord *net = m->guber;
     s32 uid = net->guber_uid;
     s32 t;
-    s32 w;
-    s32 w1;
     s32 c;
     f32 a7, a2, a3, a4;
     f32 d;
     f32 r;
-    f32 k7, k2, k3, k4;
     u8 *home;
     vu0_v4 tmp;
     vu0_v4 tmp2;
@@ -112,7 +109,7 @@ void shock_droid_net_update_us(struct Moby *m) {
         v->unk_230 = 0.8f;
         v->angle = func_L39_005B25C8_003F42F0();
         qzero(&v->unk_2B0);
-        v->angle2 = 0.0349065885f;
+        v->angle2 = DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME;
         v->unk_30 = v->unk_300;
         v->unk_58 = 15;
         v->unk_5A = 9;
@@ -137,11 +134,10 @@ void shock_droid_net_update_us(struct Moby *m) {
         break;
     case 7:
         a7 = fast_atan2_us(v->unk_220.x - m->position.x, v->unk_220.y - m->position.y);
-        angle_spring(&m->rotation.z, a7, 0.00698131742f, 0.00698131742f, 0.29088822f, v->damping, 0);
-        if (angle_between_us(m->rotation.z, a7) < 0.7853982f) {
-            k7 = 0.00333333341f;
-            v->unk_2B0.x += fast_cos_us(m->rotation.z) * k7;
-            v->unk_2B0.y += fast_sin_us(m->rotation.z) * k7;
+        angle_spring(&m->rotation.z, a7, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, v->damping, 0);
+        if (angle_between_us(m->rotation.z, a7) < DEG_TO_RAD(45.0f)) {
+            v->unk_2B0.x += fast_cos_us(m->rotation.z) * 0.00333333341f;
+            v->unk_2B0.y += fast_sin_us(m->rotation.z) * 0.00333333341f;
         }
         if (vec_distance_xy_us(&m->position, &v->unk_220) < 0.5f) {
             if (m->cur_seq != 0) {
@@ -152,11 +148,10 @@ void shock_droid_net_update_us(struct Moby *m) {
         goto slot;
     case 2:
         a2 = fast_atan2_us(tmp.x - m->position.x, tmp.y - m->position.y);
-        angle_spring(&m->rotation.z, a2, 0.00698131742f, 0.00698131742f, 0.29088822f, v->damping, 0);
-        if (angle_between_us(m->rotation.z, a2) < 0.7853982f) {
-            k2 = 0.00555555569f;
-            v->unk_2B0.x += fast_cos_us(m->rotation.z) * k2;
-            v->unk_2B0.y += fast_sin_us(m->rotation.z) * k2;
+        angle_spring(&m->rotation.z, a2, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, v->damping, 0);
+        if (angle_between_us(m->rotation.z, a2) < DEG_TO_RAD(45.0f)) {
+            v->unk_2B0.x += fast_cos_us(m->rotation.z) * 0.00555555569f;
+            v->unk_2B0.y += fast_sin_us(m->rotation.z) * 0.00555555569f;
         }
         if (vec_distance_xy_us(&m->position, home) < shock_droid_home_arrive_distance_us) {
             moby_set_state(m, 4, -1);
@@ -169,11 +164,10 @@ void shock_droid_net_update_us(struct Moby *m) {
         a3 = fast_atan2_us(v->unk_1F0.x - m->position.x, v->unk_1F0.y - m->position.y);
         v->unk_230 = 0.8f;
         v->unk_238 = 0.5f;
-        angle_spring(&m->rotation.z, a3, 0.00698131742f, 0.00698131742f, 0.29088822f, v->damping, 0);
-        if (angle_between_us(m->rotation.z, a3) < 0.7853982f) {
-            k3 = 0.00555555569f;
-            v->unk_2B0.x += fast_cos_us(m->rotation.z) * k3;
-            v->unk_2B0.y += fast_sin_us(m->rotation.z) * k3;
+        angle_spring(&m->rotation.z, a3, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, v->damping, 0);
+        if (angle_between_us(m->rotation.z, a3) < DEG_TO_RAD(45.0f)) {
+            v->unk_2B0.x += fast_cos_us(m->rotation.z) * 0.00555555569f;
+            v->unk_2B0.y += fast_sin_us(m->rotation.z) * 0.00555555569f;
         }
         if (vec_distance_xy_us(&m->position, &v->unk_1F0) < 1.0f && fabs_asm(v->unk_1F0.z - m->position.z) >= 3.9f) {
             if (m->cur_seq != 0) {
@@ -183,8 +177,7 @@ void shock_droid_net_update_us(struct Moby *m) {
         }
     case 1:
     slot:
-        w1 = v->sound_slot;
-        if (w1 == -1 || ((MpSoundSlot *)(D_L40_001FE1A0 + (w1 << 7)))->unk_DC != m || ((MpSoundSlot *)(D_L40_001FE1A0 + (w1 << 7)))->unk_D0 == 0) {
+        if ((v->sound_slot) == -1 || ((MpSoundSlot *)(D_L40_001FE1A0 + ((v->sound_slot) << 7)))->unk_DC != m || ((MpSoundSlot *)(D_L40_001FE1A0 + ((v->sound_slot) << 7)))->unk_D0 == 0) {
             v->sound_slot = moby_play_sound_mp(0, 4, m);
         }
         break;
@@ -193,7 +186,7 @@ void shock_droid_net_update_us(struct Moby *m) {
             v->unk_2C8 = 1;
         }
         p4 = &m->rotation.z;
-        angle_spring(p4, fast_atan2_us(tmp.x - m->position.x, tmp.y - m->position.y), 0.00698131742f, 0.00698131742f, 0.29088822f, v->damping, 0);
+        angle_spring(p4, fast_atan2_us(tmp.x - m->position.x, tmp.y - m->position.y), DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, v->damping, 0);
         d = moby_anim_frame_number(m);
         if (m->prev_seq == m->cur_seq && 9.0f <= d && d <= 14.0f) {
             if (v->unk_2C8 != 0) {
@@ -207,12 +200,11 @@ void shock_droid_net_update_us(struct Moby *m) {
             m->anim_speed = 0.6f;
             v->unk_20C = r / 3.0f;
             v->unk_21C = (r + r) / 3.0f;
-            k4 = 0.25f;
             a4 = func_L39_005B25C8_003F42F0();
-            v->unk_204 = fast_sin_us(a4) * k4 * r;
-            v->unk_208 = fast_cos_us(a4) * k4 * r;
-            v->unk_214 = fast_sin_us(a4) * k4 * r;
-            v->unk_218 = fast_cos_us(a4) * k4 * r;
+            v->unk_204 = fast_sin_us(a4) * 0.25f * r;
+            v->unk_208 = fast_cos_us(a4) * 0.25f * r;
+            v->unk_214 = fast_sin_us(a4) * 0.25f * r;
+            v->unk_218 = fast_cos_us(a4) * 0.25f * r;
         } else {
             m->anim_speed = 1.0f;
         }
@@ -232,9 +224,8 @@ void shock_droid_net_update_us(struct Moby *m) {
         tmp2.z += 1.0f;
         moby_play_sound_mp(1, 0, m);
         spawn_explosion_effects_mp_us(m, &v->unk_2B0, &tmp2, 5, 2, 4, 2.0f, 0.0f, 2.0f, 1.0f, 9.0f, 1.0f, -1, 0.0f, 0, 1, -1, 0, 0x1010001);
-        w = v->sound_slot;
-        if (w != -1 && ((MpSoundSlot *)(D_L40_001FE1A0 + (w << 7)))->unk_DC == m && ((MpSoundSlot *)(D_L40_001FE1A0 + (w << 7)))->unk_D0 != 0) {
-            sound_stop_mp(w);
+        if ((v->sound_slot) != -1 && ((MpSoundSlot *)(D_L40_001FE1A0 + ((v->sound_slot) << 7)))->unk_DC == m && ((MpSoundSlot *)(D_L40_001FE1A0 + ((v->sound_slot) << 7)))->unk_D0 != 0) {
+            sound_stop_mp(v->sound_slot);
         }
         v->sound_slot = -1;
         moby_set_state(m, 0x25, -1);

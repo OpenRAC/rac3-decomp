@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -175,7 +176,8 @@ void *mp_profile_editor_init_us(struct MpStatsScreen *self) {
     root.children[3] = large_006B6CC8(&d, text_get_us(0xF5D), mp_profile_editor_field_layout_us[0], y, mp_profile_editor_field_layout_us[2], mp_profile_editor_field_layout_us[3], one, one);
     y += step;
     {
-        ProfileEditorFirstData options = { D_L39_002492B8, D_L39_002492C0, text_get_us(0x10CC) };
+        ProfileEditorFirstData options = { ASIA_OR(text_get_us(9), D_L39_002492B8), ASIA_OR(text_get_us(0x10C2), D_L39_002492C0),
+                                           text_get_us(0x10CC) };
         ProfileEditorChoice e;
         ProfileEditorSlider n;
         ProfileEditorLabel20 t;

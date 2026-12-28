@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/mp_core_records.h"
 #include "structs/mp_font_types.h"
 
@@ -59,6 +60,7 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
                    unsigned long shadowColor, f32 shadowX, f32 shadowY) {
     s32 glyphIndex;
     s32 nextIndex;
+    s32 followingIndex;
     s32 offset;
     s32 scanning;
     s32 first;
@@ -145,10 +147,12 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
             if (mp_text_colors_enabled) {
                 currentColor = (color & 0xFF000000) | (mp_text_colors[str[offset] - 8] & 0xFFFFFF);
             }
+#ifndef VERSION_ASIA
         } else if (str[offset] == 0x20) {
             x += (f32)(((mp_active_glyphs[0x20].metrics >> 29) + 2) & 0xFC) * quarterX
                 + (f32)((mp_active_glyphs[0x20].metrics >> 23) & 0x3F) * scaleX;
             kern = 0.0f;
+#endif
         } else {
             f32 bearing;
             f32 glyphWidth;
@@ -172,7 +176,11 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
                 } else {
                     color = currentColor;
                 }
+#ifdef VERSION_ASIA
+                if (((u16)glyph->pageAndKerning & 0xF) != page && glyphIndex != 0x20) {
+#else
                 if (((u16)glyph->pageAndKerning & 0xF) != page) {
+#endif
                     FontAtlas *font;
                     s32 bitmapIndex;
                     s32 paletteIndex;
@@ -205,7 +213,11 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
                     if (result) {
                         glyphCount += 2;
                     }
+#ifdef VERSION_ASIA
+                } else if (glyphIndex != 0x20) {
+#else
                 } else {
+#endif
                     result = mp_draw_glyph((glyph->pageAndKerning >> 16) & 0x1FF, glyph->metrics & 0x1FF, (glyph->metrics >> 23) & 0x3F, (glyph->metrics >> 17) & 0x3F,
                                       color, tex0, snap, x + kern, y + offsetY,
                                       glyphWidth, glyphHeight);
@@ -215,14 +227,19 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
                 }
                 x += advance;
                 kern = 0.0f;
+#ifdef VERSION_ASIA
+                if ((glyph->pageAndKerning & 0xFFF0) && offset != len && glyphIndex != 0x20) {
+#else
                 if ((glyph->pageAndKerning & 0xFFF0) && offset != len) {
+#endif
                     mp_decode_glyph(str, offset + 1, &nextIndex);
-                    if (nextIndex != 0) {
+                    followingIndex = nextIndex;
+                    if (followingIndex != 0) {
                         KernPair *pairs = (KernPair *)(mp_active_kerning + ((glyph->pageAndKerning >> 2) & 0x3FFC));
                         if (pairs != 0) {
                             s32 pairIndex;
                             for (pairIndex = 0; pairs[pairIndex].end == 0; pairIndex++) {
-                                if (pairs[pairIndex].nextGlyph == nextIndex) { result = pairs[pairIndex].adjustment; goto done; }
+                                if (pairs[pairIndex].nextGlyph == followingIndex) { result = pairs[pairIndex].adjustment; goto done; }
                             }
                         }
                         result = 0;

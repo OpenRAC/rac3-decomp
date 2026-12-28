@@ -82,7 +82,7 @@ void homing_rocket_explode_us(struct Moby *self, struct HomingRocketVars *v) {
             vec_set_length_us(&h, &h, 1.0f);
             a = fast_asin_us(vec3_dot_us(&h, &camera_transform_rilgar_us[current_view_index_us].vector));
             v->unk_30 = 0;
-            if (1.5707964f - a < 0.45378560f) {
+            if (1.5707964f - a < DEG_TO_RAD(26.0f)) {
                 v->unk_30 = 1;
             }
         }

@@ -119,6 +119,6 @@ void hero_surface_wobble_mp_us(u8 *s) {
             return;
         }
     }
-    moby_wobble(((HeroSurfaceWobbleMpData *)s)->unk_2524, s + 0x1400, s + 0x1404, 0.174532920122f, 0.0261799413711f, 0.0349065884948f);
+    moby_wobble(((HeroSurfaceWobbleMpData *)s)->unk_2524, s + 0x1400, s + 0x1404, DEG_TO_RAD(10.0f), DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L39_0062F468 */

@@ -2,6 +2,166 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+f32 vidcomic_bomb_model_scale[] = {
+#include "data_inc/D_001DC7C4.inc"
+};
+
+f32 vidcomic_l36_boss_approach_accel[] = {
+#include "data_inc/D_L36_001DD358.inc"
+};
+
+s32 vidcomic_l36_boss_hover_anim_blend_ticks[] = {
+#include "data_inc/D_L36_001DD360.inc"
+};
+
+f32 vidcomic_l36_boss_enter_body_distance[] = {
+#include "data_inc/D_L36_001DD364.inc"
+};
+
+f32 vidcomic_l36_boss_arena_margin_x[] = {
+#include "data_inc/D_L36_001DD37C.inc"
+};
+
+f32 vidcomic_l36_boss_arena_margin_z[] = {
+#include "data_inc/D_L36_001DD380.inc"
+};
+
+f32 vidcomic_l36_boss_arrival_circle_center[] = {
+#include "data_inc/D_L36_001DD3BC.inc"
+};
+
+f32 vidcomic_l36_boss_arrival_circle_radius[] = {
+#include "data_inc/D_L36_001DD3C0.inc"
+};
+
+s32 vidcomic_l36_boss_arrival_circle_frames[] = {
+#include "data_inc/D_L36_001DD3C4.inc"
+};
+
+s32 vidcomic_l36_boss_arrival_pause_frames[] = {
+#include "data_inc/D_L36_001DD3C8.inc"
+};
+
+s32 vidcomic_l36_boss_body_rounds[] = {
+#include "data_inc/D_L36_001DD3D8.inc"
+};
+
+s32 vidcomic_l36_boss_hover_idle_frames[] = {
+#include "data_inc/D_L36_001DD3E0.inc"
+};
+
+s32 vidcomic_l36_boss_piece_attack_recover_frames[] = {
+#include "data_inc/D_L36_001DD3E4.inc"
+};
+
+s32 vidcomic_l36_boss_piece_grab_count[] = {
+#include "data_inc/D_L36_001DD3E8.inc"
+};
+
+s32 vidcomic_l36_boss_piece_grab_interval_frames[] = {
+#include "data_inc/D_L36_001DD3EC.inc"
+};
+
+s32 vidcomic_l36_boss_hover_summon_recover_frames[] = {
+#include "data_inc/D_L36_001DD3F0.inc"
+};
+
+s32 vidcomic_l36_boss_hover_summon_count[] = {
+#include "data_inc/D_L36_001DD3F4.inc"
+};
+
+s32 vidcomic_l36_boss_hover_summon_interval_frames[] = {
+#include "data_inc/D_L36_001DD3F8.inc"
+};
+
+s32 D_L36_001DD3FC[] = {
+#include "data_inc/D_L36_001DD3FC.inc"
+};
+
+s32 vidcomic_l36_boss_command_recover_frames[] = {
+#include "data_inc/D_L36_001DD400.inc"
+};
+
+s32 D_L36_001DD404[] = {
+#include "data_inc/D_L36_001DD404.inc"
+};
+
+s32 D_L36_001DD408[] = {
+#include "data_inc/D_L36_001DD408.inc"
+};
+
+f32 vidcomic_l36_boss_enter_max_speed[] = {
+#include "data_inc/D_L36_001DD424.inc"
+};
+
+s32 vidcomic_l36_boss_piece_hold_frames[] = {
+#include "data_inc/D_L36_001DD428.inc"
+};
+
+f32 vidcomic_l36_boss_held_piece_height[] = {
+#include "data_inc/D_L36_001DD42C.inc"
+};
+
+f32 vidcomic_l36_boss_held_piece_throw_distance[] = {
+#include "data_inc/D_L36_001DD430.inc"
+};
+
+s32 vidcomic_l36_boss_held_piece_bob_period_frames[] = {
+#include "data_inc/D_L36_001DD434.inc"
+};
+
+f32 vidcomic_l36_boss_held_piece_bob_amplitude[] = {
+#include "data_inc/D_L36_001DD438.inc"
+};
+
+u32 vidcomic_l36_boss_piece_grab_skips[] = {
+#include "data_inc/D_L36_001DD440.inc"
+};
+
+u32 vidcomic_holo_shield_sprite_offsets[] = {
+#include "data_inc/D_L36_001DE1A0.inc"
+};
+
+f32 vidcomic_holo_shield_sprite_radius[] = {
+#include "data_inc/D_L36_001DE1D0.inc"
+};
+
+f32 vidcomic_holo_shield_sprite_drift_speed[] = {
+#include "data_inc/D_L36_001DE1D4.inc"
+};
+
+f32 vidcomic_holo_shield_sprite_spin_x[] = {
+#include "data_inc/D_L36_001DE1E0.inc"
+};
+
+f32 vidcomic_holo_shield_sprite_spin_y[] = {
+#include "data_inc/D_L36_001DE1E4.inc"
+};
+
+f32 vidcomic_holo_shield_sprite_spin_z[] = {
+#include "data_inc/D_L36_001DE1E8.inc"
+};
+
+f32 vidcomic_emitter_spin_step_l36[] = {
+#include "data_inc/D_L36_001DEAD8.inc"
+};
+
+s32 vidcomic_emitter_ready_l36[] = {
+#include "data_inc/D_L36_001DEADC.inc"
+};
+
+f32 vidcomic_emitter_start_rate_l36[] = {
+#include "data_inc/D_L36_001DEAE0.inc"
+};
+
+f32 vidcomic_emitter_end_rate_l36[] = {
+#include "data_inc/D_L36_001DEAE4.inc"
+};
+
+s32 vidcomic_emitter_texture_l36[] = {
+#include "data_inc/D_L36_001DEAE8.inc"
+};
+
 f32 vidcomic_bomb_damage_radius[] = {
 #include "data_inc/D_L36_001DC7B8.inc"
 };
@@ -14,8 +174,8 @@ f32 vidcomic_bomb_push_strength[] = {
 #include "data_inc/D_L36_001DC7C0.inc"
 };
 
-f32 vidcomic_bomb_model_scale[] = {
-#include "data_inc/D_001DC7C4.inc"
+f32 vidcomic_bomb_model_scale_us[] = {
+#include "data_inc/D_L36_001DC804.inc"
 };
 
 f32 vidcomic_bomb_explosion_scale[] = {
@@ -62,10 +222,6 @@ s16 D_L36_001DC7F0[] = {
 #include "data_inc/D_L36_001DC7F0.inc"
 };
 
-f32 vidcomic_bomb_model_scale_us[] = {
-#include "data_inc/D_L36_001DC804.inc"
-};
-
 f32 vidcomic_l36_boss_hover_speed_high[] = {
 #include "data_inc/D_L36_001DD350.inc"
 };
@@ -74,23 +230,23 @@ f32 vidcomic_l36_boss_hover_speed_low[] = {
 #include "data_inc/D_L36_001DD354.inc"
 };
 
-f32 vidcomic_l36_boss_approach_accel[] = {
-#include "data_inc/D_L36_001DD358.inc"
+f32 D_L36_001DD398_0034DBD0[] = {
+#include "data_inc/D_L36_001DD398_0034DBD0.inc"
 };
 
 s32 vidcomic_l36_boss_hover_wave_period_frames[] = {
 #include "data_inc/D_L36_001DD35C.inc"
 };
 
-s32 vidcomic_l36_boss_hover_anim_blend_ticks[] = {
-#include "data_inc/D_L36_001DD360.inc"
+s32 vidcomic_l36_boss_hover_anim_blend_ticks_us[] = {
+#include "data_inc/D_L36_001DD3A0.inc"
 };
 
-f32 vidcomic_l36_boss_enter_body_distance[] = {
-#include "data_inc/D_L36_001DD364.inc"
+f32 vidcomic_l36_boss_enter_body_distance_us[] = {
+#include "data_inc/D_L36_001DD3A4.inc"
 };
 
-f32 vidcomic_l36_boss_hover_hit_push[] = {
+u32 vidcomic_l36_boss_hover_hit_push[] = {
 #include "data_inc/D_L36_001DD368.inc"
 };
 
@@ -102,12 +258,12 @@ s32 vidcomic_l36_boss_hover_bob_period_frames[] = {
 #include "data_inc/D_L36_001DD378.inc"
 };
 
-f32 vidcomic_l36_boss_arena_margin_x[] = {
-#include "data_inc/D_L36_001DD37C.inc"
+f32 D_L36_001DD3BC_pD37C[] = {
+#include "data_inc/D_L36_001DD3BC_pD37C.inc"
 };
 
-f32 vidcomic_l36_boss_arena_margin_z[] = {
-#include "data_inc/D_L36_001DD380.inc"
+f32 D_L36_001DD3C0_pD380[] = {
+#include "data_inc/D_L36_001DD3C0_pD380.inc"
 };
 
 f32 vidcomic_l36_boss_hover_spot_x[] = {
@@ -118,19 +274,7 @@ f32 vidcomic_l36_boss_hover_spot_z[] = {
 #include "data_inc/D_L36_001DD398.inc"
 };
 
-f32 D_L36_001DD398_0034DBD0[] = {
-#include "data_inc/D_L36_001DD398_0034DBD0.inc"
-};
-
-s32 vidcomic_l36_boss_hover_anim_blend_ticks_us[] = {
-#include "data_inc/D_L36_001DD3A0.inc"
-};
-
-f32 vidcomic_l36_boss_enter_body_distance_us[] = {
-#include "data_inc/D_L36_001DD3A4.inc"
-};
-
-f32 vidcomic_l36_boss_attack_weights[] = {
+u32 vidcomic_l36_boss_attack_weights[] = {
 #include "data_inc/D_L36_001DD3A8.inc"
 };
 
@@ -138,28 +282,20 @@ f32 vidcomic_l36_boss_hover_gravity[] = {
 #include "data_inc/D_L36_001DD3B8.inc"
 };
 
-f32 vidcomic_l36_boss_arrival_circle_center[] = {
-#include "data_inc/D_L36_001DD3BC.inc"
+f32 D_L36_001DD3FC_pD3BC[] = {
+#include "data_inc/D_L36_001DD3FC_pD3BC.inc"
 };
 
-f32 D_L36_001DD3BC_pD37C[] = {
-#include "data_inc/D_L36_001DD3BC_pD37C.inc"
+f32 D_L36_001DD400_pD3C0[] = {
+#include "data_inc/D_L36_001DD400_pD3C0.inc"
 };
 
-f32 vidcomic_l36_boss_arrival_circle_radius[] = {
-#include "data_inc/D_L36_001DD3C0.inc"
+s32 D_L36_001DD404_pD3C4[] = {
+#include "data_inc/D_L36_001DD404_pD3C4.inc"
 };
 
-f32 D_L36_001DD3C0_pD380[] = {
-#include "data_inc/D_L36_001DD3C0_pD380.inc"
-};
-
-s32 vidcomic_l36_boss_arrival_circle_frames[] = {
-#include "data_inc/D_L36_001DD3C4.inc"
-};
-
-s32 vidcomic_l36_boss_arrival_pause_frames[] = {
-#include "data_inc/D_L36_001DD3C8.inc"
+s32 D_L36_001DD408_pD3C8[] = {
+#include "data_inc/D_L36_001DD408_pD3C8.inc"
 };
 
 s32 vidcomic_l36_boss_hover_hit_cooldown_frames[] = {
@@ -170,76 +306,60 @@ f32 vidcomic_l36_boss_hover_turn_rate[] = {
 #include "data_inc/D_L36_001DD3D0.inc"
 };
 
-f32 vidcomic_l36_boss_tilt_rate[] = {
+u32 vidcomic_l36_boss_tilt_rate[] = {
 #include "data_inc/D_L36_001DD3D4.inc"
 };
 
-s32 vidcomic_l36_boss_body_rounds[] = {
-#include "data_inc/D_L36_001DD3D8.inc"
+s32 D_L36_001DD418_0034DBD0[] = {
+#include "data_inc/D_L36_001DD418_0034DBD0.inc"
 };
 
-f32 vidcomic_l36_boss_collision_radius[] = {
+u32 vidcomic_l36_boss_collision_radius[] = {
 #include "data_inc/D_L36_001DD3DC.inc"
 };
 
-s32 vidcomic_l36_boss_hover_idle_frames[] = {
-#include "data_inc/D_L36_001DD3E0.inc"
+s32 D_L36_001DD420_0034DBD0[] = {
+#include "data_inc/D_L36_001DD420_0034DBD0.inc"
 };
 
-s32 vidcomic_l36_boss_piece_attack_recover_frames[] = {
-#include "data_inc/D_L36_001DD3E4.inc"
+s32 D_L36_001DD424_pD3E4[] = {
+#include "data_inc/D_L36_001DD424_pD3E4.inc"
 };
 
-s32 vidcomic_l36_boss_piece_grab_count[] = {
-#include "data_inc/D_L36_001DD3E8.inc"
+s32 D_L36_001DD428_pD3E8[] = {
+#include "data_inc/D_L36_001DD428_pD3E8.inc"
 };
 
-s32 vidcomic_l36_boss_piece_grab_interval_frames[] = {
-#include "data_inc/D_L36_001DD3EC.inc"
+s32 D_L36_001DD42C_pD3EC[] = {
+#include "data_inc/D_L36_001DD42C_pD3EC.inc"
 };
 
-s32 vidcomic_l36_boss_hover_summon_recover_frames[] = {
-#include "data_inc/D_L36_001DD3F0.inc"
+s32 D_L36_001DD430_pD3F0[] = {
+#include "data_inc/D_L36_001DD430_pD3F0.inc"
 };
 
-s32 vidcomic_l36_boss_hover_summon_count[] = {
-#include "data_inc/D_L36_001DD3F4.inc"
+s32 D_L36_001DD434_pD3F4[] = {
+#include "data_inc/D_L36_001DD434_pD3F4.inc"
 };
 
-s32 vidcomic_l36_boss_hover_summon_interval_frames[] = {
-#include "data_inc/D_L36_001DD3F8.inc"
+s32 D_L36_001DD438_pD3F8[] = {
+#include "data_inc/D_L36_001DD438_pD3F8.inc"
 };
 
-s32 D_L36_001DD3FC[] = {
-#include "data_inc/D_L36_001DD3FC.inc"
+s32 D_L36_001DD43C[] = {
+#include "data_inc/D_L36_001DD43C.inc"
 };
 
-f32 D_L36_001DD3FC_pD3BC[] = {
-#include "data_inc/D_L36_001DD3FC_pD3BC.inc"
+s32 D_L36_001DD440_pD400[] = {
+#include "data_inc/D_L36_001DD440_pD400.inc"
 };
 
-s32 vidcomic_l36_boss_command_recover_frames[] = {
-#include "data_inc/D_L36_001DD400.inc"
+s32 D_L36_001DD444[] = {
+#include "data_inc/D_L36_001DD444.inc"
 };
 
-f32 D_L36_001DD400_pD3C0[] = {
-#include "data_inc/D_L36_001DD400_pD3C0.inc"
-};
-
-s32 D_L36_001DD404[] = {
-#include "data_inc/D_L36_001DD404.inc"
-};
-
-s32 D_L36_001DD404_pD3C4[] = {
-#include "data_inc/D_L36_001DD404_pD3C4.inc"
-};
-
-s32 D_L36_001DD408[] = {
-#include "data_inc/D_L36_001DD408.inc"
-};
-
-s32 D_L36_001DD408_pD3C8[] = {
-#include "data_inc/D_L36_001DD408_pD3C8.inc"
+s32 vidcomic_l36_boss_intro_wait_frames_us[] = {
+#include "data_inc/D_L36_001DD448.inc"
 };
 
 f32 vidcomic_l36_boss_tilt_pitch_min[] = {
@@ -258,88 +378,12 @@ f32 vidcomic_l36_boss_tilt_pitch_max[] = {
 #include "data_inc/D_L36_001DD418.inc"
 };
 
-s32 D_L36_001DD418_0034DBD0[] = {
-#include "data_inc/D_L36_001DD418_0034DBD0.inc"
-};
-
 f32 vidcomic_l36_boss_hover_move_damping[] = {
 #include "data_inc/D_L36_001DD41C.inc"
 };
 
-f32 vidcomic_l36_boss_hover_max_speed[] = {
+u32 vidcomic_l36_boss_hover_max_speed[] = {
 #include "data_inc/D_L36_001DD420.inc"
-};
-
-s32 D_L36_001DD420_0034DBD0[] = {
-#include "data_inc/D_L36_001DD420_0034DBD0.inc"
-};
-
-f32 vidcomic_l36_boss_enter_max_speed[] = {
-#include "data_inc/D_L36_001DD424.inc"
-};
-
-s32 D_L36_001DD424_pD3E4[] = {
-#include "data_inc/D_L36_001DD424_pD3E4.inc"
-};
-
-s32 vidcomic_l36_boss_piece_hold_frames[] = {
-#include "data_inc/D_L36_001DD428.inc"
-};
-
-s32 D_L36_001DD428_pD3E8[] = {
-#include "data_inc/D_L36_001DD428_pD3E8.inc"
-};
-
-f32 vidcomic_l36_boss_held_piece_height[] = {
-#include "data_inc/D_L36_001DD42C.inc"
-};
-
-s32 D_L36_001DD42C_pD3EC[] = {
-#include "data_inc/D_L36_001DD42C_pD3EC.inc"
-};
-
-f32 vidcomic_l36_boss_held_piece_throw_distance[] = {
-#include "data_inc/D_L36_001DD430.inc"
-};
-
-s32 D_L36_001DD430_pD3F0[] = {
-#include "data_inc/D_L36_001DD430_pD3F0.inc"
-};
-
-s32 vidcomic_l36_boss_held_piece_bob_period_frames[] = {
-#include "data_inc/D_L36_001DD434.inc"
-};
-
-s32 D_L36_001DD434_pD3F4[] = {
-#include "data_inc/D_L36_001DD434_pD3F4.inc"
-};
-
-f32 vidcomic_l36_boss_held_piece_bob_amplitude[] = {
-#include "data_inc/D_L36_001DD438.inc"
-};
-
-s32 D_L36_001DD438_pD3F8[] = {
-#include "data_inc/D_L36_001DD438_pD3F8.inc"
-};
-
-s32 D_L36_001DD43C[] = {
-#include "data_inc/D_L36_001DD43C.inc"
-};
-
-u32 vidcomic_l36_boss_piece_grab_skips[] = {
-#include "data_inc/D_L36_001DD440.inc"
-};
-
-s32 D_L36_001DD440_pD400[] = {
-#include "data_inc/D_L36_001DD440_pD400.inc"
-};
-
-s32 D_L36_001DD444[] = {
-#include "data_inc/D_L36_001DD444.inc"
-};
-
-s32 vidcomic_l36_boss_intro_wait_frames_us[] = {
-#include "data_inc/D_L36_001DD448.inc"
 };
 
 f32 vidcomic_l36_boss_enter_max_speed_us[] = {
@@ -606,32 +650,8 @@ f32 vidcomic_l36_boss_burst_spin_max[] = {
 #include "data_inc/D_L36_001DD930.inc"
 };
 
-u32 vidcomic_holo_shield_sprite_offsets[] = {
-#include "data_inc/D_L36_001DE1A0.inc"
-};
-
-f32 vidcomic_holo_shield_sprite_radius[] = {
-#include "data_inc/D_L36_001DE1D0.inc"
-};
-
-f32 vidcomic_holo_shield_sprite_drift_speed[] = {
-#include "data_inc/D_L36_001DE1D4.inc"
-};
-
-f32 vidcomic_holo_shield_sprite_spin_x[] = {
-#include "data_inc/D_L36_001DE1E0.inc"
-};
-
 u32 D_L36_001DE1E0_0037B780[] = {
 #include "data_inc/D_L36_001DE1E0_0037B780.inc"
-};
-
-f32 vidcomic_holo_shield_sprite_spin_y[] = {
-#include "data_inc/D_L36_001DE1E4.inc"
-};
-
-f32 vidcomic_holo_shield_sprite_spin_z[] = {
-#include "data_inc/D_L36_001DE1E8.inc"
 };
 
 f32 vidcomic_holo_shield_sprite_radius_us[] = {
@@ -798,30 +818,6 @@ s32 vidcomic_jet_winddown_frames_l36[] = {
 #include "data_inc/D_L36_001DEAD4.inc"
 };
 
-f32 vidcomic_emitter_spin_step_l36[] = {
-#include "data_inc/D_L36_001DEAD8.inc"
-};
-
-s32 vidcomic_emitter_ready_l36[] = {
-#include "data_inc/D_L36_001DEADC.inc"
-};
-
-f32 vidcomic_emitter_start_rate_l36[] = {
-#include "data_inc/D_L36_001DEAE0.inc"
-};
-
-f32 vidcomic_emitter_end_rate_l36[] = {
-#include "data_inc/D_L36_001DEAE4.inc"
-};
-
-s32 vidcomic_emitter_texture_l36[] = {
-#include "data_inc/D_L36_001DEAE8.inc"
-};
-
-f32 vidcomic_emitter_trigger_distance_l36[] = {
-#include "data_inc/D_L36_001DEAEC.inc"
-};
-
 f32 D_L36_001DEB18[] = {
 #include "data_inc/D_L36_001DEB18.inc"
 };
@@ -840,6 +836,10 @@ f32 D_L36_001DEB24[] = {
 
 s32 D_L36_001DEB28[] = {
 #include "data_inc/D_L36_001DEB28.inc"
+};
+
+f32 vidcomic_emitter_trigger_distance_l36[] = {
+#include "data_inc/D_L36_001DEAEC.inc"
 };
 
 f32 D_L36_001DEECC[] = {

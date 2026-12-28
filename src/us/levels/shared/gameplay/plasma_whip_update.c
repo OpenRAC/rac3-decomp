@@ -246,7 +246,7 @@ void plasma_whip_update_us(UpdateObject *self)
         light->y = py;
         light->z = pz;
         rate = rand_range_us(800.0f, 160.0f);
-        whip_light_pulse_angle_us = angle_add_us(whip_light_pulse_angle_us, rate * 0.017453292f * 0.0166666675f);
+        whip_light_pulse_angle_us = angle_add_us(whip_light_pulse_angle_us, rate * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         intensity = fast_sin_us(whip_light_pulse_angle_us * 0.1f);
         light = &light_slots_us[D_L01_001DD69C_00356110];
         light->w = intensity * 0.5f + 0.5f + 3.5f;
@@ -285,10 +285,10 @@ void plasma_whip_update_us(UpdateObject *self)
                 spawn = hero_us.state_timer == 10;
             } else if (swing == 0x18) {
                 spawn = hero_us.state_timer == 10;
-                angle = -0.34906584f;
+                angle = -DEG_TO_RAD(20.0f);
             } else if (swing == 0x19) {
                 spawn = hero_us.state_timer == 30;
-                angle = 0.17453292f;
+                angle = DEG_TO_RAD(10.0f);
             }
             if (spawn) {
                 m[1] = ((struct UpdateObject *)hero_us.body_moby)->matrix[0];

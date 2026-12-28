@@ -49,9 +49,9 @@ void debris_throw_towards_camera_us(DebrisThrowTowardsCameraView *a0, vu0_v4 *a1
     v2 = *a1;
     a = fast_atan2_us(e->pos - a0->x, e->y - a0->y);
     b = rand_range_us(D_001DF638_sda_003E1568 * 0.300000011921f, D_001DF638_sda_003E1568);
-    b = b * 0.0166666675f;
-    c = rand_range_signed_us(0.0f, 1.39626336098f);
-    d = rand_range_signed_us(0.0f, 1.57079637051f);
+    b = b * NTSC_FRAME_TIME;
+    c = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
+    d = rand_range_signed_us(0.0f, DEG_TO_RAD(90.0f));
     dir_from_angles_us(&v1, b, angle_add_us(a, d), c);
     col = 0x7F3F81A3;
     if (rand_below_us(3)) col = 0x7F519DC5;

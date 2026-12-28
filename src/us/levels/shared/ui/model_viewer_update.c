@@ -87,13 +87,13 @@ void model_viewer_update_us(void *arg) {
         o = D_L01_001D9370_00497448[D_L01_001D93B4_00497448];
         if (o) {
             if (D_L01_002EBE38_00497448[D_L01_001D93B4_00497448].mode == 0) {
-                o->x = angle_add_us(o->x, D_L01_001D52FC_00497448->analog_unblocked[2] * (-(D_L01_001D9404_00497448 * 0.017453292f * 0.0166666675f)));
+                o->x = angle_add_us(o->x, D_L01_001D52FC_00497448->analog_unblocked[2] * (-(D_L01_001D9404_00497448 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME)));
                 v = angle_sub_us(o->y, 1.57079637f);
-                v = angle_add_us(v, D_L01_001D52FC_00497448->analog_unblocked[3] * (-D_L01_001D9408_00497448 * 0.017453292f * 0.0166666675f));
-                if (v > D_L01_001D940C_00497448 * 0.017453292f) {
-                    v = D_L01_001D940C_00497448 * 0.017453292f;
-                } else if (v < -(D_L01_001D940C_00497448 * 0.017453292f)) {
-                    v = -(D_L01_001D940C_00497448 * 0.017453292f);
+                v = angle_add_us(v, D_L01_001D52FC_00497448->analog_unblocked[3] * (-D_L01_001D9408_00497448 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME));
+                if (v > D_L01_001D940C_00497448 * DEG_TO_RAD(1.0f)) {
+                    v = D_L01_001D940C_00497448 * DEG_TO_RAD(1.0f);
+                } else if (v < -(D_L01_001D940C_00497448 * DEG_TO_RAD(1.0f))) {
+                    v = -(D_L01_001D940C_00497448 * DEG_TO_RAD(1.0f));
                 }
                 o->y = angle_add_us(1.57079637f, v);
                 scale = ((PreviewObjectModel *)o->model)->scale;
@@ -103,9 +103,9 @@ void model_viewer_update_us(void *arg) {
                 if (r < D_L01_001D93F0_00497448) r = D_L01_001D93F0_00497448;
                 o->scale = scale * r;
             } else {
-                o->z = angle_add_us(o->z, D_L01_001D52FC_00497448->analog_unblocked[2] * (D_L01_001D9404_00497448 * 0.017453292f * 0.0166666675f));
-                o->y = angle_add_us(o->y, D_L01_001D52FC_00497448->analog_unblocked[3] * (-D_L01_001D9408_00497448 * 0.017453292f * 0.0166666675f));
-                max = D_L01_001D940C_00497448 * 0.017453292f;
+                o->z = angle_add_us(o->z, D_L01_001D52FC_00497448->analog_unblocked[2] * (D_L01_001D9404_00497448 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME));
+                o->y = angle_add_us(o->y, D_L01_001D52FC_00497448->analog_unblocked[3] * (-D_L01_001D9408_00497448 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME));
+                max = D_L01_001D940C_00497448 * DEG_TO_RAD(1.0f);
                 if (o->y > max) {
                     o->y = max;
                 } else if (o->y < -max) {

@@ -55,10 +55,10 @@ s32 two_post_enemy_init_us(struct Moby *arg) {
     p->walker.clearance = 0.5f;
     p->walker.step_up = 0.5f;
     p->walker.step_down = 1.0f;
-    p->walker.max_slope = 0.7853982f;
-    p->walker.turn_limit = 0.34906584f;
+    p->walker.max_slope = DEG_TO_RAD(45.0f);
+    p->walker.turn_limit = DEG_TO_RAD(20.0f);
     p->walker.gravity = 0.00272222236f;
-    walker_set_params(m, 0.0111111114f, 0.100000009f, 0.00698131742f, 0.209439531f);
+    walker_set_params(m, 0.0111111114f, 0.100000009f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance = 0x14;
     p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {

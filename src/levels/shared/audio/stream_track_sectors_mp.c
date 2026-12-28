@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -10,7 +11,7 @@
 #include "structs/audio_types.h"
 
 typedef struct {
-    u8 pad0[0x7A04];
+    u8 pad0[0x7A04 + DISC_TOC_SHIFT];
     s32 base;
     struct MpDiscDirectoryEntries entries[1];
 } MpTransitionSoundDirectory;
@@ -25,7 +26,7 @@ typedef struct {
     /* 0x148 */ s32 pad;
 } MpStreamOffsetRow;
 typedef struct {
-    u8 pad0[0x1284];
+    u8 pad0[0x1284 + DISC_TOC_SHIFT];
     s32 base1284;
     u8 pad1288[0x1E78 - 0x1288];
     MpDiscRange unk_1E78[1];

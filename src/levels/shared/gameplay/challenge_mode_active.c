@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/level_01.h"
@@ -93,6 +94,8 @@ typedef struct {
     u8 pad2[20];
     s32 unk_40;
     s32 unk_44;
+    s32 unk_48;
+    f32 unk_4C;
 } HelpState;
 
 
@@ -122,6 +125,10 @@ s32 help_show(s32 text, s32 slot) {
             help->unk_24 = text;
             help->unk_40 = 0;
             help->unk_44 = 0;
+#ifdef VERSION_ASIA
+            help->unk_4C = 1.0f;
+            help->unk_48 = 0;
+#endif
             help_history_add(text);
             return 1;
         }
@@ -203,7 +210,7 @@ void help_reset(void) {
 /* Clears the top bit of the flags word in all 356 help slot records. */
 void help_records_clear_high_bit(void) {
     s32 i;
-    for (i = 0; i < 0x164; i++) {
+    for (i = 0; i < HELP_SLOT_COUNT; i++) {
         help_slots[i].mask &= 0x7FFFFFFF;
     }
 }

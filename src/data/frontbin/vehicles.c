@@ -74,10 +74,6 @@ s32 ship_exhaust_color_start[] = {
 #include "data_inc/D_001D8EC0.inc"
 };
 
-s32 D_001D8EF0_003BFEB0v[] = {
-#include "data_inc/D_001D8EF0_003BFEB0v.inc"
-};
-
 s32 ship_exhaust_color_end[] = {
 #include "data_inc/D_001D8EC4.inc"
 };
@@ -94,10 +90,6 @@ f32 ship_exhaust_haze_shift[] = {
 #include "data_inc/D_001D8ED0.inc"
 };
 
-u32 D_001D8F00_003BFEB0v[] = {
-#include "data_inc/D_001D8F00_003BFEB0v.inc"
-};
-
 f32 ship_exhaust_haze_shift_max[] = {
 #include "data_inc/D_001D8ED4.inc"
 };
@@ -112,6 +104,14 @@ s32 ship_exhaust_puff_count[] = {
 
 f32 ship_exhaust_puff_growth[] = {
 #include "data_inc/D_001D8EE0.inc"
+};
+
+s32 D_001D8EF0_003BFEB0v[] = {
+#include "data_inc/D_001D8EF0_003BFEB0v.inc"
+};
+
+u32 D_001D8F00_003BFEB0v[] = {
+#include "data_inc/D_001D8F00_003BFEB0v.inc"
 };
 
 s32 D_001D8F10_003BFEB0v[] = {

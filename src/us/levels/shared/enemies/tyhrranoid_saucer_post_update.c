@@ -33,7 +33,7 @@ void tyhrranoid_saucer_post_update_us(struct Moby *obj) {
     func_L01_0040BAC0((s32 *)&v->timer_2E4);
     if (obj->state_time < 0xFFFF) ++obj->state_time;
     joint_layer_target_scale_by_flag_us(obj, v->layer, 4, 1, 2.5f);
-    moby_bob(obj, &v->phase, v->offset, tyhrranoid_saucer_bob_height_us, tyhrranoid_saucer_bob_rate_us * 0.017453292f * 0.0166666675f, -1.0f);
-    moby_wobble(obj, v->phase2, v->turn, tyhrranoid_saucer_wobble_angle_us * 0.017453292f, tyhrranoid_saucer_wobble_phase_rate_us * 0.017453292f * 0.0166666675f, tyhrranoid_saucer_wobble_turn_rate_us * 0.017453292f * 0.0166666675f);
+    moby_bob(obj, &v->phase, v->offset, tyhrranoid_saucer_bob_height_us, tyhrranoid_saucer_bob_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, -1.0f);
+    moby_wobble(obj, v->phase2, v->turn, tyhrranoid_saucer_wobble_angle_us * DEG_TO_RAD(1.0f), tyhrranoid_saucer_wobble_phase_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, tyhrranoid_saucer_wobble_turn_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L01_003A5340 */

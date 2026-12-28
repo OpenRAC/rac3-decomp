@@ -65,7 +65,7 @@ void water_ambusher_update_us(struct Moby *m) {
         break;
     case 1:
         *(vu0_q *)&v0 = *(vu0_q *)&((struct Vec4f *)&map_path_table_florana_us[p->path]->pts)[p->index];
-        angle_approach(&m->rotation.z, fast_atan2_us(v0.x - m->position.x, v0.y - m->position.y), &p->rate, 0.0008726647f, 0.0008726647f, 0.052359883f, 0);
+        angle_approach(&m->rotation.z, fast_atan2_us(v0.x - m->position.x, v0.y - m->position.y), &p->rate, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, 0);
         vec_set_length_us(&v1, &m->matrix[0], 0.050000004f);
         vec_add_ab(&m->position, &m->position, &v1);
         if (vec_distance_us(&m->position, &v0) < 3.0f || timer_tick_us(&p->timer)) {
@@ -78,8 +78,8 @@ void water_ambusher_update_us(struct Moby *m) {
         timer_tick_us(&p->wait);
         if (fabs_asm(hero_us.water_height - p->base_z) < 0.8f && hero_us.state_type == 18 && !point_in_cuboid_us(&hero_us.pos, (s32)p->area, 0)) {
             if (p->wait) break;
-            m->rotation.y = -1.5533430576324463f;
-            m->rotation.z = angle_add_us(camera_view_florana_us.pos150.z, 1.5707963705062866f);
+            m->rotation.y = -DEG_TO_RAD(89.0f);
+            m->rotation.z = angle_add_us(camera_view_florana_us.pos150.z, DEG_TO_RAD(90.0f));
             mat3_from_euler_vu0_us(&m->matrix[0], &m->rotation);
             *(vu0_q *)&m->position = *(vu0_q *)&hero_us.pos;
             vec_set_length_us(&v0, &m->matrix[2], water_ambusher_grab_offset_us);
@@ -113,7 +113,7 @@ void water_ambusher_update_us(struct Moby *m) {
         else p->speed -= 0.0055555557f;
         if (p->speed < 0.033333335f) {
             vec_set_length_us(&v0, &m->matrix[2], water_ambusher_grab_offset_us);
-            angle_approach(&m->rotation.y, 1.5533430576324463f, &p->rate, 0.0034906587f, 0.0034906587f, 0.41887906f, 0);
+            angle_approach(&m->rotation.y, DEG_TO_RAD(89.0f), &p->rate, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, 0);
             mat3_from_euler_vu0_us(&m->matrix[0], &m->rotation);
             vec_set_length_us(&v1, &m->matrix[2], water_ambusher_grab_offset_us);
             vec_sub_ba(&v2, &v1, &v0);

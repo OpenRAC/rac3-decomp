@@ -88,10 +88,10 @@ s32 tyhrranoid_init_us(struct Moby *self) {
     pc->unk_EC = 0;
     pc->unk_08 = 0.5f;
     pc->unk_0C = 0.5f;
-    pc->unk_10 = 1.5707964f;
+    pc->unk_10 = DEG_TO_RAD(90.0f);
     pc->unk_2C = 0.0027222223f;
     pc->unk_34 = D_L13_001DE6CC;
-    pc->unk_30 = D_L13_001DE6D0 * 0.017453292f;
+    pc->unk_30 = D_L13_001DE6D0 * DEG_TO_RAD(1.0f);
     if (s0->unk_3AC != 0) {
         self->mode_flags = self->mode_flags | 0x8000;
     }

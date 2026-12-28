@@ -21,7 +21,7 @@ void hero_strafe_turn_us(void) {
     hero_us.move_angle = camera_transform_us.yaw;
     *(vu0_q *)&hero_us.move_dir = camera_transform_us.vector;
     hero_us.yaw_rate = hero_us.lockon_strafe_turn_rate;
-    hero_turn_towards(0, 0.042f, 0.25f, 0.31997705f);
+    hero_turn_towards(0, 0.042f, 0.25f, DEG_TO_RAD(1100.0f) * NTSC_FRAME_TIME);
     hero_us.lockon_strafe_turn_rate = hero_us.yaw_rate;
 }
 /* localdecomp:end func_L01_004EA5B0 */

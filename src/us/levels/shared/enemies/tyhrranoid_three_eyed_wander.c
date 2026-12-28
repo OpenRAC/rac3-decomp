@@ -53,12 +53,12 @@ s32 tyhrranoid_three_eyed_wander_us(struct Moby *a0) {
             pv->wander_point = pv->start_position;
         }
         pv->timer_360 = rand_int_us(0x12C, 0x212);
-        walker_set_params(a0, 0.00166666671f, 0.0333333351f, 0.00698131742f, 0.209439531f);
+        walker_set_params(a0, 0.00166666671f, 0.0333333351f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     }
     if (pv->unk_4E4 == 0) {
         t = &pv->wander_point;
         walker_step(a0, t, a0->rotation.z);
-        angle_approach(&a0->rotation.z, fast_atan2_us(pv->wander_point.x - a0->position.x, pv->wander_point.y - a0->position.y), pv->unk_370, 0.00126051565f, 0.00126051565f, 0.0290888231f, 0);
+        angle_approach(&a0->rotation.z, fast_atan2_us(pv->wander_point.x - a0->position.x, pv->wander_point.y - a0->position.y), pv->unk_370, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, 0);
         if (vec_distance_xy_us(&a0->position, t) < 0.75f) {
             a = rand_angle_us();
             r = rand_range_us(2.0f, 6.0f);

@@ -52,11 +52,11 @@ s32 carrier_init_us(void *arg) {
     p->walker.radius = 0.9f;
     p->walker.clearance = 0.05f;
     p->walker.step_up = 0.5f;
-    p->walker.max_slope = 0.7853982f;
-    p->walker.turn_limit = 0.34906584f;
+    p->walker.max_slope = DEG_TO_RAD(45.0f);
+    p->walker.turn_limit = DEG_TO_RAD(20.0f);
     p->walker.flags |= 4;
     p->walker.gravity = 0.00272222236f;
-    walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
+    walker_set_params(m, 0.00166666671f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->look_distance = 0x14;
     p->look_height = 0xE;
     if (p->max_health == 0) {

@@ -182,12 +182,12 @@ void vidcomic_titanium_bolt_follow_hero(struct Moby *moby_ptr) {
                           (f32)vars->timer / (f32)(vidcomic_bolt_leave_frames + 1));
         if (vars->timer == 0) {
             turn = fabs_asm(angle_sub(*(f32 *)&vars->unk_00, vidcomic_bolt_exit_angle));
-            if (1.5707964f < turn) {
-                turn = 1.5707964f;
-            } else if (turn < -1.5707964f) {
-                turn = -1.5707964f;
+            if (DEG_TO_RAD(90.0f) < turn) {
+                turn = DEG_TO_RAD(90.0f);
+            } else if (turn < -DEG_TO_RAD(90.0f)) {
+                turn = -DEG_TO_RAD(90.0f);
             }
-            turn /= 1.5707964f;
+            turn /= DEG_TO_RAD(90.0f);
             StepAngleTowardTarget(vars, 1, vidcomic_bolt_exit_angle, vidcomic_bolt_orbit_speed * turn);
         } else {
             *(f32 *)&vars->unk_00 = angle_add(*(f32 *)&vars->unk_00, vidcomic_bolt_orbit_speed);

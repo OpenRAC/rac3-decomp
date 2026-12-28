@@ -61,7 +61,7 @@ void level_up_spark_spawn_us(struct Moby *obj, vu0_q *position, s32 value)
             p->unk_24 = rand_range_us(0.4f, 0.5f);
             p->duration = p->time = (rand_int_us(25, 40));
             p->angle = rand_angle_us();
-            p->unk_28 = rand_range_signed_us(180.0f, 360.0f) * 0.017453292f * 0.0166666675f;
+            p->unk_28 = rand_range_signed_us(180.0f, 360.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             vars[0]++;
             return;
         }

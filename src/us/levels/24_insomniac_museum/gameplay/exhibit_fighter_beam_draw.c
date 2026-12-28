@@ -54,10 +54,10 @@ void exhibit_fighter_beam_draw_us(struct Moby *a0) {
     x = (f32)((ExhibitFighterBeamDrawData *)p)->unk_95C * 0.1f;
     for (i = 0; i < ((ExhibitFighterBeamDrawData *)p)->unk_95C + 1; i++) {
         qzero(r);
-        r[0] = rand_range_us(-3.0f - x, x + 3.0f) * 0.016666668f;
-        r[1] = rand_range_us(-3.0f - x, x + 3.0f) * 0.016666668f;
-        r[2] = (rand_range_us(0.0f, 1.0f) + 2.0f) * 0.016666668f;
-        particle_spawn_glare_us(p + 0x970, r, ((ExhibitFighterBeamDrawData *)p)->unk_95C * 2 + 15, 4.848137e-06f);
+        r[0] = rand_range_us(-3.0f - x, x + 3.0f) * NTSC_FRAME_TIME;
+        r[1] = rand_range_us(-3.0f - x, x + 3.0f) * NTSC_FRAME_TIME;
+        r[2] = (rand_range_us(0.0f, 1.0f) + 2.0f) * NTSC_FRAME_TIME;
+        particle_spawn_glare_us(p + 0x970, r, ((ExhibitFighterBeamDrawData *)p)->unk_95C * 2 + 15, DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME_SQUARED);
     }
 }
 /* localdecomp:end func_L24_003A6530 */

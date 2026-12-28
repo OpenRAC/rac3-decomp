@@ -56,7 +56,7 @@ void transport_spread_parts_us(struct Moby *m, s32 index, s32 state) {
     }
     angle = (f32 *)((u8 *)v + 0x3C0 + (index << 7) + v->state * 0x20);
     target = transport_part_goal_angle(3, -1);
-    step = angle_approach(angle, &v->speed, target, 0.000484813703f, 0.000484813703f, 45.0f, 0);
+    step = angle_approach(angle, &v->speed, target, (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), 45.0f, 0);
     for (i = 3; i > v->state; i--) {
         f32 *p = (f32 *)((index << 7) + (u32)v + (i << 5));
         ((TransportSpreadPartsData *)p)->angle = angle_add_us(((TransportSpreadPartsData *)p)->angle, step);

@@ -118,7 +118,7 @@ void homing_projectile_update_us(struct Moby *p) {
                 sz = rand_range_us(0.1f, 0.3f) * st->particle_scale;
                 n = rand_below_us(0xFF);
                 vec_random_direction_length(&v60, 0.0f, 0.1f);
-                vec_add_ba(&v60, &v60, &v10);
+                vec_add_ab(&v60, &v60, &v10);
                 particle_spawn_flame(&v60, D_L22_001D66B0_00343338, 0xF, st->color, n, 0x20, 0, sz * 210000.0f, sz * 0.2f * 210000.0f, 0.0f, 0);
                 vec_add_ab(&v10, &v10, &dir);
             }

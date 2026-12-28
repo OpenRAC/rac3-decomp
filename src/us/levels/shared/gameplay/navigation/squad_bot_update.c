@@ -159,7 +159,7 @@ void squad_bot_update_us(struct Moby *self) {
     squad_bot_emit_exhaust_us((u8 *)self, v);
     {
         f32 px = self->position.x;
-        if (!(px < 0.0f || self->position.y < 0.0f)) {
+        if ((px < 0.0f || self->position.y < 0.0f) == 0) {
             self->position.x = px;
         } else {
             st = 0;
@@ -178,7 +178,7 @@ void squad_bot_update_us(struct Moby *self) {
             moby_anim_blend_if_changed((u8 *)self, 6, 0, 10);
         }
         if (v->target_valid == 1) {
-            angle_spring(&self->rotation.z, fast_atan2_us(v->unk_220.x - self->position.x, v->unk_220.y - self->position.y), v->direction, 0.0069813174f, 0.00058177643f, 0.41887906f, 0);
+            angle_spring(&self->rotation.z, fast_atan2_us(v->unk_220.x - self->position.x, v->unk_220.y - self->position.y), v->direction, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(2.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, 0);
             if (anim_frame_reached_us(self, squad_bot_fire_anim_frame_us) != 0) {
                 if (v->unk_264 != 0x539) {
                     s32 s;
@@ -211,7 +211,8 @@ void squad_bot_update_us(struct Moby *self) {
             }
             if (v->unk_33D == 1 && v->map_path_index != -1) {
                 struct MapPathTable *path = D_L40_0028FF00[v->map_path_index];
-                if (!(0.2f < vec_distance_xy_us(&self->position, &((vu0_v4 *)&path->pts[0].x)[v->unk_280]))) {
+                if (0.2f < vec_distance_xy_us(&self->position, &((vu0_v4 *)&path->pts[0].x)[v->unk_280])) {
+                } else {
                     if (*(&self->cur_seq) != 6) {
                         moby_anim_blend_us((u8 *)self, 6, 0, 10);
                     }
@@ -251,7 +252,8 @@ void squad_bot_update_us(struct Moby *self) {
         }
         if (v->unk_33D == 1 && v->map_path_index != -1) {
             struct MapPathTable *path = D_L40_0028FF00[v->map_path_index];
-            if (!(0.2f < vec_distance_xy_us(&self->position, &((vu0_v4 *)&path->pts[0].x)[v->unk_280]))) {
+            if (0.2f < vec_distance_xy_us(&self->position, &((vu0_v4 *)&path->pts[0].x)[v->unk_280])) {
+            } else {
                 if (*(&self->cur_seq) != 6) {
                     moby_anim_blend_us((u8 *)self, 6, 0, 10);
                 }
@@ -280,7 +282,7 @@ void squad_bot_update_us(struct Moby *self) {
                     squad_bot_steer_to_us((u8 *)self, dst, v->rate);
                     v->saved_flags = old;
                     if (vec_distance_xy_us(pos, dst) > v->unk_A4 * 2.0f) {
-                        angle_spring(&self->rotation.z, v->rate, v->direction, 0.0017453293f, 0.0017453293f, 0.104719765f, 0);
+                        angle_spring(&self->rotation.z, v->rate, v->direction, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, 0);
                     }
                 }
             }
@@ -294,7 +296,7 @@ void squad_bot_update_us(struct Moby *self) {
                 squad_bot_steer_to_us((u8 *)self, dst, v->rate);
                 v->saved_flags = old;
                 if (vec_distance_xy_us(pos, dst) > v->unk_A4 * 2.0f) {
-                    angle_spring(&self->rotation.z, v->rate, v->direction, 0.0017453293f, 0.0017453293f, 0.104719765f, 0);
+                    angle_spring(&self->rotation.z, v->rate, v->direction, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, 0);
                 }
             }
         }
@@ -331,7 +333,7 @@ moved:
         break;
     case 3:
         if (self->next != 0 || self == local_hero_moby_us) {
-            walker_set_params(self, 0.0013888889f, 0.06666667f, 0.41887906f, 0.41887906f);
+            walker_set_params(self, 0.0013888889f, 0.06666667f, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
             vec_sub_ba(&c, &v->goal, &self->position);
             b = c;
             a = c;
@@ -342,7 +344,7 @@ moved:
             if (self->position.z < v->unk_100 + 0.5f) {
                 self->position.z = v->unk_100 + 0.5f;
             }
-            angle_spring(&self->rotation.z, ang, v->direction, 0.0069813174f, 0.0069813174f, 0.17453294f, 0);
+            angle_spring(&self->rotation.z, ang, v->direction, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME, 0);
             if (self->position.z < v->goal.z) {
                 self->position.z += 0.16666667f;
             }
@@ -362,7 +364,7 @@ moved:
                 squad_bot_steer_to_us((u8 *)self, dst, v->rate);
                 v->saved_flags = old;
                 if (vec_distance_xy_us(pos, dst) > v->unk_A4 * 2.0f) {
-                    angle_spring(&self->rotation.z, v->rate, v->direction, 0.0017453293f, 0.0017453293f, 0.104719765f, 0);
+                    angle_spring(&self->rotation.z, v->rate, v->direction, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, 0);
                 }
             }
         }
@@ -406,7 +408,7 @@ moved:
         }
         z = self->position.z;
         if (v->floor_z < z) {
-            step = squad_bot_death_fall_speed_us * 0.016666668f;
+            step = squad_bot_death_fall_speed_us * NTSC_FRAME_TIME;
             if (step < z - v->floor_z) {
                 self->position.z = z - step;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -27,7 +28,7 @@ extern s32 pause_list_menu_get(void);
 void menu_106_handle_input(s32 screen) {
     u32 pressed;
 
-    if (menu_106_selected_row >= 0 && (hero_pad->menu_pressed & 0x40)) {
+    if (menu_106_selected_row >= 0 && (hero_pad->menu_pressed & PAD_CONFIRM)) {
         menu_106_activate_row(screen);
     }
     pressed = hero_pad->menu_pressed;

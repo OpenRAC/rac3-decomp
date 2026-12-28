@@ -328,11 +328,7 @@ void vidcomic_blob_trail_update(VidcomicBlobTrailParticle *trail, VidcomicBlobTr
 
         f32 settle;
         age = data->last_x + vidcomic_blob_trail_settle_rate;
-        if (1.0f < age) {
-            settle = 1.0f;
-        } else {
-            settle = age;
-        }
+        settle = 1.0f < age ? 1.0f : age;
         data->last_x = settle;
         trail->head.w = lerp(vidcomic_blob_trail_head_width, vidcomic_blob_trail_settled_head_width, settle);
     }
@@ -343,11 +339,7 @@ void vidcomic_blob_trail_update(VidcomicBlobTrailParticle *trail, VidcomicBlobTr
 
         if (trail->tail.w > vidcomic_blob_trail_hold_width || trail->frames_left * vidcomic_blob_trail_narrow_rate <= trail->tail.w) {
             narrowed = trail->tail.w - vidcomic_blob_trail_narrow_rate;
-            if (narrowed < 0.0f) {
-                new_width = 0.0f;
-            } else {
-                new_width = narrowed;
-            }
+            new_width = narrowed < 0.0f ? 0.0f : narrowed;
             width = (trail->tail.w - new_width) * 0.5f;
             trail->tail.w = new_width;
             trail->tail.z -= width;

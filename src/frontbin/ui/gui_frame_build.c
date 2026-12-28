@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -32,6 +33,7 @@ extern s32 gui_container_add(s32, s32);
 extern s32 gui_element_set_flags_by_id(s32, s32, s32);
 extern s32 gui_sprite_set_sprite_by_id(s32, s32);
 extern s32 gui_slot_assign(s32, s32);
+extern s32 gui_text_set_flag_by_id(s32, s32, s32);
 /* Builds a GUI frame on a layer: four images, a panel, a title, a border, up to two footer texts
    and four small decoration panels, all under root_id. A title string overrides default_angle
    and the title scale. Returns 1 if every step succeeded. */
@@ -56,6 +58,9 @@ s32 gui_frame_build(s32 layer, s32 root_id, s32 image33_id, s32 image34_id, s32 
     { s32 t = gui_text_create(title_id, title, 0x8066CCFF, 0.5f, 0.0745f, title_scale, title_scale) != 0; ok = ok & t; }
     { s32 t = gui_container_add(root_id, title_id) != 0; ok = ok & t; }
     { s32 t = gui_element_set_flags_by_id(title_id, 0x40, 1) != 0; ok = ok & t; }
+#ifdef VERSION_ASIA
+    { s32 t = gui_text_set_flag_by_id(title_id, 2, 0) != 0; ok = ok & t; }
+#endif
     if (left_id != 0) {
         { s32 t = gui_text_create(left_id, left_text_id ? text_get(left_text_id) : 0, 0x8066CCFF, 0.1675f, 0.932f, 0.9f, 0.9f) != 0; ok = ok & t; }
         { s32 t = gui_element_set_flags_by_id(left_id, 0x40, 1) != 0; ok = ok & t; }

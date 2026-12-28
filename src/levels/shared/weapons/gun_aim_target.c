@@ -132,7 +132,7 @@ struct Moby *gun_aim_target(vu0_v4 *from, f32 *aim, f32 far_yaw, f32 far_pitch, 
         ratio = scalar_cubic(-2.0f, zero, 1.0f, zero, dist / range);
         f23 = zero;
         f22 = f23;
-        if (far_yaw < 3.1415927f || far_pitch < 3.1415927f) {
+        if (far_yaw < DEG_TO_RAD(180.0f) || far_pitch < DEG_TO_RAD(180.0f)) {
             if (level_custom_gravity == 0) {
                 f22 = angle_between(fast_atan2(d.x, d.y), aim_yaw);
                 limit = far_yaw;

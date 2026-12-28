@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "pvars/shared_vehicles.h"
@@ -99,9 +100,11 @@ s32 vehicle_drive_update_us(void *moby) {
         s = -1.0f;
     }
     g->ground_frames = 0;
+#ifndef VERSION_ASIA
     if (sel == 0) {
         s = 1.0f;
     }
+#endif
     a = -cam->analog[0] * s;
     c = g->stick_y;
     bits = cam->held;
@@ -124,23 +127,23 @@ s32 vehicle_drive_update_us(void *moby) {
     if (b < -1.0f) {
         b = -1.0f;
     }
-    d = (b + 1.0f) * 0.5f * 0.072722062f + 0.043633234f - v->unk_390;
-    if (d > 0.0024240685f) {
-        d = 0.0024240685f;
-    } else if (d < -0.0024240685f) {
-        d = -0.0024240685f;
+    d = (b + 1.0f) * 0.5f * 0.072722062f + (DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME) - v->unk_390;
+    if (d > (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED)) {
+        d = (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED);
+    } else if (d < -(DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED)) {
+        d = -(DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED);
     }
     v->unk_390 += d;
-    sy = side * 0.016666668f;
-    a *= 0.0024240685f;
+    sy = side * NTSC_FRAME_TIME;
+    a *= (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED);
     c *= 0.0097222226f;
-    b = scale_00352350(b, 0.016666668f, 0.016666668f);
+    b = scale_00352350(b, NTSC_FRAME_TIME, NTSC_FRAME_TIME);
     r = angle_add_us(v->angle, a);
     v->angle = r;
-    if (r > 0.23271058f) {
-        v->angle = 0.23271058f;
-    } else if (r < -0.23271058f) {
-        v->angle = -0.23271058f;
+    if (r > (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME)) {
+        v->angle = (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME);
+    } else if (r < -(DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME)) {
+        v->angle = -(DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME);
     }
     if (v->unk_3BC != 0) {
         o->rotation.z = angle_add_us(o->rotation.z, v->angle);
@@ -180,7 +183,7 @@ s32 vehicle_drive_update_us(void *moby) {
     } else {
         a = (v->unk_39C - v->unk_394) * -0.8f;
     }
-    angle_spring(&v->unk_2B0, a, v->direction, 0.007f, 0.2f, 0.020362176f, 0);
+    angle_spring(&v->unk_2B0, a, v->direction, 0.007f, 0.2f, DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME, 0);
     if (v->unk_2B0 > 0.3f) {
         v->unk_2B0 = 0.3f;
     }
@@ -195,11 +198,11 @@ s32 vehicle_drive_update_us(void *moby) {
         quat_rotate_vec_us(&o->matrix[2], &o->matrix[2], m70);
     }
     v->rotation_y += cam->analog[1] * -0.012f * sgn;
-    if (v->rotation_y > maxA * 0.017453292f) {
-        v->rotation_y = maxA * 0.017453292f;
+    if (v->rotation_y > maxA * DEG_TO_RAD(1.0f)) {
+        v->rotation_y = maxA * DEG_TO_RAD(1.0f);
     }
-    if (v->rotation_y < -maxB * 0.017453292f) {
-        v->rotation_y = -maxB * 0.017453292f;
+    if (v->rotation_y < -maxB * DEG_TO_RAD(1.0f)) {
+        v->rotation_y = -maxB * DEG_TO_RAD(1.0f);
     }
     if (v->unk_3BC != 0) {
         o->rotation.y = v->rotation_y;
@@ -214,7 +217,7 @@ s32 vehicle_drive_update_us(void *moby) {
     if (fabs_asm(a) <= 0.001f) {
         c = 0.00080000004f;
     }
-    angle_spring(&v->angle2, a, v->direction2, c, 0.2f, 0.029088823f, 0);
+    angle_spring(&v->angle2, a, v->direction2, c, 0.2f, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, 0);
     if (v->angle2 > 0.55f) {
         v->angle2 = 0.55f;
     }

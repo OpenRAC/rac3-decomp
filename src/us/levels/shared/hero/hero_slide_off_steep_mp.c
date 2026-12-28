@@ -21,28 +21,25 @@ void hero_slide_off_steep_mp_us(struct MpHero *o) {
     if (o->air_frames == 0) {
         return;
     }
-    if (!(o->ground_distance < 0.15f)) {
-        return;
-    }
-    if (!(0.0f < o->outside_push.z)) {
-        return;
-    }
-    if (o->wall_hit == 0) {
-        return;
-    }
-    if (!(0.0f < o->wall_contact_normal.z)) {
-        return;
-    }
-    f = fast_atan2_us(o->wall_contact_normal.z, vec_length_xy_us(&o->wall_contact_normal));
-    if (0.87266463f <= f) {
-        v = o->wall_contact_normal;
-        v.z = 0.0f;
-        func_0013D528(&v, &v);
-        f = -o->velocity.x * v.x - o->velocity.y * v.y;
-        if (0.0f < f) {
-            vec_scale_us(&v, &v, f);
-            vec_add_ab(&o->velocity, &o->velocity, &v);
-            o->velocity.z = o->velocity.z - 0.030000001f;
+    if (o->ground_distance < 0.15f) {
+        if (0.0f < o->outside_push.z) {
+            if (o->wall_hit == 0) {
+                return;
+            }
+            if (0.0f < o->wall_contact_normal.z) {
+                f = fast_atan2_us(o->wall_contact_normal.z, vec_length_xy_us(&o->wall_contact_normal));
+                if (DEG_TO_RAD(50.0f) <= f) {
+                    v = o->wall_contact_normal;
+                    v.z = 0.0f;
+                    func_0013D528(&v, &v);
+                    f = -o->velocity.x * v.x - o->velocity.y * v.y;
+                    if (0.0f < f) {
+                        vec_scale_us(&v, &v, f);
+                        vec_add_ab(&o->velocity, &o->velocity, &v);
+                        o->velocity.z = o->velocity.z - 0.030000001f;
+                    }
+                }
+            }
         }
     }
 }

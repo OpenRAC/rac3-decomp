@@ -10,14 +10,6 @@ u32 mp_entry_boot_prefix[] = {
 #include "data_inc/D_L39_00242B90.inc"
 };
 
-u8 D_L39_00242D08[] = {
-#include "data_inc/D_L39_00242D08.inc"
-};
-
-u32 mp_entry_boot_prefix_us[] = {
-#include "data_inc/D_L39_00242D10.inc"
-};
-
 s32 mp_dnas_init_id[] = {
 #include "data_inc/D_L39_00246748.inc"
 };
@@ -38,8 +30,336 @@ u8 mp_dnas_wait_format[] = {
 #include "data_inc/D_L39_00246778.inc"
 };
 
-s32 mp_menu_wait_timeout[] = {
-#include "data_inc/D_L39_0024680C.inc"
+u8 mp_net_cnf_name[] = {
+#include "data_inc/D_L39_002468F0.inc"
+};
+
+s8 mp_net_title_format[] = {
+#include "data_inc/D_L39_002468F8.inc"
+};
+
+s8 mp_net_setup_strings[] = {
+#include "data_inc/D_L39_00246900.inc"
+};
+
+s32 D_001DB138_sda[] = {
+#include "data_inc/D_001DB138_sda.inc"
+};
+
+s32 D_001DB13C_sda[] = {
+#include "data_inc/D_001DB13C_sda.inc"
+};
+
+s32 D_001DB140_sda[] = {
+#include "data_inc/D_001DB140_sda.inc"
+};
+
+s32 D_001DB144_sda[] = {
+#include "data_inc/D_001DB144_sda.inc"
+};
+
+s32 D_001DB14C_sda[] = {
+#include "data_inc/D_001DB14C_sda.inc"
+};
+
+u8 D_001DB150_sda[] = {
+#include "data_inc/D_001DB150_sda.inc"
+};
+
+u8 D_001DB151_sda[] = {
+#include "data_inc/D_001DB151_sda.inc"
+};
+
+f32 D_001DB1B0_sda[] = {
+#include "data_inc/D_001DB1B0_sda.inc"
+};
+
+f32 D_001DB1B4_sda[] = {
+#include "data_inc/D_001DB1B4_sda.inc"
+};
+
+f32 D_001DB1B8_sda[] = {
+#include "data_inc/D_001DB1B8_sda.inc"
+};
+
+s32 D_001DB1BC_sda[] = {
+#include "data_inc/D_001DB1BC_sda.inc"
+};
+
+u8 mp_net_cnf_name_us[] = {
+#include "data_inc/D_L39_00246A50.inc"
+};
+
+s8 mp_net_title_format_us[] = {
+#include "data_inc/D_L39_00246A58.inc"
+};
+
+s32 D_001DB1D8_sda[] = {
+#include "data_inc/D_001DB1D8_sda.inc"
+};
+
+s32 mp_menu_frame_container_id[] = {
+#include "data_inc/D_L39_0024737C.inc"
+};
+
+u8 mp_menu_empty_text[] = {
+#include "data_inc/D_L39_002479A0.inc"
+};
+
+s32 mp_menu_status_line_timer[] = {
+#include "data_inc/D_L39_00247A20.inc"
+};
+
+u8 mp_menu_hint_line_format[] = {
+#include "data_inc/D_L39_00247A58.inc"
+};
+
+u8 mp_menu_status_line_format[] = {
+#include "data_inc/D_L39_00247A68.inc"
+};
+
+s8 mp_hex8_format[] = {
+#include "data_inc/D_L39_002480E0.inc"
+};
+
+s8 mp_hex8_pair_format[] = {
+#include "data_inc/D_L39_002480E8.inc"
+};
+
+u8 mp_default_game_name_format[] = {
+#include "data_inc/D_L39_00248148.inc"
+};
+
+u32 mp_default_passwords[] = {
+#include "data_inc/D_L39_00248218.inc"
+};
+
+s8 mp_string_pair_format[] = {
+#include "data_inc/D_L39_00248258.inc"
+};
+
+s8 mp_clan_game_name_prefix[] = {
+#include "data_inc/D_L39_00248260.inc"
+};
+
+s8 mp_rematch_count_scan_format[] = {
+#include "data_inc/D_00248268.inc"
+};
+
+s8 D_L39_00248270[] = {
+#include "data_inc/D_L39_00248270.inc"
+};
+
+s8 mp_guest_name_truncated_format[] = {
+#include "data_inc/D_L39_00248278.inc"
+};
+
+u8 mp_rematch_invite_format[] = {
+#include "data_inc/D_L39_002488C8.inc"
+};
+
+u8 mp_results_blank_text[] = {
+#include "data_inc/D_L39_002488D0.inc"
+};
+
+s8 mp_results_seconds_pad[] = {
+#include "data_inc/D_L39_002488F0.inc"
+};
+
+u8 D_L39_00248A18_006A4CE8[] = {
+#include "data_inc/D_L39_00248A18_006A4CE8.inc"
+};
+
+u8 D_L39_00248AA0[] = {
+#include "data_inc/D_L39_00248AA0.inc"
+};
+
+s8 D_L39_00248B98[] = {
+#include "data_inc/D_L39_00248B98.inc"
+};
+
+s8 D_L39_00248BA0[] = {
+#include "data_inc/D_L39_00248BA0.inc"
+};
+
+s8 D_L39_00248BA8[] = {
+#include "data_inc/D_L39_00248BA8.inc"
+};
+
+u32 mp_master_server_address[] = {
+#include "data_inc/D_L39_00248E20.inc"
+};
+
+u32 mp_master_server_address_us[] = {
+#include "data_inc/D_L39_00248F68.inc"
+};
+
+u8 D_L39_00242D08[] = {
+#include "data_inc/D_L39_00242D08.inc"
+};
+
+u8 mp_entry_boot_prefix_us[] = {
+#include "data_inc/D_L39_00242D10.inc"
+};
+
+u8 mp_string_format_s[] = {
+#include "data_inc/D_00249300.inc"
+};
+
+s8 mp_city_id_format[] = {
+#include "data_inc/D_L39_002493B0.inc"
+};
+
+s8 mp_city_id_pair_format[] = {
+#include "data_inc/D_L39_002493B8.inc"
+};
+
+f32 mp_city_button_arrow_offset[] = {
+#include "data_inc/D_L39_00249414.inc"
+};
+
+f32 D_L39_00249418[] = {
+#include "data_inc/D_L39_00249418.inc"
+};
+
+f32 mp_city_row_highlight_width_scale[] = {
+#include "data_inc/D_L39_00249424.inc"
+};
+
+f32 mp_city_focus10_arrow_offset[] = {
+#include "data_inc/D_L39_0024942C.inc"
+};
+
+f32 D_L39_00249430[] = {
+#include "data_inc/D_L39_00249430.inc"
+};
+
+f32 mp_city_focus7_9_arrow_offset[] = {
+#include "data_inc/D_L39_00249448.inc"
+};
+
+f32 D_L39_0024944C[] = {
+#include "data_inc/D_L39_0024944C.inc"
+};
+
+f32 mp_city_focus8_arrow_offset[] = {
+#include "data_inc/D_L39_00249450.inc"
+};
+
+f32 mp_city_title_width[] = {
+#include "data_inc/D_L39_0024947C.inc"
+};
+
+f32 mp_city_title_height[] = {
+#include "data_inc/D_L39_00249480.inc"
+};
+
+f32 mp_city_prev_arrow_x[] = {
+#include "data_inc/D_L39_00249484.inc"
+};
+
+f32 mp_city_channel_arrow_y[] = {
+#include "data_inc/D_L39_00249488.inc"
+};
+
+f32 mp_city_next_arrow_x[] = {
+#include "data_inc/D_L39_0024948C.inc"
+};
+
+f32 mp_city_channel_arrow_width[] = {
+#include "data_inc/D_L39_00249490.inc"
+};
+
+f32 mp_city_channel_arrow_height[] = {
+#include "data_inc/D_L39_00249494.inc"
+};
+
+f32 mp_city_row_bars1_x[] = {
+#include "data_inc/D_L39_00249498.inc"
+};
+
+f32 mp_city_row_bars1_y[] = {
+#include "data_inc/D_L39_0024949C.inc"
+};
+
+f32 mp_city_row_bars1_step[] = {
+#include "data_inc/D_L39_002494A0.inc"
+};
+
+f32 mp_city_row_bars1_width[] = {
+#include "data_inc/D_L39_002494A4.inc"
+};
+
+f32 mp_city_row_bars2_x[] = {
+#include "data_inc/D_L39_002494A8.inc"
+};
+
+f32 mp_city_row_bars2_y[] = {
+#include "data_inc/D_L39_002494AC.inc"
+};
+
+f32 mp_city_row_bars2_step[] = {
+#include "data_inc/D_L39_002494B0.inc"
+};
+
+f32 mp_city_row_bars2_width[] = {
+#include "data_inc/D_L39_002494B4.inc"
+};
+
+f32 mp_city_row_bars3_x[] = {
+#include "data_inc/D_L39_002494B8.inc"
+};
+
+f32 mp_city_row_bars3_y[] = {
+#include "data_inc/D_L39_002494BC.inc"
+};
+
+f32 mp_city_row_bars3_step[] = {
+#include "data_inc/D_L39_002494C0.inc"
+};
+
+f32 mp_city_row_bars3_width[] = {
+#include "data_inc/D_L39_002494C4.inc"
+};
+
+s8 mp_city_title_format[] = {
+#include "data_inc/D_L39_002494C8.inc"
+};
+
+s8 mp_city_channel_title_format[] = {
+#include "data_inc/D_L39_002494D0.inc"
+};
+
+s8 mp_city_chat_line_format[] = {
+#include "data_inc/D_L39_002494D8.inc"
+};
+
+s8 mp_city_versus_title_format[] = {
+#include "data_inc/D_L39_002494E0.inc"
+};
+
+u8 mp_staging_mode_initial_text[] = {
+#include "data_inc/D_00249558.inc"
+};
+
+u8 mp_staging_player_count_format[] = {
+#include "data_inc/D_L39_00249560.inc"
+};
+
+u8 mp_staging_notice_number_format[] = {
+#include "data_inc/D_L39_00249570.inc"
+};
+
+f32 mp_staging_column_title_offset[] = {
+#include "data_inc/D_002495A4.inc"
+};
+
+u16 mp_channel_message_id[] = {
+#include "data_inc/D_L39_00249F40.inc"
+};
+
+s8 mp_match_hash_format[] = {
+#include "data_inc/D_L39_0024A0E8.inc"
 };
 
 s32 D_L39_002468C8[] = {
@@ -56,22 +376,6 @@ s32 mp_dnas_success_thread_id_us[] = {
 
 u8 mp_dnas_success_text_format_us[] = {
 #include "data_inc/D_L39_002468D8.inc"
-};
-
-f32 mp_net_config_name_y[] = {
-#include "data_inc/D_L39_002468DC.inc"
-};
-
-u8 mp_net_cnf_name[] = {
-#include "data_inc/D_L39_002468F0.inc"
-};
-
-s8 mp_net_title_format[] = {
-#include "data_inc/D_L39_002468F8.inc"
-};
-
-s8 mp_net_setup_strings[] = {
-#include "data_inc/D_L39_00246900.inc"
 };
 
 f32 D_001DB0D4_sda[] = {
@@ -114,36 +418,12 @@ f32 D_001DB0F8_sda[] = {
 #include "data_inc/D_001DB0F8_sda.inc"
 };
 
-s32 D_001DB138_sda[] = {
-#include "data_inc/D_001DB138_sda.inc"
-};
-
-s32 D_001DB13C_sda[] = {
-#include "data_inc/D_001DB13C_sda.inc"
-};
-
-s32 D_001DB140_sda[] = {
-#include "data_inc/D_001DB140_sda.inc"
-};
-
-s32 D_001DB144_sda[] = {
-#include "data_inc/D_001DB144_sda.inc"
+s32 mp_menu_wait_timeout[] = {
+#include "data_inc/D_L39_0024680C.inc"
 };
 
 s32 mp_net_timer_start_tick[] = {
 #include "data_inc/D_001DB168_sda.inc"
-};
-
-s32 D_001DB14C_sda[] = {
-#include "data_inc/D_001DB14C_sda.inc"
-};
-
-u8 D_001DB150_sda[] = {
-#include "data_inc/D_001DB150_sda.inc"
-};
-
-u8 D_001DB151_sda[] = {
-#include "data_inc/D_001DB151_sda.inc"
 };
 
 s32 D_001DB158_sda[] = {
@@ -154,52 +434,12 @@ f32 D_001DB1C8_sda[] = {
 #include "data_inc/D_001DB1C8_sda.inc"
 };
 
-f32 D_001DB1B0_sda[] = {
-#include "data_inc/D_001DB1B0_sda.inc"
-};
-
-f32 D_001DB1B4_sda[] = {
-#include "data_inc/D_001DB1B4_sda.inc"
-};
-
-f32 D_001DB1B8_sda[] = {
-#include "data_inc/D_001DB1B8_sda.inc"
-};
-
-s32 D_001DB1BC_sda[] = {
-#include "data_inc/D_001DB1BC_sda.inc"
-};
-
-u8 mp_net_cnf_name_us[] = {
-#include "data_inc/D_L39_00246A50.inc"
-};
-
-s8 mp_net_title_format_us[] = {
-#include "data_inc/D_L39_00246A58.inc"
-};
-
-s32 D_001DB1D8_sda[] = {
-#include "data_inc/D_001DB1D8_sda.inc"
+u32 mp_net_config_name_y[] = {
+#include "data_inc/D_L39_002468DC.inc"
 };
 
 s8 mp_chat_number_format[] = {
 #include "data_inc/D_L39_00247308.inc"
-};
-
-s32 mp_menu_frame_container_id[] = {
-#include "data_inc/D_L39_0024737C.inc"
-};
-
-s8 mp_chat_line_format[] = {
-#include "data_inc/D_L39_00247390.inc"
-};
-
-s8 mp_chat_notice_format[] = {
-#include "data_inc/D_L39_00247398.inc"
-};
-
-u8 mp_notice_empty_char[] = {
-#include "data_inc/D_L39_002473A8.inc"
 };
 
 u32 mp_menu_current_object[] = {
@@ -230,16 +470,20 @@ s32 mp_menu_frame_container_id_us[] = {
 #include "data_inc/D_L39_002474DC.inc"
 };
 
+s8 mp_chat_line_format[] = {
+#include "data_inc/D_L39_00247390.inc"
+};
+
+s8 mp_chat_notice_format[] = {
+#include "data_inc/D_L39_00247398.inc"
+};
+
+u8 mp_notice_empty_char[] = {
+#include "data_inc/D_L39_002473A8.inc"
+};
+
 s8 mp_spinner_value_format[] = {
 #include "data_inc/D_002475D8.inc"
-};
-
-u8 mp_menu_empty_text[] = {
-#include "data_inc/D_L39_002479A0.inc"
-};
-
-u8 mp_menu_message_box_join_format[] = {
-#include "data_inc/D_L39_002479A8.inc"
 };
 
 s8 mp_notice_hex_format[] = {
@@ -254,80 +498,20 @@ s8 mp_notice_name_line_format[] = {
 #include "data_inc/D_L39_002479C0.inc"
 };
 
-u8 mp_menu_timeout_enabled[] = {
-#include "data_inc/D_L39_00247A1A.inc"
-};
-
-s32 mp_menu_status_line_timer[] = {
-#include "data_inc/D_L39_00247A20.inc"
-};
-
-f32 mp_profiles_error_exit_timer[] = {
-#include "data_inc/D_00247A30.inc"
-};
-
-u8 mp_menu_hint_line_format[] = {
-#include "data_inc/D_L39_00247A58.inc"
-};
-
-u8 mp_menu_status_line_format[] = {
-#include "data_inc/D_L39_00247A68.inc"
-};
-
-f32 mp_frame_title_width_start[] = {
-#include "data_inc/D_L39_00247A70.inc"
-};
-
-f32 mp_frame_title_blend_start[] = {
-#include "data_inc/D_L39_00247A74.inc"
-};
-
 s32 D_001DC208_sda[] = {
 #include "data_inc/D_001DC208_sda.inc"
-};
-
-f32 mp_frame_title_width_max[] = {
-#include "data_inc/D_L39_00247A78.inc"
 };
 
 s32 D_001DC20C_sda[] = {
 #include "data_inc/D_001DC20C_sda.inc"
 };
 
-f32 mp_frame_title_blend_max[] = {
-#include "data_inc/D_L39_00247A7C.inc"
-};
-
 s32 D_001DC210_sda[] = {
 #include "data_inc/D_001DC210_sda.inc"
 };
 
-f32 mp_highlight_cap_offset_x[] = {
-#include "data_inc/D_L39_00247A80.inc"
-};
-
-f32 mp_highlight_cap_offset_y[] = {
-#include "data_inc/D_L39_00247A84.inc"
-};
-
-f32 mp_highlight_blend_scale[] = {
-#include "data_inc/D_L39_00247A88.inc"
-};
-
-f32 mp_highlight_blend_bias[] = {
-#include "data_inc/D_L39_00247A8C.inc"
-};
-
-u32 mp_menu_row_line_first_ids[] = {
-#include "data_inc/D_L39_00247A90.inc"
-};
-
 s32 D_001DC230_sda[] = {
 #include "data_inc/D_001DC230_sda.inc"
-};
-
-u32 mp_menu_popup_row_line_first_ids[] = {
-#include "data_inc/D_L39_00247AA8.inc"
 };
 
 s32 D_001DC250_sda[] = {
@@ -342,6 +526,10 @@ u8 mp_menu_empty_text_us[] = {
 #include "data_inc/D_L39_00247B00.inc"
 };
 
+u8 mp_menu_message_box_join_format[] = {
+#include "data_inc/D_L39_002479A8.inc"
+};
+
 s8 D_L39_00247B10_00684EC0[] = {
 #include "data_inc/D_L39_00247B10_00684EC0.inc"
 };
@@ -354,8 +542,8 @@ s8 mp_notice_name_line_format_us[] = {
 #include "data_inc/D_L39_00247B20.inc"
 };
 
-u8 D_L39_00247B20_0068C918[] = {
-#include "data_inc/D_L39_00247B20_0068C918.inc"
+u8 mp_menu_timeout_enabled[] = {
+#include "data_inc/D_L39_00247A1A.inc"
 };
 
 f32 D_001DC2F4_sda[] = {
@@ -364,6 +552,10 @@ f32 D_001DC2F4_sda[] = {
 
 f32 D_001DC2F8_sda[] = {
 #include "data_inc/D_001DC2F8_sda.inc"
+};
+
+f32 mp_profiles_error_exit_timer[] = {
+#include "data_inc/D_00247A30.inc"
 };
 
 s32 mp_menu_fade_colour_us[] = {
@@ -398,16 +590,100 @@ u8 mp_menu_hint_line_format_us[] = {
 #include "data_inc/D_L39_00247BB8.inc"
 };
 
-s32 mp_rules_empty_text[] = {
-#include "data_inc/D_00247BC0.inc"
-};
-
 s32 D_001DC354_sda[] = {
 #include "data_inc/D_001DC354_sda.inc"
 };
 
 u8 mp_menu_status_line_format_us[] = {
 #include "data_inc/D_L39_00247BC8.inc"
+};
+
+f32 mp_frame_title_width_start[] = {
+#include "data_inc/D_L39_00247A70.inc"
+};
+
+f32 mp_frame_title_blend_start[] = {
+#include "data_inc/D_L39_00247A74.inc"
+};
+
+f32 mp_frame_title_width_max[] = {
+#include "data_inc/D_L39_00247A78.inc"
+};
+
+f32 mp_frame_title_blend_max[] = {
+#include "data_inc/D_L39_00247A7C.inc"
+};
+
+f32 mp_highlight_cap_offset_x[] = {
+#include "data_inc/D_L39_00247A80.inc"
+};
+
+f32 mp_highlight_cap_offset_y[] = {
+#include "data_inc/D_L39_00247A84.inc"
+};
+
+f32 mp_highlight_blend_scale[] = {
+#include "data_inc/D_L39_00247A88.inc"
+};
+
+f32 mp_highlight_blend_bias[] = {
+#include "data_inc/D_L39_00247A8C.inc"
+};
+
+u32 mp_menu_row_line_first_ids[] = {
+#include "data_inc/D_L39_00247A90.inc"
+};
+
+u32 mp_menu_popup_row_line_first_ids[] = {
+#include "data_inc/D_L39_00247AA8.inc"
+};
+
+u8 D_L39_00247B20_0068C918[] = {
+#include "data_inc/D_L39_00247B20_0068C918.inc"
+};
+
+f32 D_001DC46C_sda[] = {
+#include "data_inc/D_001DC46C_sda.inc"
+};
+
+f32 D_001DC470_sda[] = {
+#include "data_inc/D_001DC470_sda.inc"
+};
+
+f32 D_001DC474_sda[] = {
+#include "data_inc/D_001DC474_sda.inc"
+};
+
+f32 D_001DC478_sda[] = {
+#include "data_inc/D_001DC478_sda.inc"
+};
+
+f32 D_001DC47C_sda[] = {
+#include "data_inc/D_001DC47C_sda.inc"
+};
+
+f32 D_001DC480_sda[] = {
+#include "data_inc/D_001DC480_sda.inc"
+};
+
+f32 D_001DC484_sda[] = {
+#include "data_inc/D_001DC484_sda.inc"
+};
+
+f32 D_001DC488_sda[] = {
+#include "data_inc/D_001DC488_sda.inc"
+};
+
+f32 D_001DC48C_sda[] = {
+#include "data_inc/D_001DC48C_sda.inc"
+};
+
+f32 D_001DC490_sda[] = {
+#include "data_inc/D_001DC490_sda.inc"
+};
+
+s32 mp_rules_empty_text[] = {
+#include "data_inc/D_00247BC0.inc"
 };
 
 u8 mp_announcements_image_item_text[] = {
@@ -468,46 +744,6 @@ u8 mp_ignore_list_hint_format[] = {
 
 u8 mp_ignore_list_message_format[] = {
 #include "data_inc/D_L39_00247CD0.inc"
-};
-
-f32 D_001DC46C_sda[] = {
-#include "data_inc/D_001DC46C_sda.inc"
-};
-
-f32 D_001DC470_sda[] = {
-#include "data_inc/D_001DC470_sda.inc"
-};
-
-f32 D_001DC474_sda[] = {
-#include "data_inc/D_001DC474_sda.inc"
-};
-
-f32 D_001DC478_sda[] = {
-#include "data_inc/D_001DC478_sda.inc"
-};
-
-f32 D_001DC47C_sda[] = {
-#include "data_inc/D_001DC47C_sda.inc"
-};
-
-f32 D_001DC480_sda[] = {
-#include "data_inc/D_001DC480_sda.inc"
-};
-
-f32 D_001DC484_sda[] = {
-#include "data_inc/D_001DC484_sda.inc"
-};
-
-f32 D_001DC488_sda[] = {
-#include "data_inc/D_001DC488_sda.inc"
-};
-
-f32 D_001DC48C_sda[] = {
-#include "data_inc/D_001DC48C_sda.inc"
-};
-
-f32 D_001DC490_sda[] = {
-#include "data_inc/D_001DC490_sda.inc"
 };
 
 f32 mp_buddies_details_bars_y[] = {
@@ -578,26 +814,6 @@ s8 mp_challenge_decline_message[] = {
 #include "data_inc/D_L39_00247E78.inc"
 };
 
-s8 mp_hex8_format[] = {
-#include "data_inc/D_L39_002480E0.inc"
-};
-
-s8 mp_hex8_pair_format[] = {
-#include "data_inc/D_L39_002480E8.inc"
-};
-
-s8 mp_create_empty_text[] = {
-#include "data_inc/D_L39_00248138.inc"
-};
-
-u8 mp_default_game_name_format[] = {
-#include "data_inc/D_L39_00248148.inc"
-};
-
-u32 mp_default_passwords[] = {
-#include "data_inc/D_L39_00248218.inc"
-};
-
 s8 mp_hex8_format_us[] = {
 #include "data_inc/D_L39_00248238.inc"
 };
@@ -606,48 +822,16 @@ s8 mp_hex8_pair_format_us[] = {
 #include "data_inc/D_L39_00248240.inc"
 };
 
-s8 mp_string_pair_format[] = {
-#include "data_inc/D_L39_00248258.inc"
-};
-
-s8 mp_clan_game_name_prefix[] = {
-#include "data_inc/D_L39_00248260.inc"
-};
-
-s8 mp_rematch_count_scan_format[] = {
-#include "data_inc/D_00248268.inc"
-};
-
-s8 D_L39_00248270[] = {
-#include "data_inc/D_L39_00248270.inc"
-};
-
-s8 mp_guest_name_truncated_format[] = {
-#include "data_inc/D_L39_00248278.inc"
+s8 mp_create_empty_text_us[] = {
+#include "data_inc/D_L39_00248290.inc"
 };
 
 s8 D_001DCA08_sda[] = {
 #include "data_inc/D_001DCA08_sda.inc"
 };
 
-u8 mp_controls_image_text[] = {
-#include "data_inc/D_L39_00248338.inc"
-};
-
-u8 mp_controls_empty_text[] = {
-#include "data_inc/D_L39_00248340.inc"
-};
-
-s8 mp_controls_glyph_pair_format[] = {
-#include "data_inc/D_L39_00248348.inc"
-};
-
-s8 mp_controls_glyph_17_format[] = {
-#include "data_inc/D_L39_00248350.inc"
-};
-
-s8 mp_controls_glyph_16_format[] = {
-#include "data_inc/D_L39_00248358.inc"
+u8 mp_create_name_format[] = {
+#include "data_inc/mp_create_name_format.inc"
 };
 
 u32 mp_default_passwords_us[] = {
@@ -678,16 +862,28 @@ s32 mp_create_last_map[] = {
 #include "data_inc/D_001DCB74_sda.inc"
 };
 
-u8 mp_two_choice_empty_text[] = {
-#include "data_inc/D_L39_002483F0.inc"
-};
-
 s32 D_001DCC24_sda[] = {
 #include "data_inc/D_001DCC24_sda.inc"
 };
 
-u8 mp_weapons_empty_text[] = {
-#include "data_inc/D_002484A8.inc"
+u8 mp_controls_image_text[] = {
+#include "data_inc/D_L39_00248338.inc"
+};
+
+u8 mp_controls_empty_text[] = {
+#include "data_inc/D_L39_00248340.inc"
+};
+
+s8 mp_controls_glyph_pair_format[] = {
+#include "data_inc/D_L39_00248348.inc"
+};
+
+s8 mp_controls_glyph_17_format[] = {
+#include "data_inc/D_L39_00248350.inc"
+};
+
+s8 mp_controls_glyph_16_format[] = {
+#include "data_inc/D_L39_00248358.inc"
 };
 
 f32 D_001DCCA4_sda[] = {
@@ -710,8 +906,8 @@ f32 D_001DCCB4_sda[] = {
 #include "data_inc/D_001DCCB4_sda.inc"
 };
 
-f32 D_001DCC88_sda[] = {
-#include "data_inc/D_001DCC88_sda.inc"
+f32 D_001DCCB8_sda[] = {
+#include "data_inc/D_001DCCB8_sda.inc"
 };
 
 f32 D_001DCCBC_sda[] = {
@@ -738,7 +934,7 @@ f32 D_001DCCD4_sda[] = {
 #include "data_inc/D_001DCCD4_sda.inc"
 };
 
-f32 D_001DCCD8_sda[] = {
+u32 D_001DCCD8_sda[] = {
 #include "data_inc/D_001DCCD8_sda.inc"
 };
 
@@ -746,8 +942,8 @@ f32 D_001DCCAC_sda_0069C140[] = {
 #include "data_inc/D_001DCCAC_sda_0069C140.inc"
 };
 
-s8 mp_error_dialog_empty_text[] = {
-#include "data_inc/D_00248568.inc"
+u8 mp_two_choice_empty_text[] = {
+#include "data_inc/D_L39_002483F0.inc"
 };
 
 s32 mp_weapon_name_ids[] = {
@@ -802,16 +998,16 @@ f32 D_001DCD8C_sda[] = {
 #include "data_inc/D_001DCD8C_sda.inc"
 };
 
-f32 D_001DCD90_sda[] = {
+u32 D_001DCD90_sda[] = {
 #include "data_inc/D_001DCD90_sda.inc"
 };
 
-u8 mp_rematch_invite_format[] = {
-#include "data_inc/D_L39_002488C8.inc"
+u8 mp_weapons_empty_text[] = {
+#include "data_inc/D_002484A8.inc"
 };
 
-u8 mp_results_blank_text[] = {
-#include "data_inc/D_L39_002488D0.inc"
+s8 mp_error_dialog_empty_text[] = {
+#include "data_inc/D_00248568.inc"
 };
 
 s8 mp_results_winner_format[] = {
@@ -822,16 +1018,32 @@ s8 mp_results_time_format[] = {
 #include "data_inc/D_L39_002488E0.inc"
 };
 
-s8 mp_results_seconds_pad[] = {
-#include "data_inc/D_L39_002488F0.inc"
-};
-
 s8 mp_results_number_format[] = {
 #include "data_inc/D_L39_002488F8.inc"
 };
 
 s8 mp_results_percent_format[] = {
 #include "data_inc/D_L39_00248900.inc"
+};
+
+s8 mp_keyboard_row2_x[] = {
+#include "data_inc/D_L39_00248A20.inc"
+};
+
+s8 mp_keyboard_row0_y[] = {
+#include "data_inc/D_L39_00248A28.inc"
+};
+
+s8 mp_keyboard_row0_spacing[] = {
+#include "data_inc/D_L39_00248A38.inc"
+};
+
+s8 mp_keyboard_row2_spacing[] = {
+#include "data_inc/D_L39_00248A40.inc"
+};
+
+s8 D_L39_00248A48[] = {
+#include "data_inc/D_L39_00248A48.inc"
 };
 
 u8 D_L39_00248978[] = {
@@ -866,108 +1078,28 @@ u8 mp_keyboard_alt_label[] = {
 #include "data_inc/D_L39_00248A08.inc"
 };
 
-u8 D_L39_00248A18_006A4CE8[] = {
-#include "data_inc/D_L39_00248A18_006A4CE8.inc"
-};
-
-s8 mp_keyboard_row2_x[] = {
-#include "data_inc/D_L39_00248A20.inc"
-};
-
-s8 mp_keyboard_row0_y[] = {
-#include "data_inc/D_L39_00248A28.inc"
-};
-
-s8 mp_keyboard_row0_spacing[] = {
-#include "data_inc/D_L39_00248A38.inc"
-};
-
-s8 mp_keyboard_row2_spacing[] = {
-#include "data_inc/D_L39_00248A40.inc"
-};
-
-s8 D_L39_00248A48[] = {
-#include "data_inc/D_L39_00248A48.inc"
-};
-
-u8 D_L39_00248AA0[] = {
-#include "data_inc/D_L39_00248AA0.inc"
-};
-
-u8 D_L39_00248AA8[] = {
-#include "data_inc/D_L39_00248AA8.inc"
-};
-
-f32 D_001DD300_sda[] = {
+u32 D_001DD300_sda[] = {
 #include "data_inc/D_001DD300_sda.inc"
-};
-
-f32 mp_local_players_team_column_x[] = {
-#include "data_inc/D_00248B64.inc"
-};
-
-f32 mp_local_players_skin_column_x[] = {
-#include "data_inc/D_00248B68.inc"
-};
-
-f32 mp_local_players_team_column_width[] = {
-#include "data_inc/D_00248B74.inc"
 };
 
 f32 mp_keyboard_row1_y_us[] = {
 #include "data_inc/D_L39_00248B74.inc"
 };
 
-f32 mp_local_players_skin_column_width[] = {
-#include "data_inc/D_00248B78.inc"
-};
-
 f32 mp_keyboard_row2_y_us[] = {
 #include "data_inc/D_L39_00248B78.inc"
-};
-
-s8 mp_local_players_blank_text[] = {
-#include "data_inc/D_00248B90.inc"
-};
-
-s8 D_L39_00248B98[] = {
-#include "data_inc/D_L39_00248B98.inc"
-};
-
-s8 D_L39_00248BA0[] = {
-#include "data_inc/D_L39_00248BA0.inc"
-};
-
-s8 D_L39_00248BA8[] = {
-#include "data_inc/D_L39_00248BA8.inc"
-};
-
-s8 mp_local_player_name_format[] = {
-#include "data_inc/D_L39_00248BB0.inc"
-};
-
-u32 mp_local_name_free_suffixes[] = {
-#include "data_inc/D_L39_00248BB8.inc"
-};
-
-u8 mp_local_name_suffix_format[] = {
-#include "data_inc/D_L39_00248BC8.inc"
 };
 
 u8 D_L39_00248BE8[] = {
 #include "data_inc/D_L39_00248BE8.inc"
 };
 
+u8 D_L39_00248AA8[] = {
+#include "data_inc/D_L39_00248AA8.inc"
+};
+
 s32 D_001DD39C_sda[] = {
 #include "data_inc/D_001DD39C_sda.inc"
-};
-
-u8 D_L39_00248C28[] = {
-#include "data_inc/D_L39_00248C28.inc"
-};
-
-u8 D_L39_00248C30[] = {
-#include "data_inc/D_L39_00248C30.inc"
 };
 
 f32 D_001DD3BC_sda[] = {
@@ -998,8 +1130,8 @@ f32 D_001DD3D8_sda[] = {
 #include "data_inc/D_001DD3D8_sda.inc"
 };
 
-f32 D_001DD3E4_sda[] = {
-#include "data_inc/D_001DD3E4_sda.inc"
+f32 D_001DD41C_sda[] = {
+#include "data_inc/D_001DD41C_sda.inc"
 };
 
 f32 D_001DD3E8_sda[] = {
@@ -1038,8 +1170,8 @@ f32 D_001DD408_sda_006AB050[] = {
 #include "data_inc/D_001DD408_sda_006AB050.inc"
 };
 
-f32 D_001DD40C_sda_006AB050[] = {
-#include "data_inc/D_001DD40C_sda_006AB050.inc"
+f32 D_001DD444_sda[] = {
+#include "data_inc/D_001DD444_sda.inc"
 };
 
 f32 D_001DD414_sda_006AB050[] = {
@@ -1050,8 +1182,24 @@ f32 D_001DD450_sda[] = {
 #include "data_inc/D_001DD450_sda.inc"
 };
 
+f32 mp_local_players_team_column_x[] = {
+#include "data_inc/D_00248B64.inc"
+};
+
+f32 mp_local_players_skin_column_x[] = {
+#include "data_inc/D_00248B68.inc"
+};
+
 f32 D_001DD428_sda_006AB050[] = {
 #include "data_inc/D_001DD428_sda_006AB050.inc"
+};
+
+f32 mp_local_players_team_column_width[] = {
+#include "data_inc/D_00248B74.inc"
+};
+
+f32 mp_local_players_skin_column_width[] = {
+#include "data_inc/D_00248B78.inc"
 };
 
 f32 D_001DD46C_sda[] = {
@@ -1070,6 +1218,10 @@ f32 D_001DD478_sda[] = {
 #include "data_inc/D_001DD478_sda.inc"
 };
 
+s8 mp_local_players_blank_text[] = {
+#include "data_inc/D_00248B90.inc"
+};
+
 s8 D_L39_00248CE0[] = {
 #include "data_inc/D_L39_00248CE0.inc"
 };
@@ -1082,16 +1234,28 @@ s8 D_L39_00248CF0[] = {
 #include "data_inc/D_L39_00248CF0.inc"
 };
 
-s8 mp_split_setup_empty_text[] = {
-#include "data_inc/D_L39_00248D38.inc"
+s8 mp_local_player_name_format[] = {
+#include "data_inc/D_L39_00248BB0.inc"
+};
+
+u32 mp_local_name_free_suffixes[] = {
+#include "data_inc/D_L39_00248BB8.inc"
+};
+
+u8 mp_local_name_suffix_format[] = {
+#include "data_inc/D_L39_00248BC8.inc"
+};
+
+u8 D_L39_00248C28[] = {
+#include "data_inc/D_L39_00248C28.inc"
+};
+
+u8 D_L39_00248C30[] = {
+#include "data_inc/D_L39_00248C30.inc"
 };
 
 u32 D_001DD4EC_sda[] = {
 #include "data_inc/D_001DD4EC_sda.inc"
-};
-
-u8 mp_split_setup_prompt_format[] = {
-#include "data_inc/D_L39_00248DB8.inc"
 };
 
 f32 D_001DD584_sda[] = {
@@ -1134,14 +1298,6 @@ f32 D_001DD588_sda_006ADA98[] = {
 #include "data_inc/D_001DD588_sda_006ADA98.inc"
 };
 
-s8 D_L39_00248E18[] = {
-#include "data_inc/D_L39_00248E18.inc"
-};
-
-u32 mp_master_server_address[] = {
-#include "data_inc/D_L39_00248E20.inc"
-};
-
 f32 D_001DD5EC_sda[] = {
 #include "data_inc/D_001DD5EC_sda.inc"
 };
@@ -1168,6 +1324,10 @@ f32 D_001DD5E4_sda[] = {
 
 f32 D_001DD5E8_sda[] = {
 #include "data_inc/D_001DD5E8_sda.inc"
+};
+
+s8 mp_split_setup_empty_text[] = {
+#include "data_inc/D_L39_00248D38.inc"
 };
 
 f32 D_001DD5F4_sda[] = {
@@ -1262,20 +1422,20 @@ f32 D_001DD668_sda_006ADA98[] = {
 #include "data_inc/D_001DD668_sda_006ADA98.inc"
 };
 
+u8 mp_split_setup_prompt_format[] = {
+#include "data_inc/D_L39_00248DB8.inc"
+};
+
+s32 mp_menu_scroll_period[] = {
+#include "data_inc/D_001DD730_sda.inc"
+};
+
 s8 D_L39_00248F00[] = {
 #include "data_inc/D_L39_00248F00.inc"
 };
 
 s8 D_L39_00248F08[] = {
 #include "data_inc/D_L39_00248F08.inc"
-};
-
-u32 mp_master_server_address_us[] = {
-#include "data_inc/D_L39_00248F68.inc"
-};
-
-s32 mp_menu_scroll_period[] = {
-#include "data_inc/D_001DD730_sda.inc"
 };
 
 s32 D_001DDA0C_sda[] = {
@@ -1290,22 +1450,6 @@ u32 D_001DDA60_sda[] = {
 #include "data_inc/D_001DDA60_sda.inc"
 };
 
-u8 mp_string_format_s[] = {
-#include "data_inc/D_00249300.inc"
-};
-
-s8 mp_recent_number_format[] = {
-#include "data_inc/D_L39_002493A8.inc"
-};
-
-s8 mp_city_id_format[] = {
-#include "data_inc/D_L39_002493B0.inc"
-};
-
-s8 mp_city_id_pair_format[] = {
-#include "data_inc/D_L39_002493B8.inc"
-};
-
 s32 D_001DDB58_sda[] = {
 #include "data_inc/D_001DDB58_sda.inc"
 };
@@ -1318,28 +1462,8 @@ u32 D_001DDB80_sda[] = {
 #include "data_inc/D_001DDB80_sda.inc"
 };
 
-f32 mp_city_button_arrow_offset[] = {
-#include "data_inc/D_L39_00249414.inc"
-};
-
-f32 D_L39_00249418[] = {
-#include "data_inc/D_L39_00249418.inc"
-};
-
 u32 D_001DDB90_sda[] = {
 #include "data_inc/D_001DDB90_sda.inc"
-};
-
-f32 mp_city_row_highlight_width_scale[] = {
-#include "data_inc/D_L39_00249424.inc"
-};
-
-f32 mp_city_focus10_arrow_offset[] = {
-#include "data_inc/D_L39_0024942C.inc"
-};
-
-f32 D_L39_00249430[] = {
-#include "data_inc/D_L39_00249430.inc"
 };
 
 s32 D_001DDBAC_sda[] = {
@@ -1358,20 +1482,108 @@ s32 D_001DDBB8_sda[] = {
 #include "data_inc/D_001DDBB8_sda.inc"
 };
 
-f32 mp_city_focus7_9_arrow_offset[] = {
-#include "data_inc/D_L39_00249448.inc"
-};
-
-f32 D_L39_0024944C[] = {
-#include "data_inc/D_L39_0024944C.inc"
-};
-
-f32 mp_city_focus8_arrow_offset[] = {
-#include "data_inc/D_L39_00249450.inc"
-};
-
 u8 D_L39_00249450_006B5AE0[] = {
 #include "data_inc/D_L39_00249450_006B5AE0.inc"
+};
+
+f32 D_001DDC54_sda[] = {
+#include "data_inc/D_001DDC54_sda.inc"
+};
+
+f32 D_001DDC58_sda[] = {
+#include "data_inc/D_001DDC58_sda.inc"
+};
+
+f32 D_001DDC5C_sda[] = {
+#include "data_inc/D_001DDC5C_sda.inc"
+};
+
+f32 D_001DDC60_sda[] = {
+#include "data_inc/D_001DDC60_sda.inc"
+};
+
+f32 D_001DDC64_sda[] = {
+#include "data_inc/D_001DDC64_sda.inc"
+};
+
+f32 D_001DDC68_sda[] = {
+#include "data_inc/D_001DDC68_sda.inc"
+};
+
+f32 D_001DDC6C_sda[] = {
+#include "data_inc/D_001DDC6C_sda.inc"
+};
+
+f32 D_001DDC70_sda[] = {
+#include "data_inc/D_001DDC70_sda.inc"
+};
+
+f32 D_001DDC74_sda[] = {
+#include "data_inc/D_001DDC74_sda.inc"
+};
+
+f32 D_001DDC78_sda[] = {
+#include "data_inc/D_001DDC78_sda.inc"
+};
+
+f32 D_001DDC7C_sda[] = {
+#include "data_inc/D_001DDC7C_sda.inc"
+};
+
+f32 D_001DDC80_sda[] = {
+#include "data_inc/D_001DDC80_sda.inc"
+};
+
+f32 D_001DDC84_sda[] = {
+#include "data_inc/D_001DDC84_sda.inc"
+};
+
+u8 D_001DDC90_sda[] = {
+#include "data_inc/D_001DDC90_sda.inc"
+};
+
+s8 mp_recent_number_format[] = {
+#include "data_inc/D_L39_002493A8.inc"
+};
+
+s8 mp_city_id_format_us[] = {
+#include "data_inc/D_L39_00249500.inc"
+};
+
+s8 mp_city_id_pair_format_us[] = {
+#include "data_inc/D_L39_00249508.inc"
+};
+
+f32 mp_city_button_arrow_offset_us[] = {
+#include "data_inc/D_L39_00249564.inc"
+};
+
+f32 D_L39_00249568[] = {
+#include "data_inc/D_L39_00249568.inc"
+};
+
+f32 mp_city_row_highlight_width_scale_us[] = {
+#include "data_inc/D_L39_00249574.inc"
+};
+
+f32 mp_staging_skill_icon_1_x[] = {
+#include "data_inc/D_L39_0024957C.inc"
+};
+
+f32 mp_staging_skill_icon_2_x[] = {
+#include "data_inc/D_L39_00249580.inc"
+};
+
+f32 mp_staging_ready_column_x[] = {
+#include "data_inc/D_L39_00249598.inc"
+};
+
+f32 mp_staging_arrow_column_x[] = {
+#include "data_inc/D_L39_0024959C.inc"
+};
+
+f32 mp_staging_name_label_width[] = {
+#include "data_inc/D_L39_002495A0.inc"
 };
 
 s8 mp_city_empty_text[] = {
@@ -1384,242 +1596,6 @@ s8 mp_city_previous_text[] = {
 
 s8 mp_city_next_text[] = {
 #include "data_inc/D_L39_00249478.inc"
-};
-
-f32 mp_city_title_width[] = {
-#include "data_inc/D_L39_0024947C.inc"
-};
-
-f32 mp_city_title_height[] = {
-#include "data_inc/D_L39_00249480.inc"
-};
-
-f32 mp_city_prev_arrow_x[] = {
-#include "data_inc/D_L39_00249484.inc"
-};
-
-f32 mp_city_channel_arrow_y[] = {
-#include "data_inc/D_L39_00249488.inc"
-};
-
-f32 mp_city_next_arrow_x[] = {
-#include "data_inc/D_L39_0024948C.inc"
-};
-
-f32 mp_city_channel_arrow_width[] = {
-#include "data_inc/D_L39_00249490.inc"
-};
-
-f32 mp_city_channel_arrow_height[] = {
-#include "data_inc/D_L39_00249494.inc"
-};
-
-f32 mp_city_row_bars1_x[] = {
-#include "data_inc/D_L39_00249498.inc"
-};
-
-f32 mp_city_row_bars1_y[] = {
-#include "data_inc/D_L39_0024949C.inc"
-};
-
-f32 mp_city_row_bars1_step[] = {
-#include "data_inc/D_L39_002494A0.inc"
-};
-
-f32 mp_city_row_bars1_width[] = {
-#include "data_inc/D_L39_002494A4.inc"
-};
-
-f32 mp_city_row_bars2_x[] = {
-#include "data_inc/D_L39_002494A8.inc"
-};
-
-f32 mp_city_row_bars2_y[] = {
-#include "data_inc/D_L39_002494AC.inc"
-};
-
-f32 mp_city_row_bars2_step[] = {
-#include "data_inc/D_L39_002494B0.inc"
-};
-
-f32 D_001DDC54_sda[] = {
-#include "data_inc/D_001DDC54_sda.inc"
-};
-
-f32 mp_city_row_bars2_width[] = {
-#include "data_inc/D_L39_002494B4.inc"
-};
-
-f32 D_001DDC58_sda[] = {
-#include "data_inc/D_001DDC58_sda.inc"
-};
-
-f32 mp_city_row_bars3_x[] = {
-#include "data_inc/D_L39_002494B8.inc"
-};
-
-f32 D_001DDC5C_sda[] = {
-#include "data_inc/D_001DDC5C_sda.inc"
-};
-
-f32 mp_city_row_bars3_y[] = {
-#include "data_inc/D_L39_002494BC.inc"
-};
-
-f32 D_001DDC60_sda[] = {
-#include "data_inc/D_001DDC60_sda.inc"
-};
-
-f32 mp_city_row_bars3_step[] = {
-#include "data_inc/D_L39_002494C0.inc"
-};
-
-f32 D_001DDC64_sda[] = {
-#include "data_inc/D_001DDC64_sda.inc"
-};
-
-f32 mp_city_row_bars3_width[] = {
-#include "data_inc/D_L39_002494C4.inc"
-};
-
-f32 D_001DDC68_sda[] = {
-#include "data_inc/D_001DDC68_sda.inc"
-};
-
-s8 mp_city_title_format[] = {
-#include "data_inc/D_L39_002494C8.inc"
-};
-
-f32 D_001DDC6C_sda[] = {
-#include "data_inc/D_001DDC6C_sda.inc"
-};
-
-f32 D_001DDC70_sda[] = {
-#include "data_inc/D_001DDC70_sda.inc"
-};
-
-s8 mp_city_channel_title_format[] = {
-#include "data_inc/D_L39_002494D0.inc"
-};
-
-f32 D_001DDC74_sda[] = {
-#include "data_inc/D_001DDC74_sda.inc"
-};
-
-f32 D_001DDC78_sda[] = {
-#include "data_inc/D_001DDC78_sda.inc"
-};
-
-s8 mp_city_chat_line_format[] = {
-#include "data_inc/D_L39_002494D8.inc"
-};
-
-f32 D_001DDC7C_sda[] = {
-#include "data_inc/D_001DDC7C_sda.inc"
-};
-
-f32 D_001DDC80_sda[] = {
-#include "data_inc/D_001DDC80_sda.inc"
-};
-
-s8 mp_city_versus_title_format[] = {
-#include "data_inc/D_L39_002494E0.inc"
-};
-
-f32 D_001DDC84_sda[] = {
-#include "data_inc/D_001DDC84_sda.inc"
-};
-
-u8 D_001DDC90_sda[] = {
-#include "data_inc/D_001DDC90_sda.inc"
-};
-
-u8 mp_city_heading_count_format[] = {
-#include "data_inc/D_L39_002494F0.inc"
-};
-
-s8 mp_city_id_format_us[] = {
-#include "data_inc/D_L39_00249500.inc"
-};
-
-s8 mp_city_id_pair_format_us[] = {
-#include "data_inc/D_L39_00249508.inc"
-};
-
-u8 mp_staging_empty_text[] = {
-#include "data_inc/D_L39_00249550.inc"
-};
-
-u8 mp_staging_mode_initial_text[] = {
-#include "data_inc/D_00249558.inc"
-};
-
-u8 mp_staging_player_count_format[] = {
-#include "data_inc/D_L39_00249560.inc"
-};
-
-f32 mp_city_button_arrow_offset_us[] = {
-#include "data_inc/D_L39_00249564.inc"
-};
-
-f32 D_L39_00249568[] = {
-#include "data_inc/D_L39_00249568.inc"
-};
-
-u8 mp_staging_notice_number_format[] = {
-#include "data_inc/D_L39_00249570.inc"
-};
-
-f32 mp_city_row_highlight_width_scale_us[] = {
-#include "data_inc/D_L39_00249574.inc"
-};
-
-f32 mp_staging_columns[] = {
-#include "data_inc/D_L39_00249578.inc"
-};
-
-f32 mp_staging_skill_icon_1_x[] = {
-#include "data_inc/D_L39_0024957C.inc"
-};
-
-f32 mp_staging_skill_icon_2_x[] = {
-#include "data_inc/D_L39_00249580.inc"
-};
-
-f32 mp_staging_side_column_x[] = {
-#include "data_inc/D_L39_00249584.inc"
-};
-
-f32 mp_staging_ready_column_x[] = {
-#include "data_inc/D_L39_00249598.inc"
-};
-
-f32 mp_staging_arrow_column_x[] = {
-#include "data_inc/D_L39_0024959C.inc"
-};
-
-f32 mp_staging_name_text_offset[] = {
-#include "data_inc/D_002495A0.inc"
-};
-
-f32 mp_staging_name_label_width[] = {
-#include "data_inc/D_L39_002495A0.inc"
-};
-
-f32 mp_staging_column_title_offset[] = {
-#include "data_inc/D_002495A4.inc"
-};
-
-f32 mp_staging_header_left_offset[] = {
-#include "data_inc/D_002495B8.inc"
-};
-
-f32 mp_staging_header_right_offset[] = {
-#include "data_inc/D_002495BC.inc"
-};
-
-u32 mp_staging_header_end_offset[] = {
-#include "data_inc/D_002495C0.inc"
 };
 
 f32 mp_city_title_width_us[] = {
@@ -1714,6 +1690,14 @@ s8 mp_city_versus_title_format_us[] = {
 #include "data_inc/D_L39_00249630.inc"
 };
 
+u8 mp_city_heading_count_format[] = {
+#include "data_inc/D_L39_002494F0.inc"
+};
+
+u8 mp_staging_empty_text[] = {
+#include "data_inc/D_L39_00249550.inc"
+};
+
 u8 mp_staging_mode_initial_text_us[] = {
 #include "data_inc/D_L39_002496A8.inc"
 };
@@ -1726,8 +1710,32 @@ u8 mp_staging_notice_number_format_us[] = {
 #include "data_inc/D_L39_002496C0.inc"
 };
 
+f32 mp_staging_columns_us[] = {
+#include "data_inc/D_L39_002496C8.inc"
+};
+
+f32 mp_staging_side_column_x[] = {
+#include "data_inc/D_L39_00249584.inc"
+};
+
+f32 mp_staging_name_text_offset_us[] = {
+#include "data_inc/D_L39_002496F0.inc"
+};
+
 f32 mp_staging_column_title_offset_us[] = {
 #include "data_inc/D_L39_002496F4.inc"
+};
+
+f32 mp_staging_header_left_offset_us[] = {
+#include "data_inc/D_L39_00249708.inc"
+};
+
+f32 mp_staging_header_right_offset_us[] = {
+#include "data_inc/D_L39_0024970C.inc"
+};
+
+u32 mp_staging_header_end_offset_us[] = {
+#include "data_inc/D_L39_00249710.inc"
 };
 
 f32 mp_city_select_row_y[] = {
@@ -1748,30 +1756,6 @@ f32 mp_city_select_row_x[] = {
 
 u32 mp_city_select_row_width[] = {
 #include "data_inc/D_L39_00249874.inc"
-};
-
-u8 mp_titled_list_empty_text[] = {
-#include "data_inc/D_L39_00249968.inc"
-};
-
-u8 mp_tips_panel_text[] = {
-#include "data_inc/D_L39_002499E8.inc"
-};
-
-u8 mp_tips_list_text[] = {
-#include "data_inc/D_L39_002499F0.inc"
-};
-
-u8 mp_tips_initial_choice_text[] = {
-#include "data_inc/D_L39_002499F8.inc"
-};
-
-u8 mp_tips_separator[] = {
-#include "data_inc/D_L39_00249A18.inc"
-};
-
-u8 mp_tips_prefix[] = {
-#include "data_inc/D_L39_00249A20.inc"
 };
 
 f32 D_001DE21C_sda[] = {
@@ -1834,6 +1818,10 @@ f32 D_001DE254_sda[] = {
 #include "data_inc/D_001DE254_sda.inc"
 };
 
+u8 mp_titled_list_empty_text[] = {
+#include "data_inc/D_L39_00249968.inc"
+};
+
 f32 D_001DE2B4_sda[] = {
 #include "data_inc/D_001DE2B4_sda.inc"
 };
@@ -1866,8 +1854,28 @@ f32 D_001DE2D4_sda[] = {
 #include "data_inc/D_001DE2D4_sda.inc"
 };
 
+u8 mp_tips_panel_text[] = {
+#include "data_inc/D_L39_002499E8.inc"
+};
+
+u8 mp_tips_list_text[] = {
+#include "data_inc/D_L39_002499F0.inc"
+};
+
+u8 mp_tips_initial_choice_text[] = {
+#include "data_inc/D_L39_002499F8.inc"
+};
+
 f32 D_001DE300_sda[] = {
 #include "data_inc/D_001DE300_sda.inc"
+};
+
+u8 mp_tips_separator[] = {
+#include "data_inc/D_L39_00249A18.inc"
+};
+
+u8 mp_tips_prefix[] = {
+#include "data_inc/D_L39_00249A20.inc"
 };
 
 s8 mp_city_channel_name_format[] = {
@@ -1876,10 +1884,6 @@ s8 mp_city_channel_name_format[] = {
 
 u8 mp_channel_number_format[] = {
 #include "data_inc/D_L39_00249F38.inc"
-};
-
-u16 mp_channel_message_id[] = {
-#include "data_inc/D_L39_00249F40.inc"
 };
 
 u16 mp_channel_message_id_us[] = {
@@ -1910,12 +1914,12 @@ u32 mp_skill_scale_callback[] = {
 #include "data_inc/D_L39_0024A0D0.inc"
 };
 
-s8 mp_match_hash_format[] = {
-#include "data_inc/D_L39_0024A0E8.inc"
-};
-
 s8 mp_match_hash_format_us[] = {
 #include "data_inc/D_L39_0024A1F8.inc"
+};
+
+s8 D_L39_00248E18[] = {
+#include "data_inc/D_L39_00248E18.inc"
 };
 
 u8 mp_widget_vtable[] = {
@@ -2058,12 +2062,72 @@ u8 mp_dnas_work_area_us[] = {
 #include "data_inc/D_L39_0049D950.inc"
 };
 
-u32 mp_net_status_table_sets[] = {
-#include "data_inc/D_L39_004AE080.inc"
-};
-
 s32 mp_net_error_text_ids[] = {
 #include "data_inc/D_L39_004AE0C8.inc"
+};
+
+f32 mp_results_prompt_text_offset[] = {
+#include "data_inc/D_L39_004B04E0.inc"
+};
+
+f32 mp_results_rematch_bounds[] = {
+#include "data_inc/D_L39_004B0538.inc"
+};
+
+f32 mp_results_prompt_text_offset_us[] = {
+#include "data_inc/D_L39_004B05A0.inc"
+};
+
+u32 mp_results_marker_bounds[] = {
+#include "data_inc/D_L39_004B0670.inc"
+};
+
+f32 mp_results_marker_bounds_us[] = {
+#include "data_inc/D_L39_004B06F8.inc"
+};
+
+u32 mp_profile_editor_panel_rect_0[] = {
+#include "data_inc/D_L39_004B15D0.inc"
+};
+
+u32 mp_profile_editor_row_bars[] = {
+#include "data_inc/D_L39_004B15E8.inc"
+};
+
+u32 mp_profile_editor_field_highlight[] = {
+#include "data_inc/D_L39_004B1618.inc"
+};
+
+u32 mp_profile_editor_slider_layout[] = {
+#include "data_inc/D_L39_004B1638.inc"
+};
+
+u32 mp_profile_editor_text_highlight[] = {
+#include "data_inc/D_L39_004B1650.inc"
+};
+
+u32 mp_profile_editor_panel_rect_1[] = {
+#include "data_inc/D_L39_004B1670.inc"
+};
+
+u8 mp_profile_editor_preview_position[] = {
+#include "data_inc/D_L39_004B1690.inc"
+};
+
+u32 mp_profile_editor_panel_rect_2[] = {
+#include "data_inc/D_L39_004B16A0.inc"
+};
+
+u32 mp_profile_editor_choice_highlight[] = {
+#include "data_inc/D_L39_004B16D0.inc"
+};
+
+s32 mp_skin_text_ids[] = {
+#include "data_inc/D_L39_004B1710.inc"
+};
+
+u32 mp_net_status_table_sets[] = {
+#include "data_inc/D_L39_004AE080.inc"
 };
 
 s32 mp_net_error_text_ids_us[] = {
@@ -2110,32 +2174,20 @@ u32 mp_control_label_positions[] = {
 #include "data_inc/D_L39_004B03A0.inc"
 };
 
-f32 mp_results_prompt_text_offset[] = {
-#include "data_inc/D_L39_004B04E0.inc"
-};
-
-f32 mp_results_rematch_bounds[] = {
-#include "data_inc/D_L39_004B0538.inc"
-};
-
-f32 mp_results_prompt_text_offset_us[] = {
-#include "data_inc/D_L39_004B05A0.inc"
-};
-
 f32 mp_results_rematch_bounds_us[] = {
 #include "data_inc/D_L39_004B05F8.inc"
 };
 
-u32 mp_results_marker_bounds[] = {
-#include "data_inc/D_L39_004B0670.inc"
-};
-
-f32 mp_results_marker_bounds_us[] = {
-#include "data_inc/D_L39_004B06F8.inc"
+s32 mp_skin_name_text_ids[] = {
+#include "data_inc/D_L39_004B14C0.inc"
 };
 
 s32 mp_preview_skin_class_ids_us[] = {
 #include "data_inc/D_L39_004B13A0.inc"
+};
+
+s32 mp_profile_skin_name_ids[] = {
+#include "data_inc/D_L39_004B1578.inc"
 };
 
 u32 mp_profile_editor_panel_rect_0_us[] = {
@@ -2152,10 +2204,6 @@ u32 mp_profile_editor_field_highlight_us[] = {
 
 u32 mp_profile_editor_slider_layout_us[] = {
 #include "data_inc/D_L39_004B14B8.inc"
-};
-
-s32 mp_skin_name_text_ids[] = {
-#include "data_inc/D_L39_004B14C0.inc"
 };
 
 u32 mp_profile_editor_text_highlight_us[] = {
@@ -2176,50 +2224,6 @@ s32 mp_preview_skin_class_ids[] = {
 
 s32 mp_skin_text_ids_us[] = {
 #include "data_inc/D_L39_004B1540.inc"
-};
-
-s32 mp_profile_skin_name_ids[] = {
-#include "data_inc/D_L39_004B1578.inc"
-};
-
-u32 mp_profile_editor_panel_rect_0[] = {
-#include "data_inc/D_L39_004B15D0.inc"
-};
-
-u32 mp_profile_editor_row_bars[] = {
-#include "data_inc/D_L39_004B15E8.inc"
-};
-
-u32 mp_profile_editor_field_highlight[] = {
-#include "data_inc/D_L39_004B1618.inc"
-};
-
-u32 mp_profile_editor_slider_layout[] = {
-#include "data_inc/D_L39_004B1638.inc"
-};
-
-u32 mp_profile_editor_text_highlight[] = {
-#include "data_inc/D_L39_004B1650.inc"
-};
-
-u32 mp_profile_editor_panel_rect_1[] = {
-#include "data_inc/D_L39_004B1670.inc"
-};
-
-u8 mp_profile_editor_preview_position[] = {
-#include "data_inc/D_L39_004B1690.inc"
-};
-
-u32 mp_profile_editor_panel_rect_2[] = {
-#include "data_inc/D_L39_004B16A0.inc"
-};
-
-u32 mp_profile_editor_choice_highlight[] = {
-#include "data_inc/D_L39_004B16D0.inc"
-};
-
-s32 mp_skin_text_ids[] = {
-#include "data_inc/D_L39_004B1710.inc"
 };
 
 u32 mp_skill_setting_table[] = {

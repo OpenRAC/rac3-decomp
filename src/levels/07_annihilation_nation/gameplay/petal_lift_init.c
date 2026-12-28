@@ -103,7 +103,7 @@ void petal_lift_pose(struct Moby *moby) {
         swing = 1.0f;
         raise = progress - swing;
     }
-    swing_angle = cosine_ease(0.0f, -1.4835298f, swing);
+    swing_angle = cosine_ease(0.0f, -DEG_TO_RAD(85.0f), swing);
     angle = 0.0f;
     for (i = 0; i < 5; i++) {
         struct PetalLiftPoseSegment *segment = ((u8 **)&pvars->unk_09[7])[i];

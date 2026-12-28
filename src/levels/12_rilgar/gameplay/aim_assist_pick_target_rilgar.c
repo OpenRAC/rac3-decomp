@@ -133,7 +133,7 @@ u8 *aim_assist_pick_target_rilgar(struct Moby *weapon, vu0_v4 *origin, f32 *yaw,
                     f = vec3_dot(&u, hero.body_moby->matrix);
                     {
                         f32 d1 = vec_length(&u);
-                        if (d1 != 0.0f && 1.5707964f - fast_asin(f / d1) < 1.0471976f) {
+                        if (d1 != 0.0f && 1.5707964f - fast_asin(f / d1) < DEG_TO_RAD(60.0f)) {
                             ok = 1;
                         }
                     }
@@ -142,7 +142,7 @@ u8 *aim_assist_pick_target_rilgar(struct Moby *weapon, vu0_v4 *origin, f32 *yaw,
         } else if (dist < 2.5f) {
             AimAssistPickTargetRilgarData *c = (u8 *)hero.body_moby;
             a = fast_atan2(candidate->position.x - hero.pos.x, candidate->position.y - hero.pos.y);
-            if (angle_between(c->angle_a, a) < 1.0471976f && __builtin_fabsf(pp->z - target_point.z) < 2.0f) {
+            if (angle_between(c->angle_a, a) < DEG_TO_RAD(60.0f) && __builtin_fabsf(pp->z - target_point.z) < 2.0f) {
                 ok = 1;
             }
         }
@@ -162,7 +162,7 @@ u8 *aim_assist_pick_target_rilgar(struct Moby *weapon, vu0_v4 *origin, f32 *yaw,
         vec_add_ab(&offset, &offset, pp);
         a = fast_asin(vec_distance(&offset, &target_point) / (dist + dist));
         a = a + a;
-        if (aim_assist_cone_degrees * 0.017453292f < a) {
+        if (aim_assist_cone_degrees * DEG_TO_RAD(1.0f) < a) {
             record = moby_damage_record(candidate);
             if (record != 0) {
                 f = (f32)((struct DamageRecord *)record)->radius;
@@ -176,7 +176,7 @@ u8 *aim_assist_pick_target_rilgar(struct Moby *weapon, vu0_v4 *origin, f32 *yaw,
                 }
             }
         }
-        if (a < aim_assist_cone_degrees * 0.017453292f) {
+        if (a < aim_assist_cone_degrees * DEG_TO_RAD(1.0f)) {
             ok = 1;
             u = *pp;
             for (hits = 0; coll_line(&u, &target_point, 6, weapon, 0) != 0; ) {
@@ -204,7 +204,7 @@ u8 *aim_assist_pick_target_rilgar(struct Moby *weapon, vu0_v4 *origin, f32 *yaw,
             if (ok != 0) {
                 *pitch = -target_pitch;
                 best_distance = dist;
-                if (yaw_error < 0.17453292f) {
+                if (yaw_error < DEG_TO_RAD(10.0f)) {
                     *yaw = target_yaw;
                 }
                 best = candidate;

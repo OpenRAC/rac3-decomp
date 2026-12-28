@@ -139,7 +139,7 @@ void hydra_arc_strip_draw_us(void *pts, s32 n, s32 half, u32 c0, f32 width, f32 
             vec_sub_ba(tmp, &D_L01_001E2A40_003220F8, p[i]);
             ang = fast_atan2_us(tmp[0], tmp[1]);
             spd = rand_range_us(0.2f, 3.0f);
-            vec_scale_us(vel, &hero_us.down.x, -(spd * 0.0166666675f));
+            vec_scale_us(vel, &hero_us.down.x, -(spd * NTSC_FRAME_TIME));
             life = rand_range_signed_us(1.0f, 2.0f);
             size = rand_range_us(0.3f, 0.75f) * 210000.0f;
             at[0] = p[i - 1][0] + rand_range_signed_us(0.0f, 0.2f);
@@ -158,10 +158,10 @@ void hydra_arc_strip_draw_us(void *pts, s32 n, s32 half, u32 c0, f32 width, f32 
             }
             spread = 0.1f;
             spd = rand_range_us(1.0f, 2.0f);
-            elev = rand_range_us(0.0f, 1.3962634f);
-            head = rand_range_signed_us(0.0f, 1.3962634f);
+            elev = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+            head = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
             head = angle_add_us(ang, head);
-            dir_from_angles_us(vel, spd * 0.0166666675f, head, elev);
+            dir_from_angles_us(vel, spd * NTSC_FRAME_TIME, head, elev);
             at[0] = p[i - 1][0] + rand_range_signed_us(0.0f, spread);
             at[1] = p[i - 1][1] + rand_range_signed_us(0.0f, spread);
             at[2] = p[i - 1][2] + rand_range_signed_us(0.0f, spread);

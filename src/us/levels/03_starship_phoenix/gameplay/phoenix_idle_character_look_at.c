@@ -67,6 +67,6 @@ void phoenix_idle_character_update_us(struct Moby *s) {
         break;
     }
     phoenix_idle_character_look_at_us(s);
-    moby_colour_pulse(0.052359883f, s, t->b, 0x80A0A0A0, 0x80404040);
+    moby_colour_pulse(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, s, t->b, 0x80A0A0A0, 0x80404040);
 }
 /* localdecomp:end func_L03_003B6940 */

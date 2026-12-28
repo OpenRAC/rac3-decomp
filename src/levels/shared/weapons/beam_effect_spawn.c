@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -530,7 +531,10 @@ void bouncer_muzzle(u8 *gun, u8 *muzzle, u8 *velocity)
 extern void landing_marker_draw(struct BouncerVars *, u8 *, s32, s32, float);
 /* Draw callback that shows the Bouncer's landing marker while pvars+0x24 is set. */
 void bouncer_marker_draw(struct Moby *gun) {
-    struct BouncerVars *vars = gun->pvar;
+    struct BouncerVars *vars;
+
+    RETURN_IF_REMOVED(gun);
+    vars = gun->pvar;
     if (vars->unk_24 != 0) {
         landing_marker_draw(vars, vars->out_direction, 0, 1, 1.0f);
     }

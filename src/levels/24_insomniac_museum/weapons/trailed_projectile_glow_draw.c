@@ -23,7 +23,7 @@ void trailed_projectile_glow_draw(struct Moby *moby) {
     struct TrailedProjectileGlowVars *pvars = moby->pvar;
     f32 spin;
 
-    spin = angle_add(pvars->spin, trailed_projectile_glow_spin_degrees * 0.017453292f);
+    spin = angle_add(pvars->spin, trailed_projectile_glow_spin_degrees * DEG_TO_RAD(1.0f));
     pvars->spin = spin;
     fx_billboard(position, trailed_projectile_glow_texture, 0x457F7F8F, 1, trailed_projectile_glow_size, 0.08f, angle_add(-spin * 1.5f, 0.0f));
     fx_billboard(position, trailed_projectile_glow_texture, 0x450000FF, 1, trailed_projectile_glow_size, 0.08f, pvars->spin * 0.5f);

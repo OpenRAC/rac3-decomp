@@ -38,15 +38,15 @@ void florana_thrower_head_aim_us(struct Moby *a0, s32 a1)
         vec_sub_ab(&d, &a, &b);
         ang = angle_sub_us(fast_atan2_us(d.x, d.y), a0->rotation.z);
         p = -fast_atan2_us(vec_length_xy_us(&d), d.z);
-        if (ang > 1.5707964f) {
-            ang = 1.5707964f;
-        } else if (ang < -1.5707964f) {
-            ang = -1.5707964f;
+        if (ang > DEG_TO_RAD(90.0f)) {
+            ang = DEG_TO_RAD(90.0f);
+        } else if (ang < -DEG_TO_RAD(90.0f)) {
+            ang = -DEG_TO_RAD(90.0f);
         }
-        if (p > 0.5235988f) {
-            p = 0.5235988f;
-        } else if (p < -0.5235988f) {
-            p = -0.5235988f;
+        if (p > DEG_TO_RAD(30.0f)) {
+            p = DEG_TO_RAD(30.0f);
+        } else if (p < -DEG_TO_RAD(30.0f)) {
+            p = -DEG_TO_RAD(30.0f);
         }
         v->pitch = p;
         v->unk_2A8 = ang * 0.6f;

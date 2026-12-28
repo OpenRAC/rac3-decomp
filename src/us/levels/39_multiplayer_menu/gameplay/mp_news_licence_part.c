@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_network.h"
@@ -22,6 +23,7 @@ typedef struct {
     /* 0x01C */ char text[0x100];
     /* 0x11C */ u8 end;
 } LicencePartReply;
+void text_from_utf8_n(void *, void *, s32); /* Asia only */
 s32 mp_strncpy_us(void *, void *, s32);
 s32 mp_strlen_us(void *);
 
@@ -34,7 +36,7 @@ void mp_news_licence_part_us(LicencePartReply *arg0) {
     if (v != 0) {
         t->text[0] = 0;
     } else {
-        mp_strncpy_us(&t->text[t->len], arg0->text, 0x100);
+        ASIA_OR(text_from_utf8_n, mp_strncpy_us)(&t->text[t->len], arg0->text, 0x100);
         if (arg0->end == 0) {
             t->len += mp_strlen_us(arg0->text);
             return;

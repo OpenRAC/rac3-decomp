@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -355,14 +356,14 @@ s32 hero_arms_rest(s32 sequence, f32 *lift)
     *lift = 0.0f;
     switch (sequence) {
     case 50:
-        *lift = -0.95993108f;
+        *lift = -DEG_TO_RAD(55.0f);
         return 1;
     case 44: case 45: case 66: case 67:
     case 72: case 80: case 84: case 85:
         return 1;
     case 28: case 29: case 31:
         if (D_001A57F8[0] > 25.0f) {
-            *lift = -1.30899691f;
+            *lift = -DEG_TO_RAD(75.0f);
         }
         return 1;
     default:
@@ -1206,7 +1207,7 @@ extern u8 wrench_pickup_long_range[];
 extern u8 item_owned_1e_us[];
 extern u8 hero_has_nanopak[];
 typedef struct {
-    u8 pad0[0x4590];
+    u8 pad0[0x4590 + DISC_TOC_SHIFT];
     struct {
         s32 cls;
         u8 pad4[0x10];
@@ -3220,11 +3221,11 @@ void hero_stick_move(f32 max_speed, s32 mode) {
         ((*(HeroStickState *)&hero).look_cam_mode == 1 && pad_pressed_within(40, 2, 0, 0) != 0)) {
         side = 2;
         stick_angle = fast_atan2(stick.x, stick.y);
-        if (angle_between(stick_angle, 1.5707964f) < 0.78539819f) {
+        if (angle_between(stick_angle, DEG_TO_RAD(90.0f)) < DEG_TO_RAD(45.0f)) {
             side = 3;
-        } else if (angle_between(stick_angle, 0.0f) < 0.78539819f) {
+        } else if (angle_between(stick_angle, 0.0f) < DEG_TO_RAD(45.0f)) {
             side = 1;
-        } else if (angle_between(stick_angle, 3.1415927f) < 0.78539819f) {
+        } else if (angle_between(stick_angle, DEG_TO_RAD(180.0f)) < DEG_TO_RAD(45.0f)) {
             side = 0;
         }
         (*(HeroStickState *)&hero).strafe_side = side;

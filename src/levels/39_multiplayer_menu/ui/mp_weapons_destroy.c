@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_weapons_destroy.h"
@@ -147,12 +148,12 @@ s32 mp_weapons_input(WeaponsScreen6 *screen, s32 event)
     widget->vtable->get_position(widget, &x, &y);
     mp_menu_highlight_set(screen, 0, 3, 3, x, y, D_001DCD84_sda * D_001DCD90_sda,
                       D_001DCD88_sda * D_001DCD90_sda, 0.0f, 0.0f);
-    if (event == 5 || event == 6) {
+    if (ASIA_OR(event == 5, event == 5 || event == 6)) {
         level_sound_play_now(0x17, 0, 0);
         mp_menu_manager->goto_id = 0x2C;
         return 1;
     }
-    if (event == 7) {
+    if (ASIA_ONLY(event == 6 ||) event == 7) {
         level_sound_play_now(4, 0, 0);
         screen->enabled[screen->selected] ^= 1;
         return 1;

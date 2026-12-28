@@ -2,12 +2,64 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
-s32 rain_ripple_height[] = {
-#include "data_inc/D_L19_001D7B24.inc"
-};
-
 s32 particle_gray_fade_period[] = {
 #include "data_inc/D_L01_001D7EB4.inc"
+};
+
+u32 particle_drop_gravity_table[] = {
+#include "data_inc/D_L01_001D7F00.inc"
+};
+
+f32 particle_absorb_head_factor[] = {
+#include "data_inc/D_L01_001D7F14.inc"
+};
+
+u32 particle_absorb_tail_factor[] = {
+#include "data_inc/D_L01_001D7F18.inc"
+};
+
+s32 ember_big_burst_range[] = {
+#include "data_inc/D_L01_001D7F50.inc"
+};
+
+f32 D_L01_001D7FA8_00475278[] = {
+#include "data_inc/D_L01_001D7FA8_00475278.inc"
+};
+
+f32 D_L01_001D7FAC_00475278[] = {
+#include "data_inc/D_L01_001D7FAC_00475278.inc"
+};
+
+f32 D_L01_001D7FB0_00475278[] = {
+#include "data_inc/D_L01_001D7FB0_00475278.inc"
+};
+
+s32 D_L01_001D7FB4_00475278[] = {
+#include "data_inc/D_L01_001D7FB4_00475278.inc"
+};
+
+s32 D_L01_001D7FB8_00475278[] = {
+#include "data_inc/D_L01_001D7FB8_00475278.inc"
+};
+
+s32 D_L01_001D7FBC_00475278[] = {
+#include "data_inc/D_L01_001D7FBC_00475278.inc"
+};
+
+u8 D_L01_001D7FC0_00475278[] = {
+#include "data_inc/D_L01_001D7FC0_00475278.inc"
+};
+
+f32 particle_spray_along_axis_speed[] = {
+#include "data_inc/D_L08_001DE25C.inc"
+};
+
+u32 puff_emitter_offsets[] = {
+#include "data_inc/D_L13_001DEBD0.inc"
+};
+
+s32 rain_ripple_height[] = {
+#include "data_inc/D_L19_001D7B24.inc"
 };
 
 s32 D_L01_001D7EB4_00460EA8[] = {
@@ -86,24 +138,12 @@ f32 tuned_puff_rise[] = {
 #include "data_inc/D_L01_001D7EFC.inc"
 };
 
-u32 particle_drop_gravity_table[] = {
-#include "data_inc/D_L01_001D7F00.inc"
-};
-
 u32 D_L01_001D7F00_00462718[] = {
 #include "data_inc/D_L01_001D7F00_00462718.inc"
 };
 
-f32 particle_absorb_head_factor[] = {
-#include "data_inc/D_L01_001D7F14.inc"
-};
-
 f32 D_L01_001D7F14_00464C98[] = {
 #include "data_inc/D_L01_001D7F14_00464C98.inc"
-};
-
-u32 particle_absorb_tail_factor[] = {
-#include "data_inc/D_L01_001D7F18.inc"
 };
 
 u32 D_L01_001D7F18_00464C98[] = {
@@ -136,10 +176,6 @@ f32 delayed_gravity_growth_scale[] = {
 
 u32 follow_sparkle_size[] = {
 #include "data_inc/D_L01_001D7F38.inc"
-};
-
-s32 ember_big_burst_range[] = {
-#include "data_inc/D_L01_001D7F50.inc"
 };
 
 s32 D_L01_001D7F50_004696F8[] = {
@@ -190,76 +226,72 @@ f32 D_L01_001D7FA8_00471AC0[] = {
 #include "data_inc/D_L01_001D7FA8_00471AC0.inc"
 };
 
-f32 D_L01_001D7FA8_00475278[] = {
-#include "data_inc/D_L01_001D7FA8_00475278.inc"
-};
-
 f32 D_L01_001D7FAC_00471AC0[] = {
 #include "data_inc/D_L01_001D7FAC_00471AC0.inc"
-};
-
-f32 D_L01_001D7FAC_00475278[] = {
-#include "data_inc/D_L01_001D7FAC_00475278.inc"
 };
 
 f32 D_L01_001D7FB0_00471AC0[] = {
 #include "data_inc/D_L01_001D7FB0_00471AC0.inc"
 };
 
-f32 D_L01_001D7FB0_00475278[] = {
-#include "data_inc/D_L01_001D7FB0_00475278.inc"
-};
-
 s32 D_L01_001D7FB4_00471AC0[] = {
 #include "data_inc/D_L01_001D7FB4_00471AC0.inc"
-};
-
-s32 D_L01_001D7FB4_00475278[] = {
-#include "data_inc/D_L01_001D7FB4_00475278.inc"
 };
 
 s32 D_L01_001D7FB8_00471AC0[] = {
 #include "data_inc/D_L01_001D7FB8_00471AC0.inc"
 };
 
-s32 D_L01_001D7FB8_00475278[] = {
-#include "data_inc/D_L01_001D7FB8_00475278.inc"
-};
-
 s32 D_L01_001D7FBC_00471AC0[] = {
 #include "data_inc/D_L01_001D7FBC_00471AC0.inc"
-};
-
-s32 D_L01_001D7FBC_00475278[] = {
-#include "data_inc/D_L01_001D7FBC_00475278.inc"
 };
 
 u8 D_L01_001D7FC0_00471AC0[] = {
 #include "data_inc/D_L01_001D7FC0_00471AC0.inc"
 };
 
-u8 D_L01_001D7FC0_00475278[] = {
-#include "data_inc/D_L01_001D7FC0_00475278.inc"
-};
-
 u32 fading_sprite_min_size[] = {
 #include "data_inc/D_L01_001D7FC4.inc"
-};
-
-f32 particle_spray_along_axis_speed[] = {
-#include "data_inc/D_L08_001DE25C.inc"
 };
 
 f32 D_L08_001DE29C_0039FB40[] = {
 #include "data_inc/D_L08_001DE29C_0039FB40.inc"
 };
 
-u32 puff_emitter_offsets[] = {
-#include "data_inc/D_L13_001DEBD0.inc"
-};
-
 u32 puff_emitter_offsets_us[] = {
 #include "data_inc/D_L13_001DEC00.inc"
+};
+
+s32 droid_drip_model_point[] = {
+#include "data_inc/D_L40_00247694.inc"
+};
+
+u32 droid_drip_jet_configs[] = {
+#include "data_inc/D_L40_002476B0.inc"
+};
+
+f32 droid_drip_start_drop[] = {
+#include "data_inc/D_L40_002476E0.inc"
+};
+
+f32 droid_drip_jitter_min[] = {
+#include "data_inc/D_L40_002476E4.inc"
+};
+
+f32 droid_drip_jitter_range[] = {
+#include "data_inc/D_L40_002476E8.inc"
+};
+
+s32 droid_drips_per_frame[] = {
+#include "data_inc/D_L40_002476EC.inc"
+};
+
+u32 destructible_part_debris_life_range[] = {
+#include "data_inc/D_L41_00247778.inc"
+};
+
+u32 destructible_part_debris_size_range[] = {
+#include "data_inc/D_L41_00247780.inc"
 };
 
 s32 water_plane_height_ptr[] = {
@@ -296,38 +328,6 @@ s32 D_001D7E7C_sda[] = {
 
 u8 D_001D7E80_sda[] = {
 #include "data_inc/D_001D7E80_sda.inc"
-};
-
-s32 droid_drip_model_point[] = {
-#include "data_inc/D_L40_00247694.inc"
-};
-
-u32 droid_drip_jet_configs[] = {
-#include "data_inc/D_L40_002476B0.inc"
-};
-
-f32 droid_drip_start_drop[] = {
-#include "data_inc/D_L40_002476E0.inc"
-};
-
-f32 droid_drip_jitter_min[] = {
-#include "data_inc/D_L40_002476E4.inc"
-};
-
-f32 droid_drip_jitter_range[] = {
-#include "data_inc/D_L40_002476E8.inc"
-};
-
-s32 droid_drips_per_frame[] = {
-#include "data_inc/D_L40_002476EC.inc"
-};
-
-u32 destructible_part_debris_life_range[] = {
-#include "data_inc/D_L41_00247778.inc"
-};
-
-u32 destructible_part_debris_size_range[] = {
-#include "data_inc/D_L41_00247780.inc"
 };
 
 s32 droid_drip_model_point_us[] = {

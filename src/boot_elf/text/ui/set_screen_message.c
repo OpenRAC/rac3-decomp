@@ -15,8 +15,8 @@
 #include "structs/cutscene.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void message_screen_preset_clear(void);
 extern void set_screen_message(s32);
+extern void message_screen_preset_clear(void);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3BE710.c's earlier functions (tools/port_from_us.py) */

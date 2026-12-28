@@ -154,7 +154,7 @@ void mp_twin_barrel_gun_update_us(struct Moby *o) {
         direction2 = direction; /* FAKEMATCH: second name for direction, read before the store (permuter) */
         p->direction = player->direction;
         vec_set_length_us(direction2, direction, 20.0f);
-        target = hero_aim_target_mp(player, p, direction, 0.05235988f, 0.05235988f, 35.0f, 0.7853982f, 0.6108652353286743f, 1);
+        target = hero_aim_target_mp(player, p, direction, DEG_TO_RAD(3.0f), DEG_TO_RAD(3.0f), 35.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(35.0f), 1);
     }
     if (player->unk_1A08) {
         vec_set_length_us(direction, right, -20.0f);

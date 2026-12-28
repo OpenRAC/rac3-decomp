@@ -88,7 +88,7 @@ s32 moby_random_volume_points(f32 density, struct Moby *moby, s32 limit, vu0_v4 
                             radius = moby->scale;
                             radius = data->unk_08 * radius * (1.0f / 1024.0f);
                         }
-                        volumes[count] = radius * 4.188790321350098f * radius * radius;
+                        volumes[count] = radius * 4.1887903f * radius * radius;
                         break;
                     }
                     case 3: {
@@ -97,7 +97,7 @@ s32 moby_random_volume_points(f32 density, struct Moby *moby, s32 limit, vu0_v4 
                         vec_scale(&center, &center, moby->scale);
                         radius = center.w * moby->scale * (1.0f / 1024.0f);
                         height = *(f32 *)(data) * (moby->scale * (1.0f / 1024.0f));
-                        volumes[count] = radius * 4.187743186950684f * radius * radius + radius * 1.5707963705062866f * radius * height;
+                        volumes[count] = radius * 4.187743186950684f * radius * radius + radius * 1.5707964f * radius * height;
                         break;
                     }
                     case 4: {
@@ -107,7 +107,7 @@ s32 moby_random_volume_points(f32 density, struct Moby *moby, s32 limit, vu0_v4 
                         vec_sub_ab(&delta, &center, &random);
                         radius = vec_length(&delta);
                         height = data->unk_08 * moby->scale * (1.0f / 1024.0f);
-                        volumes[count] = height * 1.5707963705062866f * height * radius;
+                        volumes[count] = height * 1.5707964f * height * radius;
                         break;
                     }
                     }

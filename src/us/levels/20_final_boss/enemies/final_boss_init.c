@@ -181,10 +181,10 @@ s32 final_boss_init_us(void *arg) {
     p->unk_70 = 0.7f;
     p->clearance = 1.0f;
     p->step_up = 2.0f;
-    p->step_down = 1.553343f;
-    p->gravity = 0.34906584f;
+    p->step_down = DEG_TO_RAD(89.0f);
+    p->gravity = DEG_TO_RAD(20.0f);
     p->unk_9C = 0.00272222236f;
-    walker_set_params(a0, D_L20_001DEC00_003D4B20 * 0.000277777785f, D_L20_001DEBFC_003D4B20 * 0.0166666675f, 0.00698131742f, 0.209439531f);
+    walker_set_params(a0, D_L20_001DEC00_003D4B20 * 0.000277777785f, D_L20_001DEBFC_003D4B20 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->unk_58 = 0x14;
     p->unk_5A = 0xE;
     if (p->max_health == 0) {

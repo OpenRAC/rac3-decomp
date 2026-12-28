@@ -18,8 +18,8 @@ void hero_camera_set_mp_us(struct MpHero *o, s32 mode) {
         qzero(&o->unk_1270);
         o->look_eye_height = 1.15f;
         o->look_cam_flags |= 1;
-        o->look_cam_limit_down = 1.5533431f;
-        o->look_cam_limit_up = -1.5533431f;
+        o->look_cam_limit_down = DEG_TO_RAD(89.0f);
+        o->look_cam_limit_up = -DEG_TO_RAD(89.0f);
         o->look_cam_mode = 0;
         o->lockon_strafing = 0;
     } else {
@@ -29,8 +29,8 @@ void hero_camera_set_mp_us(struct MpHero *o, s32 mode) {
         o->look_cam_flags &= 0xFFFE;
         switch (mode) {
         case 2: {
-            f32 p = 1.5533431f;
-            f32 n = -1.5533431f;
+            f32 p = DEG_TO_RAD(89.0f);
+            f32 n = -DEG_TO_RAD(89.0f);
             f32 c = 1.15f;
             mp_player_settings_us.time[o->player_index] = mode;
             o->look_cam_mode = mode;
@@ -42,8 +42,8 @@ void hero_camera_set_mp_us(struct MpHero *o, s32 mode) {
         case 1: {
             f32 a = -6.0f;
             f32 b = 6.0f;
-            f32 c = 1.2217305f;
-            f32 e = -1.2217305f;
+            f32 c = DEG_TO_RAD(70.0f);
+            f32 e = -DEG_TO_RAD(70.0f);
             f32 g = 2.0f;
             mp_player_settings_us.time[o->player_index] = mode;
             o->look_eye_height = g;

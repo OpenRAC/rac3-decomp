@@ -48,7 +48,7 @@ s32 museum_walker_init_us(void *o) {
     s->unk_1DB = 0xFF;
     s->unk_17C = 0.33333334f;
     s->unk_184 = 0.0069444445f;
-    s->unk_180 = 0.016666668f;
+    s->unk_180 = NTSC_FRAME_TIME;
     s->unk_188 = 0.009722223f;
     s->unk_18C = 0.0013888889f;
     s->unk_1A0 = 5.0f;
@@ -71,10 +71,10 @@ s32 museum_walker_init_us(void *o) {
     s->unk_70 = 1.1f;
     s->unk_74 = 0.4f;
     s->unk_7C = 1.5f;
-    s->unk_80 = 1.5707964f;
-    s->unk_A0 = 0.2443461f;
+    s->unk_80 = DEG_TO_RAD(90.0f);
+    s->unk_A0 = DEG_TO_RAD(14.0f);
     s->unk_9C = 0.083333336f;
-    walker_set_params(obj, D_L24_001DD55C_00353F00 * 0.00027777778f, D_L24_001DD558_00353F00 * 0.016666668f, D_L24_001DD564_00353F00 * 0.017453292f * 0.00027777778f, D_L24_001DD560_00353F00 * 0.017453292f * 0.016666668f);
+    walker_set_params(obj, D_L24_001DD55C_00353F00 * 0.00027777778f, D_L24_001DD558_00353F00 * NTSC_FRAME_TIME, D_L24_001DD564_00353F00 * DEG_TO_RAD(1.0f) * 0.00027777778f, D_L24_001DD560_00353F00 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     s->damage.look_distance = 0x14;
     s->damage.look_height = 0xE;
     if (s->damage.max_health == 0) {

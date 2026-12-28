@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -147,9 +148,12 @@ void overlay_update_mp_us(void) {
             switch (D_L39_00240578) {
             case 3:
                 if (D_L39_0025F540_00597BB0.unk_60 == 0) {
-                    if (mp_active_pad_us->pressed & 0x40) {
+                    if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                         D_L39_0025F540_00597BB0.unk_84 = 2;
                         card_dialog_flags_mp_us &= ~1;
+#ifdef VERSION_ASIA
+                        card_dialog_flags_mp_us &= ~0x400;
+#endif
                         if (D_L39_00242B2D != 0) {
                             game_mode_set_apply_delay(5);
                             game_mode_push_mp(3, 2, 7, 0, 0);
@@ -209,7 +213,7 @@ void overlay_update_mp_us(void) {
                     }
                 }
                 break;
-            case 33: {
+            case ASIA_OR(31, 33): {
                 u32 pad = mp_active_pad_us->pressed;
                 if (pad & 0x20) {
                     save_screen_flags_set_2000();
@@ -221,7 +225,7 @@ void overlay_update_mp_us(void) {
             }
             case 22:
                 if (D_L39_0025F540_00597BB0.unk_60 == 0) {
-                    if (mp_active_pad_us->pressed & 0x40) {
+                    if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                         card_dialog_flags_mp_us &= ~0x40;
                         card_dialog_flags_mp_us &= ~0x400;
                         card_dialog_flags_mp_us &= ~2;
@@ -262,7 +266,7 @@ void overlay_update_mp_us(void) {
                         }
                     }
                 } else if (D_L39_0025F540_00597BB0.unk_60 == 0) {
-                    if (mp_active_pad_us->pressed & 0x40) {
+                    if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                         if (D_L39_00242B2D != 0) {
                             D_L39_0025F540_00597BB0.unk_68 = 0xF;
                         } else {
@@ -288,6 +292,9 @@ void overlay_update_mp_us(void) {
                 }
                 break;
             case 14:
+#ifdef VERSION_ASIA
+                if (D_L39_0025F540_00597BB0.unk_5C < 0x1F) break;
+#endif
                 game_mode_pop_mp(0, 0);
             case 4:
             case 5:
@@ -304,7 +311,7 @@ void overlay_update_mp_us(void) {
             case 21:
                 if (D_L39_00242B2C != 0 && memcard_load_requested_mp_us == 0) {
                     if (D_L39_0025F540_00597BB0.unk_60 == 0) {
-                        if (mp_active_pad_us->pressed & 0x40) {
+                        if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                             func_L01_003EFA70_00597BB0();
                             card_dialog_flags_mp_us &= ~2;
                             D_L39_0025F540_00597BB0.unk_84 = 2;
@@ -312,19 +319,27 @@ void overlay_update_mp_us(void) {
                             card_dialog_flags_mp_us |= 0x20;
                             mp_l39_request_first_level_us();
                         }
+#ifdef VERSION_ASIA
+                        else if (mp_active_pad_us->pressed & 0x40) {
+                            card_dialog_flags_mp_us &= ~2;
+                            D_L39_0025F540_00597BB0.unk_84 = 1;
+                            card_dialog_flags_mp_us &= ~4;
+                            game_mode_pop_mp(0, 0);
+                        }
+#endif
                     }
                     break;
                 }
                 if (D_L39_00242B2D != 0) {
                     if (D_L39_0025F540_00597BB0.unk_60 == 0) {
-                        if (mp_active_pad_us->pressed & 0x40) {
+                        if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                             D_L39_0025F540_00597BB0.unk_84 = 2;
                             mp_l39_request_first_level_us();
                         }
                     }
                 } else {
                     if (D_L39_0025F540_00597BB0.unk_60 == 0) {
-                        if (mp_active_pad_us->pressed & 0x40) {
+                        if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                             card_dialog_flags_mp_us &= ~2;
                             D_L39_0025F540_00597BB0.unk_84 = 2;
                             card_dialog_flags_mp_us &= ~4;
@@ -337,7 +352,7 @@ void overlay_update_mp_us(void) {
             case 27:
                 if (D_L39_0025F540_00597BB0.unk_60 == 0) {
                     u32 pad = mp_active_pad_us->pressed;
-                    if (pad & 0x40) {
+                    if (pad & ASIA_OR(0x20, 0x40)) {
                         func_L01_003EFA70_00597BB0();
                         card_dialog_flags_mp_us &= ~2;
                         D_L39_0025F540_00597BB0.unk_84 = 2;
@@ -355,7 +370,7 @@ void overlay_update_mp_us(void) {
                 if (D_L39_00242B2C != 0) {
                     if (memcard_load_requested_mp_us == 0) {
                         if (D_L39_0025F540_00597BB0.unk_60 == 0) {
-                            if (mp_active_pad_us->pressed & 0x40) {
+                            if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                                 func_L01_003EFA70_00597BB0();
                                 card_dialog_flags_mp_us &= ~2;
                                 D_L39_0025F540_00597BB0.unk_84 = 2;
@@ -379,6 +394,9 @@ void overlay_update_mp_us(void) {
                                 card_dialog_flags_mp_us |= 0x20;
                                 card_dialog_flags_mp_us &= ~2;
                                 card_dialog_flags_mp_us &= ~4;
+#ifdef VERSION_ASIA
+                                card_dialog_flags_mp_us &= ~1;
+#endif
                                 game_mode_pop_mp(0, 0);
                             }
                         }
@@ -456,7 +474,7 @@ void overlay_update_mp_us(void) {
                 v0 = v10;
                 vec_rotate_by_matrix_us(&v0, &v0, &view_camera_mp_us[1]);
                 vec_clamp_length_us(&v0, 1.0f);
-                vec_scale_us(&v0, &v0, (f32)-D_001D71A4_sda_00597BB0 * (D_001D71A8_sda_00597BB0 * 0.0174532924f * 0.0166666675359f));
+                vec_scale_us(&v0, &v0, (f32)-D_001D71A4_sda_00597BB0 * (D_001D71A8_sda_00597BB0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME));
                 camera_orbit_offset_us(&v0);
             }
             camera_turn_toward_focus_us(&D_L39_0025F540_00597BB0.unk_70, 1);
@@ -470,7 +488,7 @@ void overlay_update_mp_us(void) {
                 local_hero_vehicle_view_mode_us = 3;
             }
             a = (f32)D_001D71A4_sda_00597BB0;
-            f20 = a * (D_001D71A8_sda_00597BB0 * 0.0174532924f * 0.0166666675359f);
+            f20 = a * (D_001D71A8_sda_00597BB0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
             vec_sub_ab(&v10, &D_L39_0025F540_00597BB0.unk_00, &overlay_camera_focus_mp_us);
             vec_set_length_us(&v10, &v10, a);
             vec_add_ab(&v10, &v10, &overlay_camera_focus_mp_us);

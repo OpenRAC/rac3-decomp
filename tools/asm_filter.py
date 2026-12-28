@@ -327,12 +327,13 @@ LEVEL_DIVS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file
 def divs_table():
     """{function: counts} of config/<program>/divs_nops.txt and config/levels/divs_nops.txt (the
     same object while the files do not change: do not modify it)."""
-    return _memo("divs", (_divs_file(), LEVEL_DIVS), _read_divs_table)
+    return _memo("divs", (_divs_file(), LEVEL_DIVS, os.environ.get("UYA_DIVS_NOPS") or os.devnull), _read_divs_table)
 
 
 def _read_divs_table():
     rows = []
-    for path in (_divs_file(), LEVEL_DIVS):
+    # UYA_DIVS_NOPS: the counts of a Japanese or Korean program (tools/asian.py), which replace the others
+    for path in (_divs_file(), LEVEL_DIVS, os.environ.get("UYA_DIVS_NOPS") or os.devnull):
         try:
             with open(path) as f:
                 rows += [l.split("#")[0].split() for l in f]

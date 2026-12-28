@@ -209,7 +209,7 @@ void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
     if (cam->target == 0) {
         candidate_count = 0;
         best = 37000000.0f;
-        min_dot = fast_cos(cam->assist_angle * (((struct GameCamera *)(cam->player * 0x460 + (s32)mp_game_cameras))->fov / 1.1100293f));
+        min_dot = fast_cos(cam->assist_angle * (((struct GameCamera *)(cam->player * 0x460 + (s32)mp_game_cameras))->fov / DEG_TO_RAD(63.6f)));
         for (i = 0; (moby = mp_target_mobys[i]) != 0; i++) {
             if (moby->in_view == 0) continue;
             if (moby->pclass == 0) continue;

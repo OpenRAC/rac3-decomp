@@ -39,12 +39,12 @@ typedef struct {
 /* Advances the transport's three bobbing phases and returns this frame's height offset and two
    tilt angles. */
 void transport_bob_us(void *m, TransportBobVars *obj, f32 *p1, f32 *p2, f32 *p3) {
-    obj->angle = angle_add_us(obj->angle, transport_bob_height_us * 0.017453292f * 0.0166666675f);
+    obj->angle = angle_add_us(obj->angle, transport_bob_height_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     *p1 = fast_sin_us(obj->angle) * D_L01_001DEC94;
     *p2 = D_L01_001DECA4 * fast_sin_us(obj->angle2) * fast_sin_us(obj->angle3) * 1.5f;
     *p3 = D_L01_001DECA4 * fast_sin_us(obj->angle2) * fast_cos_us(obj->angle3);
-    obj->angle2 = angle_add_us(obj->angle2, D_L01_001DECA8 * 0.017453292f * 0.0166666675f);
-    obj->angle3 = angle_add_us(obj->angle3, D_L01_001DECAC * 0.017453292f * 0.0166666675f);
+    obj->angle2 = angle_add_us(obj->angle2, D_L01_001DECA8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    obj->angle3 = angle_add_us(obj->angle3, D_L01_001DECAC * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     *p3 += fast_sin_us(obj->angle + transport_bob_height_speed_us) * transport_bob_extra_tilt_phase_us;
 }
 /* localdecomp:end func_L01_003C54B0 */

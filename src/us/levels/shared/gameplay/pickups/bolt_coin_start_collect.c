@@ -21,10 +21,10 @@ s32 bolt_coin_start_collect_us(struct Moby *m, u8 *target, s32 directed, f32 ang
         return 0;
     }
     if (angle == 0.0f) {
-        angle = rand_range_us(-0.5235988f, 0.5235988f);
+        angle = rand_range_us(-DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f));
     }
     if (speed == 0.0f) {
-        speed = rand_range_us(0.0f, 0.5235988f);
+        speed = rand_range_us(0.0f, DEG_TO_RAD(30.0f));
     }
     if (directed) {
         data->unk_6D |= 8;
@@ -44,7 +44,7 @@ s32 bolt_coin_start_collect_us(struct Moby *m, u8 *target, s32 directed, f32 ang
     vec_sub_ba(&toward, target + 0x10, &m->position);
     vec3_cross_us(&delta, &data->unk_30, &toward);
     vec_set_length_us(&data->unk_20, &delta, 1.0f);
-    quaternion_from_axis_angle_us(&data->unk_20, &data->unk_20, 0.209439531f);
+    quaternion_from_axis_angle_us(&data->unk_20, &data->unk_20, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     moby_set_state(m, 4, -1);
     return 1;
 }

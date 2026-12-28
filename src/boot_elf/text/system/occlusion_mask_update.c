@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/system/occlusion_mask_update.h"
 #include "structs/hero.h"
@@ -47,6 +48,13 @@ extern void zero_qwords();
 extern void or_qwords();
 extern f32 vec_distance_xy();
 /* localdecomp:start func_00386B10 */
+/* The merged mask: one for each view in the Asian versions. */
+#ifdef VERSION_ASIA
+extern u8 occlusion_masks_merged[][0x80];
+#define MERGED_MASK occlusion_masks_merged[current_view_index]
+#else
+#define MERGED_MASK occlusion_mask_merged
+#endif
 void occlusion_cell_lookup_pair(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 fparg0);
 extern struct ViewMatrices view_matrices;
 extern OcclusionDirectionTable *occlusion_octant_table_xr00386B10, *occlusion_direction_table_xr00386B10, *occlusion_direction_table_alt_xr00386B10;
@@ -79,11 +87,11 @@ s32 occlusion_mask_update(void) {
             s32 b = ((s32 (*)(s32, s32, s32, s32, s32, s32, f32))occlusion_cell_lookup_pair)(x, y - 1, z, x, y + 1, z, view_matrices.y * 0.25f - y);
             s32 c = ((s32 (*)(s32, s32, s32, s32, s32, s32, f32))occlusion_cell_lookup_pair)(x, y, z - 1, x, y, z + 1, view_matrices.z * 0.25f - z);
             if (a != 0 || b != 0 || c != 0) {
-                zero_qwords(occlusion_mask_merged, 0x80);
-                if (a != 0) or_qwords(occlusion_mask_merged, occlusion_mask_merged, a, 0x80);
-                if (b != 0) or_qwords(occlusion_mask_merged, occlusion_mask_merged, b, 0x80);
-                if (c != 0) or_qwords(occlusion_mask_merged, occlusion_mask_merged, c, 0x80);
-                mask = occlusion_mask_merged;
+                zero_qwords(MERGED_MASK, 0x80);
+                if (a != 0) or_qwords(MERGED_MASK, MERGED_MASK, a, 0x80);
+                if (b != 0) or_qwords(MERGED_MASK, MERGED_MASK, b, 0x80);
+                if (c != 0) or_qwords(MERGED_MASK, MERGED_MASK, c, 0x80);
+                mask = MERGED_MASK;
                 occlusion_last_masks[current_view_index] = mask;
                 copy_qwords(occlusion_mask, mask, 0x80);
             }

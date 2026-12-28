@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -184,7 +185,11 @@ void mp_net_setup_update_us(void) {
                     D_001DB140_sda = 13;
                     D_001DB13C_sda = 0;
                 } else {
+#ifdef VERSION_ASIA
+                    mp_sprintf_us(D_L39_00372940_0067AC48, text_get_us(D_L39_00246900_0067D758.id[3]), 1);
+#else
                     mp_strcpy_us(D_L39_00372940_0067AC48, text_get_us(D_L39_00246900_0067D758.id[3]));
+#endif
                     D_001DB134_sda = 11;
                     D_001DB138_sda = 2;
                     D_001DB140_sda = 13;
@@ -212,7 +217,7 @@ void mp_net_setup_update_us(void) {
                 D_001DB138_sda = 0;
             }
         } else {
-            mp_sprintf_us(D_L39_00372940_0067AC48, text_get_us(D_L39_00246900_0067D758.id[8]));
+mp_sprintf_us(D_L39_00372940_0067AC48, text_get_us(D_L39_00246900_0067D758.id[8]));
             D_001DB134_sda = 11;
             D_001DB138_sda = 2;
             D_001DB140_sda = 13;
@@ -268,7 +273,7 @@ void mp_net_setup_update_us(void) {
                 D_001DB140_sda = 13;
                 D_001DB138_sda = 0;
             }
-        } else if (pad & 0x840) {
+        } else if (pad & ASIA_OR(0x60, 0x840)) {
             D_L39_00372940_0067AC48[0] = 0;
             mp_text_list_rows_us[0] = 0;
             level_sound_play_mp(4, 0, 0);
@@ -496,7 +501,7 @@ void mp_net_setup_update_us(void) {
     case 8:
     case 9:
     case 10:
-        ang = (f32)(mp_menu_frame_count_l39_us % 60) * -6.2831855f / 60.0f + 3.1415927f;
+        ang = (f32)(mp_menu_frame_count_l39_us % 60) * -DEG_TO_RAD(360.0f) / 60.0f + 3.1415927f;
         gui_element_set_flags(0x45000C, 1, 1);
         gui_element_set_rotation(0x45000C, ang);
         mp_sprintf_us(mp_text_list_rows_us, D_L39_00372940_0067AC48);

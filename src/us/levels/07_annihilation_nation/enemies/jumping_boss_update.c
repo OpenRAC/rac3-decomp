@@ -63,11 +63,9 @@ void jumping_boss_update_us(struct Moby *obj) {
     struct JumpingBossVars *p;
     u8 *target;
     JumpingBossUpdateFlags *flags;
-    f32 lim;
     f32 a;
     f32 step;
     f32 f;
-    s32 k;
     u8 n;
     s32 x;
     vu0_v4 v;
@@ -142,18 +140,17 @@ void jumping_boss_update_us(struct Moby *obj) {
         }
         target = &p->target_info.position;
         walker_step_in_place(obj);
-        lim = 0.5235988f;
         jumping_boss_aim_joints(obj);
         a = jumping_boss_lead_yaw(obj, target);
-        step = (angle_between_us(obj->rotation.z, a) / lim * 0.7f + 0.3f) * 0.017453294f;
+        step = (angle_between_us(obj->rotation.z, a) / (DEG_TO_RAD(30.0f)) * 0.7f + 0.3f) * (DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
         if (obj->prev_seq == 8) {
             obj->rotation.z = angle_sub_us(obj->rotation.z, step);
-            if (angle_sub_us(obj->rotation.z, a) < -0.5235988f && obj->cur_seq != 7) {
+            if (angle_sub_us(obj->rotation.z, a) < -DEG_TO_RAD(30.0f) && obj->cur_seq != 7) {
                 moby_anim_blend_us(obj, 7, 0, 3);
             }
         } else if (obj->prev_seq == 7) {
             obj->rotation.z = angle_add_us(obj->rotation.z, step);
-            if (lim < angle_sub_us(obj->rotation.z, a) && obj->cur_seq != 8) {
+            if ((DEG_TO_RAD(30.0f)) < angle_sub_us(obj->rotation.z, a) && obj->cur_seq != 8) {
                 moby_anim_blend_us(obj, 8, 0, 3);
             }
         }
@@ -371,19 +368,18 @@ void jumping_boss_update_us(struct Moby *obj) {
                 jumping_boss_set_state_us(obj, 12);
             }
         } else {
-            k = obj->class_byte;
-            if (k == 4) {
+            if ((obj->class_byte) == 4) {
                 p->phase = 3;
                 jumping_boss_set_state_us(obj, 12);
                 obj->class_byte = 0;
-            } else if (k == 3) {
+            } else if ((obj->class_byte) == 3) {
                 jumping_boss_leap_back(obj);
                 obj->class_byte = 0;
             } else if (p->timer_318 == 0) {
-                if (k == 2) {
+                if ((obj->class_byte) == 2) {
                     jumping_boss_set_state_us(obj, 0x17);
                     obj->class_byte = 0;
-                } else if (k == 1) {
+                } else if ((obj->class_byte) == 1) {
                     jumping_boss_set_state_us(obj, 0x18);
                     obj->class_byte = 0;
                 }

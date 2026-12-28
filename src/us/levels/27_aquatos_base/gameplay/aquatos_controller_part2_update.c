@@ -152,7 +152,7 @@ void aquatos_controller_part2_update_us(struct Moby *self) {
     }
     if (((S_2548_E *)((d->unk_A4 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_00 == 0) {
         if (point_in_cuboid_us(&hero_position_us, d->cuboid_index4, 0) != 0) {
-            ((AquatosControllerPart2UpdateHeroPosition *)(&hero_position_us))->unk_19DC = 0.43633232f;
+            ((AquatosControllerPart2UpdateHeroPosition *)(&hero_position_us))->unk_19DC = DEG_TO_RAD(25.0f);
             if (d->unk_51 == 0 && popup_queue_push_us(D_L27_001E8180_003A0CD0, 0xC7) != 0) {
                 popup_queue_show_next_us(D_L27_001E8180_003A0CD0);
                 d->unk_51 = 1;

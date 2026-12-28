@@ -44,7 +44,7 @@ s32 guise_talker_can_start(struct Moby *moby, u8 *target) {
         r = 0;
         talk_yaw = fast_atan2(level_cuboids_mylon[pvars->cuboid_index2].position.x - moby->position.x, level_cuboids_mylon[pvars->cuboid_index2].position.y - moby->position.y);
         if (angle_between(fast_atan2(hero.pos.x - moby->position.x,
-                                        hero.pos.y - moby->position.y), talk_yaw) < 2.0943952f) {
+                                        hero.pos.y - moby->position.y), talk_yaw) < DEG_TO_RAD(120.0f)) {
             if (vec_distance_squared(target + 0x10, &moby->position) < 25.0f) {
                 if (target[0x43] == 0x12 || target[0x43] == 0x17) {
                     r = 1;
@@ -120,7 +120,7 @@ void guise_talk_set_active(struct Moby *moby, s32 start) {
         camera_scripted_set(0, &guise_talk_camera_points[0], &guise_talk_camera_points[1], 0, 0, 0);
         camera_scripted_set_position(0, &camera_cuboid);
         camera_scripted_set_angles(0, &camera_rotation);
-        camera_scripted_set_tuning(0, 0.75f, 0.025f, 0.1f, 0.5f, 0.015f, 0.017453292f);
+        camera_scripted_set_tuning(0, 0.75f, 0.025f, 0.1f, 0.5f, 0.015f, DEG_TO_RAD(1.0f));
         guise_talk_gui_create(moby);
         guise_talk_gui_update(moby);
         func_L01_00460200(0.5f);

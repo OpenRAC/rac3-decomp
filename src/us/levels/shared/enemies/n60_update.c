@@ -104,9 +104,9 @@ void n60_update_us(struct Moby *obj) {
     vec_set_length_us(&v->unk_40, &obj->matrix[1], -20.0f);
     vec_set_length_us(&v->aim, (GatlingVec4 *)(((u8 *)((struct Hero *)hero_003A70A8())->body_moby) + 0xC0), 1.0f);
     if (D_L01_001DB030 != 0) {
-        target = gun_target(p10, &v->aim, 0.34906584f, 0.17453292f, 50.0f, 0.78539819f, 0.78539819f, 0);
+        target = gun_target(p10, &v->aim, DEG_TO_RAD(20.0f), DEG_TO_RAD(10.0f), 50.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f), 0);
     } else {
-        target = gun_target(p10, &v->aim, 0.052359879f, 0.10471976f, 35.0f, 0.78539819f, 0.78539819f, 0);
+        target = gun_target(p10, &v->aim, DEG_TO_RAD(3.0f), DEG_TO_RAD(6.0f), 35.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f), 0);
     }
     if (((struct Hero *)hero_003A70A8())->lockon_target != 0) {
         ((struct Hero *)hero_003A70A8())->aimed_target = ((struct Hero *)hero_003A70A8())->lockon_target;
@@ -119,7 +119,7 @@ void n60_update_us(struct Moby *obj) {
         vec_add_ab(v, &v->aim, &a);
         if (((struct Hero *)hero_003A70A8())->state != 0x1D && ((struct Hero *)hero_003A70A8())->look_cam_mode == 0) {
             d = vec_distance_us(D_L01_001E2A40_003A5928, &c) / 150.0f;
-            ang = angle_add_us(v->reticle_roll, 0.034906585f);
+            ang = angle_add_us(v->reticle_roll, DEG_TO_RAD(2.0f));
             v->reticle_roll = ang;
             w = fabs_asm(0.9f - d * 0.65f);
             reticle_marker_add(0, obj, 0xFF0FFF0F, &c, 0x26, -1, 4, w, -ang, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
@@ -167,7 +167,7 @@ void n60_update_us(struct Moby *obj) {
                 hero_fire_anim_us(-1);
                 n60_fire_sound_pending_us = 1;
                 v->unk_58 = rumble_start(n60_fire_rumble_us, 0);
-                vec_set_length_us((u8 *)&c, &v->aim, rand_range_us(60.0f, 80.0f) * 0.016666668f);
+                vec_set_length_us((u8 *)&c, &v->aim, rand_range_us(60.0f, 80.0f) * NTSC_FRAME_TIME);
                 moby_play_sound_us(3, 0, obj);
                 f13 = 0.75f;
                 if (target != 0) f13 = 0.0f;

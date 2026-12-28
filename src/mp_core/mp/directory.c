@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -64,7 +65,7 @@ typedef struct {
 } DiscEntry;
 
 typedef struct {
-    u8 pad0[0x7400];
+    u8 pad0[0x7400 + DISC_TOC_SHIFT];
     DiscEntry entries[60];
     u8 header[0x60];
     u8 index[0x1818];

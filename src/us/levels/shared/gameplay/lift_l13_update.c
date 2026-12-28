@@ -42,16 +42,8 @@ void lift_l13_update_us(struct Moby *o) {
     struct LiftVars *s;
     vu0_v4 pos0;
     vu0_v4 delta;
-    s32 idx;
-    s32 idy;
     struct SoundSlot *e;
-    f32 d;
-    f32 t;
-    f32 lim;
-    f32 zt;
     f32 f20;
-    f32 ma;
-    f32 mb;
     struct HeroPositionRecord *hp;
 
     s = o->pvar;
@@ -78,11 +70,10 @@ void lift_l13_update_us(struct Moby *o) {
     case 2:
         if (moby_state_entered(o)) {
             o->position = s->position;
-            idx = s->unk_7C;
-            if (idx != -1) {
-                e = sound_slots_base_us + (idx << 7);
+            if ((s->unk_7C) != -1) {
+                e = sound_slots_base_us + ((s->unk_7C) << 7);
                 if (e->owner == o && e->state != 0) {
-                    sound_stop_us(idx);
+                    sound_stop_us(s->unk_7C);
                 }
             }
             s->unk_7C = -1;
@@ -90,8 +81,7 @@ void lift_l13_update_us(struct Moby *o) {
         if (fabs_asm(s->position2.z - hero_us.pos.z) < fabs_asm(s->position.z - hero_us.pos.z)) {
             moby_set_state(o, 3, -1);
         } else {
-            d = dist2_xy(&o->position, &hero_us.pos);
-            if (d < s->unk_74) {
+            if ((dist2_xy(&o->position, &hero_us.pos)) < s->unk_74) {
                 timer_tick_us(&s->timer);
                 if (s->unk_70 != 0 && s->timer == 0) {
                     moby_set_state(o, 3, -1);
@@ -105,11 +95,10 @@ void lift_l13_update_us(struct Moby *o) {
     case 4:
         if (moby_state_entered(o)) {
             o->position = s->position2;
-            idx = s->unk_7C;
-            if (idx != -1) {
-                e = sound_slots_base_us + (idx << 7);
+            if ((s->unk_7C) != -1) {
+                e = sound_slots_base_us + ((s->unk_7C) << 7);
                 if (e->owner == o && e->state != 0) {
-                    sound_stop_us(idx);
+                    sound_stop_us(s->unk_7C);
                 }
             }
             s->unk_7C = -1;
@@ -117,8 +106,7 @@ void lift_l13_update_us(struct Moby *o) {
         if (fabs_asm(s->position.z - hero_us.pos.z) < fabs_asm(s->position2.z - hero_us.pos.z)) {
             moby_set_state(o, 1, -1);
         } else {
-            d = dist2_xy(&o->position, &hero_us.pos);
-            if (d < s->unk_74) {
+            if ((dist2_xy(&o->position, &hero_us.pos)) < s->unk_74) {
                 timer_tick_us(&s->timer);
                 if (s->unk_70 != 0 && s->timer == 0) {
                     moby_set_state(o, 1, -1);
@@ -131,26 +119,16 @@ void lift_l13_update_us(struct Moby *o) {
         break;
     case 3:
         if (moby_state_entered(o)) {
-            idy = s->unk_7C;
-            if (idy == -1 || (e = sound_slots_base_us + (idy << 7), e->owner != o) || e->state == 0) {
+            if ((s->unk_7C) == -1 || (e = sound_slots_base_us + ((s->unk_7C) << 7), e->owner != o) || e->state == 0) {
                 s->unk_7C = moby_play_sound_us(0, 4, o);
             }
             s->unk_70 = 0;
         }
         f20 = s->position2.z;
         hp = hero_position_us;
-        d = dist2_xy(hp, &o->position);
-        mb = o->scale;
-        ma = lift_l13_hero_check_radius_us;
-        lim = ma * mb / o->pclass->scale + 1.0f;
-        if (d < lim * lim) {
+        if ((dist2_xy(hp, &o->position)) < (lift_l13_hero_check_radius_us * (o->scale) / o->pclass->scale + 1.0f) * (lift_l13_hero_check_radius_us * (o->scale) / o->pclass->scale + 1.0f)) {
             if (hp->unk_00.z < o->position.z - 0.1f) {
-                zt = hp->unk_00.z + lift_l13_hero_stop_offset_us;
-                if (s->position.z < zt) {
-                    f20 = s->position.z;
-                } else {
-                    f20 = zt;
-                }
+                f20 = s->position.z < (hp->unk_00.z + lift_l13_hero_stop_offset_us) ? s->position.z : (hp->unk_00.z + lift_l13_hero_stop_offset_us);
             }
         }
         approach_eased_us(&o->position.z, f20, &s->target, lift_l13_acceleration_us, lift_l13_acceleration_us, lift_l13_max_speed_us);
@@ -160,8 +138,7 @@ void lift_l13_update_us(struct Moby *o) {
         break;
     case 1:
         if (moby_state_entered(o)) {
-            idy = s->unk_7C;
-            if (idy == -1 || (e = sound_slots_base_us + (idy << 7), e->owner != o) || e->state == 0) {
+            if ((s->unk_7C) == -1 || (e = sound_slots_base_us + ((s->unk_7C) << 7), e->owner != o) || e->state == 0) {
                 s->unk_7C = moby_play_sound_us(0, 4, o);
             }
             s->unk_70 = 0;

@@ -67,7 +67,7 @@ void moby_yaw_turn_towards(struct Moby *moby, f32 *rate, f32 target, f32 accel, 
     extern f32 angle_sub(f32 a, f32 b);
     extern f32 angle_add(f32 a, f32 b);
     f32 error = angle_sub(target, moby->rotation.z);
-    f32 push = error / 0.15707964f;
+    f32 push = error / DEG_TO_RAD(9.0f);
     f32 a;
     if (push > 1.0f) push = 1.0f;
     else if (push < -1.0f) push = -1.0f;

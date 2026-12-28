@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -117,7 +118,7 @@ void mp_find_game_open_us(FindGameScreen *self) {
     mp_menu_slot_push(0x300000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(self, text_get_us(0xF65));
-    mp_menu_set_footer_left(self, text_get_us(0x124));
+    mp_menu_set_footer_left(self, text_get_us(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(self, text_get_us(0xCD5));
     mp_menu_status_line_hide(self);
     mp_menu_scroll_arrow_set(self, 0, 0.3f, 0.458f, 0.42f, 0.63f, 0x332299DE);

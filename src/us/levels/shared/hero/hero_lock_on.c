@@ -92,10 +92,10 @@ drop:
     {
         u8 *aim = cam + 0x380;
         f32 yaw = ((HeroLockOnCam *)cam)->yaw;
-        hero_us.lockon_target = target_search(aim, 25.0f, yaw, 0.61086524f, 1.2217305f, 5, 1);
+        hero_us.lockon_target = target_search(aim, 25.0f, yaw, DEG_TO_RAD(35.0f), DEG_TO_RAD(70.0f), 5, 1);
     }
     if ((void *)hero_us.lockon_target == 0) {
-        hero_us.lockon_target = target_search(&hero_us, 25.0f, hero_us.rot.z, 0.61086524f, 1.2217305f, 5, 1);
+        hero_us.lockon_target = target_search(&hero_us, 25.0f, hero_us.rot.z, DEG_TO_RAD(35.0f), DEG_TO_RAD(70.0f), 5, 1);
     }
 }
 /* localdecomp:end func_L01_00503428 */

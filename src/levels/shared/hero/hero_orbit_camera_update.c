@@ -33,7 +33,7 @@ void hero_orbit_camera_update(struct Moby *moby) {
     }
     progress = frame / 170.0f;
     hero_data = &hero;
-    yaw = angle_add(progress * 0.69813168f - 0.34906584f, hero_data->rot.z);
+    yaw = angle_add(progress * DEG_TO_RAD(40.0f) - DEG_TO_RAD(20.0f), hero_data->rot.z);
     camera_pos.x = fast_cos(yaw) * 5.0f;
     camera_pos.y = fast_sin(yaw) * 5.0f;
     camera_pos.z = 0.0f;

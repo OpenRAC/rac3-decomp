@@ -310,7 +310,7 @@ void obani_homing_shot_square_draw(void *pos, s32 alpha, f32 angle) {
     quad.unk_68 = 1.0f;
     quad.unk_6C = 1.0f;
     for (i = 0; i < 4; i++) {
-        a = (f32)(i * 90) * 0.017453292f;
+        a = (f32)(i * 90) * DEG_TO_RAD(1.0f);
         offset.x = fast_cos(angle_add(angle, a)) * 2.0f;
         offset.y = fast_sin(angle_add(angle, a)) * 2.0f;
         offset.z = 0.0f;

@@ -104,17 +104,17 @@ void veldin_ship_flight_update_us(struct Moby *m) {
         if (vec_distance_xy_us(&p->child->position, &b->pts[p->counter]) < 0.75f) p->counter++;
         if (b->count - 1 < p->counter) p->counter = b->count - 1;
         vec_sub_ba(&d, &b->pts[p->counter], &p->child->position);
-        vec_set_length_us(&d, &d, p->unk_0C * 0.0166666675f);
+        vec_set_length_us(&d, &d, p->unk_0C * NTSC_FRAME_TIME);
         vec_add_ba(&p->child->position, &p->child->position, &d);
         {
             f32 *r = &p->child->rotation.z;
             f32 t = fast_atan2_us(d.x, d.y);
-            angle_approach(r, &p->unk_14, t, 0.00349065871f, 0.00349065871f, 0.209439531f, 0);
+            angle_approach(r, &p->unk_14, t, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, 0);
         }
         {
             f32 *r = &p->child->rotation.y;
             f32 t = -fast_atan2_us(vec_length_xy_us(&d), d.z);
-            angle_approach(r, &p->unk_18, t, 0.00349065871f, 0.00349065871f, 0.209439531f, 0);
+            angle_approach(r, &p->unk_18, t, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, 0);
         }
         moby_update_bounds_us(p->child);
         ship_parts_follow((u8 *)p->child);

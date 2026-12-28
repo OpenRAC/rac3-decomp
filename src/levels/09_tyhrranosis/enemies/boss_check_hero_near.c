@@ -38,11 +38,11 @@ void boss_check_hero_near(struct Moby *boss, s32 path_ids, s32 path_count, s32 l
     vec_sub_ba(&to_hero, hero_position, &boss->position);
     to_hero.z = 0.0f;
     if (vec3_dot(boss->matrix, &to_hero) > 0.0f) {
-        side_a.x = fast_cos(angle_sub(boss->rotation.z, 1.5707964f)) * 5.0f;
-        side_a.y = fast_sin(angle_sub(boss->rotation.z, 1.5707964f)) * 5.0f;
+        side_a.x = fast_cos(angle_sub(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
+        side_a.y = fast_sin(angle_sub(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
         side_a.z = 0.0f;
-        side_b.x = fast_cos(angle_add(boss->rotation.z, 1.5707964f)) * 5.0f;
-        side_b.y = fast_sin(angle_add(boss->rotation.z, 1.5707964f)) * 5.0f;
+        side_b.x = fast_cos(angle_add(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
+        side_b.y = fast_sin(angle_add(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
         side_b.z = 0.0f;
         vec_sub_ab(&d, &to_hero, &side_b);
         if (vec3_dot(&boss->matrix[1], &d) > 0.0f) {
@@ -58,11 +58,11 @@ void boss_check_hero_near(struct Moby *boss, s32 path_ids, s32 path_count, s32 l
         moby_set_state(boss, 0x15, -1);
         moby_set_phase(boss, 1);
     } else {
-        side_a.x = fast_cos(angle_sub(boss->rotation.z, 1.5707964f)) * 5.0f;
-        side_a.y = fast_sin(angle_sub(boss->rotation.z, 1.5707964f)) * 5.0f;
+        side_a.x = fast_cos(angle_sub(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
+        side_a.y = fast_sin(angle_sub(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
         side_a.z = 0.0f;
-        side_b.x = fast_cos(angle_add(boss->rotation.z, 1.5707964f)) * 5.0f;
-        side_b.y = fast_sin(angle_add(boss->rotation.z, 1.5707964f)) * 5.0f;
+        side_b.x = fast_cos(angle_add(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
+        side_b.y = fast_sin(angle_add(boss->rotation.z, DEG_TO_RAD(90.0f))) * 5.0f;
         side_b.z = 0.0f;
         vec_sub_ab(&d, &to_hero, &side_b);
         if (vec3_dot(&boss->matrix[1], &d) < 0.0f) {

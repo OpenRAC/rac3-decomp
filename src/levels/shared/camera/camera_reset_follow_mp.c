@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -231,7 +232,7 @@ void cameras_level_init_mp(void) {
         cam->unk_90 = *(vu0_q *)&cam->unk_80;
         cam->unk_A0 = *(vu0_q *)&cam->unk_80;
         cam->unk_C0 = cam->unk_190;
-        mp_settings_bindings[player] = 0.85f;
+        mp_settings_bindings[player] = BY_VERSION(0.85f, 0.7f, 0.85f);
         sub->unk_C4 = 0;
         sub->unk_E4 = 0;
         sub->unk_C0 = 0;

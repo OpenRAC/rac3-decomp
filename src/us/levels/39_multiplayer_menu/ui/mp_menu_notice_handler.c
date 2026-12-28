@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -109,13 +110,19 @@ s32 mp_menu_notice_handler_us(S_006879E0_obj *arg0, s32 event) {
             {
                 struct MpClan *o;
                 s32 owner;
+#ifdef VERSION_ASIA
+                char title[0x100];
+#endif
 
                 o = (struct MpClan *)mp_lobby_context_us[0x38 / 4];
                 mp_clan_refresh_us(o, 0);
                 sceTtyHandler(line + 1, D_L39_00247B10_00684EC0, &id);
                 owner = o->clan_id;
+#ifdef VERSION_ASIA
+                mp_sprintf_us(title, text_get_us(0x1696), line + 9);
+#endif
                 if (owner >= 0 && id >= 0) {
-                    if (((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(arg0, text_get_us(0xFE0), line + 9, 0x18, 0) == 8) {
+                    if (((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(arg0, text_get_us(0xFE0), ASIA_OR(title, line + 9), 0x18, 0) == 8) {
                         if (o->is_leader != 0) {
                             mp_clan_set_opponent(o, id, slot);
                         }

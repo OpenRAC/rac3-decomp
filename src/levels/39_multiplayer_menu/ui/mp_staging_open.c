@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
@@ -90,7 +91,7 @@ void mp_staging_open(StagingScreen *screen)
     mp_menu_slot_push(0x410000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xFF4));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_footer_centre_set(screen, text_get(0x1102), 0x706EC8FF, 1.0f, 1.0f);
     mp_menu_set_footer_right(screen, text_get(0xCD5));
     mp_menu_scroll_arrow_set(screen, 0, 0.5f, 0.163f, 0.825f, 0.05f, 0x332299DE);

@@ -111,13 +111,13 @@ void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
                 offsetGoal = 1.5f;
             }
             bias = 0.0f;
-            func_L01_00445168_004054C8(&table->unk_60[idx], angleGoal, &table->unk_70[idx], 0.0014544411f, 0.019392548f, bias);
+            func_L01_00445168_004054C8(&table->unk_60[idx], angleGoal, &table->unk_70[idx], (DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(4000.0f) * NTSC_FRAME_TIME_SQUARED), bias);
             func_L01_00445168_004054C8(&table->unk_80[idx], offsetGoal, &table->unk_90[idx], 0.0035f, 0.1f, bias);
             extra = table->unk_80[idx];
-            angle = table->unk_60[idx] * 0.017453292f;
+            angle = table->unk_60[idx] * DEG_TO_RAD(1.0f);
             table->unk_100[idx]++;
             if (data->unk_713 == 0 &&
-                ((VehicleCameraAimVarsUnk720 *)((VehicleCameraMoveVars *)(data))->unk_720)->unk_0C * 0.016666668f < state->unk_138 &&
+                ((VehicleCameraAimVarsUnk720 *)((VehicleCameraMoveVars *)(data))->unk_720)->unk_0C * NTSC_FRAME_TIME < state->unk_138 &&
                 table->unk_100[idx] < 50) {
                 if (state->unk_128 != 0) {
                     table->unk_C0[idx] = -1.25f;

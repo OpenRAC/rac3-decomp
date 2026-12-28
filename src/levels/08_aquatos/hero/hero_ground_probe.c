@@ -199,7 +199,7 @@ void hero_ground_probe_aquatos(void) {
             hero.ground_clearance = -hero.ground_clearance;
         if (hero.ground_clearance < 0.02f) {
             hero.frames_off_any = 0;
-            if (hero.ground_slope <= 0.87266463f || hero.gravity_mode != 0) {
+            if (hero.ground_slope <= DEG_TO_RAD(50.0f) || hero.gravity_mode != 0) {
                 hero.air_frames = 0;
                 hero.last_landed_moby = coll_result.moby;
             }
@@ -245,42 +245,42 @@ probed:
     (*(HeroGroundStateAquatos *)&hero).unk_328.i[1] = 0;
     (*(HeroGroundStateAquatos *)&hero).unk_320.i[0] = 0;
     (*(HeroGroundStateAquatos *)&hero).unk_320.i[1] = 0;
-    if (!(hero.ground_clearance < 0.25f))
-        return;
-    if (!(hero.state_type == 0 || hero.state_type == 12 ||
-          hero.state_type == 9 || hero.state_type == 7 ||
-          (hero.state_type == 4 && hero.landed_frames) ||
-          hero.state_type == 1))
-        return;
-    hero_local_tilt_angles(&(*(HeroGroundStateAquatos *)&hero).normal, &work.x);
-    if (-0.7853982f < work.y && work.y < 0.7853982f)
-        hero.ground_pitch = work.y;
-    if (-0.7853982f < work.x && work.x < 0.7853982f)
-        hero.ground_roll = work.x;
-    for (side = 0; side < 2; side++) {
-        angle = 1.5707964f;
-        if (side == 1)
-            angle = -angle;
-        hero_point_in_front((char *)&sideStart, 0.2f, angle, 0.45f, 1);
-        hero_point_in_front((char *)&sideEnd, 0.2f, angle, -0.45f, 1);
-        if (coll_line(&sideStart, &sideEnd, 0x22, hero.body_moby, 0)) {
-            if (level_custom_gravity)
-                (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = gravity_height_at(&coll_result.pos) -
-                                        gravity_height_at(&hero.ground_point);
-            else
-                (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = coll_result.pos.z - hero.ground_z;
-            if (0.4f < fabs_asm((*(HeroGroundStateAquatos *)&hero).unk_320.f[side]))
-                (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = 0.0f;
-            func_0012FE98(&sideNormal, &coll_result.normal);
-            hero_local_tilt_angles(&sideNormal, &sideAngles.x);
-            if (-0.7853982f < sideAngles.y && sideAngles.y < 0.7853982f)
-                (*(HeroGroundStateAquatos *)&hero).unk_328.f[side] = sideAngles.y;
-            if (-0.7853982f < sideAngles.x && sideAngles.x < 0.7853982f)
-                (*(HeroGroundStateAquatos *)&hero).unk_330.f[side] = sideAngles.x;
-        } else {
-            (*(HeroGroundStateAquatos *)&hero).unk_320.i[side] = 0;
-            (*(HeroGroundStateAquatos *)&hero).unk_328.f[side] = hero.ground_pitch;
-            (*(HeroGroundStateAquatos *)&hero).unk_330.f[side] = hero.ground_roll;
+    if (hero.ground_clearance < 0.25f) {
+        if (!(hero.state_type == 0 || hero.state_type == 12 ||
+              hero.state_type == 9 || hero.state_type == 7 ||
+              (hero.state_type == 4 && hero.landed_frames) ||
+              hero.state_type == 1))
+            return;
+        hero_local_tilt_angles(&(*(HeroGroundStateAquatos *)&hero).normal, &work.x);
+        if (-DEG_TO_RAD(45.0f) < work.y && work.y < DEG_TO_RAD(45.0f))
+            hero.ground_pitch = work.y;
+        if (-DEG_TO_RAD(45.0f) < work.x && work.x < DEG_TO_RAD(45.0f))
+            hero.ground_roll = work.x;
+        for (side = 0; side < 2; side++) {
+            angle = DEG_TO_RAD(90.0f);
+            if (side == 1)
+                angle = -angle;
+            hero_point_in_front((char *)&sideStart, 0.2f, angle, 0.45f, 1);
+            hero_point_in_front((char *)&sideEnd, 0.2f, angle, -0.45f, 1);
+            if (coll_line(&sideStart, &sideEnd, 0x22, hero.body_moby, 0)) {
+                if (level_custom_gravity)
+                    (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = gravity_height_at(&coll_result.pos) -
+                                            gravity_height_at(&hero.ground_point);
+                else
+                    (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = coll_result.pos.z - hero.ground_z;
+                if (0.4f < fabs_asm((*(HeroGroundStateAquatos *)&hero).unk_320.f[side]))
+                    (*(HeroGroundStateAquatos *)&hero).unk_320.f[side] = 0.0f;
+                func_0012FE98(&sideNormal, &coll_result.normal);
+                hero_local_tilt_angles(&sideNormal, &sideAngles.x);
+                if (-DEG_TO_RAD(45.0f) < sideAngles.y && sideAngles.y < DEG_TO_RAD(45.0f))
+                    (*(HeroGroundStateAquatos *)&hero).unk_328.f[side] = sideAngles.y;
+                if (-DEG_TO_RAD(45.0f) < sideAngles.x && sideAngles.x < DEG_TO_RAD(45.0f))
+                    (*(HeroGroundStateAquatos *)&hero).unk_330.f[side] = sideAngles.x;
+            } else {
+                (*(HeroGroundStateAquatos *)&hero).unk_320.i[side] = 0;
+                (*(HeroGroundStateAquatos *)&hero).unk_328.f[side] = hero.ground_pitch;
+                (*(HeroGroundStateAquatos *)&hero).unk_330.f[side] = hero.ground_roll;
+            }
         }
     }
 }

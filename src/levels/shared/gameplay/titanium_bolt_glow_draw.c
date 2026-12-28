@@ -195,7 +195,7 @@ void titanium_bolt_camera_update(struct Moby *moby)
         frame = 170.0f;
     progress = frame / 170.0f;
     if (pvars[1] == -1 || pvars[2] == -1) {
-        heading = angle_add(progress * 0.6981316804885864f - 0.3490658402442932f, hero.rot.z);
+        heading = angle_add(progress * DEG_TO_RAD(40.0f) - DEG_TO_RAD(20.0f), hero.rot.z);
         position.f[0] = fast_cos(heading) * 5.0f;
         position.f[1] = fast_sin(heading) * 5.0f;
         position.f[2] = 0;

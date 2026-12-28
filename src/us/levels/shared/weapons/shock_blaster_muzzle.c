@@ -51,7 +51,7 @@ void shock_blaster_muzzle_us(u8 *self, vu0_v4 *pos) {
     up.w = 1.0f;
     ang = 0.0f;
     center = *pos;
-    vec_rotate_axis_us(&up, hero_us.aim_matrix, &hero_us.aim_matrix[1], 0.34906584f);
+    vec_rotate_axis_us(&up, hero_us.aim_matrix, &hero_us.aim_matrix[1], DEG_TO_RAD(20.0f));
     dir = up;
     qzero(&drift);
     if (hero_us.ground_frames != 0) {
@@ -60,7 +60,7 @@ void shock_blaster_muzzle_us(u8 *self, vu0_v4 *pos) {
     vec_scale_us(&off, hero_us.aim_matrix, 0.4f);
     vec_add_ab(&center, &center, &off);
     for (i = 0; i < 20; i++) {
-        ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
+        ang = angle_add_us(ang, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
         vec_scale_us(&step, &dir, rand_range_us(0.200000018f, 0.266666681f));
         vec_add_ab(&step, &step, &drift);
         p60.x = center.x + rand_range_signed_us(0.0f, 0.3f);
@@ -91,14 +91,14 @@ void shock_blaster_muzzle_us(u8 *self, vu0_v4 *pos) {
         }
     }
     {
-        f32 k = rand_range_us(8.0f, 12.0f) * 0.0166666675f;
+        f32 k = rand_range_us(8.0f, 12.0f) * NTSC_FRAME_TIME;
         vec_scale_us(&up, hero_us.aim_matrix, k);
     }
     scale = 0.5f;
     for (j = 0; j < 2; j++) {
-        f32 pitch = rand_range_us(0.2617994f, 1.3962634f);
+        f32 pitch = rand_range_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
         f32 yaw = rand_angle_us();
-        dir_from_angles_us(&p90, scale * (rand_range_us(7.0f, 10.5f) * 0.0166666675f), yaw, pitch);
+        dir_from_angles_us(&p90, scale * (rand_range_us(7.0f, 10.5f) * NTSC_FRAME_TIME), yaw, pitch);
         vec_add_ab(&p90, &p90, &up);
         p90.z += 0.0500000045f;
         {

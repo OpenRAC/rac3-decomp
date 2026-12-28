@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/core/sound/snd_queue_command_2d.h"
 #include "structs/globals_save.h"
@@ -175,7 +176,7 @@ s32 CdGetLoadStatus(void) {
     if (snd_streaming_active == 0) {
         return sce_cd_get_error();
     }
-    return *(s32 *)0x1D4990;
+    return *(s32 *)CORE_ADDRESS(0x1D4990);
 }
 /* localdecomp:end func_0013CEF8 */
 
@@ -364,7 +365,7 @@ s32 LoadDiscToc(void) {
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_0013D308);
 
-typedef struct { u8 unk_00[0x7400]; struct DiscTocUnk7400 e[(0x79A0 - 0x7400) / 0x18]; u8 unk_79A0[0x60]; u8 unk_7A00[0x1818]; } DiscTocLevels;
+typedef struct { u8 unk_00[0x7400 + DISC_TOC_SHIFT]; struct DiscTocUnk7400 e[(0x79A0 - 0x7400) / 0x18]; u8 unk_79A0[0x60]; u8 unk_7A00[0x1818]; } DiscTocLevels;
 extern DiscTocLevels disc_toc_0013D310;
 extern void copy_bytes(u8 *, u8 *, s32);
 extern u8 D_169E58[];

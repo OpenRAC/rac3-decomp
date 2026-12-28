@@ -81,7 +81,7 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
         c = 1;
     }
     if (d < 0.5f || c != 0) {
-        if (0.016666668f < s->flat_speed) {
+        if (NTSC_FRAME_TIME < s->flat_speed) {
             hero_water_wake_mp_us((u8 *)s, 0, 2);
         }
         if (0.008333334f < s->flat_speed) {
@@ -96,25 +96,25 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
 
         if (s->flat_speed < 0.028333336f) {
             s->run_turning = 1;
-            if (2.0943952f < fabs_asm(s->yaw_error) && s->stick_mag == 1.0f) {
+            if (DEG_TO_RAD(120.0f) < fabs_asm(s->yaw_error) && s->stick_mag == 1.0f) {
                 s->skid = 1;
             }
         }
         x = pad_stick_angle_back(1, s->unk_2534);
-        if (1.9198622f < angle_between_us(x, pad_stick_angle_back(7, s->unk_2534)) &&
-            1.2217305f < fabs_asm(s->yaw_error) && s->stick_mag == 1.0f) {
+        if (DEG_TO_RAD(110.0f) < angle_between_us(x, pad_stick_angle_back(7, s->unk_2534)) &&
+            DEG_TO_RAD(70.0f) < fabs_asm(s->yaw_error) && s->stick_mag == 1.0f) {
             s->skid = 1;
             s->run_turning = 1;
         }
-        if (fabs_asm(s->yaw_error) < 0.08726646f) {
+        if (fabs_asm(s->yaw_error) < DEG_TO_RAD(5.0f)) {
             s->run_turning = 0;
         }
     }
-    if (s->unk_324 < 3 && 1.5707964f < fabs_asm(s->yaw_error) && s->lockon_strafe_back != 0) {
+    if (s->unk_324 < 3 && DEG_TO_RAD(90.0f) < fabs_asm(s->yaw_error) && s->lockon_strafe_back != 0) {
         s->skid = 1;
         s->run_turning = 1;
     }
-    if (s->skid != 0 && fabs_asm(s->yaw_error) < 0.06981317f) {
+    if (s->skid != 0 && fabs_asm(s->yaw_error) < DEG_TO_RAD(4.0f)) {
         s->skid = 0;
     }
     if (s->stick_mag < 0.2f) {
@@ -164,12 +164,12 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
         s->lockon_strafe_heading = s->unk_B8;
         s->unk_3D0 = s->matrix_x;
         if ((get_state_0064BC28(&s->unk_19E5) ^ 1) == 0 && s->skid == 0 && s->unk_1A05 == 0) {
-            hero_turn_towards_mp_us(s, 0, 0.037f, 0.13f, 0.20362175f);
+            hero_turn_towards_mp_us(s, 0, 0.037f, 0.13f, DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME);
         } else {
             f32 a = fabs_asm(s->yaw_error);
 
             if (s->stick_mag < 0.9f || (s->unk_1A05 != 0 && s->skid == 0)) {
-                if (0.7853982f < a) {
+                if (DEG_TO_RAD(45.0f) < a) {
                     scale = 0.0f;
                 }
             }
@@ -191,7 +191,7 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
     a0 = scale * 0.010277778f;
     a1 = 0.008333334f;
     if (s->skid != 0) {
-        f32 k = 2.6179938f - s->yaw_error;
+        f32 k = DEG_TO_RAD(150.0f) - s->yaw_error;
 
         if (1.0f < k) {
             k = 1.0f;
@@ -203,7 +203,7 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
         a1 = 0.004722222f;
     }
     r = fabs_asm(s->yaw_error);
-    if (s->stick_mag < 0.75f && 0.61086524f < r) {
+    if (s->stick_mag < 0.75f && DEG_TO_RAD(35.0f) < r) {
         f32 k = 1.0f - r * 0.4f;
 
         if (k < 0.0f) {

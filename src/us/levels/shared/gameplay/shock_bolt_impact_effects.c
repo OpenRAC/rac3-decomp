@@ -52,7 +52,7 @@ void shock_bolt_impact_effects_us(vu0_v4 *pos) {
         speed = rand_range_mp_us(0.2f, 3.0f);
         qzero(&at);
         at.z = -1.0f;
-        vec_scale_us(&vel, &at, -(speed * 0.016666668f));
+        vec_scale_us(&vel, &at, -(speed * NTSC_FRAME_TIME));
         n = rand_range_signed_mp_us(1.0f, 2.0f);
         size = rand_range_mp_us(0.3f, 0.75f) * 210000.0f;
         pt.x = pos->x + rand_range_signed_mp_us(0.0f, 0.2f);
@@ -70,9 +70,9 @@ void shock_bolt_impact_effects_us(vu0_v4 *pos) {
             data->unk_0B = q->unk_0A;
         }
         speed = rand_range_mp_us(1.0f, 2.0f);
-        tilt = rand_range_mp_us(0.0f, 1.3962634f);
-        yaw = angle_add_us(heading, rand_range_signed_mp_us(0.0f, 1.3962634f));
-        dir_from_angles_us(&vel, speed * 0.016666668f, yaw, tilt);
+        tilt = rand_range_mp_us(0.0f, DEG_TO_RAD(80.0f));
+        yaw = angle_add_us(heading, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(80.0f)));
+        dir_from_angles_us(&vel, speed * NTSC_FRAME_TIME, yaw, tilt);
         pt.x = pos->x + rand_range_signed_mp_us(0.0f, 0.1f);
         pt.y = pos->y + rand_range_signed_mp_us(0.0f, 0.1f);
         pt.z = pos->z + rand_range_signed_mp_us(0.0f, 0.1f);

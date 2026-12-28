@@ -21,7 +21,7 @@ extern struct Particle *particle_spawn_sprite_us(void *pos, vu0_v4 *vel, s32 lif
 /* Four casts of black then violet puffs from the V5 shock wave. */
 void whip_wave_dark_puffs_us(void *pos) {
     vu0_v4 vel;
-    f32 up, size, scale;
+    f32 up, size;
     s32 i, d;
     struct Particle *p;
 
@@ -29,7 +29,7 @@ void whip_wave_dark_puffs_us(void *pos) {
         vec_random_direction_length(&vel, 0.0250000022f, 0.0666666701f);
         up = vel.z;
         up = fabs_asm(up);
-        up += rand_range_us(1.0f, 3.0f) * 0.0166666675f;
+        up += rand_range_us(1.0f, 3.0f) * NTSC_FRAME_TIME;
         vel.z = up;
         size = rand_range_us(whip_wave_puff_size_min_us, whip_wave_puff_size_max_us);
         rand_below_us(3);
@@ -37,17 +37,14 @@ void whip_wave_dark_puffs_us(void *pos) {
         case 0x29: rand_below_us(3); break;
         case 0x2A: rand_below_us(3); break;
         }
-        scale = 1.25f;
-        d = (s32)rand_range_signed_us(2.0f, 3.0f);
-        p = particle_spawn_sprite_us(pos, &vel, 0x3C, 0, d, 0x7F, 0x7F,
-                              rand_range_us(0.800000011921f, scale) * 210000.0f * size, size * 2100.0f, 0.00433333358f, 6);
+        p = particle_spawn_sprite_us(pos, &vel, 0x3C, 0, (s32)rand_range_signed_us(2.0f, 3.0f), 0x7F, 0x7F,
+                              rand_range_us(0.800000011921f, 1.25f) * 210000.0f * size, size * 2100.0f, 0.00433333358f, 6);
         if (p != 0) {
             p->blend = 0x44;
             p->texture = particle_type_textures_us.texture[0];
         }
-        d = (s32)rand_range_signed_us(2.0f, 3.0f);
-        p = particle_spawn_sprite_us(pos, &vel, 0x3C, 0x7C0030, d, 0x30, 0x30,
-                              rand_range_us(0.800000011921f, scale) * 210000.0f * scale * size, size * 4200.0f, 0.00433333358f, 0);
+        p = particle_spawn_sprite_us(pos, &vel, 0x3C, 0x7C0030, (s32)rand_range_signed_us(2.0f, 3.0f), 0x30, 0x30,
+                              rand_range_us(0.800000011921f, 1.25f) * 210000.0f * 1.25f * size, size * 4200.0f, 0.00433333358f, 0);
         if (p != 0) {
             p->blend = 0x44;
             p->texture = particle_type_textures_us.texture[0];

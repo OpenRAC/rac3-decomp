@@ -195,14 +195,14 @@ sw2:
             f = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
             v->bob_height = obj->position.z - f - 0.5f;
         }
-        v->bob_phase = angle_add_us(v->bob_phase, 0.008726646f);
+        v->bob_phase = angle_add_us(v->bob_phase, DEG_TO_RAD(0.5f));
         obj->position.z = v->home_pos.z + v->bob_height * fast_sin_us(v->bob_phase);
         goto post;
     case 2:
         goto post;
     case 3:
         if (moby_state_entered(obj) != 0) {
-            walker_set_params(obj, 0.0125f, 0.3166667f, 0.0069813174f, 0.20943953f);
+            walker_set_params(obj, 0.0125f, 0.3166667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             *(vu0_v4 *)&v->goal = *(vu0_v4 *)&v->target_position;
             *(vu0_v4 *)&v->waypoint = *(vu0_v4 *)&v->target_position;
             *(vu0_v4 *)&v->goal2 = *(vu0_v4 *)&v->target_position;
@@ -251,7 +251,8 @@ sw2:
                 if (v->target_moby->oclass != 0x107C && v->target_moby->oclass != 0x107E) {
                     goto post;
                 }
-                if (!(dist2_xy(&obj->position, &v->target_moby->position) < D_001DB620_sda)) {
+                if (dist2_xy(&obj->position, &v->target_moby->position) < D_001DB620_sda) {
+                } else {
                     goto post;
                 }
                 r = explosion_spawn_us(&obj->position, 0, 10, 4, 5, 5, 10, 0, 0.8f, 3.0f, 2.0f, 2.0f,

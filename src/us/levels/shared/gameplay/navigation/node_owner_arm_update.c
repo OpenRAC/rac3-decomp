@@ -29,7 +29,7 @@ void node_owner_arm_update_us(struct Moby *a0) {
     case 0:
         a0->update_dist = 0xFF;
         if (obj->unk_08 != 0) {
-            a0->rotation.x = -0.43633232f;
+            a0->rotation.x = -DEG_TO_RAD(25.0f);
         }
         moby_set_state(a0, 1, -1);
         break;
@@ -45,7 +45,7 @@ void node_owner_arm_update_us(struct Moby *a0) {
         k = team_code_table_l43_us->a[j];
         target = 0.0f;
         if (obj->unk_04 == k) {
-            target = -0.43633232f;
+            target = -DEG_TO_RAD(25.0f);
         }
         if (k == -1) {
             break;
@@ -55,15 +55,15 @@ void node_owner_arm_update_us(struct Moby *a0) {
             break;
         }
         if (cur < target) {
-            a0->rotation.x = angle_add_us(cur, 0.0014544411096721888f);
+            a0->rotation.x = angle_add_us(cur, DEG_TO_RAD(5.0f) * NTSC_FRAME_TIME);
         } else {
-            a0->rotation.x = angle_add_us(cur, -0.0014544411096721888f);
+            a0->rotation.x = angle_add_us(cur, -(DEG_TO_RAD(5.0f) * NTSC_FRAME_TIME));
         }
         if (a0->rotation.x > 0.0f) {
             a0->rotation.x = 0.0f;
         }
-        if (a0->rotation.x < -0.43633232f) {
-            a0->rotation.x = -0.43633232f;
+        if (a0->rotation.x < -DEG_TO_RAD(25.0f)) {
+            a0->rotation.x = -DEG_TO_RAD(25.0f);
         }
         break;
     }

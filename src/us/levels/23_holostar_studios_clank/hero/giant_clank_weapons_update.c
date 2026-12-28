@@ -131,13 +131,13 @@ active:
         func_L01_00450E48(hero_us.body_moby, &buf, giant_clank_size_scale_us * 1.4f, 0.0f, 0.0f);
         if (holostar_boss_moby != 0) {
             ang = vec3_scale_in_place_us(holostar_boss_moby->position.x - hero_us.pos.x, holostar_boss_moby->position.y - hero_us.pos.y);
-            if (angle_between_us(hero_us.rot.z, ang) < 0.9599311f && vec_distance_xy_us(&hero_us.pos, &holostar_boss_moby->position) < 50.0f) {
+            if (angle_between_us(hero_us.rot.z, ang) < DEG_TO_RAD(55.0f) && vec_distance_xy_us(&hero_us.pos, &holostar_boss_moby->position) < 50.0f) {
                 t = (u8 *)holostar_boss_moby;
             }
         }
         if (t == 0) {
             q = *(GiantClankWeaponsUpdateView *)&hero_us.facing_dir;
-            t = auto_l23_aim_find_target((struct Moby *)hero_us.body_moby, &buf, &q, 0.34906584f, 10000.0f, &a[0], &a[1], &a[2]);
+            t = auto_l23_aim_find_target((struct Moby *)hero_us.body_moby, &buf, &q, DEG_TO_RAD(20.0f), 10000.0f, &a[0], &a[1], &a[2]);
         }
         func_L01_004F4E70(5, 0);
         giant_clank_projectile_spawn_us((struct Moby *)hero_us.body_moby, &buf, (s32)t);

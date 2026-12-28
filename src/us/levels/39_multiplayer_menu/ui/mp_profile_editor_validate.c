@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -45,7 +46,7 @@ s32 mp_profile_editor_validate_us(ProfileEditorNameFieldData *arg0) {
         s32 *d;
         level_sound_play_now(5, 0, 0);
         d = D_L39_00247A74_006B4C30;
-        mp_menu_message_box(d, text_get_us(0x19D), 0, 4, 0, 0.4f);
+        mp_menu_message_box(d, text_get_us(BY_VERSION(0x19D, 0x19D, 0x19E)), 0, 4, 0, BY_VERSION(0.4f, 0.4f, 0.0f));
     } else {
         s1 = arg0->name_field->vtable->get_text(arg0->name_field);
         s3 = arg0->password_field->vtable->get_text(arg0->password_field);
@@ -54,13 +55,13 @@ s32 mp_profile_editor_validate_us(ProfileEditorNameFieldData *arg0) {
             mp_menu_select_item_us(arg0, 0, 0);
             mp_profile_editor_highlight_us(arg0);
             msg = text_get_us(0x1B9D);
-            mp_menu_message_box(D_L39_00247A74_006B4C30, (s32)D_L39_002492B0, msg, 4, 0, 0.6f);
+            mp_menu_message_box(D_L39_00247A74_006B4C30, (s32)D_L39_002492B0, msg, 4, 0, BY_VERSION(0.6f, 0.6f, 0.0f));
             arg0->name_field->vtable->input(arg0->name_field, 7);
         } else if (r != 0 && mp_strlen_us(s3) == 0) {
             mp_menu_select_item_us(arg0, 3, 0);
             mp_profile_editor_highlight_us(arg0);
             msg = text_get_us(0x1B9E);
-            mp_menu_message_box(D_L39_00247A74_006B4C30, (s32)D_L39_002492B0, msg, 4, 0, 0.6f);
+            mp_menu_message_box(D_L39_00247A74_006B4C30, (s32)D_L39_002492B0, msg, 4, 0, BY_VERSION(0.6f, 0.6f, 0.0f));
             arg0->password_field->vtable->input(arg0->password_field, 7);
         } else {
             ret = 1;

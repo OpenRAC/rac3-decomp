@@ -74,7 +74,7 @@ void vidcomic_holo_shield_particles_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) 
         s32 rgb;
         struct Particle *p;
         f32 r = rand_range_us(0.1f, 0.2f);
-        vec_scale_us(&vel, &hero_gravity_down_us, -(r * 0.016666668f));
+        vec_scale_us(&vel, &hero_gravity_down_us, -(r * NTSC_FRAME_TIME));
         life = rand_int_us(3, 6);
         if (random_next_us() & 2) {
             alpha = 0x40;
@@ -106,9 +106,9 @@ void vidcomic_holo_shield_particles_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) 
             p->texture = *D_L36_0021F4D8_0037B780[0xD4 / 4];
         }
     }
-    D_L36_001E1BE0_0037B780[0] = angle_add_us(D_L36_001E1BE0_0037B780[0], vidcomic_holo_shield_sprite_spin_x_us * 0.017453292f * 0.016666668f);
-    D_L36_001E1BE0_0037B780[1] = angle_add_us(D_L36_001E1BE0_0037B780[1], vidcomic_holo_shield_sprite_spin_y_us * 0.017453292f * 0.016666668f);
-    D_L36_001E1BE0_0037B780[2] = angle_add_us(D_L36_001E1BE0_0037B780[2], vidcomic_holo_shield_sprite_spin_z_us * 0.017453292f * 0.016666668f);
+    D_L36_001E1BE0_0037B780[0] = angle_add_us(D_L36_001E1BE0_0037B780[0], vidcomic_holo_shield_sprite_spin_x_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    D_L36_001E1BE0_0037B780[1] = angle_add_us(D_L36_001E1BE0_0037B780[1], vidcomic_holo_shield_sprite_spin_y_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    D_L36_001E1BE0_0037B780[2] = angle_add_us(D_L36_001E1BE0_0037B780[2], vidcomic_holo_shield_sprite_spin_z_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     mat3_from_euler_vu0_us(m, D_L36_001E1BE0_0037B780);
     for (k = 0; k < 3; k++) {
         struct Particle *p;
@@ -120,7 +120,7 @@ void vidcomic_holo_shield_particles_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) 
         }
         vec_add_ab(&q, &q, &a0->position);
         vec_sub_ab(&d, &q, &a0->position);
-        vec_set_length_us(&d, &d, vidcomic_holo_shield_sprite_drift_speed_us * 0.016666668f);
+        vec_set_length_us(&d, &d, vidcomic_holo_shield_sprite_drift_speed_us * NTSC_FRAME_TIME);
         p = particle_spawn_sprite_us(&q, &d, 0xF, 0x204080, (s32)rand_range_signed_us(2.0f, 5.0f), 0x6F,
                               0, 63000.004f, rand_range_us(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {

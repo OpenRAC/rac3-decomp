@@ -32,11 +32,11 @@ void wheeled_boss_init_us(struct Moby *a0)
     p->clearance = 1.0f;
     p->step_up = 1.5f;
     p->step_down = 0.25f;
-    p->max_slope = 3.1415927f;
-    p->turn_limit = 0.17453292f;
+    p->max_slope = DEG_TO_RAD(180.0f);
+    p->turn_limit = DEG_TO_RAD(10.0f);
     p->gravity = 0.0027222224f;
     p->base_health = t;
-    walker_set_params(a0, 0.0055555557f, 0.16666667f, 0.0017453294f, 0.052359883f);
+    walker_set_params(a0, 0.0055555557f, 0.16666667f, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
     p->unk_194 = wheeled_boss_start;
     p->unk_198 = wheeled_boss_reset;
     p->unk_1AD = 0xFF;

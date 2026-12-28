@@ -89,7 +89,7 @@ void phoenix_pacer_update_us(struct Moby *a0) {
             vec_sub_ab(d, &q->target, &a0->position);
             q->unk_138 = fast_atan2_us(d[0], d[1]);
         }
-        if (angle_between_us(a0->rotation.z, q->unk_138) > 0.017453292f) {
+        if (angle_between_us(a0->rotation.z, q->unk_138) > DEG_TO_RAD(1.0f)) {
             walker_step_in_place_yaw(a0, q->unk_138);
         } else {
             walker_step_with_params(a0, &q->target, q->unk_138, q->walker.flags, 0.033333335f, 0.0011111111f, 0.0022222223f);
@@ -102,8 +102,8 @@ void phoenix_pacer_update_us(struct Moby *a0) {
         if (moby_state_entered(a0) != 0) {
             q->timer = rand_int_us(0x28, 0x78);
         }
-        ang = 1.5707964f;
-        if (angle_between_us(a0->rotation.z, ang) > 0.08726646f) {
+        ang = DEG_TO_RAD(90.0f);
+        if (angle_between_us(a0->rotation.z, ang) > DEG_TO_RAD(5.0f)) {
             if (a0->cur_seq != 1) {
                 moby_anim_blend_us(a0, 1, 0, 15);
             }

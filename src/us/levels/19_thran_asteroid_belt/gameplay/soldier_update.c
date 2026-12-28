@@ -87,7 +87,7 @@ typedef struct {
  * damping.
  */
 static __inline__ void aim_L19(struct Moby *a0, struct AimL19Vars *p, f32 c1, f32 c2) {
-    angle_spring(&a0->rotation.z, fast_atan2_us(p->unk_220 - a0->position.x, p->unk_224 - a0->position.y), &p->unk_390, 0, c1, c2, 0.418879062f);
+    angle_spring(&a0->rotation.z, fast_atan2_us(p->unk_220 - a0->position.x, p->unk_224 - a0->position.y), &p->unk_390, 0, c1, c2, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
 }
 
 /* Main update of an enemy soldier: after damage handling, reacts to being triggered and runs its
@@ -208,7 +208,7 @@ void soldier_update_us(struct Moby *moby) {
                 moby_set_state(moby, 0x13, -1);
             }
             if (pvars->unk_370 != 0) {
-                aim_L19(moby, pvars, 0.00426636031f, 0.00213318015f);
+                aim_L19(moby, pvars, (DEG_TO_RAD(880.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(440.0f) * NTSC_FRAME_TIME_SQUARED));
             }
             break;
         case 3:
@@ -357,7 +357,7 @@ void soldier_update_us(struct Moby *moby) {
                     moby->anim_speed = 1.0f;
                     pvars->point.w = 0.0f;
                 }
-                point_w = pvars->point.w + 0.016666668f;
+                point_w = pvars->point.w + NTSC_FRAME_TIME;
                 pvars->point.w = point_w;
                 moby->position.z = (f32) ((pvars->point.z - 4.0f) + (point_w * point_w * 18.3f));
                 if (moby->state_time >= 27U) {
@@ -372,7 +372,7 @@ void soldier_update_us(struct Moby *moby) {
                     moby->mode_flags = (u16) (moby->mode_flags | 0x1000);
                     moby_anim_blend_us(moby, 4, 0, 10);
                 }
-                temp_f20 = pvars->point.w + 0.016666668f;
+                temp_f20 = pvars->point.w + NTSC_FRAME_TIME;
                 pvars->point.w = temp_f20;
                 vec_scale_us(&v10.x, &moby->matrix[0], temp_f20 * 0.0f);
                 vec_add_ba(&moby->position, &v10, &pvars->point);
@@ -449,7 +449,7 @@ void soldier_update_us(struct Moby *moby) {
                     if (moby_state_entered(moby) != 0) {
                         moby_anim_blend_us(moby, 6, 0, 10);
                     }
-                    aim_L19(moby, pvars, 0.0139626348f, 0.00426636031f);
+                    aim_L19(moby, pvars, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, (DEG_TO_RAD(880.0f) * NTSC_FRAME_TIME_SQUARED));
                 }
                 break;
             case 14:                                /* switch 4 */
@@ -527,7 +527,7 @@ void soldier_update_us(struct Moby *moby) {
                 if ((moby->cur_seq == 8) && (soldier_bot_path_clear_low(moby) == 0)) {
                     moby_anim_blend_us(moby, 6, 0, 10);
                 }
-                aim_L19(moby, pvars, 0.0139626348f, 0.00426636031f);
+                aim_L19(moby, pvars, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, (DEG_TO_RAD(880.0f) * NTSC_FRAME_TIME_SQUARED));
                 if ((soldier_may_fire(moby, pvars) != 0) && (moby->anim_flags & 2)) {
                     soldier_take_fire_turn(moby);
                     if (moby->cur_seq == 6) {
@@ -543,7 +543,7 @@ void soldier_update_us(struct Moby *moby) {
                     moby_anim_blend_us(moby, 8, 0, 10);
                     moby->anim_speed = 10.0f;
                 }
-                aim_L19(moby, pvars, 0.0139626348f, 0.00426636031f);
+                aim_L19(moby, pvars, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, (DEG_TO_RAD(880.0f) * NTSC_FRAME_TIME_SQUARED));
                 if (moby->anim_flags & 2) {
                     moby_set_state(moby, 0x17, -1);
                     moby->anim_speed = 1.0f;
@@ -599,7 +599,7 @@ void soldier_update_us(struct Moby *moby) {
                     temp_2_6 = next;
                 }
                 if (moby->state != 0x1B) {
-                    aim_L19(moby, pvars, 0.00426636031f, 0.00213318015f);
+                    aim_L19(moby, pvars, (DEG_TO_RAD(880.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(440.0f) * NTSC_FRAME_TIME_SQUARED));
                     if (pvars->shot_count < 4 && soldier_fire_shot_us(moby) == 0) {
                         pvars->shot_count = 4;
                         moby_set_state(moby, 0x17, -1);
@@ -648,7 +648,7 @@ void soldier_update_us(struct Moby *moby) {
                     moby_anim_blend_us(moby, 7, 0, 10);
                     soldier_voice_line_us(moby, 1);
                 }
-                aim_L19(moby, pvars, 0.00426636031f, 0.00213318015f);
+                aim_L19(moby, pvars, (DEG_TO_RAD(880.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(440.0f) * NTSC_FRAME_TIME_SQUARED));
                 temp_f1_3 = (f32) (s32) moby_anim_frame_number(moby);
                 if (temp_f1_3 >= 13.0f && temp_f1_3 <= 15.0f) {
                     moby_point_position_us(moby, 3, &v10);
@@ -667,7 +667,7 @@ void soldier_update_us(struct Moby *moby) {
                 break;
             case 30:                                /* switch 4 */
                 if (moby_state_entered(moby) != 0) {
-                    walker_set_params(moby, 0.00833333377f, 0.0250000022f, 9.69627363e-05f, 0.0837758109f);
+                    walker_set_params(moby, 0.00833333377f, 0.0250000022f, (DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(288.0f) * NTSC_FRAME_TIME);
                     moby_anim_blend_us(moby, 0xE, 0, 10);
                 }
                 if (moby->anim_flags & 2) {
@@ -709,7 +709,7 @@ void soldier_update_us(struct Moby *moby) {
                 vec_add_ab(b, b, a);
                 if (coll_line_us(a, b, 16, moby, 0) != 0) {
                     if (coll_hit_moby_thran_us[0] != 0 && ((struct Moby *)coll_hit_moby_thran_us[0])->oclass == 0x1D61) {
-                        moby->position.z += 0.016666668f;
+                        moby->position.z += NTSC_FRAME_TIME;
                     }
                 }
                 }
@@ -724,7 +724,7 @@ void soldier_update_us(struct Moby *moby) {
                     soldier_voice_line_us(moby, 1);
                     moby_anim_blend_us(moby, 0x11, 0, 10);
                 }
-                aim_L19(moby, pvars, 0.00426636031f, 0.00213318015f);
+                aim_L19(moby, pvars, (DEG_TO_RAD(880.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(440.0f) * NTSC_FRAME_TIME_SQUARED));
                 temp_f1_4 = (f32) (s32) moby_anim_frame_number(moby);
                 if (temp_f1_4 >= 9.0f && temp_f1_4 <= 13.0f) {
                     moby_point_position_us(moby, 2, &v10);

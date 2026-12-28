@@ -44,8 +44,8 @@ void final_boss_place_arms(struct Moby *moby)
     *(vu0_q *)&pvars->left_arm->matrix[0] = joint_matrix[1];
     *(vu0_q *)&pvars->left_arm->matrix[1] = joint_matrix[2];
     *(vu0_q *)&pvars->left_arm->matrix[2] = joint_matrix[0];
-    vec_rotate_axis(pvars->left_arm->matrix, pvars->left_arm->matrix, &pvars->left_arm->matrix[1], 0.17453292f);
-    vec_rotate_axis(&pvars->left_arm->matrix[2], &pvars->left_arm->matrix[2], &pvars->left_arm->matrix[1], 0.17453292f);
+    vec_rotate_axis(pvars->left_arm->matrix, pvars->left_arm->matrix, &pvars->left_arm->matrix[1], DEG_TO_RAD(10.0f));
+    vec_rotate_axis(&pvars->left_arm->matrix[2], &pvars->left_arm->matrix[2], &pvars->left_arm->matrix[1], DEG_TO_RAD(10.0f));
     vec_set_length(pvars->left_arm->matrix, pvars->left_arm->matrix, -1.0f);
     vec_set_length(&pvars->left_arm->matrix[1], &pvars->left_arm->matrix[1], -1.0f);
     vec_set_length(&pvars->left_arm->matrix[2], &pvars->left_arm->matrix[2], -1.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -13,6 +14,7 @@ extern s32 pause_menu_exit_screen(void);
 extern void gui_screen_set_next(s32);
 
 /* localdecomp:start func_L01_0047F520 */
+extern void gui_text_set_flag_by_id(s32, s32, s32);
 
 __asm__(".extern D_L01_001D82C8, 8");
 __asm__(".extern D_L01_001D82D0, 8");
@@ -113,8 +115,18 @@ void pause_menu_main_start(void) {
         gui_text_create(pause_menu_main_current_rows[i].element_id, text_get(pause_menu_main_current_rows[i].text_id), 0x8066CCFF, 0.0f, 0.0f, 1.0f, 1.0f);
         gui_element_set_flags(pause_menu_main_current_rows[i].element_id, 0x40, 1);
         gui_container_add(0xD0025, pause_menu_main_current_rows[i].element_id);
+#ifdef VERSION_ASIA
+        if (pause_menu_main_current_rows[i].text_id == 0x104) {
+            gui_text_set_flag_by_id(pause_menu_main_current_rows[i].element_id, 2, 0);
+        }
+#endif
         if (i < pause_menu_main_row_count - 1) {
+#ifdef VERSION_ASIA
+            separator_id = 0xD0019;
+            separator_id += i;
+#else
             separator_id = i + 0xD0019;
+#endif
             gui_sprite_create(separator_id, 0x202299DE, 0.0f, 0.0f, 1.0f, 1.0f, 0);
             gui_container_add(0xD0026, separator_id);
         }
@@ -216,7 +228,7 @@ void pause_menu_main_update(s32 screen) {
             }
         } while (found == 0);
         level_sound_play(3, 0, 0);
-    } else if (pressed & 0x40) {
+    } else if (pressed & PAD_CONFIRM) {
         if (pause_menu_main_current_rows_0047FAC8[pause_menu_main_selection].enabled != 0 && pause_menu_main_current_rows_0047FAC8[pause_menu_main_selection].action != 0) {
             pause_menu_main_current_rows_0047FAC8[pause_menu_main_selection].action();
             if (pause_menu_main_current_rows_0047FAC8[pause_menu_main_selection].closes_screen != 0) {

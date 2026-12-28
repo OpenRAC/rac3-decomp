@@ -82,7 +82,7 @@ void spline_flyer_update(struct Moby *self)
         self->rotation.z = fast_atan2(spline_point.x - self->position.x, spline_point.y - self->position.y);
         if (damage_queue_get(self, -1, 0) != 0) {
             explosion_at_point((u8 *)&self->position, 0.6f);
-            self->rotation.z = rand_range(-3.1415927f, 3.1415927f);
+            self->rotation.z = rand_range(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
             moby_set_state(self, 2, -1);
         }
     } else if (self->state == 2) {
@@ -277,7 +277,7 @@ extern s32 frame_counter;
  */
 void moby_spin_pitch_update(struct Moby *moby)
 {
-    moby->rotation.y = (f32)(frame_counter % moby_pitch_spin_period) * 6.2831855f / (f32)moby_pitch_spin_period + -3.1415927f;
+    moby->rotation.y = (f32)(frame_counter % moby_pitch_spin_period) * DEG_TO_RAD(360.0f) / (f32)moby_pitch_spin_period + -DEG_TO_RAD(180.0f);
 }
 /* localdecomp:end func_L23_003A6D18 */
 
@@ -307,7 +307,7 @@ void swing_gate_positive_update(struct Moby *moby) {
             moby_play_sound(0, 0, moby);
             pvars->rate = 0;
         }
-        if (angle_approach(&moby->rotation.z, pvars, 1.3962634f, swing_open_left_accel, swing_open_left_accel, swing_open_left_max_speed, 0) <= 0.0f) {
+        if (angle_approach(&moby->rotation.z, pvars, DEG_TO_RAD(80.0f), swing_open_left_accel, swing_open_left_accel, swing_open_left_max_speed, 0) <= 0.0f) {
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -337,7 +337,7 @@ void swing_gate_negative_update(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             pvars->rate = 0;
         }
-        if (angle_approach(&moby->rotation.z, pvars, -1.3962634f, swing_open_right_accel, swing_open_right_accel, swing_open_right_max_speed, 0) >= 0.0f) {
+        if (angle_approach(&moby->rotation.z, pvars, -DEG_TO_RAD(80.0f), swing_open_right_accel, swing_open_right_accel, swing_open_right_max_speed, 0) >= 0.0f) {
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -366,7 +366,7 @@ void flap_lower_update(struct Moby *moby)
         pvars->rate = 0;
         moby_set_state(moby, 1, -1);
     } else if (moby->state == 1) {
-        moby->rotation.y = 1.5707964f;
+        moby->rotation.y = DEG_TO_RAD(90.0f);
         if (moby_is_triggered(moby)) {
             moby_play_sound(0, 0, moby);
             moby_set_state(moby, 2, -1);
@@ -734,7 +734,8 @@ void breakable_shrubs_draw(struct Moby *moby)
                                     shrub_matrix->position.y - camera_transform_holostar->y);
                 view_angle = angle_between(camera_transform_holostar->yaw, direction);
                 dist = dist2_xy(&shrub_matrix->position, camera_transform_holostar);
-                if (!(view_angle > 1.2217305f && dist > 64.0f) && !(dist > 1600.0f)) {
+                if ((view_angle > DEG_TO_RAD(70.0f) && dist > 64.0f) || dist > 1600.0f) {
+                } else {
                     if (dist > 1024.0f) {
                         color = colour_lerp(0x50000000, 0, (dist - 1024.0f) / (1600.0f - 1024.0f));
                         quad.rgba[3] = color;
@@ -798,7 +799,8 @@ void breakable_shrubs_draw(struct Moby *moby)
                                     shrub_matrix->position.y - camera_transform_holostar->y);
                 view_angle = angle_between(camera_transform_holostar->yaw, direction);
                 dist = dist2_xy(&shrub_matrix->position, camera_transform_holostar);
-                if (!(view_angle > 1.2217305f && dist > 64.0f) && !(dist > shrub_sprite_fade_end_dist)) {
+                if ((view_angle > DEG_TO_RAD(70.0f) && dist > 64.0f) || dist > shrub_sprite_fade_end_dist) {
+                } else {
                     if (dist > shrub_sprite_fade_start_dist) {
                         color = colour_lerp(base_color, 0, (dist - shrub_sprite_fade_start_dist) / (shrub_sprite_fade_end_dist - shrub_sprite_fade_start_dist));
                         quad.rgba[3] = color;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -9,6 +10,13 @@
 
 
 /* localdecomp:start func_L01_004BEED8 */
+extern s32 gui_text_set_shrink_to_fit(s32, s32);
+#ifdef VERSION_ASIA
+extern s32 gui_text_set_fit(s32, f32, f32);
+extern char *help_text_get(s32);
+#endif
+__asm__(".extern vendor_second_card_unused, 4");
+extern u8 vendor_second_card_unused;
 
 __asm__(".extern D_L01_001DAE50, 4");
 extern struct VendorScreen vendor_screen_us;
@@ -69,6 +77,9 @@ void vendor_draw_weapons_us(void)
     s32 i;
     s32 a;
     s32 b;
+#ifdef VERSION_ASIA
+    s32 visible;
+#endif
     u32 color;
 
     can_afford = 1;
@@ -154,13 +165,13 @@ void vendor_draw_weapons_us(void)
         }
     } else if (e->unk_13 == 1) {
         if (v->unk_744 != 0) {
-            ((s32 (*)(s32, char *))gui_element_set_text)(0x480026, text_get_us(0x18CF));
+            ((s32 (*)(s32, char *))gui_element_set_text)(0x480026, ASIA_OR(help_text_get, text_get_us)(0x18CF));
             if (sound_stream_state_us.read_status == 0) {
                 gui_element_set_sprite(0x48001E, 0x2E);
             }
             libc_strcpy(D_L01_0024DED0_004BEED8, text_get_us(0x1808));
         } else {
-            ((s32 (*)(s32, char *))gui_element_set_text)(0x480026, text_get_us(0x17FA));
+            ((s32 (*)(s32, char *))gui_element_set_text)(0x480026, ASIA_OR(help_text_get, text_get_us)(0x17FA));
             if (sound_stream_state_us.read_status == 0) {
                 gui_element_set_sprite(0x48001E, 0x2D);
             }
@@ -200,16 +211,33 @@ void vendor_draw_weapons_us(void)
     gui_element_set_flags(0x48002B, 1, (u8)(available ^ 1));
     if (e->unk_13) {
         a = 0;
+#ifdef VERSION_ASIA
+        if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0) {
+            a = memory_card_state.pad[0].type == 2;
+        }
+#else
         if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0 && memory_card_state.pad[0].type == 2) {
             a = memory_card_state.pad[0].val != 0;
         }
+#endif
         b = 0;
         if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0 && memory_card_state.pad[1].type == 2) {
-            b = memory_card_state.pad[1].val != 0;
+            b = ASIA_OR(vendor_second_card_unused == 0, memory_card_state.pad[1].val != 0);
         }
+#ifdef VERSION_ASIA
+        visible = a | b;
+        gui_element_set_visible(0x48002B, visible);
+#else
         gui_element_set_visible(0x48002B, a | b);
+#endif
         gui_element_set_font_us(0x48002B, 1);
-        gui_element_set_text(0x48002B, text_get_us(0x17FB));
+        gui_element_set_text(0x48002B, ASIA_OR(help_text_get, text_get_us)(0x17FB));
+#ifdef VERSION_ASIA
+        if (visible == 0) {
+            gui_element_set_visible(0x48002B, 1);
+            gui_element_set_text(0x48002B, text_get_us(BY_VERSION(0x1FDE, 0x1FDE, 0x17FB)));
+        }
+#endif
     } else {
         gui_element_set_text(0x48002B, text_get_us(0x8CD));
         gui_element_set_font_us(0x48002B, 1);
@@ -237,6 +265,12 @@ void vendor_draw_weapons_us(void)
         color = 0x8066CCFF;
     }
     gui_table_set_color(vendor_weapons_gui_table_us, 0x480021, color);
+#ifdef VERSION_ASIA
+    if (((VendorDiscountMessagesVendorScreen *)&vendor_screen_us)->unk_5C != 0) {
+        gui_text_set_fit(0x480025, 0.115f, 0.6f);
+        gui_text_set_shrink_to_fit(0x480025, 1);
+    }
+#endif
     gui_table_set_color(vendor_weapons_gui_table_us, 0x480025, color);
     vendor_price_tag_update(available);
 }

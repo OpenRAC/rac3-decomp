@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/shared_hero_records.h"
@@ -39,7 +40,7 @@ void hero_push_send_mp_us(struct HeroPushSendObject *object, f32 *vector, s32 en
     if (global->offline == 0) {
         s32 value = global->connection;
         u8 identifier = global->reliable;
-        dme_send_app_us(identifier | 0x80, value, -1, *(s32 *)0x00240764, 16, &payload);
+        dme_send_app_us(identifier | 0x80, value, -1, *(s32 *)BY_VERSION(0x00240764, 0x246CA4, 0x286F64), 16, &payload);
     }
 }
 /* localdecomp:end func_L39_00625720 */

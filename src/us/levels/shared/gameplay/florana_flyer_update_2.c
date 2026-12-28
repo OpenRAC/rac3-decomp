@@ -39,7 +39,7 @@ s32 florana_flyer_init_us(void *arg) {
     if (v->unk_2C4 < 1.0f && level_current_us == 2) {
         return 1;
     }
-    v->unk_310 = rand_range_signed_us(15.0f, 35.0f) * 0.017453292f;
+    v->unk_310 = rand_range_signed_us(15.0f, 35.0f) * DEG_TO_RAD(1.0f);
     v->reaction.state = 6;
     v->reaction.death_sequence = 0;
     v->reaction.keeps_speed = 1;
@@ -49,7 +49,7 @@ s32 florana_flyer_init_us(void *arg) {
     v->reaction.death_end_frame = 15;
     v->reaction.death_stop_frame = 6;
     v->reaction.hit_speed = 0.25f;
-    v->reaction.hit_up_speed = 0.016666668f;
+    v->reaction.hit_up_speed = NTSC_FRAME_TIME;
     v->reaction.hit_fall_acceleration = 0.0069444445f;
     v->reaction.damping = 0.00027777778f;
     v->reaction.probe_offset = 0.5f;
@@ -77,10 +77,10 @@ s32 florana_flyer_init_us(void *arg) {
     v->walker.radius = 0.45f;
     v->walker.clearance = 0.05f;
     v->walker.step_up = 0.5f;
-    v->walker.max_slope = 0.7853982f;
-    v->walker.turn_limit = 0.34906584f;
+    v->walker.max_slope = DEG_TO_RAD(45.0f);
+    v->walker.turn_limit = DEG_TO_RAD(20.0f);
     v->walker.gravity = 0.0027222224f;
-    walker_set_params(obj, 0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f);
+    walker_set_params(obj, 0.0044444446f, 0.10000001f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     v->damage.look_distance = 20;
     v->damage.look_height = 14;
     if (v->damage.max_health == 0) {

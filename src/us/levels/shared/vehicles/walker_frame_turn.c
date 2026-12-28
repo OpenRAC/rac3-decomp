@@ -26,7 +26,7 @@ float walker_frame_turn_us(char *m,char *state,vu0_v4 *input,int mode) {
  v=*input;
  angle=moby_relative_yaw(m,&v,mode);
  zero=0;
- angle_approach(&zero,state+0xb4,0,angle,0.0034906587097793818f,0.0034906587097793818f,0.2978695333003998f);
+ angle_approach(&zero,state+0xb4,0,angle,DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(1024.0f) * NTSC_FRAME_TIME);
  qzero(&v);
  v.z=((WalkerFrameTurnState *)state)->unk_B4;
  mat3_from_euler_vu0_us(matrix,&v);

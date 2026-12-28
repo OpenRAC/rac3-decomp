@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void mp_select_movie(s32);
@@ -13,6 +14,10 @@ extern u8 mp_menu_language_index[];
 extern u8 mp_disc_directory_00298AD8[];
 extern void mp_mark_ring_entries(s32 *);
 extern void mp_prepare_movie_playback(s32, s32, s32, s32, s32);
+#ifdef VERSION_ASIA
+extern s32 movie_without_subtitles;
+__asm__(".extern movie_without_subtitles, 4");
+#endif
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x4];
@@ -38,6 +43,8 @@ void mp_select_movie(s32 movieId) {
     s32 records;
     SelectMovieDirectory *directory;
     s32 specialMovie;
+#ifdef VERSION_ASIA
+#endif
     if (movieId < 0) {
         mp_movie_sector_count = 0;
         return;
@@ -51,9 +58,18 @@ void mp_select_movie(s32 movieId) {
     /* Each movie has a 16-byte entry with its sector at offset 8. */
     sectorOffset = (localIndex * 4 + 2) << 2;
     relativeSector = *(s32 *)(sectorOffset + records);
+#ifdef VERSION_ASIA
+    language = mp_menu_language_index[0];
+    relativeSector = *(s32 *)&((SelectMovieSectorOffset *)(mp_disc_directory_00298AD8 + sectorOffset))->unk_0C;
+    if (mp_movie_event_ring[0]) language = 0;
+    movie_without_subtitles = movieId == 0x2B;
+    specialMovie = (u32)(localIndex - 0x1F) < 2;
+    mp_prepare_movie_playback(relativeSector + directory->unk_04, relativeSector, (localIndex << 4) + records, language, specialMovie);
+#else
     language = mp_menu_language_index[0];
     if (mp_movie_event_ring[0]) language = 0;
     specialMovie = localIndex == 0x1F;
     mp_prepare_movie_playback(relativeSector + directory->unk_04, *(s32 *)&((SelectMovieSectorOffset *)(mp_disc_directory_00298AD8 + sectorOffset))->unk_0C, (localIndex << 4) + records, language, specialMovie);
+#endif
 }
 /* localdecomp:end mp_select_movie */

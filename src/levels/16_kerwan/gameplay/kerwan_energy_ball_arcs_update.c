@@ -311,9 +311,9 @@ void kerwan_energy_ball_draw(struct Moby *ball)
                 jagged_curve_draw(arc, &energy_ball_free_arc_params);
             } else {
                 jagged_curve_draw(arc, &energy_ball_surface_arc_params);
-                fx_billboard(&energy_ball_arcs[pvars->first + j].pos, energy_ball_tip_glow_texture, colour_lerp(energy_ball_arcs[pvars->first + j].unk_20, energy_ball_arcs[pvars->first + j].unk_28, rand_range(0.0f, 1.0f)) | 0x60000000, 1, energy_ball_tip_glow_size * rand_range(0.75f, 1.25f), D_L16_001DF554, rand_range(-3.1415927f, 3.1415927f));
+                fx_billboard(&energy_ball_arcs[pvars->first + j].pos, energy_ball_tip_glow_texture, colour_lerp(energy_ball_arcs[pvars->first + j].unk_20, energy_ball_arcs[pvars->first + j].unk_28, rand_range(0.0f, 1.0f)) | 0x60000000, 1, energy_ball_tip_glow_size * rand_range(0.75f, 1.25f), D_L16_001DF554, rand_range(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f)));
             }
-            fx_billboard(&energy_ball_arcs[pvars->first + j], energy_ball_tip_glow_texture, colour_lerp(energy_ball_arcs[pvars->first + j].unk_20, energy_ball_arcs[pvars->first + j].unk_28, rand_range(0.0f, 1.0f)) | 0x60000000, 1, energy_ball_tip_glow_size * rand_range(0.75f, 1.25f), D_L16_001DF554, rand_range(-3.1415927f, 3.1415927f));
+            fx_billboard(&energy_ball_arcs[pvars->first + j], energy_ball_tip_glow_texture, colour_lerp(energy_ball_arcs[pvars->first + j].unk_20, energy_ball_arcs[pvars->first + j].unk_28, rand_range(0.0f, 1.0f)) | 0x60000000, 1, energy_ball_tip_glow_size * rand_range(0.75f, 1.25f), D_L16_001DF554, rand_range(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f)));
         }
         f = rand_range(energy_ball_core_glow_jitter_min, energy_ball_core_glow_jitter_max);
         fx_billboard(&((struct Moby *)ball)->position, energy_ball_core_glow_texture, energy_ball_core_glow_colour, 1, pvars->size * pvars->unk_00 + f, 0.0f, 0.0f);

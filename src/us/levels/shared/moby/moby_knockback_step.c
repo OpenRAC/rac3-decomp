@@ -69,7 +69,7 @@ s32 moby_knockback_step_us(struct Moby *moby, MobyKnockbackStepKnockbackMotion *
     else state->velocity.z -= state->fallAcceleration;
     speed = vec_length_xy_us((&state->velocity));
     {
-        f32 target = 0.0166666675f;
+        f32 target = NTSC_FRAME_TIME;
         if (state->mode >= 2) target = 0.0f;
         approach_float_us(&speed, target, state->damping);
     }
@@ -175,7 +175,7 @@ s32 moby_knockback_step_us(struct Moby *moby, MobyKnockbackStepKnockbackMotion *
     }
     useHit = 0;
     snapped = 0;
-    angle_approach((&moby->rotation.z), &state->turnRate, 0, state->turnTarget, 0.0139626348f, 0.00349065871f, 3.14f);
+    angle_approach((&moby->rotation.z), &state->turnRate, 0, state->turnTarget, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, 3.14f);
     vec_add_ba((&moby->position), (&moby->position), (&state->velocity));
     vec_add_ab(&candidate, &origin, (&state->velocity));
     {

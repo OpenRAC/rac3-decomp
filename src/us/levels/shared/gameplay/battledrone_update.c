@@ -316,7 +316,7 @@ void battledrone_update_us(struct Moby *m) {
             v->point[0] = fast_cos_us(h) * k;
             v->point[1] = fast_sin_us(h) * k;
             vec_add_ab(v->point, v->wander_center, v->point);
-            walker_set_params(m, 0.0013888889f, 0.025000002f, 0.0069813174f, 0.20943953f);
+            walker_set_params(m, 0.0013888889f, 0.025000002f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         {
             f32 h;

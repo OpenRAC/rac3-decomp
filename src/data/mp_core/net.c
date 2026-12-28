@@ -146,14 +146,6 @@ s8 net_rpc_sizes_format[] = {
 #include "data_inc/D_001B6A78.inc"
 };
 
-u8 career_stat_storage[] = {
-#include "data_inc/D_002410C0.inc"
-};
-
-s32 mp_frame_count[] = {
-#include "data_inc/D_0024112C.inc"
-};
-
 s32 net_main_thread[] = {
 #include "data_inc/D_002414D0.inc"
 };
@@ -174,6 +166,30 @@ s8 net_module_name[] = {
 #include "data_inc/D_00241500.inc"
 };
 
+s32 net_last_probe_time[] = {
+#include "data_inc/D_00241514.inc"
+};
+
+s8 net_guest_name_format[] = {
+#include "data_inc/D_2416A8.inc"
+};
+
+s32 voice_periodic_six[] = {
+#include "data_inc/D_00241718.inc"
+};
+
+s32 voice_periodic_eight[] = {
+#include "data_inc/D_0024171C.inc"
+};
+
+u8 career_stat_storage[] = {
+#include "data_inc/D_002410C0.inc"
+};
+
+s32 mp_frame_count[] = {
+#include "data_inc/D_0024112C.inc"
+};
+
 s32 net_pending_join_count[] = {
 #include "data_inc/D_00241508.inc"
 };
@@ -182,8 +198,8 @@ u8 net_keep_alive_pending[] = {
 #include "data_inc/D_00241510.inc"
 };
 
-s32 net_last_probe_time[] = {
-#include "data_inc/D_00241514.inc"
+s32 D_U_00241694[] = {
+#include "data_inc/D_U_00241694.inc"
 };
 
 u16 net_stats_message_id[] = {
@@ -196,26 +212,6 @@ u8 net_keep_client_flag[] = {
 
 s32 net_kept_client_id[] = {
 #include "data_inc/D_0024151C.inc"
-};
-
-s8 net_adaptor_module_path[] = {
-#include "data_inc/D_00241530.inc"
-};
-
-s8 net_adaptor_module_name[] = {
-#include "data_inc/D_00241548.inc"
-};
-
-s8 net_module_1_args[] = {
-#include "data_inc/D_00241550.inc"
-};
-
-s8 net_module_2_args[] = {
-#include "data_inc/D_00241590.inc"
-};
-
-s8 net_module_6_args[] = {
-#include "data_inc/D_002415A8.inc"
 };
 
 s8 net_module_9_args[] = {
@@ -278,16 +274,8 @@ s8 net_settings_type_name[] = {
 #include "data_inc/D_00241688.inc"
 };
 
-s32 D_U_00241694[] = {
-#include "data_inc/D_U_00241694.inc"
-};
-
 s8 net_player_text_format[] = {
 #include "data_inc/D_002416A0.inc"
-};
-
-s8 net_guest_name_format[] = {
-#include "data_inc/D_2416A8.inc"
 };
 
 u8 net_world_default_option[] = {
@@ -342,12 +330,12 @@ s32 voice_vblank_id[] = {
 #include "data_inc/D_00241710.inc"
 };
 
-s32 voice_periodic_six[] = {
-#include "data_inc/D_00241718.inc"
+s32 voice_periodic_six_us[] = {
+#include "data_inc/D_U_00241898.inc"
 };
 
-s32 voice_periodic_eight[] = {
-#include "data_inc/D_0024171C.inc"
+s32 voice_periodic_eight_us[] = {
+#include "data_inc/D_U_0024189C.inc"
 };
 
 s32 voice_timer_installed[] = {
@@ -430,10 +418,22 @@ s16 voice_frame_activity[] = {
 #include "data_inc/D_002417A0.inc"
 };
 
-s32 voice_periodic_six_us[] = {
-#include "data_inc/D_U_00241898.inc"
+s8 net_adaptor_module_path[] = {
+#include "data_inc/D_00241530.inc"
 };
 
-s32 voice_periodic_eight_us[] = {
-#include "data_inc/D_U_0024189C.inc"
+s8 net_adaptor_module_name[] = {
+#include "data_inc/D_00241548.inc"
+};
+
+s8 net_module_1_args[] = {
+#include "data_inc/D_00241550.inc"
+};
+
+s8 net_module_2_args[] = {
+#include "data_inc/D_00241590.inc"
+};
+
+s8 net_module_6_args[] = {
+#include "data_inc/D_002415A8.inc"
 };

@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "structs/globals_render.h"
@@ -60,11 +61,20 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
     extern void fx_screen_rect_us(s32, s32, s32, s32, s32);
     SpriteQuad q;
     vu0_v4 V90, VA0, VB0, VC0, VD0, VE0, VF0, V100, V110, V120, V130, V140, V150;
-    struct ShockBlasterShotVars *vars = moby->pvar;
+    struct ShockBlasterShotVars *vars;
+#ifdef VERSION_ASIA
+    void *swirl_offset;
+#endif
     f32 a, yaw, t, scale;
     s32 i, j, col, life;
     struct Particle *spark;
 
+
+    RETURN_IF_REMOVED(moby);
+    vars = moby->pvar;
+#ifdef VERSION_ASIA
+    swirl_offset = &vars->unk_30;
+#endif
     V90 = *(vu0_v4 *)&vars->muzzle_pos;
     gravity_direction_us(&V90, &VA0, 1);
     vec_sub_ba(&VB0, &camera_transform_us, &V90);
@@ -93,7 +103,7 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
             vec_sub_ab(&q.p[3], &V100, &VF0);
             fx_quad_draw_us(&q, 0, 0);
             if (i < 7) {
-                quaternion_from_axis_angle_us(&VE0, &VB0, 0.7853981852531433f);
+                quaternion_from_axis_angle_us(&VE0, &VB0, 0.7853982f);
                 quat_rotate_vec_us(&VC0, &VC0, &VE0);
             }
         }
@@ -104,7 +114,7 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
                 VF0.x = moby->position.x + rand_range_signed_us(0.0f, 0.15000000596046448f);
                 VF0.y = moby->position.y + rand_range_signed_us(0.0f, 0.15000000596046448f);
                 VF0.z = moby->position.z - 0.30000001192092896f;
-                yaw = angle_add_us(yaw, rand_range_signed_us(0.0f, -6.2831854820251465f));
+                yaw = angle_add_us(yaw, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
                 V100.x = fast_cos_us(yaw) * 0.166666672f;
                 V100.y = fast_sin_us(yaw) * 0.166666672f;
                 V100.z = 0.0f;
@@ -118,14 +128,14 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
         }
     }
     scale = (f32)vars->unk_0A * vars->unk_24;
-    vars->angle = angle_add_us(vars->angle, D_L01_001DD878_0036C078 * 0.01745329238474369f);
-    vars->angle2 = angle_add_us(vars->angle2, D_L01_001DD87C_0036C078 * 0.01745329238474369f);
+    vars->angle = angle_add_us(vars->angle, D_L01_001DD878_0036C078 * DEG_TO_RAD(1.0f));
+    vars->angle2 = angle_add_us(vars->angle2, D_L01_001DD87C_0036C078 * DEG_TO_RAD(1.0f));
     fx_quad_setup_us(&q, 0x3D, 1, 0x80);
     q.uv[0] = 0.0f; q.uv[1] = 0.0f; q.uv[2] = 0.0f; q.uv[3] = 1.0f;
     q.uv[4] = 1.0f; q.uv[5] = 0.0f; q.uv[6] = 1.0f; q.uv[7] = 1.0f;
     col = ((s32)(scale * 20.0f) << 24) | 0x8080FF;
     q.c[3] = col; q.c[2] = col; q.c[1] = col; q.c[0] = col;
-    vec_scale_us(&VC0, &vars->unk_30, scale * -16.0f + 16.0f);
+    vec_scale_us(&VC0, ASIA_OR(swirl_offset, &vars->unk_30), scale * -16.0f + 16.0f);
     vec_add_ba(&VD0, &V90, &VC0);
     vec_sub_ab(&VE0, &camera_transform_us, &VD0);
     vec_set_length_us(&VE0, &VE0, 1.0f);

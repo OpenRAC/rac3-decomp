@@ -107,14 +107,14 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
                     c = vec3_dot(&v, &hero.body_moby->matrix[0]);
                     r = vec_length(&v);
                     if (r != 0.0f) {
-                        if (1.5707964f - fast_asin(c / r) < 1.0471976f) accept = 1;
+                        if (1.5707964f - fast_asin(c / r) < DEG_TO_RAD(60.0f)) accept = 1;
                     }
                 }
             }
         } else {
             if (distance < 2.5f) {
                 if (angle_between(hero.body_moby->rotation.z,
-                                  fast_atan2(candidate->position.x - hero.pos.x, candidate->position.y - hero.pos.y)) < 1.0471976f) {
+                                  fast_atan2(candidate->position.x - hero.pos.x, candidate->position.y - hero.pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (fabs_asm(origin.z - target_point.z) < 2.0f) accept = 1;
                 }
             }
@@ -133,7 +133,7 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
         vec_add_ab(&temp, &temp, &origin);
         angle_off = fast_asin(vec_distance(&temp, &target_point) / (distance + distance));
         angle_off = angle_off + angle_off;
-        if (aim_cone_degrees_tyhrranosis * 0.017453292f < angle_off) {
+        if (aim_cone_degrees_tyhrranosis * DEG_TO_RAD(1.0f) < angle_off) {
             damage_record = moby_damage_record(candidate);
             if (damage_record != 0) {
                 f32 rad = (f32)damage_record->radius * 0.125f;
@@ -144,31 +144,32 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
                 }
             }
         }
-        if (!(angle_off < aim_cone_degrees_tyhrranosis * 0.017453292f)) continue;
-        accept = 1;
-        v = origin;
-        j = 0;
-        while (coll_line(&v, &target_point, 6, self, 0) != 0 && ++j < 7) {
-            blocker = coll_hit_moby;
-            if (blocker != 0) {
-                if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
-                    see_through[see_through_count++] = blocker;
-                    blocker->collision = 0;
-                    if (see_through_count >= 0x80) break;
-                    v = *hitPos;
-                    continue;
+        if (angle_off < aim_cone_degrees_tyhrranosis * DEG_TO_RAD(1.0f)) {
+            accept = 1;
+            v = origin;
+            j = 0;
+            while (coll_line(&v, &target_point, 6, self, 0) != 0 && ++j < 7) {
+                blocker = coll_hit_moby;
+                if (blocker != 0) {
+                    if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
+                        see_through[see_through_count++] = blocker;
+                        blocker->collision = 0;
+                        if (see_through_count >= 0x80) break;
+                        v = *hitPos;
+                        continue;
+                    }
+                    if (blocker == candidate) break;
                 }
-                if (blocker == candidate) break;
+                accept = 0;
+                break;
             }
-            accept = 0;
-            break;
-        }
-        if (accept) {
-            *aim_pitch = -pitch;
-            best_distance = distance;
-            if (yaw_change < 0.17453292f) *aim_yaw = yaw;
-            best = candidate;
-            if (candidate == gun_pvars->target) return best;
+            if (accept) {
+                *aim_pitch = -pitch;
+                best_distance = distance;
+                if (yaw_change < DEG_TO_RAD(10.0f)) *aim_yaw = yaw;
+                best = candidate;
+                if (candidate == gun_pvars->target) return best;
+            }
         }
     }
     /* Restores the collision of the mobys that were switched off so the line test could see past

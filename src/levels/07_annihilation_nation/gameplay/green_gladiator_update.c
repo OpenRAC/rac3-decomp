@@ -156,7 +156,7 @@ void green_gladiator_update(struct Moby *self) {
                 arena_group_attack_order_release(self);
                 green_gladiator_set_state(self, 8);
             } else if (!green_gladiator_try_attack(self) && (self->anim_flags & 2)) {
-                if (0.2617994f < angle_sub(vars->angle2, vars->angle)) {
+                if ((DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) < angle_sub(vars->angle2, vars->angle)) {
                     green_gladiator_set_state(self, 9);
                 } else if (green_gladiator_side_clear(self, 0) == 0) {
                     green_gladiator_set_state(self, 9);
@@ -177,7 +177,7 @@ void green_gladiator_update(struct Moby *self) {
                 arena_group_attack_order_release(self);
                 green_gladiator_set_state(self, 8);
             } else if (!green_gladiator_try_attack(self) && (self->anim_flags & 2)) {
-                if (0.2617994f < angle_sub(vars->angle, vars->angle2)) {
+                if ((DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) < angle_sub(vars->angle, vars->angle2)) {
                     green_gladiator_set_state(self, 9);
                 } else if (green_gladiator_side_clear(self, 1) == 0) {
                     green_gladiator_set_state(self, 9);
@@ -246,8 +246,11 @@ void green_gladiator_update(struct Moby *self) {
             f = vars->unk_49C;
             if (d < f * f) {
                 green_gladiator_start_strafe(self, 0x14);
-            } else if (d < (f * 1.3f) * (f * 1.3f) && !rand_below(0xF0)) {
-                green_gladiator_set_state(self, 0x12);
+            } else {
+                f32 far = f * 1.3f;
+                if (d < far * far && !rand_below(0xF0)) {
+                    green_gladiator_set_state(self, 0x12);
+                }
             }
         }
         break;
@@ -262,7 +265,7 @@ void green_gladiator_update(struct Moby *self) {
             f = vars->unk_49C + 2.0f;
             if (f * f < d) {
                 green_gladiator_set_state(self, 0x12);
-            } else if (vars->out_left < 0.4363323152065277f) {
+            } else if (vars->out_left < DEG_TO_RAD(25.0f)) {
                 green_gladiator_set_state(self, 0x15);
             }
         }
@@ -278,7 +281,7 @@ void green_gladiator_update(struct Moby *self) {
             f = vars->unk_49C + 2.0f;
             if (f * f < d) {
                 green_gladiator_set_state(self, 0x12);
-            } else if (vars->out_left < 0.4363323152065277f) {
+            } else if (vars->out_left < DEG_TO_RAD(25.0f)) {
                 green_gladiator_set_state(self, 0x14);
             }
         }
@@ -687,7 +690,7 @@ s32 green_gladiator_try_attack(struct Moby *moby) {
     dy = vars->target.y - moby->position.y;
     yaw = fast_atan2(dx, dy);
     facing_error = angle_between(moby->rotation.z, yaw);
-    if (facing_error < 0.78539816f) {
+    if (facing_error < DEG_TO_RAD(45.0f)) {
         vars->unk_27C = arena_group_attack_order_next(moby);
         if (arena_group_may_attack(moby) != 0) {
             vars->walker_flags &= ~0x10;

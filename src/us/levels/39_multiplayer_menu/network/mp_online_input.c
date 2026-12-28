@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -115,7 +116,7 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
         mp_online_reset_account(this);
         mp_online_close_session(this);
     }
-    if (event == 7) {
+    if (event == 7 ASIA_ONLY(|| event == 6)) {
         level_sound_play_now(4, 0, 0);
         switch (this->state) {
         case 0:

@@ -50,7 +50,7 @@ void vehicle_animate_parts_us(struct Moby *o) {
     c = 0.0f;
     cam = hero_pad_us;
     if (D_001A4BE0_00352128.state != 0x31) {
-        approach_float_us(&p->rotor_speed, 0.0436332338f, 0.00242406852f);
+        approach_float_us(&p->rotor_speed, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME, (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED));
     } else {
         x = D_001A4BE0_00352128.stick_x;
         ax = fabs_asm(x);
@@ -118,13 +118,13 @@ void vehicle_animate_parts_us(struct Moby *o) {
     p->rotor_angle2 = angle_add_us(p->rotor_angle2, p->rotor_speed);
     quat_from_axis_rotation_us(p->unk_A0, 2, p->rotor_angle);
     quat_from_axis_rotation_us(p->unk_E0, 2, p->rotor_angle2);
-    approach_float_us(&p->unk_394, b, 0.0290888231f);
-    approach_float_us(&p->unk_39C, a, 0.0290888231f);
+    approach_float_us(&p->unk_394, b, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
+    approach_float_us(&p->unk_39C, a, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
     quat_from_axis_rotation_us(p->unk_120, 1, p->unk_394);
     quat_from_axis_rotation_us(p->unk_160, 1, p->unk_39C);
     t = angle_add_us(p->unk_350, p->unk_2B0.y);
-    angle_spring(&p->angles.y, -t, &p->direction_3A4, 0.0199999996f, 0.150000006f, 0.0290888231f, 0);
-    angle_spring(&p->angles.z, p->reversing != 0 ? -c : c, &p->direction_3A8, 0.00800000038f, 0.200000003f, 0.0290888231f, 0);
+    angle_spring(&p->angles.y, -t, &p->direction_3A4, 0.0199999996f, 0.150000006f, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, 0);
+    angle_spring(&p->angles.z, p->reversing != 0 ? -c : c, &p->direction_3A8, 0.00800000038f, 0.200000003f, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, 0);
     matrix_from_angles_xyz_us(&p->quat, &p->angles);
     p->quat2 = p->quat;
 }

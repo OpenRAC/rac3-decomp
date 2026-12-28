@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
@@ -69,7 +70,7 @@ void mp_recent_open(RecentScreen *screen) {
     mp_menu_slot_push(0x3E0000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0x10ED));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(screen, text_get(0xCD5));
     mp_menu_scroll_arrow_set(screen, 0, D_001DDC54_sda, D_001DDC58_sda, D_001DDC5C_sda, D_001DDC60_sda, 0x332299DE);
     mp_menu_scroll_arrow_set(screen, 1, D_001DDC64_sda, D_001DDC68_sda, D_001DDC6C_sda, D_001DDC70_sda, 0x332299DE);
@@ -163,7 +164,7 @@ s32 mp_recent_input(struct MpRecentInputScreen *screen, s32 event)
     f32 position[2];
 
     mp_recent_refresh(screen, event);
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         focus = screen->focus;
         /* Rows 1 to 11 refer to zero-based recent player records. */
         if ((u32)(focus - 1) < 11) {

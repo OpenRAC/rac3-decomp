@@ -47,7 +47,7 @@ void ripple_sheets_draw(void) {
         for (j = 0; j < 8; j++) {
             for (k = 0; k < 8; k++) {
                 world_to_screen_uv(&ripple_sheets[i].vertex[j][k], &ripple_sheets[i].uv[j][k].x, &ripple_sheets[i].uv[j][k].y);
-                ripple_sheets[i].ripple[j][k] = fast_sin(ripple_sheets[i].phase[j][k] = angle_add(ripple_sheets[i].phase[j][k], rand_range(0.0f, 4.0f) * 0.017453292f)) * 0.5f + 0.5f;
+                ripple_sheets[i].ripple[j][k] = fast_sin(ripple_sheets[i].phase[j][k] = angle_add(ripple_sheets[i].phase[j][k], rand_range(0.0f, 4.0f) * DEG_TO_RAD(1.0f))) * 0.5f + 0.5f;
                 amplitude = ripple_sheets_uv_amplitude;
                 ripple_sheets[i].uv[j][k].x += amplitude + (-amplitude - amplitude) * ripple_sheets[i].ripple[j][k];
                 ripple_sheets[i].uv[j][k].y += -amplitude + (amplitude + amplitude) * ripple_sheets[i].ripple[j][k];

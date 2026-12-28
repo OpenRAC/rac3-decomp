@@ -33,7 +33,7 @@ void hero_slide_off_steep_surface_us(void) {
         h->wall_hit != 0 &&
         h->wall_contact_normal.z > 0.0f) {
         f32 len = vec_length_xy_us(&h->wall_contact_normal);
-        if (fast_atan2_us(h->wall_contact_normal.z, len) >= 0.87266463f) {
+        if (fast_atan2_us(h->wall_contact_normal.z, len) >= DEG_TO_RAD(50.0f)) {
             v.q = *(vu0_q *)&h->wall_contact_normal;
             v.f[2] = 0.0f;
             func_0012FE98(&v, &v);

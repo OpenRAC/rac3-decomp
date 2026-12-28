@@ -77,14 +77,14 @@ void camera_stick_input_us(struct CameraObj *obj, f32 *x, f32 *y)
     }
     if (t->flags & 2) {
         *y = 0.0f;
-        *y = t->unk_24 / 0.6981317f;
+        *y = t->unk_24 / DEG_TO_RAD(40.0f);
     } else {
         f32 v = e->unk_134[0x104 / 4];
         *y = -v;
         if (D_143A10[D_1439F4[0]][k] == 0)
             *y = v;
         if (*y == 0.0f)
-            *y = t->unk_24 / 0.6981317f;
+            *y = t->unk_24 / DEG_TO_RAD(40.0f);
     }
 }
 /* localdecomp:end func_L01_003E7478 */

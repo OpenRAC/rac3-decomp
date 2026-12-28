@@ -109,12 +109,44 @@ def strip_comments(s):
     return "".join(out)
 
 
+_VERSION_IF = re.compile(r"^[ \t]*#[ \t]*(?:ifdef|if[ \t]+defined)\b[ \t(]*VERSION_\w+\b[^\n]*$")
+
+
+def drop_version_parts(chunk):
+    """`chunk` without its `#ifdef VERSION_...` parts (include/version.h), each `#else` part kept: a function
+    body that is split over them has no matching braces otherwise."""
+    if "VERSION_" not in chunk:
+        return chunk
+    out, nest = [], []                  # nest: None for another #if, else whether its part is kept
+    for line in chunk.split("\n"):
+        word = line.strip()
+        if _VERSION_IF.match(line):
+            nest.append(False)
+        elif re.match(r"#\s*if", word):
+            nest.append(None)
+            if all(k is not False for k in nest):
+                out.append(line)
+                continue
+        elif re.match(r"#\s*(else|elif)", word) and nest and nest[-1] is not None:
+            nest[-1] = True
+        elif re.match(r"#\s*endif", word) and nest:
+            top = nest.pop()
+            if top is None and all(k is not False for k in nest):
+                out.append(line)
+                continue
+        elif all(k is not False for k in nest):
+            out.append(line)
+            continue
+        out.append("")                  # line numbers stay
+    return "\n".join(out)
+
+
 def declaration_statements(chunk):
     """Top-level declarations of a chunk, as a list of statements in order:
     preprocessor lines, typedefs, extern declarations, prototypes, struct /
     union / enum definitions and global register variables. Function bodies,
     top-level asm and anything that allocates storage are left out."""
-    s = strip_comments(chunk)
+    s = strip_comments(drop_version_parts(chunk))
     keep, stmt, depth, i, n = [], [], 0, 0, len(s)
     aggregate = False
     while i < n:

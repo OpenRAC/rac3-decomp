@@ -250,7 +250,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         f32 x;
 
         if (s->state_timer >= 0x29) {
-            hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.25016388297080994f);
+            hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME);
             hero_steer_velocity_mp_us(s, 0.0055555556900799274f);
         }
         x = s->unk_628;
@@ -332,7 +332,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         } else {
             s->heading = s->unk_14D4;
             s->stick_direction.q = s->unk_1490;
-            hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.1163552924990654f);
+            hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         }
         if (s->unk_14E4 != 3) {
             s->speed = s->unk_14E8;
@@ -402,7 +402,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         s->heading = s->unk_1500.f[3];
         dir->q = s->unk_1500.q;
         if (s->state_timer >= 10) {
-            hero_turn_towards_mp_us(s, -1, 0.041999999433755875f, 0.20000000298023224f, 0.19780398905277252f);
+            hero_turn_towards_mp_us(s, -1, 0.041999999433755875f, 0.20000000298023224f, DEG_TO_RAD(680.0f) * NTSC_FRAME_TIME);
         }
         if (s->state_timer >= 9) {
             if (s->unk_2D8 == 0) {
@@ -484,7 +484,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
             f32 yaw;
 
             t = s->unk_B8;
-            s->unk_FD8 = angle_spring(&t, s->heading, s->unk_FD4, 0.017999999225139618f, 0.20000000298023224f, 0.12217305600643158f, 0);
+            s->unk_FD8 = angle_spring(&t, s->heading, s->unk_FD4, 0.017999999225139618f, 0.20000000298023224f, DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME, 0);
             yaw = angle_sub_us(t, s->unk_B8);
             hero_rotate_about_center_mp(s, 0.0f, 0.0f, yaw);
         } else {
@@ -571,7 +571,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         func_L31_004F0040_0062C710(s, 0.7f, 0.0f);
         s->unk_190 = s->unk_15A0;
         r = 0.0055555556900799274f;
-        if (s->target_speed < D_L39_00246190 * 0.01666666753590107f * 0.2f) {
+        if (s->target_speed < D_L39_00246190 * NTSC_FRAME_TIME * 0.2f) {
             if (((({
                     u8 *q = &s->state_type_handle;
                     u32 dec;

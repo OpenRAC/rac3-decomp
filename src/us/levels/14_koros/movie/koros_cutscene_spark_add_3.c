@@ -70,9 +70,9 @@ void koros_cutscene_spark_add_us(f32 a, f32 b, void *o, s32 base, s32 flag) {
 
     dt = D_L14_001E64B4_0040C0A8[0] - base;
     *(vu0_q *)vA = *(vu0_q *)&D_001D6BE0_sda;
-    x = a * 0.017453292f;
+    x = a * DEG_TO_RAD(1.0f);
     vec_add_ab(vA, &D_001D6BE0_sda, &D_001D6BF0_sda);
-    y = b * 0.017453292f;
+    y = b * DEG_TO_RAD(1.0f);
     mat4_from_mat3_us(m, D_L14_001E20E0_0040C0A8);
     *(vu0_q *)&m[12] = *(vu0_q *)&D_L14_001D66B0_0040C0A8;
     matrix4_scale(m, m, D_001D6BBC_sda);
@@ -82,14 +82,14 @@ void koros_cutscene_spark_add_us(f32 a, f32 b, void *o, s32 base, s32 flag) {
             *(vu0_q *)vB = *(vu0_q *)vA;
             if (flag != 0) {
                 s = (f32)dt;
-                x = angle_add_us(x, s * D_001D6C08_sda * 0.017453292f);
+                x = angle_add_us(x, s * D_001D6C08_sda * DEG_TO_RAD(1.0f));
                 s = s * D_001D6C10_sda;
-                y = angle_add_us(y, s * 0.017453292f);
+                y = angle_add_us(y, s * DEG_TO_RAD(1.0f));
             } else {
                 s = (f32)dt;
-                x = angle_sub_us(x, s * D_001D6C08_sda * 0.017453292f);
+                x = angle_sub_us(x, s * D_001D6C08_sda * DEG_TO_RAD(1.0f));
                 s = s * D_001D6C10_sda;
-                y = angle_sub_us(y, s * 0.017453292f);
+                y = angle_sub_us(y, s * DEG_TO_RAD(1.0f));
             }
             c = fast_sin_us(y);
             dir[0] = D_001D6BB8_sda * c * fast_cos_us(x);

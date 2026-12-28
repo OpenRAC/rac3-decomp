@@ -49,7 +49,7 @@ void floating_attachment_moby_update_us(struct Moby *self)
             mat3_from_euler_vu0_us(self->matrix, &self->rotation);
         }
         if (st->firstAngle != 0.0f)
-            st->firstAngle *= 0.017453292f;
+            st->firstAngle *= DEG_TO_RAD(1.0f);
         st->firstVelocity = fast_sin_us(st->firstAngle) * st->firstSpeed;
         st->active = 1;
         self->state = 1;
@@ -61,26 +61,26 @@ void floating_attachment_moby_update_us(struct Moby *self)
             break;
         if (st->firstStep > 0.0f)
             moby_bob(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
-                              st->firstStep * 0.017453292f * 0.0166666675f, -1.0f);
+                              st->firstStep * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, -1.0f);
         if (st->secondStep > 0.0f) {
             moby_wobble(self, &st->secondAngle, &st->secondVelocity,
-                              st->secondSpeed * 0.017453292f,
-                              st->secondStep * 0.017453292f * 0.0166666675f, 0.00581776444f);
+                              st->secondSpeed * DEG_TO_RAD(1.0f),
+                              st->secondStep * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME);
             if (st->update)
                 mat3_from_euler_vu0_us(self->matrix, &self->rotation);
         }
         if (!st->mode) {
-            angles[0] = st->angles[0] * 0.017453292f * 0.0166666675f;
-            angles[1] = st->angles[1] * 0.017453292f * 0.0166666675f;
-            angles[2] = st->angles[2] * 0.017453292f * 0.0166666675f;
+            angles[0] = st->angles[0] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+            angles[1] = st->angles[1] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+            angles[2] = st->angles[2] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             mat3_from_euler_vu0_us(mat, angles);
             matrix_multiply_us(self->matrix, self->matrix, mat);
             if (st->secondStep > 0.0f)
                 matrix_to_angles_us(self->matrix, &self->rotation);
         } else {
-            angles[0] = st->angles[0] * 0.017453292f * 0.0166666675f;
-            angles[1] = st->angles[1] * 0.017453292f * 0.0166666675f;
-            angles[2] = st->angles[2] * 0.017453292f * 0.0166666675f;
+            angles[0] = st->angles[0] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+            angles[1] = st->angles[1] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+            angles[2] = st->angles[2] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             mat3_from_euler_vu0_us(mat, angles);
             i = 0;
             do {

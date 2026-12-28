@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/boot_elf.h"
 #include "structs/ui_types.h"
 #include "structs/globals_ui.h"
@@ -155,6 +156,7 @@ void boot_system_init_us(void)
     cd_disk_ready_with_fallback(0); memcard_library_init(); screen_params_init(); view_projection_setup(); packet_buffers_reset();
     iop_heap_query_both(); cd_disk_ready_with_fallback(0); sound_init(); iop_heap_query_both();
     stream_state_init(); iop_heap_query_both(); gadget_buffers_init();
+#ifndef VERSION_ASIA
     if (!boot_recognised_argument_count_us) {
         switch(sce_scf_get_language()) {
         case 2: display_is_50hz_us.language=2;break;
@@ -162,11 +164,20 @@ void boot_system_init_us(void)
                 case 1: default: display_is_50hz_us.language=0;break;
         }
     }
+#endif
     if (!boot_recognised_argument_count_us) {
+#ifdef VERSION_ASIA
+        switch(sce_scf_get_screen_type()) {
+        case 1: display_is_50hz_us.unk_AD=1;break;
+        case 0: display_is_50hz_us.unk_AD=0;break;
+        case 2: display_is_50hz_us.unk_AD=0;break;
+        }
+#else
         switch(sce_scf_get_screen_type()) {
         case 1: display_is_50hz_us.unk_AD=1;break;
         case 0: case 2: display_is_50hz_us.unk_AD=0;break;
         }
+#endif
     }
     fill_words(front_vram_clear_buffer_us,0x80808080,0x100);
     sceGsSetDefLoadImage(&work,0x3FFB,1,0,0,0,8,8);

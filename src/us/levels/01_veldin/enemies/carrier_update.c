@@ -236,7 +236,7 @@ void carrier_update_us(AO *o) {
                 vec_add_ab(&p->unk_300, &p->unk_300, &c);
             }
             angle_approach(&o->angle2, &p->rate, p->unk_328, 0.027777778f, 0.027777778f, 1.6666667f, 0);
-            if (angle_between_us(o->angle2, p->unk_328) < 0.034906585f) {
+            if (angle_between_us(o->angle2, p->unk_328) < DEG_TO_RAD(2.0f)) {
                 if (vec3_dot_us(&o->unk_C0, &a) < 0.0f)
                     damage_queue_add_unpushed(o, 0, 0x10000, &o->unk_10, 500.0f);
             }
@@ -281,10 +281,10 @@ void carrier_update_us(AO *o) {
     case 4:
         if (moby_state_entered(o) != 0) {
             if (o->cur_seq != 1) moby_anim_blend_us(o, 1, 0, 10);
-            walker_set_params(o, 0.0016666667f, 0.06666667f, 0.0008726647f, 0.029088823f);
+            walker_set_params(o, 0.0016666667f, 0.06666667f, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
         }
         walker_turn_towards(o, fast_atan2_us(p->target_info.position.x - o->unk_10.x, p->target_info.position.y - o->unk_10.y));
-        if (angle_between_us(o->angle2, fast_atan2_us(p->target_info.position.x - o->unk_10.x, p->target_info.position.y - o->unk_10.y)) < 0.017453292f)
+        if (angle_between_us(o->angle2, fast_atan2_us(p->target_info.position.x - o->unk_10.x, p->target_info.position.y - o->unk_10.y)) < DEG_TO_RAD(1.0f))
             moby_set_state(o, 5, -1);
         break;
     case 12:
@@ -311,7 +311,7 @@ void carrier_update_us(AO *o) {
             p->timer3 = 20;
             p->unk_300 = p->target_info.position;
             p->unk_2E8 = -2.0f;
-            p->swing_angle = -0.2617994f;
+            p->swing_angle = -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
             p->timer2 = 330;
             p->unk_2FC = 0.003030303f;
             p->swing_sign = 1;
@@ -352,10 +352,10 @@ void carrier_update_us(AO *o) {
         f = fast_atan2_us(vec_distance_xy_us(&e, &a), a.z - e.z);
         f20 = angle_sub_us(f, o->angle);
         f = angle_sub_us(fast_atan2_us(e.x - a.x, e.y - a.y), o->angle2);
-        if (1.5707964f < f20) f20 = 1.5707964f;
+        if (DEG_TO_RAD(90.0f) < f20) f20 = DEG_TO_RAD(90.0f);
         else if (f20 < 0.0f) f20 = 0.0f;
-        if (1.5707964f < f) f = 1.5707964f;
-        else if (f < -1.5707964f) f = -1.5707964f;
+        if (DEG_TO_RAD(90.0f) < f) f = DEG_TO_RAD(90.0f);
+        else if (f < -DEG_TO_RAD(90.0f)) f = -DEG_TO_RAD(90.0f);
         p->unk_2A4 = f20;
         p->unk_2A8 = f;
         if (timer_tick_us(&p->timer2) != 0) {
@@ -370,7 +370,7 @@ void carrier_update_us(AO *o) {
             fn = p->swing_angle + (f32)h6 * 0.005f;
             p->unk_2E8 = f;
             p->swing_angle = fn;
-            if (0.2617994f < fabs_asm(fn)) p->swing_sign = -h6;
+            if ((DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) < fabs_asm(fn)) p->swing_sign = -h6;
         }
         if (timer_tick_short_us(&p->timer3) == 0) break;
         carrier_fire_shot_us((u8 *)o, 0);
@@ -386,13 +386,13 @@ void carrier_update_us(AO *o) {
                 p->sound2 = moby_play_sound_us(0, 4, o);
         }
         if (dist2_xy(&o->unk_10, &p->target_info.position) < 81.0f) {
-            walker_set_params(o, 0.0016666667f, 0.06666667f, 0.019392548f, 1.1635529f);
+            walker_set_params(o, 0.0016666667f, 0.06666667f, (DEG_TO_RAD(4000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(4000.0f) * NTSC_FRAME_TIME);
             if (p->target_info.target == (s32)D_001A4BE0_3AF290.body_moby) {
                 vec_scale_us(&a, &D_001A4BE0_3AF290.vel, 10.0f);
                 vec_add_ab(&p->target_info.position, &D_001A4BE0_3AF290.pos, &a);
             }
         } else {
-            walker_set_params(o, 0.0016666667f, 0.06666667f, 0.004848137f, 0.29088822f);
+            walker_set_params(o, 0.0016666667f, 0.06666667f, (DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME);
         }
         if (p->unk_348 == -1)
             walker_turn_towards(o, fast_atan2_us(p->target_info.position.x - o->unk_10.x, p->target_info.position.y - o->unk_10.y));

@@ -17,10 +17,10 @@ void hover_tilt_by_velocity_us(struct Moby *a0, u8 *a1, f32 f12) {
 
     e1 = &a0->matrix[1];
     a0->rotation.x = a0->rotation.x - f12 * 6.0f * 0.03f;
-    k = (2.0f * vec3_dot_us(a1, e1) < 1.0f ? 2.0f * vec3_dot_us(a1, e1) : 1.0f) * -0.34906584f;
+    k = (2.0f * vec3_dot_us(a1, e1) < 1.0f ? 2.0f * vec3_dot_us(a1, e1) : 1.0f) * -DEG_TO_RAD(20.0f);
     a0->rotation.x = a0->rotation.x * 0.97f + k * 0.03f;
     e2 = a0->matrix;
-    k = (2.0f * vec3_dot_us(a1, e2) < 1.0f ? 2.0f * vec3_dot_us(a1, e2) : 1.0f) * 0.34906584f;
+    k = (2.0f * vec3_dot_us(a1, e2) < 1.0f ? 2.0f * vec3_dot_us(a1, e2) : 1.0f) * DEG_TO_RAD(20.0f);
     a0->rotation.y = a0->rotation.y * 0.97f + k * 0.03f;
 }
 /* localdecomp:end func_L07_003AD858 */

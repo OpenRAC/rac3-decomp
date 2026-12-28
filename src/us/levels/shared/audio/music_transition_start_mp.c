@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 #include "structs/audio_types.h"
 
@@ -7,7 +8,7 @@ typedef struct {
     s32 size;
 } MpTransitionSoundEntry;
 typedef struct {
-    u8 pad0[0x7A04];
+    u8 pad0[0x7A04 + DISC_TOC_SHIFT];
     s32 base;
     MpTransitionSoundEntry entries[1];
 } MpTransitionSoundDirectory;

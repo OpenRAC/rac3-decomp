@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -39,7 +40,7 @@ void mp_profile_editor_open_us(ProfileEditorScreen *menu) {
     mp_menu_frame_reset(0);
     gui_slot_release(2);
     mp_menu_set_title(menu, text_get_us(0x10C7));
-    mp_menu_set_footer_left(menu, text_get_us(0x124));
+    mp_menu_set_footer_left(menu, text_get_us(MP_FOOTER_TEXT));
     mp_menu_status_line_hide(menu);
     mp_menu_enter(menu);
     mp_profile_editor_setup_skins(menu);
@@ -50,5 +51,8 @@ void mp_profile_editor_open_us(ProfileEditorScreen *menu) {
     menu->skin21_progress = -1;
     menu->skin18_progress = -1;
     (*(struct MpWidgetMethods **)&menu->first_item->vtable)->set_shrink_to_fit(menu->first_item, 1, f, 0.0f);
+#ifdef VERSION_ASIA
+    (*(struct MpWidgetMethods **)&menu->unk_120->vtable)->set_shrink_to_fit(menu->unk_120, 1, 0.15f, f);
+#endif
 }
 /* localdecomp:end func_L39_006B47D0 */

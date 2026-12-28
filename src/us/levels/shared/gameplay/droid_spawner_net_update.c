@@ -76,7 +76,7 @@ void droid_spawner_net_update_us(struct Moby *m) {
             moby_anim_blend_us(m, 2, 0, 10);
         }
         a = fast_atan2_us(v->unk_2D0 - m->position.x, v->unk_2D4 - m->position.y);
-        moby_yaw_turn_towards(m, v->unk_458, a, 0.0017453293548896909f, 0.0017453293548896909f, 0.10471976548433304f);
+        moby_yaw_turn_towards(m, v->unk_458, a, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         s = (f32)v->unk_460 / 100.0f;
         v->unk_2FC = s / 3.0f;
         v->unk_30C = (s + s) / 3.0f;
@@ -100,7 +100,7 @@ void droid_spawner_net_update_us(struct Moby *m) {
             moby_anim_blend_us(m, 1, 0, 10);
         }
         walker_step_facing_point(m, &((vu0_v4 *)D_L40_0028FF00[v->path_index])[v->unk_450 + 1]);
-        s = fast_sin_us(v->unk_348 * 0.017453292f);
+        s = fast_sin_us(v->unk_348 * DEG_TO_RAD(1.0f));
         z = v->walker.ground_z + 0.6f + droid_spawner_bob_height_us * s;
         v->unk_348 += droid_spawner_bob_rate_us;
         if (v->unk_348 >= 360.0f) {

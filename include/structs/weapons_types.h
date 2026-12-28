@@ -3,6 +3,7 @@
 
 /* Types that several weapons files use. */
 
+#include "version.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/enemy.h"
 #include "common.h"
@@ -1305,7 +1306,7 @@ typedef struct {
 } LevelWadEntry;
 
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x921C];
+    /* 0x0000 */ u8 pad0[0x921C + DISC_TOC_SHIFT];
     /* 0x921C */ s32 base;
     /* 0x9220 */ u8 unk_9220[0x30];
     /* 0x9250 */ LevelWadEntry levels[1];

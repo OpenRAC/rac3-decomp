@@ -15,6 +15,6 @@ void hero_surface_bob_us(void) {
         return;
     }
     moby_bob(base->body_moby, &base->unk_738[0], &base->unk_738[4],
-                       0.3f, 0.1163552925f, -1.0f);
+                       0.3f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME, -1.0f);
 }
 /* localdecomp:end func_L01_004DF000 */

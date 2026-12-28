@@ -4,6 +4,7 @@
 /* Records that the shared audio code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -175,7 +176,7 @@ struct ReverbZoneRecord {
 
 /* In mp_disc_directory. Used by sound_bank_load_entry_mp and sound_bank_load_first_mp. */
 struct MpDiscDirectoryRecord {
-    /* 0x0000 */ u8 unk_00[0x79a4];
+    /* 0x0000 */ u8 unk_00[0x79a4 + DISC_TOC_SHIFT];
     /* 0x79A4 */ s32 unk_79A4;
     /* 0x79A8 */ u8 unk_79A8[0x10];
     /* 0x79B8 */ s32 unk_79B8;

@@ -149,7 +149,7 @@ void quick_select_ring_update_boot_us(QuickSelectRingUpdateQuickSelectRing *o) {
             f32 b = a + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / n;
             f32 pos = b * (n / 6.2831855f);
             f32 c = (f32)old * 6.2831855f / n - 3.1415927f;
-            if (old == -1 || 0.58904862f < angle_between(c, angle_sub(a, 1.5707964f))) {
+            if (old == -1 || DEG_TO_RAD(33.75f) < angle_between(c, angle_sub(a, 1.5707964f))) {
                 s32 i = (s32)pos;
                 s32 m = i % ring_slot_count_us;
                 if ((m ^ 1) & 1) {
@@ -163,7 +163,7 @@ void quick_select_ring_update_boot_us(QuickSelectRingUpdateQuickSelectRing *o) {
                 }
                 dir = -1;
                 o->sel = m;
-                quick_select_stick_slot_offset_us = angle_wrap_front(b - ((f32)m * 0.7853982f + 0.3926991f));
+                quick_select_stick_slot_offset_us = angle_wrap_front(b - ((f32)m * DEG_TO_RAD(45.0f) + DEG_TO_RAD(22.5f)));
                 if (0.0f < quick_select_stick_slot_offset_us) {
                     dir = 1;
                 }

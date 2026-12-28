@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "structs/hero.h"
 #include "structs/globals_save.h"
@@ -54,6 +55,8 @@ extern void set_screen_message(s32);
 extern void game_reset_to_new(void);
 extern s32 func_00381D80(s32, s32);
 extern void save_data_build(s32);
+extern u8 save_data_restore_pending;
+__asm__(".extern save_data_restore_pending, 1");
 
 /* Resets the game to a new one while carrying over weapons, experience, bolts and other progress
    (probably the start of challenge mode). With slot >= 0 it also packs the result into the save
@@ -75,6 +78,9 @@ void challenge_mode_reset(s32 slot) {
     u8 client_data_copy[0x1E0];
     s32 n5 = 5;
     s32 n15 = 15;
+#ifdef VERSION_ASIA
+    s32 n32 = 0x20;
+#endif
     s32 ship_config_copy = 0;
     s32 tmp[n15];
     u8 c3e = story_flags[0x3E];
@@ -134,8 +140,11 @@ void challenge_mode_reset(s32 slot) {
     for (i = 0; i < 0x9C; i++) item_flags_copy[i] = item_flags[i];
     for (j = 0; j < 0x20; j++) vendor_stock_copy[j] = vendor_stock[j];
     set_screen_message(text_get(0xBB7));
+#ifdef VERSION_ASIA
+    save_data_restore_pending = 1;
+#endif
     game_reset_to_new();
-    for (j = 0; j < 0x20; j++) vendor_stock[j] = vendor_stock_copy[j];
+    for (j = 0; j < ASIA_OR(n32, 0x20); j++) vendor_stock[j] = vendor_stock_copy[j];
     story_flags[0x3E] = c3e;
     story_flags[0xC8] = c8;
     story_flags[0xC1] = c1;
@@ -167,7 +176,7 @@ void challenge_mode_reset(s32 slot) {
         item_weapon_rows[i] = weapon_rows_copy[i];
         { struct WeaponRow *e = &weapon_table[item_weapon_rows[i]]; item_ammo[i] = e->max_ammo; }
     }
-    for (i = 0; i < 0x20; i++) skill_point_flags[i] = b3[i];
+    for (i = 0; i < ASIA_OR(n32, 0x20); i++) skill_point_flags[i] = b3[i];
     for (i = 0; i < 0x13; i++) {
         cheat_option_values[i] = b9[i];
         D_001D5498[i] = b10[i];

@@ -66,29 +66,29 @@ s32 museum_enemy_set_state_us(void *moby, s32 state, s32 behavior) {
         break;
     case 3:
         anim = 10;
-        mover_set_limits(s->mover, D_L24_001DD61C_00359B80 * 0.01666666753590107f, D_L24_001DD618_00359B80 * 0.00027777778450399637f, D_L24_001DD618_00359B80 * 0.00027777778450399637f,
-                      D_L24_001DD628_00359B80 * 0.017453292f * 0.01666666753590107f, D_L24_001DD620_00359B80 * 0.017453292f * 0.00027777778450399637f, D_L24_001DD624_00359B80 * 0.017453292f * 0.00027777778450399637f);
+        mover_set_limits(s->mover, D_L24_001DD61C_00359B80 * NTSC_FRAME_TIME, D_L24_001DD618_00359B80 * 0.00027777778450399637f, D_L24_001DD618_00359B80 * 0.00027777778450399637f,
+                      D_L24_001DD628_00359B80 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, D_L24_001DD620_00359B80 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_L24_001DD624_00359B80 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
         s->target_point = s->target_point2;
         vec_jitter_us(&s->target_point, D_L24_001DD630_00359B80[0]);
         s->target_point.z = s->target_point2.z;
         break;
     case 4:
         anim = 11;
-        mover_set_limits(s->mover, hover_enemy_state4_top_speed_us * 0.01666666753590107f, D_L24_001DD634_00359B80 * 0.00027777778450399637f, D_L24_001DD634_00359B80 * 0.00027777778450399637f,
-                      hover_enemy_state4_turn_speed_us * 0.017453292f * 0.01666666753590107f, hover_enemy_state4_turn_accel_us * 0.017453292f * 0.00027777778450399637f, hover_enemy_state4_turn_decel_us * 0.017453292f * 0.00027777778450399637f);
+        mover_set_limits(s->mover, hover_enemy_state4_top_speed_us * NTSC_FRAME_TIME, D_L24_001DD634_00359B80 * 0.00027777778450399637f, D_L24_001DD634_00359B80 * 0.00027777778450399637f,
+                      hover_enemy_state4_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, hover_enemy_state4_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, hover_enemy_state4_turn_decel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
         s->target_point = s->target_point2;
         vec_jitter_us(&s->target_point, D_L24_001DD630_00359B80[0]);
         s->target_point.z = s->target_point2.z;
         break;
     case 6:
     case 7:
-        mover_set_limits(s->mover, hover_enemy_state6_top_speed_us * 0.01666666753590107f, hover_enemy_state6_accel_us * 0.00027777778450399637f, hover_enemy_state6_decel_us * 0.00027777778450399637f,
-                      hover_enemy_state6_turn_speed_us * 0.017453292f * 0.01666666753590107f, hover_enemy_state6_turn_accel_us * 0.017453292f * 0.00027777778450399637f, hover_enemy_state6_turn_decel_us * 0.017453292f * 0.00027777778450399637f);
+        mover_set_limits(s->mover, hover_enemy_state6_top_speed_us * NTSC_FRAME_TIME, hover_enemy_state6_accel_us * 0.00027777778450399637f, hover_enemy_state6_decel_us * 0.00027777778450399637f,
+                      hover_enemy_state6_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, hover_enemy_state6_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, hover_enemy_state6_turn_decel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
         anim = 3;
         break;
     case 8:
         mover_set_limits(s->mover, 0.0f, 0.0f, 0.0f,
-                      hover_enemy_state6_turn_speed_us * 0.017453292f * 0.01666666753590107f, hover_enemy_state6_turn_accel_us * 0.017453292f * 0.00027777778450399637f, hover_enemy_state6_turn_decel_us * 0.017453292f * 0.00027777778450399637f);
+                      hover_enemy_state6_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, hover_enemy_state6_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, hover_enemy_state6_turn_decel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
         anim = 9;
         break;
     case 9:
@@ -98,7 +98,7 @@ s32 museum_enemy_set_state_us(void *moby, s32 state, s32 behavior) {
         qzero(&s->unk_170);
         anim = 5;
         hover_enemy_shift_height(a, -s->unk_1BC);
-        mover_set_limits(s->mover, hover_enemy_charge_top_speed_us * 0.01666666753590107f, hover_enemy_charge_accel_us * 0.00027777778450399637f, hover_enemy_charge_accel_us * 0.00027777778450399637f, 0.0f, 0.0f, 0.0f);
+        mover_set_limits(s->mover, hover_enemy_charge_top_speed_us * NTSC_FRAME_TIME, hover_enemy_charge_accel_us * 0.00027777778450399637f, hover_enemy_charge_accel_us * 0.00027777778450399637f, 0.0f, 0.0f, 0.0f);
         break;
     case 10:
         anim = 5;
@@ -116,7 +116,7 @@ s32 museum_enemy_set_state_us(void *moby, s32 state, s32 behavior) {
         mode = 2;
         s->sound_slot = -1;
         mover_set_limits(s->mover, 0.0f, 0.0f, 0.0f,
-                      hover_enemy_state6_turn_speed_us * 0.017453292f * 0.01666666753590107f, hover_enemy_state6_turn_accel_us * 0.017453292f * 0.00027777778450399637f, hover_enemy_state6_turn_decel_us * 0.017453292f * 0.00027777778450399637f);
+                      hover_enemy_state6_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, hover_enemy_state6_turn_accel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, hover_enemy_state6_turn_decel_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f);
         break;
     }
     if (anim != -1 && a->cur_seq != anim) {

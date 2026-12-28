@@ -52,9 +52,9 @@ void flame_enemy_upkeep_us(void *self) {
         st->reaction.probe_offset = 0.5f;
         st->step_up = 0.5f;
         st->step_down = 0.5f;
-        st->max_slope = 3.1415927f;
-        st->turn_limit = 0.5235988f;
-        walker_set_params(a0, (f + f) * 0.000277777785f, f * 0.0166666675f, 0.000436332339f, 0.0349065885f);
+        st->max_slope = DEG_TO_RAD(180.0f);
+        st->turn_limit = DEG_TO_RAD(30.0f);
+        walker_set_params(a0, (f + f) * 0.000277777785f, f * NTSC_FRAME_TIME, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
         st->walker_flags |= 2;
         if (st->damage.max_health == 0) {
             st->damage.max_health = 1;

@@ -42,10 +42,10 @@ s32 splitter_large_init_us(void *arg) {
     p->walker.clearance = 0.25f;
     p->walker.step_up = 1.0f;
     p->walker.step_down = 1.25f;
-    p->walker.max_slope = 1.6580628f;
-    p->walker.turn_limit = 0.34906584f;
+    p->walker.max_slope = DEG_TO_RAD(95.0f);
+    p->walker.turn_limit = DEG_TO_RAD(20.0f);
     p->walker.gravity = 0.0027222223579883575f;
-    walker_set_params(m, 0.004444444552063942f, 0.06666667014360428f, 0.0069813174195587635f, 0.20943953096866608f);
+    walker_set_params(m, 0.004444444552063942f, 0.06666667014360428f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance = 0x14;
     p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {

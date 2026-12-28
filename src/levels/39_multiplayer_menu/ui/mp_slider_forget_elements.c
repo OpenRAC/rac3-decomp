@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/mp_widgets.h"
@@ -33,7 +34,7 @@ s32 mp_slider_input(struct MpSlider *self, s32 event) {
     s32 used = 0;
     s32 value;
 
-    if (event == 4 || event == 7) {
+    if (event == 4 || event == 7 ASIA_ONLY(|| event == 6)) {
         used = 1;
         self->value += self->step;
         level_sound_play_now(3, 0, 0);

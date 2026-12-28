@@ -189,12 +189,12 @@ void hanging_prop_update_us(Moby_3A8028 *self)
                     vec_sub_ab(&f, &a, &self->pos);
                     func_U_00432478(self, &a, 1.0f, 10, 1, zero_vector_holostar_l23, 3.0f, 1.75f, 2.25f, 0x50604040, 0, 0xB4);
                     for (j = 7; j >= 0; j--) {
-                        f32 an = func_U_004235B0(-3.1415927f, 3.1415927f);
+                        f32 an = func_U_004235B0(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
                         f32 zf;
 
                         m.x = func_U_004235B0(0.083333336f, 0.16666667f) * func_U_003EF2A0(an);
                         m.y = func_U_004235B0(0.083333336f, 0.16666667f) * func_U_003EF2B8(an);
-                        m.z = func_U_004235B0(0.016666668f, 0.033333335f);
+                        m.z = func_U_004235B0(NTSC_FRAME_TIME, 0.033333335f);
                         func_U_003EF1A8(&m, &m, &d);
                         func_U_003EED68(&k, &m, 0.25f);
                         k.z = -0.083333336f;
@@ -208,7 +208,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             self->hit = 0xFF;
         }
         if (v->shake_timer > 0) {
-            f32 an = func_U_004235B0(-3.1415927f, 3.1415927f);
+            f32 an = func_U_004235B0(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
             f32 ss;
             f32 tt = (f32)(v->shake_timer - 1) / (f32)shake_duration_holostar_us;
             tt = tt * 0.20000002f;
@@ -231,7 +231,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
                 }
                 vec_sub_ab(&b, &a, &self->pos);
                 b.z = 0.0f;
-                func_U_003EEFC8(&b, &b, func_U_004235B0(0.0f, 0.016666668f));
+                func_U_003EEFC8(&b, &b, func_U_004235B0(0.0f, NTSC_FRAME_TIME));
                 qzero(&c);
                 b.w = 0.6f;
                 c.z = -0.13333334f;
@@ -254,7 +254,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             ((struct HangingPropRecord *)st)->unk_28 = 300;
             ((struct HangingPropRecord *)st)->unk_2C = 0;
         }
-        ang = func_U_004235B0(-3.1415927f, 3.1415927f);
+        ang = func_U_004235B0(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
         v->fall_speed += 0.0016666667f;
         a.x = v->rest_x - self->pos.x + func_U_003EF2A0(ang) * 0.20000002f;
         a.y = v->rest_y - self->pos.y + func_U_003EF2B8(ang) * 0.20000002f;
@@ -276,7 +276,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             b.z = z;
             vec_sub_ab(&e, &b, &self->pos);
             e.z = -v->fall_speed * 0.5f;
-            func_U_003EEFC8(&e, &e, func_U_004235B0(0.016666668f, 0.13333334f));
+            func_U_003EEFC8(&e, &e, func_U_004235B0(NTSC_FRAME_TIME, 0.13333334f));
             e.w = 1.0f;
             lim = func_U_004235B0(-10.0f, 10.0f);
             if (falling_scenery_kinds_us[v->kind].unk_10 != 0 && func_U_00423538(2) != 0) {
@@ -310,7 +310,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             }
             vec_sub_ab(&c, &b, &self->pos);
             c.z = func_U_004235B0(-v->fall_speed, s);
-            func_U_003EEFC8(&c, &c, func_U_004235B0(0.016666668f, 0.13333334f));
+            func_U_003EEFC8(&c, &c, func_U_004235B0(NTSC_FRAME_TIME, 0.13333334f));
             qzero(&d);
             c.w = 0.4f;
             d.w = 3.0f;
@@ -396,7 +396,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
                 a.z = v->ground_z;
                 vec_sub_ab(&b, &a, &self->pos);
                 b.z = func_U_004235B0(1.0f, 4.0f * sc);
-                func_U_003EEFC8(&b, &b, func_U_004235B0(0.016666668f, 0.13333334f) * 2.0f);
+                func_U_003EEFC8(&b, &b, func_U_004235B0(NTSC_FRAME_TIME, 0.13333334f) * 2.0f);
                 qzero(&c);
                 b.w = 0.5f;
                 c.w = func_U_004235B0(1.5f, 3.0f);
@@ -409,7 +409,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
         a.z = v->ground_z;
         vec_sub_ab(&b, &self->pos, &a);
         func_U_003EED68(&b, &b, 1.0f / 60.0f);
-        b.z = func_U_004235B0(0.016666668f, 0.13333334f);
+        b.z = func_U_004235B0(NTSC_FRAME_TIME, 0.13333334f);
         qzero(&c);
         b.w = 0.5f;
         c.z = b.z;

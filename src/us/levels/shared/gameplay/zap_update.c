@@ -63,10 +63,10 @@ void zap_update_us(struct Moby *m) {
     vec_sub_ba(&p30, &v->unk_30, &m->position);
     vec_set_length_us(&p30, &p30, 1.0f);
     angle = fast_atan2_us(v->unk_30.x - (*hero_moby)->position.x, v->unk_30.y - (*hero_moby)->position.y);
-    if (angle < 1.57079637f) {
-        angle = rand_range_us(0.0f, -0.785398185f);
+    if (angle < DEG_TO_RAD(90.0f)) {
+        angle = rand_range_us(0.0f, -DEG_TO_RAD(45.0f));
     } else {
-        angle = rand_range_us(0.0f, 0.785398185f);
+        angle = rand_range_us(0.0f, DEG_TO_RAD(45.0f));
     }
     *(vu0_q *)&v->unk_40 = *(vu0_q *)&m->position;
     v->unk_40.z -= zap_curve_start_handle_drop_daxx_us;

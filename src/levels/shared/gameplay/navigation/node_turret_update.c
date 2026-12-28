@@ -259,7 +259,7 @@ void node_turret_update(NodeTurretMoby *turret) {
         if (turret->draw_dist < turret->update_dist) {
             turret->draw_dist = turret->update_dist;
         }
-        turret->rotation.f[2] = angle_add(turret->rotation.f[2], node_turret_yaw_offset * 0.017453292f);
+        turret->rotation.f[2] = angle_add(turret->rotation.f[2], node_turret_yaw_offset * DEG_TO_RAD(1.0f));
         mat3_from_euler_vu0(turret->matrix, &turret->rotation);
         {
             f32 a = vars->unk_250 * 0.75f;

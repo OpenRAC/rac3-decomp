@@ -23,7 +23,7 @@ void particle_update_fire_smoke_us(Particle *particle) {
     FireSmokeData *data = &particle->data.fire_smoke;
     s32 extra = (s32)particle + 0x30;
     s32 rgb, alpha, mode, spin;
-    f32 scale0, scale1, base0, base1, size0, size1, speed, t, applied;
+    f32 scale0, scale1, size0, size1, speed, t, applied;
     accel.w = 0.0f;
     accel.x = particle->data.fire_smoke.drift[0];
     accel.y = data->drift[1];
@@ -32,8 +32,6 @@ void particle_update_fire_smoke_us(Particle *particle) {
     velocity.y = ((struct ParticleUpdateFireSmokeExtra *)extra)->unk_04;
     velocity.z = ((struct ParticleUpdateFireSmokeExtra *)extra)->unk_08;
     velocity.w = 0.0f;
-    base0 = (f32)data->start_size * 0.0078125f;
-    base1 = (f32)data->end_size * 0.0078125f;
     scale0 = (f32)data->start_speed * 0.0078125f;
     scale1 = (f32)data->end_speed * 0.0078125f;
     rgb = data->gray_and_alpha & 15;
@@ -42,8 +40,8 @@ void particle_update_fire_smoke_us(Particle *particle) {
     spin = data->state_and_spin >> 4;
     mode = data->state_and_spin & 15;
     speed = (f32)data->drift_scale * 0.0078125f;
-    size0 = base0 * 210000.0f;
-    size1 = base1 * 210000.0f;
+    size0 = ((f32)data->start_size * 0.0078125f) * 210000.0f;
+    size1 = ((f32)data->end_size * 0.0078125f) * 210000.0f;
 
     func_L01_004C6EC8_0046F548(&particle->position, &particle->position);
     t = 1.0f - (f32)particle->timer / (f32)data->total_life;

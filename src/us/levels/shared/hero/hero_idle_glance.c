@@ -92,11 +92,11 @@ void hero_idle_glance_us(void) {
         (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).wall_height > 1.0f) {
         hero_neck_spring_set_gains(0.015f, 0.3f);
         /* 11 deg and 1.5 deg a unit away, at most 27 deg */
-        pitch = (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).wall_distance * 1.5f * 0.0174532924f + 0.191986218f;
-        if (pitch > 0.471238881f) {
-            pitch = 0.471238881f;
+        pitch = (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).wall_distance * (90.0f / 60.0f) * 0.0174532924f + DEG_TO_RAD(11.0f);
+        if (pitch > DEG_TO_RAD(27.0f)) {
+            pitch = DEG_TO_RAD(27.0f);
         }
-        cap = (1.0f - (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).wall_clearance) * 35.0f * 0.0174532924f;
+        cap = (1.0f - (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).wall_clearance) * 35.0f * (3.1415927f / 180.0f);
         if (cap < pitch) {
             pitch = cap;
         }
@@ -118,11 +118,11 @@ void hero_idle_glance_us(void) {
     }
     /* a new glance when the timer runs out */
     if (timer_tick_us(&hero_us.idle_timer) != 0) {
-        (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch = -rand_range_us(-0.157079637f, 0.436332315f);
+        (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch = -rand_range_us(-DEG_TO_RAD(9.0f), DEG_TO_RAD(25.0f));
         if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).wall_height < 1.5f) {
-            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = rand_range_signed_us(0.872664630f, 1.22173047f);
+            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = rand_range_signed_us(DEG_TO_RAD(50.0f), DEG_TO_RAD(70.0f));
         } else {
-            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = rand_range_signed_us(0.349065840f, 0.994837642f);
+            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = rand_range_signed_us(DEG_TO_RAD(20.0f), DEG_TO_RAD(57.0f));
         }
         t = rand_range_us(0.0f, 1.0f);
         (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_gain = lerp_us(0.0149999997f, 0.00700000022f, t);
@@ -133,13 +133,13 @@ void hero_idle_glance_us(void) {
         (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_timer = timer + (s32)t;
     }
     if (hero_us.body_moby->cur_seq == 1 || hero_us.body_moby->cur_seq == 2) {
-        if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw > 0.349065840f) {
-            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = 0.349065840f;
-        } else if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw < -0.349065840f) {
-            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = -0.349065840f;
+        if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw > DEG_TO_RAD(20.0f)) {
+            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = DEG_TO_RAD(20.0f);
+        } else if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw < -DEG_TO_RAD(20.0f)) {
+            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_yaw = -DEG_TO_RAD(20.0f);
         }
-        if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch > 0.261799395f) {
-            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch = 0.261799395f;
+        if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch > (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+            (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
         }
         if ((*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch < 0.0f) {
             (*(HeroIdleGlance *)&(*(struct Hero *)&hero_us)).glance_pitch = 0.0f;

@@ -9,6 +9,7 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void save_card_clear_answers(void);
+extern void save_card_clear_requests(void);
 /* --- end of declarations from other files --- */
 
 /* declarations of 39A9A8.c's earlier functions (tools/port_from_us.py) */

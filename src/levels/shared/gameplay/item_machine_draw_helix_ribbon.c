@@ -90,7 +90,7 @@ void item_machine_draw_helix_ribbon(struct Moby *moby, s32 white_core) {
         }
         radius = start_radius + dr * frac;
         zz = frac * 3.0f;
-        angle = angle_wrap_front(pvars->helix_angle + frac * 25.1327419f);
+        angle = angle_wrap_front(pvars->helix_angle + frac * DEG_TO_RAD(1440.0f));
         *(vu0_q *)&v = 0;
         v.x = fast_cos(angle) * radius;
         v.y = fast_sin(angle) * radius;
@@ -129,7 +129,7 @@ void item_machine_draw_helix_ribbon(struct Moby *moby, s32 white_core) {
     v.z = item_machine_helix_positions[vertex_count - 1].z + half_width;
     off = v;
     if (white_core != 0) {
-        fx_billboard(&off, 0x31, 0x7FFFFFFF, 1, 0.3f, 0.08f, 0.7853982f);
+        fx_billboard(&off, 0x31, 0x7FFFFFFF, 1, 0.3f, 0.08f, DEG_TO_RAD(45.0f));
     } else {
         fx_billboard(&off, 0x31, (pvars->blue << 16) | 0x40000000 | (pvars->green << 8) | pvars->unk_14, 1, 0.75f, 0.08f, 0.0f);
     }

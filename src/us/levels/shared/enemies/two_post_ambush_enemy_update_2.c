@@ -305,7 +305,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
             st->walker.step_up = 0.7f;
             st->walker.step_down = 0.7f;
             m->mode_flags &= 0xFEFF;
-            st->walker.max_slope = 12.566371f;
+            st->walker.max_slope = DEG_TO_RAD(720.0f);
             st->walker.flags |= 3;
             if (k != -1) {
                 p = D_L08_0021D140_003A0288[k];
@@ -402,7 +402,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
             }
             sp = D_L08_001DE27C_003A0288 * dist;
             moby_point_position_us(m, 2, &v20);
-            sp = sp * 0.0166666675f;
+            sp = sp * NTSC_FRAME_TIME;
             vec_sub_ab(&v30, &v10, &v20);
             vec_set_length_us(&v30, &v30, sp);
             v30.z = ballistic_launch_vz(&v20, pv, 0, sp, -(D_L08_001DE280_003A0288 * 0.00027777778f));

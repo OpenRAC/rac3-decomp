@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/moby/is_crate_class.h"
 #include "pvars/frontbin.h"
@@ -149,7 +150,7 @@ void vec_pack_scaled_bytes(void *vec, void *packed) {
     if (scale_byte >= 256) scale_byte = 255;
     if (scale_byte <= 0) scale_byte = 1;
     t[3] = scale_byte;
-    s = 1.0f / (t[3] * 0.0001f);
+    s = 1.0f / (t[3] * (0.006f / 60.0f));
     t[0] = x * s + 127.0f;
     t[1] = y * s + 127.0f;
     t[2] = z * s + 127.0f;

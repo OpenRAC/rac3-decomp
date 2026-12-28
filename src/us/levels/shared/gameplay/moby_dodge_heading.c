@@ -53,16 +53,16 @@ f32 moby_dodge_heading_us(void *a0, void *a1, f32 ang) {
     } else {
         lim = 90.0f;
     }
-    if (angle_between_us(dir, to) < lim * 0.017453292f && dist < moby_dodge_distance_us) {
+    if (angle_between_us(dir, to) < lim * DEG_TO_RAD(1.0f) && dist < moby_dodge_distance_us) {
         perp.x = -s->vy;
         perp.y = s->vx;
         perp.z = 0.0f;
         vec_sub_ab(&tmp, &a->position, &b->position);
         diff = tmp;
         if (vec3_dot_us(&s->vx, &perp) > 0.0f) {
-            to = angle_sub_us(angle_add_us(to, 1.5707964f), ang);
+            to = angle_sub_us(angle_add_us(to, DEG_TO_RAD(90.0f)), ang);
         } else {
-            to = angle_sub_us(angle_sub_us(to, -1.5707964f), ang);
+            to = angle_sub_us(angle_sub_us(to, -DEG_TO_RAD(90.0f)), ang);
         }
         return to;
     }

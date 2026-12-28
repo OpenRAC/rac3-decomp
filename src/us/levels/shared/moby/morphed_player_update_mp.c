@@ -164,7 +164,7 @@ void morphed_player_update_mp_us(struct Moby *o) {
             if (((MorphedPlayerPad *)w->pad)->pressed & r) {
                 moby_set_state(o, 3, -1);
                 a->unk_A4 = o->position.z + morphed_player_jump_max_height_us;
-                a->unk_7C = morphed_player_jump_speed_us * 0.01666666753590107f;
+                a->unk_7C = morphed_player_jump_speed_us * NTSC_FRAME_TIME;
                 a->timer2 = D_L39_0024B38C_00554BF0;
                 if (o->cur_seq != 6) {
                     moby_anim_blend_us(o, 6, 0, 10);
@@ -229,7 +229,7 @@ void morphed_player_update_mp_us(struct Moby *o) {
             if (((MorphedPlayerPad *)w->pad)->pressed & 0x40) {
                 a->timer2 = D_L39_0024B38C_00554BF0;
                 o->anim_speed = morphed_player_jump_anim_speed_us;
-                a->unk_7C += morphed_player_jump_speed_us * 0.01666666753590107f;
+                a->unk_7C += morphed_player_jump_speed_us * NTSC_FRAME_TIME;
             }
         }
         if (D_L39_0024B390_00554BF0 < o->state_time) {
@@ -244,8 +244,8 @@ void morphed_player_update_mp_us(struct Moby *o) {
                 moby_anim_blend_us(o, 6, 0, 10);
             }
         }
-        hero_stick_move_mp(w, 0, D_L39_0024B394_00554BF0 * 0.01666666753590107f);
-        hero_turn_towards_mp_us(w, 0, 0.05000000074505806f, 0.25f, 0.1163552924990654f);
+        hero_stick_move_mp(w, 0, D_L39_0024B394_00554BF0 * NTSC_FRAME_TIME);
+        hero_turn_towards_mp_us(w, 0, 0.05000000074505806f, 0.25f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         o->rotation.z = w->rotation.z;
         hero_approach_speed_mp(w, morphed_player_accel_us * 0.010277777910232544f, morphed_player_accel_us * 0.008333333767950535f);
         hero_set_velocity_mp(w, 99999.0f);
@@ -297,7 +297,7 @@ void morphed_player_update_mp_us(struct Moby *o) {
         if (((MorphedPlayerPad *)w->pad)->pressed & r) {
             moby_set_state(o, 3, -1);
             a->unk_A4 = o->position.z + morphed_player_jump_max_height_us;
-            a->unk_7C = morphed_player_jump_speed_us * 0.01666666753590107f;
+            a->unk_7C = morphed_player_jump_speed_us * NTSC_FRAME_TIME;
             a->timer2 = D_L39_0024B38C_00554BF0;
             if (o->cur_seq != 6) {
                 moby_anim_blend_us(o, 6, 0, 10);
@@ -309,8 +309,8 @@ void morphed_player_update_mp_us(struct Moby *o) {
                 moby_anim_blend_us(o, 5, 0, 6);
             }
         }
-        hero_stick_move_mp(w, 0, D_L39_0024B394_00554BF0 * 0.01666666753590107f);
-        hero_turn_towards_mp_us(w, 0, 0.05000000074505806f, 0.25f, 0.1163552924990654f);
+        hero_stick_move_mp(w, 0, D_L39_0024B394_00554BF0 * NTSC_FRAME_TIME);
+        hero_turn_towards_mp_us(w, 0, 0.05000000074505806f, 0.25f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         o->rotation.z = w->rotation.z;
         hero_approach_speed_mp(w, morphed_player_accel_us * 0.010277777910232544f, morphed_player_accel_us * 0.008333333767950535f);
         hero_set_velocity_mp(w, 99999.0f);
@@ -344,8 +344,8 @@ void morphed_player_update_mp_us(struct Moby *o) {
                 moby_anim_blend_us(o, 6, 0, 10);
             }
         }
-        hero_stick_move_mp(w, 0, D_L39_0024B394_00554BF0 * 0.01666666753590107f);
-        hero_turn_towards_mp_us(w, 0, 0.05000000074505806f, 0.25f, 0.1163552924990654f);
+        hero_stick_move_mp(w, 0, D_L39_0024B394_00554BF0 * NTSC_FRAME_TIME);
+        hero_turn_towards_mp_us(w, 0, 0.05000000074505806f, 0.25f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         o->rotation.z = w->rotation.z;
         hero_approach_speed_mp(w, morphed_player_accel_us * 0.010277777910232544f, morphed_player_accel_us * 0.008333333767950535f);
         hero_set_velocity_mp(w, 99999.0f);
@@ -381,10 +381,10 @@ void morphed_player_update_mp_us(struct Moby *o) {
         d = angle_between_us(o->rotation.z, w->received_rotation.z);
         {
             f32 k = 15.0f;
-            if (d > 0.7853982f) {
+            if (d > DEG_TO_RAD(45.0f)) {
                 k = 120.0f;
             }
-            StepAngleTowardTarget(&o->rotation.z, 0, w->received_rotation.z, k * 0.017453292f * 0.01666666753590107f);
+            StepAngleTowardTarget(&o->rotation.z, 0, w->received_rotation.z, k * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         }
     }
     o->state_time = o->state_time + 1;

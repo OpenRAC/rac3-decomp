@@ -57,7 +57,7 @@ void weapon_upgrade_fx_glow_spawn_us(struct Moby *obj, vu0_q *pos, s32 kind)
             p->life = (rand_int_us(25, 40));
             p->start = p->life;
             p->angle = rand_angle_us();
-            p->unk_28 = rand_range_signed_us(180.0f, 360.0f) * 0.017453292f * 0.0166666675f;
+            p->unk_28 = rand_range_signed_us(180.0f, 360.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             ++vars->timer2;
             break;
         }

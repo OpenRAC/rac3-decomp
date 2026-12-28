@@ -35,15 +35,15 @@ void explosion_debris_burst_us(u8 *obj, f32 *pos) {
     v.z = rand_range_us(-1.0f, 1.0f);
     w = v;
     d.z = d.z + len * 0.5f;
-    vec_set_length_us(&w, &w, len / 5.0f * 0.016666668f);
-    vec_set_length_us(&d, &d, (len + len) * 0.016666668f);
+    vec_set_length_us(&w, &w, len / 5.0f * NTSC_FRAME_TIME);
+    vec_set_length_us(&d, &d, (len + len) * NTSC_FRAME_TIME);
     vec_add_ab(&w, &w, &d);
     clamp_vector_length(&w, &w, 0.16666667f);
     debris_piece_spawn_us(pos, &w, rand_int_us(60, 90), 0, 0, 0);
     for (i = 8; i >= 0; i--) {
-        a = rand_range_us(0.2617994f, 1.3089969f);
+        a = rand_range_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(75.0f));
         b = rand_angle_us();
-        dir_from_angles_us(&v, rand_range_us(8.0f, 12.0f) * 0.016666668f, b, a);
+        dir_from_angles_us(&v, rand_range_us(8.0f, 12.0f) * NTSC_FRAME_TIME, b, a);
         v.z = v.z + 0.050000004f;
         if (random_next_us() % 3 == 0) {
             flag = 1;

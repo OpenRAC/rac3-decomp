@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/mp_widgets.h"
@@ -46,7 +47,7 @@ void mp_clan_invites_open(ClanInvitesScreen *screen)
     items = screen->commands;
     mp_menu_slot_push(0x2B0000);
     mp_menu_frame_reset(0);
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(screen, text_get(0xCD5));
     mp_menu_scroll_arrow_set(screen, 0, 0.291f, 0.297f, 0.402f, 0.315f, 0x332299DE);
     mp_menu_scroll_arrow_set(screen, 1, 0.291f, 0.623f, 0.402f, 0.315f, 0x332299DE);

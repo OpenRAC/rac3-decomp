@@ -179,12 +179,12 @@ void ryno_update_us(struct Moby *m) {
         max = 0x10;
     }
     if (t >= 4) {
-        gun_aim_target(&m->position, &aim, 4.712389f, 1.3962634f, range, &count, (s32)list, max, 0, 1.3962634f, 1.2217305f, 1, &best, 1, -1, 0);
+        gun_aim_target(&m->position, &aim, DEG_TO_RAD(270.0f), DEG_TO_RAD(80.0f), range, &count, (s32)list, max, 0, DEG_TO_RAD(80.0f), DEG_TO_RAD(70.0f), 1, &best, 1, -1, 0);
         if (max < count) {
             count = max;
         }
     } else {
-        gun_aim_target(&m->position, &aim, 0.43633232f, 0.43633232f, range, &count, (s32)list, max, 0, 0.78539819f, 0.78539819f, 1, &best, 1, -1, 0);
+        gun_aim_target(&m->position, &aim, DEG_TO_RAD(25.0f), DEG_TO_RAD(25.0f), range, &count, (s32)list, max, 0, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f), 1, &best, 1, -1, 0);
         if (max < count) {
             count = max;
         }
@@ -200,7 +200,7 @@ void ryno_update_us(struct Moby *m) {
                     d = vec_distance_us(&D_L01_001E2A40_003805B0, list[i] + 0x10) / 150.0f;
                     target_mark_draw(&at, list[i], 0);
                     if (i == 0) {
-                        v->spin = angle_add_us(v->spin, 0.034906585f);
+                        v->spin = angle_add_us(v->spin, DEG_TO_RAD(2.0f));
                     }
                     reticle_marker_add(0, m, 0xFF0FFF0F, &at, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -v->spin, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                 }

@@ -845,10 +845,10 @@ void laser_bot_aim_beam(struct Moby *moby) {
     target_angle=fast_atan2(vars->target_info.position.x-muzzle.x,vars->target_info.position.y-muzzle.y);
     vec_rotate_by_matrix(&forward,&joint_matrix[1],moby->matrix);
     facing=fast_atan2(forward.x,forward.y);
-    if(vars->joint==1) facing=angle_add(facing,3.1415927410125732f);
+    if(vars->joint==1) facing=angle_add(facing,3.1415927f);
     turn_step=angle_sub(target_angle,facing);
-    if(turn_step>0.2617993950843811f) turn_step=0.2617993950843811f;
-    else if(turn_step<-0.2617993950843811f) turn_step=-0.2617993950843811f;
+    if(turn_step>(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) turn_step=DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
+    else if(turn_step<-(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) turn_step=-(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
     target_angle=angle_add(facing,turn_step);
     destination.x=fast_cos(target_angle)*(distance+1.0f);
     destination.y=fast_sin(target_angle)*(distance+1.0f);
@@ -886,7 +886,7 @@ void walker_face_movement(struct Moby *moby, struct HeroPositionRecord *old_pos,
         f32 heading = fast_atan2(moby->position.x - *(f32 *)old_pos,
                               moby->position.y - old_pos->unk_00.y);
 
-        if (angle_between(yaw, heading) > 1.5707964f) {
+        if (angle_between(yaw, heading) > DEG_TO_RAD(90.0f)) {
             heading = angle_add(heading, 3.1415927f);
         }
         angle_approach(&moby->rotation.z, vars->rate, 0, heading, vars->accel,
@@ -954,10 +954,10 @@ void laser_bot_aim_joint(struct Moby *moby, f32 *point) {
     q1->angle = angle;
     q2 = (u8 *)vars + vars->joint * 128;
     angle = q2->angle;
-    if (angle > 0.87266463f) {
-        q2->angle = 0.87266463f;
-    } else if (angle < -0.87266463f) {
-        q2->angle = -0.87266463f;
+    if (angle > DEG_TO_RAD(50.0f)) {
+        q2->angle = DEG_TO_RAD(50.0f);
+    } else if (angle < -DEG_TO_RAD(50.0f)) {
+        q2->angle = -DEG_TO_RAD(50.0f);
     }
 }
 /* localdecomp:end func_L07_003C91A8 */

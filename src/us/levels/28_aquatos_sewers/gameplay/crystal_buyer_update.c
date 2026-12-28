@@ -239,7 +239,7 @@ void crystal_buyer_update_us(struct Moby *self) {
         if (vec_distance_xy_us(&self->position, hero_position_us) < 8.0f
             && (hero = hero_position_us - 0x80, angle_between_us(self->rotation.z,
                              fast_atan2_us(hero->unk_E0 - self->position.x,
-                                           hero->unk_E4 - self->position.y))) < 1.5707964f) {
+                                           hero->unk_E4 - self->position.y))) < DEG_TO_RAD(90.0f)) {
             if (0.01f < vec_length_us(hero_position_us + 0x90)) {
                 pv->timer_114 = 120;
             } else {
@@ -251,7 +251,7 @@ void crystal_buyer_update_us(struct Moby *self) {
         }
         if (timer_tick_us(&pv->timer_118) != 0) {
             f32 r = 6.0f;
-            f32 dr = 0.017453292f;
+            f32 dr = DEG_TO_RAD(1.0f);
             f32 h;
             f32 e;
             pv->timer_118 = rand_range_us(180.0f, 300.0f);
@@ -274,15 +274,15 @@ void crystal_buyer_update_us(struct Moby *self) {
         vec_sub_ab(&d, &tgt, &pos);
         yaw = angle_sub_us(fast_atan2_us(d.x, d.y), self->rotation.z);
         pitch = -fast_atan2_us(vec_length_xy_us(&d), d.z);
-        if (yaw > 1.5707964f) {
-            yaw = 1.5707964f;
-        } else if (yaw < -1.5707964f) {
-            yaw = -1.5707964f;
+        if (yaw > DEG_TO_RAD(90.0f)) {
+            yaw = DEG_TO_RAD(90.0f);
+        } else if (yaw < -DEG_TO_RAD(90.0f)) {
+            yaw = -DEG_TO_RAD(90.0f);
         }
-        if (pitch > 0.5235988f) {
-            pitch = 0.5235988f;
-        } else if (pitch < -0.5235988f) {
-            pitch = -0.5235988f;
+        if (pitch > DEG_TO_RAD(30.0f)) {
+            pitch = DEG_TO_RAD(30.0f);
+        } else if (pitch < -DEG_TO_RAD(30.0f)) {
+            pitch = -DEG_TO_RAD(30.0f);
         }
         pv->layer_0.target.y = pitch;
         pv->layer_0.target.z = yaw * 0.6f;

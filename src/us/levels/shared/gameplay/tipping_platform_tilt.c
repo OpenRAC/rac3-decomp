@@ -28,10 +28,10 @@ void tipping_platform_tilt_us(struct Moby *a0) {
     m = a0->pvar;
     if (h->ground_moby == a0 && h->ground_frames != 0) {
         vec_sub_ba(&d, &h->pos, &a0->position);
-        x = vec3_dot_us(&d, a0->matrix) * 0.34906584f;
-        if (m->unk_08 != 0 && x < 0.08726646f && -0.08726646f < x) {
+        x = vec3_dot_us(&d, a0->matrix) * DEG_TO_RAD(20.0f);
+        if (m->unk_08 != 0 && x < DEG_TO_RAD(5.0f) && -DEG_TO_RAD(5.0f) < x) {
             m->unk_08 = 0;
-            m->velocity = (0.0f < x) ? 0.011635529f : -0.011635529f;
+            m->velocity = (0.0f < x) ? (DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME) : -(DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME);
         }
         x = spring_step_scalar_us(&a0->rotation.y, &m->velocity, x, 1.0f, 0.96f);
         vec_sub_ba(&e, &hero_us.pos, &a0->position);

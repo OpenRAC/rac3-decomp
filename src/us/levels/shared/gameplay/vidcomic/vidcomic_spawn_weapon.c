@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
@@ -35,7 +36,7 @@ void vidcomic_spawn_weapon_us(void) {
 
     if (obj != 0) {
         hero_us.vidcomic_weapon_moby = obj;
-        obj->draw_dist = 0x20;
+        obj->draw_dist = ASIA_OR(0xFF, 0x20);
         obj->in_view = 1;
         obj->light = hero_us.body_moby->light;
     }

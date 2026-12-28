@@ -49,7 +49,7 @@ struct Moby *ryno_sun_spawn_us(vu0_q *position) {
         vars->unk_18=-1;
         vars->unk_28=0;
         for(i=0;i<24;i++) {
-            ryno_sun_ray_init(obj,&obj->position,0.03490658476948738f,0.3f,1.1f,ryno_sun_ray_texture_us,0x204080ff,0x204080ff,4.0f,255,255);
+            ryno_sun_ray_init(obj,&obj->position,DEG_TO_RAD(2.0f),0.3f,1.1f,ryno_sun_ray_texture_us,0x204080ff,0x204080ff,4.0f,255,255);
         }
     }
     return obj;

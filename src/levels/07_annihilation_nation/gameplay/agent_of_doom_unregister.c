@@ -113,7 +113,7 @@ void agent_of_doom_find_way(struct Moby *moby, f32 min_length) {
         heading = fast_atan2(to_goal.x, to_goal.y);
         length = vec_length_xy(&to_goal);
         if (length < min_length) length = min_length;
-        rad = (angle * 0.017453292f);
+        rad = (angle * DEG_TO_RAD(1.0f));
         probe.x = fast_cos(angle_add(rad, heading)) * length;
         probe.y = fast_sin(angle_add(rad, heading)) * length;
         probe.z = 0.0f;
@@ -142,7 +142,7 @@ void agent_of_doom_find_way(struct Moby *moby, f32 min_length) {
                 vars->best = annihilation_collision_hit_position;
             }
         }
-        rad = -(angle * 0.017453292f);
+        rad = -(angle * DEG_TO_RAD(1.0f));
         probe.x = fast_cos(angle_add(rad, heading)) * length;
         probe.y = fast_sin(angle_add(rad, heading)) * length;
         probe.z = 0.0f;

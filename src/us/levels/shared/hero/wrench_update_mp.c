@@ -282,9 +282,9 @@ void wrench_update_mp_us(struct Moby *m) {
             || Is_0055B4D8(&H->state, 0x2A)) {
             yaw = fast_atan2_us(H->unk_FF0 - H->position.x, H->unk_FF4 - H->position.y);
             if (hero_attack_table_l39_us[H->attack_record].step == 1) {
-                yaw = angle_add_us(yaw, -1.5707964f);
+                yaw = angle_add_us(yaw, -DEG_TO_RAD(90.0f));
             } else {
-                yaw = angle_add_us(yaw, 1.5707964f);
+                yaw = angle_add_us(yaw, DEG_TO_RAD(90.0f));
             }
         }
         {
@@ -296,7 +296,7 @@ void wrench_update_mp_us(struct Moby *m) {
                 if (!Is_0055B4D8(H->state_type, 0xF) && !Is_0055B4D8(&H->state, 0x6F)
                     && !Is_0055B4D8(&H->state, 0x14)) {
                     d = angle_between_us(H->rotation.z, fast_atan2_us(H->unk_FF0 - H->position.x, H->unk_FF4 - H->position.y));
-                    if (d > 1.5707964f) {
+                    if (d > DEG_TO_RAD(90.0f)) {
                         ok = 0;
                     }
                     wrench_line_shorten_mp(((u8 *)H), (f32 *)&s0);
@@ -304,7 +304,7 @@ void wrench_update_mp_us(struct Moby *m) {
                 vec_add_ab(&H->unk_FF0, H->wrench_line_hand, &s0);
             }
         }
-        if (!Is_0055B4D8(&H->state, 0x2A) && !Is_0055B4D8(&H->state, 0x6F) && d < 1.2217305f
+        if (!Is_0055B4D8(&H->state, 0x2A) && !Is_0055B4D8(&H->state, 0x6F) && d < DEG_TO_RAD(70.0f)
             && H->state_timer >= 11) {
             vu0_v4 s0, s1, s2, s3;
             f32 ang;
@@ -434,7 +434,7 @@ void wrench_update_mp_us(struct Moby *m) {
                 H->thrown_wrench_sound = moby_play_sound_mp(0xB, 4, *(u8 **)&H->body_moby);
             }
         }
-        moby_rotate_angles(m, 0.0f, 0.0f, 0.40724349f);
+        moby_rotate_angles(m, 0.0f, 0.0f, DEG_TO_RAD(1400.0f) * NTSC_FRAME_TIME);
         if (H->wrench_hit_latch != 0 && timer_tick_us(&pv->timer) != 0) {
             H->wrench_hit_latch = 0;
         }
@@ -446,7 +446,7 @@ void wrench_update_mp_us(struct Moby *m) {
                 if (y < g) {
                     approach_float_us(&m->position.z, g, 0.0666666701f);
                 } else {
-                    approach_float_us(&m->position.z, g, 0.0166666675f);
+                    approach_float_us(&m->position.z, g, NTSC_FRAME_TIME);
                 }
             }
         }

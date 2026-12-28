@@ -38,8 +38,24 @@ s8 mp_startup_warning_format[] = {
 #include "data_inc/D_00241A10.inc"
 };
 
-s8 mp_fallback_string[] = {
-#include "data_inc/D_00241A18.inc"
+u8 mp_iop_reset_argument[] = {
+#include "data_inc/D_00241F30.inc"
+};
+
+u32 mp_startup_server_name_0[] = {
+#include "data_inc/D_00241F48.inc"
+};
+
+u32 mp_startup_server_name_1[] = {
+#include "data_inc/D_00241F68.inc"
+};
+
+u32 mp_startup_server_name_2[] = {
+#include "data_inc/D_00241F88.inc"
+};
+
+u32 mp_startup_sprite_tag[] = {
+#include "data_inc/D_00242D50.inc"
 };
 
 s32 D_U_00241B80[] = {
@@ -62,6 +78,10 @@ s8 D_U_00241B90[] = {
 #include "data_inc/D_U_00241B90.inc"
 };
 
+s8 mp_fallback_string[] = {
+#include "data_inc/D_00241A18.inc"
+};
+
 s32 mp_level_change_requested[] = {
 #include "data_inc/D_00241D44.inc"
 };
@@ -76,22 +96,6 @@ s32 mp_previous_mode[] = {
 
 s32 D_00241D68[] = {
 #include "data_inc/D_00241D68.inc"
-};
-
-u8 mp_iop_reset_argument[] = {
-#include "data_inc/D_00241F30.inc"
-};
-
-u32 mp_startup_server_name_0[] = {
-#include "data_inc/D_00241F48.inc"
-};
-
-u32 mp_startup_server_name_1[] = {
-#include "data_inc/D_00241F68.inc"
-};
-
-u32 mp_startup_server_name_2[] = {
-#include "data_inc/D_00241F88.inc"
 };
 
 u8 D_U_002420B0[] = {
@@ -124,10 +128,6 @@ s32 mp_mode_stack_depth[] = {
 
 s32 mp_mode_completion[] = {
 #include "data_inc/D_002424C0.inc"
-};
-
-u32 mp_startup_sprite_tag[] = {
-#include "data_inc/D_00242D50.inc"
 };
 
 u32 mp_string_table_info[] = {

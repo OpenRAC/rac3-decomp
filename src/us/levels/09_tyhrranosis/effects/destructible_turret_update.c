@@ -158,10 +158,10 @@ void destructible_turret_update_us(struct Moby *m) {
             p->timer_A = rand_int_us(45, 80);
             moby_point_position_us(m, 0, pos);
             x = fast_cos_us(fast_atan2_us(*(f32 *)pos - m->position.x, ((struct LavaVars *)pos)->from.y - m->position.y));
-            x *= rand_range_us(62, 66) * 0.0166666675f;
+            x *= rand_range_us(62, 66) * NTSC_FRAME_TIME;
             *(f32 *)vel = x;
             z = fast_sin_us(fast_atan2_us(*(f32 *)pos - m->position.x, ((struct LavaVars *)pos)->from.y - m->position.y));
-            z *= rand_range_us(62, 66) * 0.0166666675f;
+            z *= rand_range_us(62, 66) * NTSC_FRAME_TIME;
             ((struct DestructibleTurretVel *)vel)->unk_04 = z;
             ((struct DestructibleTurretVel *)vel)->unk_08 = 0;
             moby_play_sound_us(1, 0, m);
@@ -169,10 +169,10 @@ void destructible_turret_update_us(struct Moby *m) {
         }
         if (timer_tick_us(&p->timer_1C)) {
             p->timer_1C = (s32)(rand_int_us(5, 10) * 60.0f);
-            p->goal = angle_add_us(p->rotation_z, rand_range_signed_us(10, 40) * 0.0174532924f);
+            p->goal = angle_add_us(p->rotation_z, rand_range_signed_us(10, 40) * DEG_TO_RAD(1.0f));
         }
         angle_approach(&m->rotation.z, p->rate, p->goal, 0.000277777785f, 0.000277777785f, 0.0833333358f, 0);
-        if (angle_between_us(m->rotation.z, p->goal) > 0.0349065848f) {
+        if (angle_between_us(m->rotation.z, p->goal) > DEG_TO_RAD(2.0f)) {
             if (moby_substate_entered(m)) moby_play_sound_us(2, 4, m);
         } else {
             m->pending_flags &= 0xFD;

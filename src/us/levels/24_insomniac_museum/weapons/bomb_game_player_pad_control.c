@@ -67,16 +67,16 @@ void bomb_game_player_pad_control_us(struct Moby *obj, s32 anim, s32 idle, u8 **
     btn = (pad_records_us + i)->held;
     if (btn & 0x1000) {
         v[1] = v[1] - D_L24_001DD5BC_00354BE0;
-        obj->rotation.z = -1.5707964f;
+        obj->rotation.z = -DEG_TO_RAD(90.0f);
     } else if (btn & 0x4000) {
         v[1] = v[1] + D_L24_001DD5BC_00354BE0;
-        obj->rotation.z = 1.5707964f;
+        obj->rotation.z = DEG_TO_RAD(90.0f);
     } else if (btn & 0x8000) {
         v[0] = v[0] + D_L24_001DD5BC_00354BE0;
         obj->rotation.z = 0.0f;
     } else if (btn & 0x2000) {
         v[0] = v[0] - D_L24_001DD5BC_00354BE0;
-        obj->rotation.z = 3.1415927f;
+        obj->rotation.z = DEG_TO_RAD(180.0f);
     }
     if ((pad_records_us + i)->held & 0xF000) {
         if (obj->cur_seq != anim) {

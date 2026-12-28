@@ -53,13 +53,13 @@ void vidcomic_gunner_fire(struct Moby *moby) {
         muzzle_pos[2] += vidcomic_gunner_stance_muzzle_height;
     }
     muzzle_pos[1] += 0.4f;
-    if (angle_between(moby->rotation.z, 0.0f) < 1.5707964f) {
+    if (angle_between(moby->rotation.z, 0.0f) < DEG_TO_RAD(90.0f)) {
         muzzle_pos[1] += 0.3f;
     } else {
         muzzle_pos[1] -= 0.3f;
     }
     qzero(direction);
-    if (angle_between(moby->rotation.z, 3.1415927f) < 1.5707964f) {
+    if (angle_between(moby->rotation.z, 3.1415927f) < DEG_TO_RAD(90.0f)) {
         direction[0] = -1.0f;
     } else {
         direction[0] = 1.0f;

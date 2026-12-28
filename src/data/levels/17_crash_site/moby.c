@@ -66,6 +66,6 @@ f32 D_L17_001DE6A4[] = {
 #include "data_inc/D_L17_001DE6A4.inc"
 };
 
-f32 D_L17_001DE6A8[] = {
+u32 D_L17_001DE6A8[] = {
 #include "data_inc/D_L17_001DE6A8.inc"
 };

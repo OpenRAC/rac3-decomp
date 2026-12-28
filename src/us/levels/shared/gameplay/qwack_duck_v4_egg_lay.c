@@ -47,10 +47,10 @@ void qwack_duck_v4_egg_lay_us(struct Moby *o) {
     c.w = z;
     v.w = z;
     spd = rand_range_us(160.0f, 200.0f);
-    ang = angle_add_us(o->rotation.z, spd * 0.017453292f);
-    el = rand_range_us(0.17453292f, 0.87266463f);
+    ang = angle_add_us(o->rotation.z, spd * DEG_TO_RAD(1.0f));
+    el = rand_range_us(DEG_TO_RAD(10.0f), DEG_TO_RAD(50.0f));
     spd = rand_range_us(2.0f, 5.0f);
-    dir_from_angles_us(&e, spd * 0.016666668f, ang, el);
+    dir_from_angles_us(&e, spd * NTSC_FRAME_TIME, ang, el);
     e.w = z;
     vec_rotate_by_matrix_us(&e, &e, &v);
     p->timer_A0 = rand_int_us(0x3C, 0x78);

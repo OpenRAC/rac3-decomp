@@ -18,6 +18,14 @@ u32 stack_low_water_address[] = {
 #include "data_inc/D_L39_0046EBD0.inc"
 };
 
+u8 pem_default_prompt[] = {
+#include "data_inc/D_L39_004795B8.inc"
+};
+
+u8 pem_short_phrase_message[] = {
+#include "data_inc/D_L39_004795D0.inc"
+};
+
 s8 dh_reference_source[] = {
 #include "data_inc/D_L39_00476270.inc"
 };
@@ -52,14 +60,6 @@ u8 bio_file_fopen_error_separator[] = {
 
 u8 bio_file_fopen_error_suffix[] = {
 #include "data_inc/D_00478F98.inc"
-};
-
-u8 pem_default_prompt[] = {
-#include "data_inc/D_L39_004795B8.inc"
-};
-
-u8 pem_short_phrase_message[] = {
-#include "data_inc/D_L39_004795D0.inc"
 };
 
 u8 pem_default_prompt_us[] = {

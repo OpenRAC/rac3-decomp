@@ -37,7 +37,7 @@ u8 *ride_particle_spawn_us(u8 *obj, struct RideParticlesRecord *state, f32 *pos,
     state->node_138 = p->next;
     *(vu0_q *)p = *(vu0_q *)pos;
     p->angle = func_L01_00440978();
-    p->spin = rand_range_signed_us(ride_particle_spin_min_us * 0.017453292f * 0.0166666675f, ride_particle_spin_max_us * 0.017453292f * 0.0166666675f);
+    p->spin = rand_range_signed_us(ride_particle_spin_min_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, ride_particle_spin_max_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     p->size = func_L01_004408C0(D_L01_001DF328_003CFFB0, ride_particle_radius_max_us);
     p->scale = func_L01_004408C0(ride_particle_opacity_min_us, ride_particle_opacity_max_us) * scale;
     p->age = 0.0f;

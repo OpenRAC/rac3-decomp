@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/pad_update.h"
 #include "structs/pad.h"
@@ -248,7 +249,14 @@ void pad_device_update(struct Pad *pad) {
     if (pad == pad_player) pad_player_not_ready = 0;
     switch (pad->setup_step) {
     case 0:
+#ifdef VERSION_ASIA
+        if (pad == pad_player) {
+            pad_player_not_ready = 1;
+            pad->multitap = mtap_get_connection(pad->port);
+        }
+#else
         if (pad == pad_player) pad_player_not_ready = 1;
+#endif
         if (pad->pad_state != 6 && pad->pad_state != 2) {
             if (pad->input_filter) pad->input_filter(pad, pad_raw_packet, 0x20, pad->input_filter_arg);
             pad_update((struct Pad *)pad, pad_raw_packet, 0x20);
@@ -317,7 +325,18 @@ void pad_device_update(struct Pad *pad) {
         pad->setup_step = 0x63;
         break;
     default:
+#ifdef VERSION_ASIA
+        /* A multitap put into port 1 is not used until the pad is set up again. */
+        if (pad->set_up == 0) {
+            pad->multitap = mtap_get_connection(pad->port);
+            if (pad->multitap != 0 && pad->port == 1) {
+                pad->multitap = 0;
+                break;
+            }
+        }
+#else
         if (pad->set_up == 0) pad->multitap = mtap_get_connection(pad->port);
+#endif
         pad->set_up = 1;
         if (pad->pad_state == 6 || pad->pad_state == 2) {
             u8 *buf = &pad->report_status;

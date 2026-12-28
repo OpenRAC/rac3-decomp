@@ -48,11 +48,11 @@ void green_gladiator_init_us(struct Moby *self) {
     v->reaction.probe_offset = v->reaction.probe_range = 0.5f;
     v->walker.clearance = v->reaction.repel = 0.15f;
     v->walker.step_down = v->walker.step_up = 0.5f;
-    v->walker.max_slope = 3.1415927f;
-    v->walker.turn_limit = 0.7853982f;
+    v->walker.max_slope = DEG_TO_RAD(180.0f);
+    v->walker.turn_limit = DEG_TO_RAD(45.0f);
     v->walker.gravity = 0.0027222224f;
     v->walker.stop_distance = 0.2f;
-    walker_set_params(self, 0.0013888889f, 0.03666667f, 0.0034906587f, 0.104719765f);
+    walker_set_params(self, 0.0013888889f, 0.03666667f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     v->unk_28D = 5;
     v->rope = 0;
     v->unk_264 = 0;

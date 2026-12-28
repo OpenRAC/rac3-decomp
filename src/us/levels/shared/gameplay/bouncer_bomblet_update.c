@@ -194,12 +194,12 @@ void bouncer_bomblet_update_us(struct Moby *obj) {
                 v[2] = 0.0f;
                 vec3_cross_us(v, v, normal);
                 vec_set_length_us(v, v, 1.0f);
-                ang = rand_range_signed_us(0.0f, 0.5235988f);
+                ang = rand_range_signed_us(0.0f, DEG_TO_RAD(30.0f));
                 if (fabs_asm(ang) < 0.00001f) {
                     quaternion_from_axis_angle_us(q, (u8 *)normal, ang);
                     quat_rotate_vec_us(v, v, q);
                 }
-                quaternion_from_axis_angle_us(vars->quat, (u8 *)v, rand_range_us(0.0523598827f, 0.104719765f));
+                quaternion_from_axis_angle_us(vars->quat, (u8 *)v, rand_range_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME));
                 moby_play_sound_us(0, 0, obj);
             }
         }
@@ -233,7 +233,10 @@ void bouncer_bomblet_update_us(struct Moby *obj) {
                     s32 immune = moby_is_class_500_to_540_us(o);
                     if (immune == 0) {
                         if (hp == 0) continue;
-                        if (!(0.0f < hp->health)) continue;
+                        if (0.0f < hp->health) {
+                        } else {
+                            continue;
+                        }
                         if (hp->hit_delay != 0) continue;
                     }
                     if (vars->annihilator == 0 && o != 0) {

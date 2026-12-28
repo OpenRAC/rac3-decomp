@@ -46,7 +46,7 @@ void vidcomic_shot_update_us(struct Moby *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        obj->rotation.x = angle_add_us(obj->rotation.x, 0.104719765f);
+        obj->rotation.x = angle_add_us(obj->rotation.x, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         vec_add_ba(npos, &obj->position, &vars->unk_00);
         damage_info_fill(&hit, obj, 1, vars->damage, vars);
         hit.unk_1A = obj->oclass;

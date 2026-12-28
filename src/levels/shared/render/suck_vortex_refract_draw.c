@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
@@ -281,12 +282,12 @@ void suck_vortex_tube_draw(void)
     scroll = *(f32 *)&suck_vortex_run_frames + 1.0f;
     *(f32 *)&suck_vortex_run_frames = scroll;
     if (30.0f < scroll && level_custom_gravity == 0) {
-        suck_refract_roll_first_a = angle_add(suck_refract_roll_first_a, rand_range(-1.5f, -3.0f) * 0.017453292f);
-        suck_refract_roll_first_b = angle_add(suck_refract_roll_first_b, rand_range(-3.5f, -6.0f) * 0.017453292f);
-        suck_refract_roll_third_a = angle_add(suck_refract_roll_third_a, rand_range(-1.5f, -6.5f) * 0.017453292f);
-        suck_refract_roll_third_b = angle_add(suck_refract_roll_third_b, rand_range(-3.5f, -6.0f) * 0.017453292f);
-        D_L01_001DD7C8_00364180 = angle_add(D_L01_001DD7C8_00364180, rand_range(-4.5f, -6.0f) * 0.017453292f);
-        D_L01_001DD7CC_00364180 = angle_add(D_L01_001DD7CC_00364180, rand_range(-5.0f, -8.0f) * 0.017453292f);
+        suck_refract_roll_first_a = angle_add(suck_refract_roll_first_a, rand_range(-1.5f, -3.0f) * DEG_TO_RAD(1.0f));
+        suck_refract_roll_first_b = angle_add(suck_refract_roll_first_b, rand_range(-3.5f, -6.0f) * DEG_TO_RAD(1.0f));
+        suck_refract_roll_third_a = angle_add(suck_refract_roll_third_a, rand_range(-1.5f, -6.5f) * DEG_TO_RAD(1.0f));
+        suck_refract_roll_third_b = angle_add(suck_refract_roll_third_b, rand_range(-3.5f, -6.0f) * DEG_TO_RAD(1.0f));
+        D_L01_001DD7C8_00364180 = angle_add(D_L01_001DD7C8_00364180, rand_range(-4.5f, -6.0f) * DEG_TO_RAD(1.0f));
+        D_L01_001DD7CC_00364180 = angle_add(D_L01_001DD7CC_00364180, rand_range(-5.0f, -8.0f) * DEG_TO_RAD(1.0f));
         D_L01_001DD7D0_00364180 -= 0.008f;
         if (D_L01_001DD7D0_00364180 < 0.7f) {
             D_L01_001DD7D0_00364180 = 1.7f;
@@ -308,16 +309,16 @@ void suck_vortex_tube_draw(void)
             suck_vortex_refract_draw(&suck_ring_centers[5], 0x36, 1.4f, 0.0f, D_L01_001DD7CC_00364180, 0.8f);
         }
     }
-    D_L01_001DD7AC = angle_add(D_L01_001DD7AC, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    D_L01_001DD7B0 = angle_add(D_L01_001DD7B0, rand_range(-2.0f, -4.0f) * 0.017453292f);
+    D_L01_001DD7AC = angle_add(D_L01_001DD7AC, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    D_L01_001DD7B0 = angle_add(D_L01_001DD7B0, rand_range(-2.0f, -4.0f) * DEG_TO_RAD(1.0f));
     for (ring = 1; ring < 10 && suck_ring_alpha_00364180[ring] > 0x20; ring++) {
         f32 *angle = &D_L01_001E1B30_00364180[ring];
 
-        *angle = angle_add(*angle, rand_range(17.0f, 25.0f) * 0.017453292f);
+        *angle = angle_add(*angle, rand_range(17.0f, 25.0f) * DEG_TO_RAD(1.0f));
         vec_sub_ab(&ring_direction, &suck_ring_centers[ring], &suck_ring_centers[ring - 1]);
         vec_set_length(&ring_direction, &ring_direction, 1.0f);
         arc_angles.x = 0.0f;
-        arc_angles.y = fast_atan2(vec_length_xy(&ring_direction), ring_direction.z) + -1.5707964f;
+        arc_angles.y = fast_atan2(vec_length_xy(&ring_direction), ring_direction.z) + -DEG_TO_RAD(90.0f);
         arc_angles.z = fast_atan2(ring_direction.x, ring_direction.y);
         arc_angles.w = 1.0f;
         matrix_from_angles((vu0_q *)work.m, (vu0_v4 *)&arc_angles);
@@ -734,69 +735,64 @@ void suck_vortex_update(struct Moby *moby, vu0_v4 *muzzle_pos) {
 /* localdecomp:end func_L01_00364C20 */
 
 /* localdecomp:start func_L01_00365E28 */
-extern Vec3f suck_arc_points[];
-extern s32 suck_arc_colors[];
-extern SuckArcUv suck_arc_uvs[];
-extern s32 packet_set_gs_register(s32 a, unsigned long b);
+extern Vec3f D_L01_0028F1B0[];
+extern s32 D_L01_0028F3A8[];
+extern SuckArcUv D_L01_0028F450[];
+extern s32 func_003A9440(s32 a, unsigned long b);
 /* GetEffectTex returns the whole 64-bit TEX0, but this caller was compiled against a 32-bit
    declaration: a long one moves the register allocation of the two table addresses below. The
-   value still reaches `packet_set_gs_register` whole in $v0; a native build must keep all 64 bits itself. */
-extern s32 fx_tex0(s32 a);
-extern void fx_strip_vu1_setup(void);
-extern f32 angle_wrap_front(f32 a);
-extern f32 fast_cos(f32 a);
-extern void dir_from_angles(vu0_v4 *v, f32 a, f32 b, f32 c);
-extern void vec4_transform(void *a, void *b, void *c);
-extern void fx_strip(s32 n, void *a, void *b, void *c, s32 d);
+   value still reaches func_003A9440 whole in $v0; a native build must keep all 64 bits itself. */
+extern s32 func_00389598(s32 a);
+extern void func_0038C750(void);
+extern f32 func_0038DB48(f32 a);
+extern f32 func_0038D098(f32 a);
+extern void func_00382760(vu0_v4 *v, f32 a, f32 b, f32 c);
+extern void func_0038D028(void *a, void *b, void *c);
+extern void func_003D3A24(s32 n, void *a, void *b, void *c, s32 d);
 
 /*
  * One Suck Cannon vortex arc: a strip of 21 pairs of points on a ball, drawn in an effect texture;
  * the pair's two points sit at the two latitudes.
  */
-void suck_arc_strip_draw(vu0_q *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
+void func_L01_00365E28(vu0_q *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
     vu0_v4 local_point;
     vu0_v4 world_point;
-    f32 step, longitude, u, degrees_to_radians, segment_count;
-    s32 i, column;
+    f32 longitude;
+    s32 i;
 
-    packet_set_gs_register(8, 0);
-    packet_set_gs_register(0x14, 0xFF9000000260UL);
-    packet_set_gs_register(0x47, 0x513F1);
-    packet_set_gs_register(6, fx_tex0(texture));
+    func_003A9440(8, 0);
+    func_003A9440(0x14, 0xFF9000000260UL);
+    func_003A9440(0x47, 0x513F1);
+    func_003A9440(6, func_00389598(texture));
     if (added != 0) {
-        packet_set_gs_register(0x42, 0x8000000048UL);
+        func_003A9440(0x42, 0x8000000048UL);
     } else {
-        packet_set_gs_register(0x42, 0x8000000041UL);
+        func_003A9440(0x42, 0x8000000041UL);
     }
-    degrees_to_radians = 0.0174532924f;
-    fx_strip_vu1_setup();
-    segment_count = 20.0f;
-    step = span * degrees_to_radians / segment_count;
+    func_0038C750();
     for (i = 0; i < 42; i += 2) {
-        column = i / 2;
-        longitude = angle_wrap_front((f32)column * step);
-        fast_cos(longitude);
-        u = (f32)column / segment_count;
-        suck_arc_colors[i] = colour;
-        suck_arc_colors[i + 1] = colour;
-        suck_arc_uvs[i].u = u;
-        suck_arc_uvs[i].v = 0.0f;
-        suck_arc_uvs[i + 1].u = u;
-        suck_arc_uvs[i + 1].v = 1.0f;
-        dir_from_angles(&local_point, 1.0f, longitude, from_lat * degrees_to_radians);
+        longitude = func_0038DB48((f32)(i / 2) * (span * (DEG_TO_RAD(1.0f)) / 20.0f));
+        func_0038D098(longitude);
+        D_L01_0028F3A8[i] = colour;
+        D_L01_0028F3A8[i + 1] = colour;
+        D_L01_0028F450[i].u = (f32)(i / 2) / 20.0f;
+        D_L01_0028F450[i].v = 0.0f;
+        D_L01_0028F450[i + 1].u = (f32)(i / 2) / 20.0f;
+        D_L01_0028F450[i + 1].v = 1.0f;
+        func_00382760(&local_point, 1.0f, longitude, from_lat * (DEG_TO_RAD(1.0f)));
         local_point.w = 1.0f;
-        vec4_transform(&world_point, &local_point, matrix);
-        suck_arc_points[i].x = world_point.x;
-        suck_arc_points[i].y = world_point.y;
-        suck_arc_points[i].z = world_point.z;
-        dir_from_angles(&local_point, 1.0f, longitude, to_lat * degrees_to_radians);
+        func_0038D028(&world_point, &local_point, matrix);
+        D_L01_0028F1B0[i].x = world_point.x;
+        D_L01_0028F1B0[i].y = world_point.y;
+        D_L01_0028F1B0[i].z = world_point.z;
+        func_00382760(&local_point, 1.0f, longitude, to_lat * (DEG_TO_RAD(1.0f)));
         local_point.w = 1.0f;
-        vec4_transform(&world_point, &local_point, matrix);
-        suck_arc_points[i + 1].x = world_point.x;
-        suck_arc_points[i + 1].y = world_point.y;
-        suck_arc_points[i + 1].z = world_point.z;
+        func_0038D028(&world_point, &local_point, matrix);
+        D_L01_0028F1B0[i + 1].x = world_point.x;
+        D_L01_0028F1B0[i + 1].y = world_point.y;
+        D_L01_0028F1B0[i + 1].z = world_point.z;
     }
-    fx_strip(0x2A, suck_arc_points, suck_arc_colors, suck_arc_uvs, 1);
+    func_003D3A24(0x2A, D_L01_0028F1B0, D_L01_0028F3A8, D_L01_0028F450, 1);
 }
 /* localdecomp:end func_L01_00365E28 */
 

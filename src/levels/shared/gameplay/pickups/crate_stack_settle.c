@@ -93,7 +93,7 @@ void crate_stack_settle(CrateMoby *moby) {
     vars->flags |= 4;
     if (group == 0xFF) {
         if (moby->oclass == 0x1F4 && rand_below(2) != 0 && moby->rot_x == 0.0f && moby->rot_y == 0.0f) {
-            moby->rot_z = angle_add(moby->rot_z, 1.5707964f);
+            moby->rot_z = angle_add(moby->rot_z, DEG_TO_RAD(90.0f));
         }
         if ((moby->oclass == 0x1F5 || moby->oclass == 0x200) && moby->mission != 0xFF &&
             area_death_counts[moby->mission] < vars->unk_128) {
@@ -144,7 +144,7 @@ void crate_stack_settle(CrateMoby *moby) {
         vars = moby->vars;
         if (moby_is_class_500_to_540(moby) != 0) {
             if (moby->oclass == 0x1F4 && rand_below(2) != 0 && moby->rot_x == 0.0f && moby->rot_y == 0.0f) {
-                moby->rot_z = angle_add(moby->rot_z, 1.5707964f);
+                moby->rot_z = angle_add(moby->rot_z, DEG_TO_RAD(90.0f));
             }
             if ((moby->oclass == 0x1F5 || moby->oclass == 0x200) && moby->mission != 0xFF &&
                 area_death_counts[moby->mission] < vars->unk_128) {

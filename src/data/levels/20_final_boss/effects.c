@@ -10,6 +10,86 @@ s32 lightning_l20_bolt_life_max[] = {
 #include "data_inc/D_L20_001DCAB0.inc"
 };
 
+s32 lightning_l20_bolt_step_disabled[] = {
+#include "data_inc/D_L20_001DCAC0.inc"
+};
+
+s32 lightning_l20_bolt_draw_disabled[] = {
+#include "data_inc/D_L20_001DCAC4.inc"
+};
+
+f32 lightning_l20_bolt_jitter[] = {
+#include "data_inc/D_L20_001DCB10.inc"
+};
+
+u32 lightning_l20_bolt_drift_speed[] = {
+#include "data_inc/D_L20_001DCB14.inc"
+};
+
+s32 lightning_l20_spark_start_color[] = {
+#include "data_inc/D_L20_001DCB1C.inc"
+};
+
+s32 lightning_l20_spark_end_color[] = {
+#include "data_inc/D_L20_001DCB20.inc"
+};
+
+u32 lightning_l20_spark_size[] = {
+#include "data_inc/D_L20_001DCB28.inc"
+};
+
+s32 lightning_l20_spark_texture_a[] = {
+#include "data_inc/D_L20_001DCB30.inc"
+};
+
+s32 lightning_l20_spark_texture_b[] = {
+#include "data_inc/D_L20_001DCB34.inc"
+};
+
+s32 final_boss_emitters_stopped[] = {
+#include "data_inc/D_L20_001DEBF4.inc"
+};
+
+s32 energy_orb_glow_color_a[] = {
+#include "data_inc/D_L20_001DF410.inc"
+};
+
+s32 energy_orb_glow_color_b[] = {
+#include "data_inc/D_L20_001DF414.inc"
+};
+
+f32 energy_orb_glow_pulse_angle[] = {
+#include "data_inc/D_L20_001DF418.inc"
+};
+
+f32 energy_orb_glow_pulse_rate_min[] = {
+#include "data_inc/D_L20_001DF41C.inc"
+};
+
+f32 energy_orb_glow_pulse_rate_max[] = {
+#include "data_inc/D_L20_001DF420.inc"
+};
+
+f32 energy_orb_beam_width[] = {
+#include "data_inc/D_L20_001DF424.inc"
+};
+
+u32 energy_orb_beam_tip_color[] = {
+#include "data_inc/D_L20_001DF428.inc"
+};
+
+u32 energy_orb_beam_center_color[] = {
+#include "data_inc/D_L20_001DF42C.inc"
+};
+
+s32 D_L20_001DCAEC_003364B8[] = {
+#include "data_inc/D_L20_001DCAEC_003364B8.inc"
+};
+
+s32 lightning_l20_bolt_frames_max_us[] = {
+#include "data_inc/D_L20_001DCAF0.inc"
+};
+
 s32 lightning_l20_bolt_fade_mid_frames[] = {
 #include "data_inc/D_L20_001DCAB4.inc"
 };
@@ -18,12 +98,12 @@ s32 lightning_l20_bolt_fade_end_frames[] = {
 #include "data_inc/D_L20_001DCAB8.inc"
 };
 
-s32 lightning_l20_bolt_step_disabled[] = {
-#include "data_inc/D_L20_001DCAC0.inc"
+s32 lightning_l20_step_disabled_us[] = {
+#include "data_inc/D_L20_001DCB00.inc"
 };
 
-s32 lightning_l20_bolt_draw_disabled[] = {
-#include "data_inc/D_L20_001DCAC4.inc"
+s32 lightning_l20_draw_disabled_us[] = {
+#include "data_inc/D_L20_001DCB04.inc"
 };
 
 s32 lightning_l20_bolt_texture[] = {
@@ -58,52 +138,8 @@ s32 lightning_l20_bolt_color_end[] = {
 #include "data_inc/D_L20_001DCAEC.inc"
 };
 
-s32 D_L20_001DCAEC_003364B8[] = {
-#include "data_inc/D_L20_001DCAEC_003364B8.inc"
-};
-
-s32 lightning_l20_bolt_frames_max_us[] = {
-#include "data_inc/D_L20_001DCAF0.inc"
-};
-
 f32 D_L20_001DCAF0_003372C8[] = {
 #include "data_inc/D_L20_001DCAF0_003372C8.inc"
-};
-
-s32 lightning_l20_step_disabled_us[] = {
-#include "data_inc/D_L20_001DCB00.inc"
-};
-
-s32 lightning_l20_draw_disabled_us[] = {
-#include "data_inc/D_L20_001DCB04.inc"
-};
-
-f32 lightning_l20_bolt_jitter[] = {
-#include "data_inc/D_L20_001DCB10.inc"
-};
-
-u32 lightning_l20_bolt_drift_speed[] = {
-#include "data_inc/D_L20_001DCB14.inc"
-};
-
-s32 lightning_l20_spark_start_color[] = {
-#include "data_inc/D_L20_001DCB1C.inc"
-};
-
-s32 lightning_l20_spark_end_color[] = {
-#include "data_inc/D_L20_001DCB20.inc"
-};
-
-u32 lightning_l20_spark_size[] = {
-#include "data_inc/D_L20_001DCB28.inc"
-};
-
-s32 lightning_l20_spark_texture_a[] = {
-#include "data_inc/D_L20_001DCB30.inc"
-};
-
-s32 lightning_l20_spark_texture_b[] = {
-#include "data_inc/D_L20_001DCB34.inc"
 };
 
 f32 lightning_l20_point_jitter_us[] = {
@@ -162,10 +198,6 @@ s32 final_boss_defeated[] = {
 #include "data_inc/D_L20_001DEBF0.inc"
 };
 
-s32 final_boss_emitters_stopped[] = {
-#include "data_inc/D_L20_001DEBF4.inc"
-};
-
 s32 final_boss_emitters_stopped_us[] = {
 #include "data_inc/D_L20_001DEC34.inc"
 };
@@ -216,38 +248,6 @@ s32 green_orb_bolt_blend_d[] = {
 
 u32 green_orb_bolt_uvs[] = {
 #include "data_inc/D_L20_001DF1B8.inc"
-};
-
-s32 energy_orb_glow_color_a[] = {
-#include "data_inc/D_L20_001DF410.inc"
-};
-
-s32 energy_orb_glow_color_b[] = {
-#include "data_inc/D_L20_001DF414.inc"
-};
-
-f32 energy_orb_glow_pulse_angle[] = {
-#include "data_inc/D_L20_001DF418.inc"
-};
-
-f32 energy_orb_glow_pulse_rate_min[] = {
-#include "data_inc/D_L20_001DF41C.inc"
-};
-
-f32 energy_orb_glow_pulse_rate_max[] = {
-#include "data_inc/D_L20_001DF420.inc"
-};
-
-f32 energy_orb_beam_width[] = {
-#include "data_inc/D_L20_001DF424.inc"
-};
-
-u32 energy_orb_beam_tip_color[] = {
-#include "data_inc/D_L20_001DF428.inc"
-};
-
-u32 energy_orb_beam_center_color[] = {
-#include "data_inc/D_L20_001DF42C.inc"
 };
 
 s32 D_L20_001DF450_003F1EC0[] = {

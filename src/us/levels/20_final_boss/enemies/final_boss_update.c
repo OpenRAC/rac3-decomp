@@ -379,7 +379,7 @@ void final_boss_update_us(struct Moby *m) {
         break;
     case 4:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, D_L20_001DEC08_003CEE88 * 0.0002777777845f, D_L20_001DEC04_003CEE88 * 0.01666666754f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, D_L20_001DEC08_003CEE88 * 0.0002777777845f, D_L20_001DEC04_003CEE88 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_step_facing_point(m, &hero_us.pos);
         if ((m->state_time >= 31) && (popup_queue_push_us(D_L20_001E9980, 0xB9) != 0)) {
@@ -561,11 +561,11 @@ void final_boss_update_us(struct Moby *m) {
         break;
     case 7:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, D_L20_001DEC00_003CEE88 * 0.0002777777845f, D_L20_001DEBFC_003CEE88 * 0.01666666754f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, D_L20_001DEC00_003CEE88 * 0.0002777777845f, D_L20_001DEBFC_003CEE88 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_step_facing_point(m, &hero_us.pos);
         if (vec_distance_xy_us((u8 *)&m->position, &hero_us.pos) <= 16.0f) {
-            if (angle_between_us(m->rotation.z, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y)) < 0.2617994f) {
+            if (angle_between_us(m->rotation.z, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y)) < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
                 if (m->cur_seq != 0xE) {
                     moby_anim_blend_us(m, 0xE, 0, 10);
                 }
@@ -642,7 +642,7 @@ void final_boss_update_us(struct Moby *m) {
         {
         f32 f;
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.25f, 1.666666746f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.25f, 1.666666746f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if ((anim_frame_reached_us(m, 127.0f) != 0) && ((u32)(m->prev_seq - 0x10) < 2)) {
             if (pv->unk_5CC == 1) {
@@ -848,7 +848,7 @@ void final_boss_update_us(struct Moby *m) {
             joint[3][3] = 1.0f;
             *(vu0_q *)sp70 = *(vu0_q *)&m->matrix[0];
             *(vu0_q *)sp80 = *(vu0_q *)&m->matrix[1];
-            vec_rotate_axis_us(joint[3], sp70, sp80, 0.34906584f);
+            vec_rotate_axis_us(joint[3], sp70, sp80, DEG_TO_RAD(20.0f));
             qzero(sp90);
             *(vu0_q *)joint[2] = *(vu0_q *)joint[3];
             vec_scale_us(spA0, sp70, 0.4f);
@@ -859,7 +859,7 @@ void final_boss_update_us(struct Moby *m) {
                 s32 c;
                 u8 *p;
                 f32 r;
-                ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
+                ang = angle_add_us(ang, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
                 vec_scale_us(velocity, joint[2], rand_range_us(0.2000000179f, 0.2666666806f));
                 vec_add_ab(velocity, velocity, sp90);
                 position[0] = sp40[0] + rand_range_signed_us(0.0f, 0.3f);
@@ -977,8 +977,7 @@ void final_boss_update_us(struct Moby *m) {
                 s32 n;
                 u8 *p;
                 rand_direction_us(joint[2], pv->glow * 0.08333333582f, pv->glow * 0.1166666746f);
-                n = rand_range_signed_us(2.0f, 5.0f);
-                p = particle_spawn_sprite_us(joint[0], joint[2], 15, 0, n, 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.00405555591f, 6);
+                p = particle_spawn_sprite_us(joint[0], joint[2], 15, 0, rand_range_signed_us(2.0f, 5.0f), 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.00405555591f, 6);
                 if (p != 0) {
                     p[3] = 0x44;
                     p[2] = final_boss_particle_texture_lists_us[0xD4/4][0];
@@ -1078,7 +1077,7 @@ void final_boss_update_us(struct Moby *m) {
             if (m->cur_seq != 0x23) {
                 moby_anim_blend_us(m, 0x23, 0, 18);
             }
-            if (angle_between_us(m->rotation.z, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y)) > 0.7853982f) {
+            if (angle_between_us(m->rotation.z, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y)) > DEG_TO_RAD(45.0f)) {
                 moby_set_state(m, 5, -1);
                 if (m->cur_seq != 5) {
                     moby_anim_blend_us(m, 5, 0, 8);
@@ -1108,12 +1107,12 @@ void final_boss_update_us(struct Moby *m) {
                 moby_anim_blend_us(m, 0x23, 0, 15);
             }
         }
-        pv->unk_418 = D_L20_001DEC14_003CEE88 * 0.017453292f;
-        pv->unk_498 = D_L20_001DEC18_003CEE88 * 0.017453292f;
-        pv->unk_514 = D_L20_001DEC1C_003CEE88 * 0.017453292f;
-        pv->unk_510 = D_L20_001DEC20_003CEE88 * 0.017453292f;
-        pv->unk_518 = D_L20_001DEC28_003CEE88 * 0.017453292f;
-        pv->unk_590 = D_L20_001DEC24_003CEE88 * 0.017453292f;
+        pv->unk_418 = D_L20_001DEC14_003CEE88 * DEG_TO_RAD(1.0f);
+        pv->unk_498 = D_L20_001DEC18_003CEE88 * DEG_TO_RAD(1.0f);
+        pv->unk_514 = D_L20_001DEC1C_003CEE88 * DEG_TO_RAD(1.0f);
+        pv->unk_510 = D_L20_001DEC20_003CEE88 * DEG_TO_RAD(1.0f);
+        pv->unk_518 = D_L20_001DEC28_003CEE88 * DEG_TO_RAD(1.0f);
+        pv->unk_590 = D_L20_001DEC24_003CEE88 * DEG_TO_RAD(1.0f);
         break;
     case 21:
         {
@@ -1132,7 +1131,6 @@ void final_boss_update_us(struct Moby *m) {
         if (m->prev_seq == 0x23) {
             s32 h;
             struct SoundSlot *s;
-            s32 fr;
             s32 bit;
             angle_sub_us(fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y), m->rotation.z);
             angle_between_us(m->rotation.z, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y));
@@ -1141,11 +1139,11 @@ void final_boss_update_us(struct Moby *m) {
                 pv->sound_slot = class_sound_play(0, 4, m, 0x1CB4);
             }
             if (m->state_time >= 181) {
-                s32 h = pv->sound_slot;
-                if (h != -1) {
-                    s = (struct SoundSlot *)(sound_slots_base_us + (h << 7));
+                s32 h;
+                if ((pv->sound_slot) != -1) {
+                    s = (struct SoundSlot *)(sound_slots_base_us + ((pv->sound_slot) << 7));
                     if ((s->owner == m) && (s->state != 0)) {
-                        sound_stop_us(h);
+                        sound_stop_us(pv->sound_slot);
                     }
                 }
                 pv->sound_slot = -1;
@@ -1308,7 +1306,7 @@ void final_boss_update_us(struct Moby *m) {
             joint[3][3] = 1.0f;
             *(vu0_q *)sp70 = *(vu0_q *)&m->matrix[0];
             *(vu0_q *)sp80 = *(vu0_q *)&m->matrix[1];
-            vec_rotate_axis_us(joint[3], sp70, sp80, 0.34906584f);
+            vec_rotate_axis_us(joint[3], sp70, sp80, DEG_TO_RAD(20.0f));
             qzero(sp90);
             *(vu0_q *)joint[2] = *(vu0_q *)joint[3];
             vec_scale_us(spA0, sp70, 0.4f);
@@ -1319,7 +1317,7 @@ void final_boss_update_us(struct Moby *m) {
                 s32 c;
                 u8 *p;
                 f32 r;
-                ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
+                ang = angle_add_us(ang, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
                 vec_scale_us(velocity, joint[2], rand_range_us(0.2000000179f, 0.2666666806f));
                 vec_add_ab(velocity, velocity, sp90);
                 position[0] = sp40[0] + rand_range_signed_us(0.0f, 0.3f);
@@ -1419,8 +1417,7 @@ void final_boss_update_us(struct Moby *m) {
                 s32 n;
                 u8 *p;
                 rand_direction_us(joint[2], pv->glow * 0.08333333582f, pv->glow * 0.1166666746f);
-                n = rand_range_signed_us(2.0f, 5.0f);
-                p = particle_spawn_sprite_us(joint[0], joint[2], 15, 0, n, 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.00405555591f, 6);
+                p = particle_spawn_sprite_us(joint[0], joint[2], 15, 0, rand_range_signed_us(2.0f, 5.0f), 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.00405555591f, 6);
                 if (p != 0) {
                     p[3] = 0x44;
                     p[2] = final_boss_particle_texture_lists_us[0xD4/4][0];
@@ -1502,7 +1499,7 @@ void final_boss_update_us(struct Moby *m) {
     case 17:
         {
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, D_L20_001DEC10_003CEE88 * 0.0002777777845f, D_L20_001DEC0C_003CEE88 * 0.01666666754f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, D_L20_001DEC10_003CEE88 * 0.0002777777845f, D_L20_001DEC0C_003CEE88 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             do {
                 f32 a = rand_angle_us();
                 f32 r = rand_range_us(13.0f, 15.0f);
@@ -1513,7 +1510,7 @@ void final_boss_update_us(struct Moby *m) {
                 if (pv->target_cuboid_index != -1) {
                     vec_add_ba(&pv->move_target, &((Spot *)((u8 *)cuboid_table_final_boss + (pv->target_cuboid_index << 7)))->pos, joint[0]);
                 }
-            } while (!(vec_distance_xy_us((u8 *)&m->position, &pv->move_target) > 8.0f));
+            } while (((vec_distance_xy_us((u8 *)&m->position, &pv->move_target) > 8.0f) == 0));
         }
         walker_step_with_params(m, &pv->move_target, 0x14, fast_atan2_us(pv->move_target - m->position.x, pv->unk_5F4 - m->position.y), -1.0f, -1.0f, -1.0f);
         walker_turn_towards(m, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y));
@@ -1538,7 +1535,7 @@ void final_boss_update_us(struct Moby *m) {
             }
             pv->unk_638 = 0;
             pv->walker.flags |= 5;
-            walker_set_params(m, D_L20_001DEC10_003CEE88 * 0.0002777777845f, D_L20_001DEC0C_003CEE88 * 0.01666666754f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, D_L20_001DEC10_003CEE88 * 0.0002777777845f, D_L20_001DEC0C_003CEE88 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         pv->damage_record.hit_delay = 10;
         draw_callback2_add(final_boss_draw_shield, m);
@@ -1638,7 +1635,7 @@ void final_boss_update_us(struct Moby *m) {
             joint[3][3] = 1.0f;
             *(vu0_q *)sp70 = *(vu0_q *)&m->matrix[0];
             *(vu0_q *)sp80 = *(vu0_q *)&m->matrix[1];
-            vec_rotate_axis_us(joint[3], sp70, sp80, 0.34906584f);
+            vec_rotate_axis_us(joint[3], sp70, sp80, DEG_TO_RAD(20.0f));
             qzero(sp90);
             *(vu0_q *)joint[2] = *(vu0_q *)joint[3];
             vec_scale_us(spA0, sp70, 0.4f);
@@ -1649,7 +1646,7 @@ void final_boss_update_us(struct Moby *m) {
                 s32 c;
                 u8 *p;
                 f32 r;
-                ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
+                ang = angle_add_us(ang, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
                 vec_scale_us(velocity, joint[2], rand_range_us(0.2000000179f, 0.2666666806f));
                 vec_add_ab(velocity, velocity, sp90);
                 position[0] = sp40[0] + rand_range_signed_us(0.0f, 0.3f);
@@ -1705,9 +1702,8 @@ void final_boss_update_us(struct Moby *m) {
             f32 t;
             s32 i;
             u8 *p;
-            t = pv->glow + 0.02500000224f;
-            e = t * 262500.0f;
-            pv->glow = t;
+            e = (pv->glow + 0.02500000224f) * 262500.0f;
+            pv->glow = pv->glow + 0.02500000224f;
             moby_point_position_us(m, 3, joint[0]);
             if (rand_below_us(2) != 0) {
                 s32 n;
@@ -1753,8 +1749,7 @@ void final_boss_update_us(struct Moby *m) {
                 s32 n;
                 u8 *p;
                 rand_direction_us(joint[2], pv->glow * 0.08333333582f, pv->glow * 0.1166666746f);
-                n = rand_range_signed_us(2.0f, 5.0f);
-                p = particle_spawn_sprite_us(joint[0], joint[2], 15, 0, n, 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.00405555591f, 6);
+                p = particle_spawn_sprite_us(joint[0], joint[2], 15, 0, rand_range_signed_us(2.0f, 5.0f), 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.00405555591f, 6);
                 if (p != 0) {
                     p[3] = 0x44;
                     p[2] = final_boss_particle_texture_lists_us[0xD4/4][0];
@@ -1823,8 +1818,7 @@ void final_boss_update_us(struct Moby *m) {
                 u8 *p;
                 moby_point_position_us(m, 3, joint[2]);
                 rand_direction_us(joint[3], 0.5f, 0.5833333731f);
-                n = rand_range_signed_us(2.0f, 3.0f);
-                p = particle_spawn_sprite_us(joint[2], joint[3], 60, 0, n, 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.0f, 6);
+                p = particle_spawn_sprite_us(joint[2], joint[3], 60, 0, rand_range_signed_us(2.0f, 3.0f), 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * pv->glow, pv->glow * 2100.0f, 0.0f, 6);
                 if (p != 0) {
                     p[3] = 0x44;
                     p[2] = final_boss_particle_texture_lists_us[0xD4/4][0];
@@ -1837,8 +1831,7 @@ void final_boss_update_us(struct Moby *m) {
                 } else if (pv->unk_5E0 == 2) {
                     c = 0x7C30;
                 }
-                n2 = rand_range_signed_us(2.0f, 3.0f);
-                p = particle_spawn_sprite_us(joint[2], joint[3], 60, c, n2, 0x30, 0x30, rand_range_us(0.8f, 1.25f) * 210000.0f * 1.25f * pv->glow, pv->glow * 4200.0f, 0.0f, 0);
+                p = particle_spawn_sprite_us(joint[2], joint[3], 60, c, rand_range_signed_us(2.0f, 3.0f), 0x30, 0x30, rand_range_us(0.8f, 1.25f) * 210000.0f * 1.25f * pv->glow, pv->glow * 4200.0f, 0.0f, 0);
                 if (p != 0) {
                     p[3] = 0x44;
                     p[2] = final_boss_particle_texture_lists_us[0xD4/4][0];
@@ -1872,7 +1865,7 @@ void final_boss_update_us(struct Moby *m) {
         {
         u8 *dst;
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, D_L20_001DEC00_003CEE88 * 0.0002777777845f, D_L20_001DEBFC_003CEE88 * 0.01666666754f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, D_L20_001DEC00_003CEE88 * 0.0002777777845f, D_L20_001DEBFC_003CEE88 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         dst = &pv->unk_5B0;
         walker_step_facing_point(m, dst);
@@ -1913,8 +1906,7 @@ void final_boss_update_us(struct Moby *m) {
         if ((m->prev_seq == 0xF) && ((D_L20_001DFD40_003CEE88 & 0xF) == (((s32)m >> 8) & 0xF))) {
             Spot *s; s32 r;
             moby_play_sound_us(0xE, 0, m);
-            r = rand_below_us(0x10);
-            s = &D_L20_001E0380_003CEE88[((FinalBossUpdateDataView *)((u8 *)pv + (r << 2)))->unk_710];
+            s = &D_L20_001E0380_003CEE88[((FinalBossUpdateDataView *)((u8 *)pv + ((rand_below_us(0x10)) << 2)))->unk_710];
             *(struct Moby **)&pv->unk_308 = moby_spawn_us(0x1CAF, 0x130);
             moby_follow_parent(*(struct Moby **)&pv->unk_308, m);
             *(vu0_q *)&((struct FinalBossVars *)pv)->unk_308->position = s->pos;

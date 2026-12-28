@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
@@ -293,6 +294,7 @@ void ring_game_count_pickup_shot(void) {
 /* localdecomp:end func_L03_003ADF48 */
 
 /* localdecomp:start func_L03_003ADF58 */
+extern void gui_container_set_flags_l01(s32, s32, s32);
 extern void func_L03_00503EB8(s32);
 extern s32 gui_container_create(s32);
 extern s32 gui_model_create(s32, s32, s32, f32, f32, f32, f32, f32);
@@ -382,7 +384,7 @@ void ring_game_hud_create(struct Moby *moby) {
     gui_container_add(0x4A0000, 0x4A000A);
     gui_model_create(0x4A000B, 15, 0x332299DE, ring_game_fail_icon2_x, ring_game_fail_icon2_y, -1.0f, 1.0f, 0.1f);
     gui_container_add(0x4A0000, 0x4A000B);
-    libc_sprintf(ring_game_fail_text, ring_game_hud_text_format, text_get(0x8DE));
+    libc_sprintf(ring_game_fail_text, ring_game_hud_text_format, text_get(BY_VERSION(0x8DE, 0x8DD, 0x8DE)));
     gui_text_box_create(0x4A000C, ring_game_fail_text, 0x8066CCFF, ring_game_fail_text_x, ring_game_fail_text_y, 0.5f, 1.0f, D_L03_001DE7A4);
     gui_container_add(0x4A0000, 0x4A000C);
     ring_game_hud_show_fail_prompt(0);
@@ -392,6 +394,9 @@ void ring_game_hud_create(struct Moby *moby) {
     gui_container_add(0x4A0000, 0x4A0010);
     libc_sprintf(ring_game_pause_text, ring_game_hud_text_format, text_get(0x15E8));
     gui_text_box_create(0x4A000E, ring_game_pause_text, 0x8066CCFF, ring_game_pause_text_x, ring_game_pause_text_y, 0.5f, 1.0f, D_L03_001DE7A4);
+#ifdef VERSION_ASIA
+    gui_container_set_flags_l01(0x4A000E, 1, 1);
+#endif
     gui_container_add(0x4A0000, 0x4A000E);
     ring_game_hud_show_pause_prompt(0);
     gui_slot_assign(0, 0x4A0000);

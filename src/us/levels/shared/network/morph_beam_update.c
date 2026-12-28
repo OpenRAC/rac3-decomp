@@ -125,7 +125,7 @@ void morph_beam_update_us(void *obj) {
     v20.x = 0.0f;
     v20.w = 1.0f;
     morph_beam_reset(self);
-    t->angle = angle_wrap(t->angle + 0.20071286f);
+    t->angle = angle_wrap(t->angle + DEG_TO_RAD(11.5f));
     vec_set_length_us(&v0, &self->matrix[1], -t->unk_30);
     if (t->target != 0 && (r = moby_damage_record_us(t->target)) != 0) {
         vec_scale_us(&v40, &t->target->matrix[2], r->aim_height);
@@ -201,7 +201,7 @@ void morph_beam_update_us(void *obj) {
         vec_set_length_us(&u.m[1], &v260, 1.0f);
         vec3_cross_us(&u.m[2], &u.m[1], &u.m[0]);
         scale = frac * 0.49f + 0.01f;
-        ang = angle_wrap(t->angle + (f32)j * 0.39968038f);
+        ang = angle_wrap(t->angle + (f32)j * DEG_TO_RAD(22.9f));
         v20.y = scale * fast_sin_us(ang);
         v20.z = scale * fast_cos_us(ang);
         vec4_transform_us(&D_L39_003B5840_00525E98[idx][j], &v20, u.m);
@@ -212,7 +212,7 @@ void morph_beam_update_us(void *obj) {
     v40.w = 32.0f;
     cnt = 2;
     if (sphere_in_view_mp(&v40, &range, 64.0f) != -1) {
-        if (!(range < 256.0f)) {
+        if (((range < 256.0f) == 0)) {
             if (range < 1024.0f) {
                 cnt = 4;
             } else {
@@ -255,18 +255,17 @@ void morph_beam_update_us(void *obj) {
         }
     }
     vec_sub_ab(&v260, &morph_beam_points_mp_us[idx].unk_10, &morph_beam_points_mp_us[idx].pos);
-    step = 0.2f;
-    vec_set_length_us(&v260, &v260, step);
+    vec_set_length_us(&v260, &v260, 0.2f);
     if (rand_below_mp_us(cnt) == 0) {
         vec_set_length_us(&v270, &self->matrix[1], -0.25f);
         vec_add_ba(&v250, &morph_beam_points_mp_us[idx].pos, &v270);
         u.tr.cols = morph_beam_spark_colors_mp_us;
         col = u.tr.cols.c[rand_below_mp_us(5)];
-        r1 = rand_range_signed_mp_us(0.0f, 0.2617994f);
-        vec_rotate_axis_us(&u.tr.axis, &v260, &g->wall_contact_normal, rand_range_signed_mp_us(0.0f, 0.2617994f));
+        r1 = rand_range_signed_mp_us(0.0f, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
+        vec_rotate_axis_us(&u.tr.axis, &v260, &g->wall_contact_normal, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
         vec3_cross_us(&u.tr.perp, &v260, &g->wall_contact_normal);
         vec_rotate_axis_us(&u.tr.axis, &u.tr.axis, &u.tr.perp, r1);
-        num = (s32)(dist * 1.2f / step);
+        num = (s32)(dist * 1.2f / 0.2f);
         if (t->target != 0) {
             num *= 3;
         }

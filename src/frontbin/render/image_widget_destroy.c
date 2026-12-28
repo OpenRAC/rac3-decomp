@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/render/image_widget_destroy.h"
 #include "structs/frontbin_records.h"
@@ -58,13 +59,18 @@ struct GuiTextElement *gui_text_construct_front(struct GuiTextElement *widget) {
     gui_element_init_003EFF18();
     ((s32 *)widget->methods) = gui_text_vtable;
     (widget->colour) = 0x80808080;
+#ifdef VERSION_ASIA
+    (widget->unk_44) = 2;
+#endif
     (widget->unk_54) = 0x10;
     (widget->children) = 0;
     (widget->unk_30) = 0;
     (widget->unk_38) = 0;
     (widget->text) = 0;
     (widget->unk_40) = 0;
+#ifndef VERSION_ASIA
     (widget->unk_44) = 0;
+#endif
     (widget->max_width) = 0;
     (widget->min_scale) = 1.0f;
     (widget->on_update) = 0;
@@ -403,7 +409,7 @@ void *text_box_widget_construct(struct GuiTextBoxElement *widget) {
         text_box_widget_set_color(widget, 0x80808080);
         text_box_widget_set_scroll_offset((u8 *)widget, 1, 0.0f, 0.0f);
         text_box_widget_set_alignment((u8 *)widget, 0, 0);
-        text_box_widget_set_line_spacing(widget, 0.03846f);
+        text_box_widget_set_line_spacing(widget, BY_VERSION(0.03846f, 0.03846f, 0.050480768f));
         text_box_widget_set_font(widget, 2);
         text_box_widget_set_scroll_speed((u8 *)widget, 0.0005f);
         text_box_widget_set_start_delay(widget, 0);

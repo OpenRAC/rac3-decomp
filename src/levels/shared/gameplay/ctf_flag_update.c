@@ -130,7 +130,7 @@ void ctf_flag_update(struct Moby *flag) {
         flag->mode_flags |= 0x100;
         {
             *(u128_00430928 *)&home_rotation = vars->unk_20;
-            home_rotation.y = home_rotation.y + -1.5707964f;
+            home_rotation.y = home_rotation.y + -DEG_TO_RAD(90.0f);
             mat3_from_euler_vu0(flag->matrix, &home_rotation);
             moby_set_state(flag, 1, -1);
         }

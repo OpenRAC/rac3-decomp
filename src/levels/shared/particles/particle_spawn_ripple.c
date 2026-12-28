@@ -2379,7 +2379,7 @@ void particle_alpha_sine_update(Particle *particle) {
         if (timer_tick_short(&data->frames_left) != 0) {
             particle_free(particle);
         } else {
-            f32 angle = (f32)data->frames_left / (f32)data->total_life * 6.2831855f;
+            f32 angle = (f32)data->frames_left / (f32)data->total_life * DEG_TO_RAD(360.0f);
             f32 alpha;
             s32 rgba;
 

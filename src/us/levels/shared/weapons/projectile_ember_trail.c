@@ -79,7 +79,7 @@ void projectile_ember_trail_us(void *moby, void *damage_info, void *prev_pos) {
     for (i = 0; i < n; i++) {
         g = particle_texture_table_mp_us;
         spin = (s32)rand_range_signed_mp_us(1.0f, 3.0f);
-        speed = rand_range_mp_us(0.1f, 0.3f) * 0.016666668f;
+        speed = rand_range_mp_us(0.1f, 0.3f) * NTSC_FRAME_TIME;
         vec_scale_us(&vel, p + 0x250, -speed);
         life = rand_int_mp_us(3, 6);
         if (mp_rand_us() & 2) {

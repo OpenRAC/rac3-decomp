@@ -50,7 +50,7 @@ s32 squad_check_cramped(struct Moby *controller) {
     centre = squad->pos80;
     angle = ((CrampedCheckVarsGUnk2524 *)((CrampedCheckVarsG *)squad->g)->unk_2524)->angle;
     for (i = 0; i < 4; i++) {
-        angle = angle_add(angle, 1.5707964f);
+        angle = angle_add(angle, DEG_TO_RAD(90.0f));
         probe.v[0] = fast_cos(angle) * 2.0f;
         probe.v[1] = fast_sin(angle) * 2.0f;
         probe.v[2] = 0.0f;
@@ -71,7 +71,7 @@ s32 squad_check_cramped(struct Moby *controller) {
     centre = *(V4_00559740 *)&((struct Moby *)squad->mobys[squad->unk_00 - 1])->position;
     angle = ((CrampedCheckVarsGUnk2524 *)((CrampedCheckVarsG *)squad->g)->unk_2524)->angle;
     for (i = 0; i < 4; i++) {
-        angle = angle_add(angle, 1.5707964f);
+        angle = angle_add(angle, DEG_TO_RAD(90.0f));
         probe.v[0] = fast_cos(angle) * 2.0f;
         probe.v[1] = fast_sin(angle) * 2.0f;
         probe.v[2] = 0.0f;

@@ -65,7 +65,7 @@ struct Moby *droid_spawner_net_create_us(s32 a0, s32 a1, struct MsgRecord3 *msg)
         v->path_index = w454;
         v->unk_2A0 = 2;
         moby_update_bounds_us(m);
-        walker_set_params(m, 0.0008333333535119891f, 0.05000000447034836f, 0.0017453293548896909f, 0.10471976548433304f);
+        walker_set_params(m, 0.0008333333535119891f, 0.05000000447034836f, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         v->unk_1B0 = 1.3f;
         v->unk_1AC = 2.5f;
         v->unk_1A8 = 1.0f;

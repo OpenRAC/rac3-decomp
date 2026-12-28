@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
@@ -80,7 +81,7 @@ void pause_three_row_panel_update(void *screen) {
         break;
     case 3:
         gui_element_set_colour(0x100006, pause_three_row_panel_colour);
-        if (timer_tick(&pause_three_row_panel_frames_left) != 0 || (hero_pad->menu_pressed & 0x40) != 0) {
+        if (timer_tick(&pause_three_row_panel_frames_left) != 0 || (hero_pad->menu_pressed & PAD_CONFIRM) != 0) {
             pause_three_row_panel_animation_step = 4;
             pause_three_row_panel_frames_left = D_L01_001D8530_004845E8 - 1;
         }

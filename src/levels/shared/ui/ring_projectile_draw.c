@@ -51,7 +51,7 @@ void ring_projectile_draw(struct Moby *moby)
     f32 angle;
     f32 size;
 
-    angle = angle_add(0.0f, vars->angle * 0.017453292f);
+    angle = angle_add(0.0f, vars->angle * DEG_TO_RAD(1.0f));
     if (vars->state == 0 || vars->state == 3 || vars->state == 6) {
         particle_l03_emitter_update(ring_projectile_particle_emitter, moby);
         if (vars->state == 6) {

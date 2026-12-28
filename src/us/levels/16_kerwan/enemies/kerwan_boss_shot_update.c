@@ -94,7 +94,7 @@ void kerwan_boss_shot_update_us(struct Moby *self) {
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qpos) : "j"(qpos), "j"(qvel));
     __asm__("sqc2 %1, %0" : "=m"(self->position) : "j"(qpos));
     vec_add_ba(&((KerwanBossShotUpdateKerwanBossShotVars *)d)->unk_00, &((KerwanBossShotUpdateKerwanBossShotVars *)d)->unk_00, &d->unk_10);
-    d->angle = angle_add_us(d->angle, 0.20943953f);
+    d->angle = angle_add_us(d->angle, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     {
         vu0_q qd;
         __asm__("lqc2 %0, %1" : "=j"(qd) : "m"(d->unk_00));
@@ -124,8 +124,8 @@ void kerwan_boss_shot_update_us(struct Moby *self) {
     pos.y = rand_range_us(-1.0f, 1.0f);
     pos.z = rand_range_us(-1.0f, 1.0f);
     vel = pos;
-    vec_set_length_us(&vel, &vel, rand_range_us(0.1f, 0.2f) * 0.016666668f);
-    vec_set_length_us(&pos, &dir, -rand_range_us(0.0016666668f, 0.016666668f));
+    vec_set_length_us(&vel, &vel, rand_range_us(0.1f, 0.2f) * NTSC_FRAME_TIME);
+    vec_set_length_us(&pos, &dir, -rand_range_us(0.0016666668f, NTSC_FRAME_TIME));
     vec_add_ba(&vel, &vel, &pos);
     vec_add_ab(&vel, &vel, &d->unk_10);
     vec_set_length_us(&pos, &dir, rand_range_us(0.0f, D_L16_001DF660_003E6748));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/list_menu_get.h"
 #include "structs/boot_elf_records.h"
@@ -181,6 +182,64 @@ extern s32 gui_container_add_two(s32, s32, s32);
 extern s32 gui_element_set_visible_by_id(s32, s32);
 extern s32 gui_slot_assign(s32, s32);
 /* localdecomp:start func_003BA280 */
+#ifdef VERSION_ASIA
+extern s32 func_003BA248(u8 *p);
+extern void func_003E9808();
+extern s32 func_003E89E8(s32, s32);
+extern s32 func_003BA238(s32 a0, s32 a1);
+extern s32 func_003E93A0(s32, s32, s32, f32, f32, f32, f32);
+extern s32 func_003BA208(void *p, s32 x, s32 y);
+extern s32 func_003E8C50(s32, f32, f32);
+extern s32 func_003E8D10(s32, s32);
+extern s32 func_003E7E80(s32, s32);
+extern s32 func_003BA228(s32 a0, s32 a1);
+extern s32 func_003E92A8(s32, s32, s32, f32, f32, f32, f32, f32);
+extern s32 func_003E8DC0(s32, s32, s32);
+extern s32 func_003E7DD0(s32, s32);
+extern s32 func_003E8700(s32, s32);
+extern s32 gui_text_set_flag_by_id(s32, s32, s32);
+void list_widget_build(ListWidgetBuildView *list) {
+    s32 column, row;
+    u32 k;
+    f32 panel_width;
+    func_003BA248((u8 *)list);
+    func_003E9808(0x4F00A8);
+    gui_element_set_size_by_id(0x4F00A8, 0.5f, 0.5f);
+    gui_container_set_clip(0x4F00A8, 1);
+    func_003E9808(0x4F00AE);
+    func_003E89E8(0x4F00A8, 0x4F00AE);
+    for (column = 0; column < list->unk_14; column++) {
+        func_003E9808(func_003BA238((s32)list, column));
+        func_003E89E8(0x4F00A8, func_003BA238((s32)list, column));
+        for (row = 0; row < list->unk_10 + 2; row++) {
+            func_003E93A0(func_003BA208(list, column, row), func_003BA1E8(list, column, row), 0x8066CCFF, list->unk_20[column], list->unk_50 + (f32)row * list->unk_54, list->unk_AC, list->unk_AC);
+            gui_text_set_flag_by_id(func_003BA208(list, column, row), 2, 0);
+            func_003E8C50(func_003BA208(list, column, row), list->unk_40[column], list->unk_30[column]);
+            func_003E8D10(func_003BA208(list, column, row), 1);
+            func_003E7E80(func_003BA208(list, column, row), 1);
+            func_003E89E8(func_003BA238((s32)list, column), func_003BA208(list, column, row));
+        }
+    }
+    panel_width = list->unk_60 - list->unk_A0;
+    if (panel_width < 0.0f) panel_width = 0.0f;
+    func_003E9808(0x4F00AD);
+    func_003E89E8(0x4F00A8, 0x4F00AD);
+    list->unk_9C = list->unk_10 + 3;
+    for (k = 0; k < list->unk_9C; k++) {
+        gui_sprite_create(func_003BA228((s32)list, k), 0x331465B7, list->image, list->unk_50 + (f32)(k - 1) * list->unk_54 + list->unk_70, panel_width, list->width, 0);
+        func_003E89E8(0x4F00AD, func_003BA228((s32)list, k));
+    }
+    gui_sprite_create(0x4F00AF, 0x706EC8FF, 0.5f, 0.5f, 1.0f, 0.1f, 0);
+    func_003E89E8(0x4F00AE, 0x4F00AF);
+    func_003E92A8(0x4F00B0, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, 0.6f, list->frame);
+    func_003E92A8(0x4F00B1, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, -0.6f, list->frame);
+    func_003E8DC0(0x4F00AE, 0x4F00B0, 0x4F00B1);
+    gui_sprite_create(0x4F00B3, 0x70000000, 0.5f, 0.5f, 0.25f, 0.25f, 0);
+    func_003E7DD0(0x4F00B3, 0);
+    func_003E89E8(0x4F00A8, 0x4F00B3);
+    func_003E8700(list->slot, 0x4F00A8);
+}
+#else
 /* Builds the list's widgets under its parent: a root panel, one container per column with a text
    widget per row slot (two more than are visible, for scrolling), the row bars, the highlight
    bar, two mirrored arrow images and a dim backdrop. */
@@ -224,6 +283,7 @@ void list_widget_build(ListWidgetBuildView *list) {
     gui_container_add(0x4F00A8, 0x4F00B3);
     gui_slot_assign(list->slot, 0x4F00A8);
 }
+#endif
 /* localdecomp:end func_003BA280 */
 
 /* localdecomp:start func_003BA6F8 */

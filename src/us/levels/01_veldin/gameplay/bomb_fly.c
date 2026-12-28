@@ -31,10 +31,10 @@ void bomb_fly_us(struct Moby *p) {
 
     old = *(vu0_q *)&p->position;
     vec_add_ba(&p->position, s, &p->position);
-    step = D_L01_001DE4E8 * 0.017453292f * 0.016666668f;
+    step = D_L01_001DE4E8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     s->unk_08 = s->unk_08 - 0.0027222223f;
     r = angle_add_us(p->rotation.y, step);
-    step2 = D_L01_001DE4EC * 0.017453292f * 0.016666668f;
+    step2 = D_L01_001DE4EC * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     p->rotation.y = r;
     p->rotation.z = angle_add_us(p->rotation.z, step2);
     if (timer_tick_us(&s->timer_14) != 0 || coll_line_us(&old, &p->position, 0, 0, 0) != 0) {

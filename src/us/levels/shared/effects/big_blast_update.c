@@ -47,12 +47,12 @@ void big_blast_update_us(struct Moby *m) {
 
     func_L01_004C6EC8_003492A8(&m->position, &m->position);
     blast_fog_flash_update_us(v);
-    v->unk_00 = angle_add_us(v->unk_00, 0.05235987901687622f);
-    v->unk_04 = angle_add_us(v->unk_04, 0.003490658476948738f);
-    v->unk_08 = angle_add_us(v->unk_08, 0.004363323096185923f);
-    v->unk_0C = angle_add_us(v->unk_0C, -0.004363323096185923f);
-    v->unk_10 = angle_add_us(v->unk_10, 0.006981316953897476f);
-    v->unk_14 = angle_add_us(v->unk_14, -0.006981316953897476f);
+    v->unk_00 = angle_add_us(v->unk_00, DEG_TO_RAD(3.0f));
+    v->unk_04 = angle_add_us(v->unk_04, DEG_TO_RAD(0.2f));
+    v->unk_08 = angle_add_us(v->unk_08, DEG_TO_RAD(0.25f));
+    v->unk_0C = angle_add_us(v->unk_0C, -DEG_TO_RAD(0.25f));
+    v->unk_10 = angle_add_us(v->unk_10, DEG_TO_RAD(0.4f));
+    v->unk_14 = angle_add_us(v->unk_14, -DEG_TO_RAD(0.4f));
     timer_tick_short_us(&v->timer_1E);
     timer_tick_short_us(v->unk_34);
     timer_tick_us(v->unk_40);
@@ -79,9 +79,9 @@ void big_blast_update_us(struct Moby *m) {
         }
         for (i = 0; i < n; i++) {
             f = func_L01_004408C0_003492A8(16.0f, 32.0f);
-            vec_scale_us(&q10, m->matrix, f * 0.0166666675f);
-            t = func_L01_00440918_003492A8(0.2617993950843811f, 1.3962633609771729f);
-            d = func_L01_00440918_003492A8(0.2617993950843811f, 1.3962633609771729f);
+            vec_scale_us(&q10, m->matrix, f * NTSC_FRAME_TIME);
+            t = func_L01_00440918_003492A8(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
+            d = func_L01_00440918_003492A8(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
             quaternion_from_axis_angle_us(&q30, &m->matrix[1], t);
             quat_rotate_vec_us(&q20, &q10, &q30);
             quaternion_from_axis_angle_us(&q30, m->matrix, d);
@@ -94,10 +94,10 @@ void big_blast_update_us(struct Moby *m) {
 
     if (v->state < 3 && (u16)(v->timer_1E - 13) < 27) {
         f32 a, b, c;
-        a = func_L01_004408C0_003492A8(-0.9599310755729675f, -1.3962633609771729f);
+        a = func_L01_004408C0_003492A8(-DEG_TO_RAD(55.0f), -DEG_TO_RAD(80.0f));
         b = func_L01_00440978_003492A8();
         c = func_L01_004408C0_003492A8(0.0f, 0.5f);
-        dir_from_angles_us(&q10, c * 0.0166666675f, b, a);
+        dir_from_angles_us(&q10, c * NTSC_FRAME_TIME, b, a);
         f = func_L01_004408C0_003492A8(0.25f, 0.75f) * 210000.0f;
         vec_scale_us(&q20, m->matrix, -0.44999998807907104f);
         vec_add_ba(&q20, &m->position, &q20);

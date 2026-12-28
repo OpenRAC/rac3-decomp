@@ -200,7 +200,7 @@ void hero_l04_ground_probe_us(void) {
                 }
                 if (hero_us.ground_clearance < 0.02f) {
                     hero_us.frames_off_any = 0;
-                    if (hero_us.ground_slope <= 0.87266463f || hero_us.gravity_mode != 0) {
+                    if (hero_us.ground_slope <= DEG_TO_RAD(50.0f) || hero_us.gravity_mode != 0) {
                         hero_us.air_frames = 0;
                         hero_us.last_landed_moby = D_L04_001E9600_004FA8C0.moby;
                     }
@@ -257,14 +257,14 @@ end:
         st = hero_us.state_type;
         if (st == 0 || st == 12 || st == 9 || st == 7 || (st == 4 && hero_us.landed_frames != 0) || st == 1) {
             func_L01_004F02A0_004FA8C0(&hero_us.ground_normal, &d);
-            if (-0.7853982f < d.y && d.y < 0.7853982f) {
+            if (-DEG_TO_RAD(45.0f) < d.y && d.y < DEG_TO_RAD(45.0f)) {
                 hero_us.ground_pitch = d.y;
             }
-            if (-0.7853982f < d.x && d.x < 0.7853982f) {
+            if (-DEG_TO_RAD(45.0f) < d.x && d.x < DEG_TO_RAD(45.0f)) {
                 hero_us.ground_roll = d.x;
             }
             for (i = 0; i < 2; i++) {
-                dist = 1.5707964f;
+                dist = DEG_TO_RAD(90.0f);
                 if (i == 1) {
                     dist = -dist;
                 }
@@ -281,10 +281,10 @@ end:
                     }
                     func_0012FE98(&f, &D_L04_001E9600_004FA8C0.normal);
                     func_L01_004F02A0_004FA8C0(&f, &e);
-                    if (-0.7853982f < e.y && e.y < 0.7853982f) {
+                    if (-DEG_TO_RAD(45.0f) < e.y && e.y < DEG_TO_RAD(45.0f)) {
                         (*(H_4FE9E0 *)&hero_us).unk_328[i] = e.y;
                     }
-                    if (-0.7853982f < e.x && e.x < 0.7853982f) {
+                    if (-DEG_TO_RAD(45.0f) < e.x && e.x < DEG_TO_RAD(45.0f)) {
                         (*(H_4FE9E0 *)&hero_us).unk_330[i] = e.x;
                     }
                 } else {

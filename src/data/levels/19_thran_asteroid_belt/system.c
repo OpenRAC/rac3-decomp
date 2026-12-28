@@ -6,34 +6,6 @@ s32 teleport_dissolve_colors[] = {
 #include "data_inc/D_L19_001DD8E0.inc"
 };
 
-s32 teleport_dissolve_colors_us[] = {
-#include "data_inc/D_L19_001DD920.inc"
-};
-
-f32 teleport_fan_height[] = {
-#include "data_inc/D_L19_001DECE0.inc"
-};
-
-f32 teleport_fan_scale_y[] = {
-#include "data_inc/D_L19_001DECE4.inc"
-};
-
-f32 teleport_fan_scale_x[] = {
-#include "data_inc/D_L19_001DECE8.inc"
-};
-
-s32 D_L19_001DECEC[] = {
-#include "data_inc/D_L19_001DECEC.inc"
-};
-
-s32 D_L19_001DECF0[] = {
-#include "data_inc/D_L19_001DECF0.inc"
-};
-
-f32 teleport_fan_outer_scroll[] = {
-#include "data_inc/D_L19_001DECF4.inc"
-};
-
 f32 thran_breakable_explosion_scale[] = {
 #include "data_inc/D_L19_001DECF8.inc"
 };
@@ -78,11 +50,39 @@ f32 thran_remains_particle_spread[] = {
 #include "data_inc/D_L19_001DED20.inc"
 };
 
+s32 teleport_dissolve_colors_us[] = {
+#include "data_inc/D_L19_001DD920.inc"
+};
+
+f32 teleport_fan_height[] = {
+#include "data_inc/D_L19_001DECE0.inc"
+};
+
+f32 teleport_fan_scale_y[] = {
+#include "data_inc/D_L19_001DECE4.inc"
+};
+
+f32 teleport_fan_scale_x[] = {
+#include "data_inc/D_L19_001DECE8.inc"
+};
+
+s32 D_L19_001DECEC[] = {
+#include "data_inc/D_L19_001DECEC.inc"
+};
+
+s32 D_L19_001DECF0[] = {
+#include "data_inc/D_L19_001DECF0.inc"
+};
+
+f32 teleport_fan_outer_scroll[] = {
+#include "data_inc/D_L19_001DECF4.inc"
+};
+
 f32 thran_breakable_explosion_scale_us[] = {
 #include "data_inc/D_L19_001DED38.inc"
 };
 
-f32 thran_breakable_particle_spread_us[] = {
+u32 thran_breakable_particle_spread_us[] = {
 #include "data_inc/D_L19_001DED3C.inc"
 };
 

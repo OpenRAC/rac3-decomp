@@ -57,12 +57,12 @@ void homing_shooter_update(struct Moby *self)
         break;
     case 2:
         ang = fast_atan2_us(hero_us.pos.x - self->position.x, hero_us.pos.y - self->position.y);
-        angle_approach(&self->rotation.z, ang, 0.00174532935f, 0.00174532935f, 0.104719765f, &v->top, 0);
+        angle_approach(&self->rotation.z, ang, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, &v->top, 0);
         self->position = v->position;
         if (dist2_xy(&self->position, &hero_us.pos) > 800.0f)
             moby_set_state(self, 1, -1);
-        if (angle_between_us(self->rotation.z, ang) < 0.08726646f) {
-            if (fabs_asm(v->top) < 0.000727220555f) {
+        if (angle_between_us(self->rotation.z, ang) < DEG_TO_RAD(5.0f)) {
+            if (fabs_asm(v->top) < (DEG_TO_RAD(2.5f) * NTSC_FRAME_TIME)) {
                 v->top = 0.0f;
                 moby_set_state(self, 3, -1);
             }

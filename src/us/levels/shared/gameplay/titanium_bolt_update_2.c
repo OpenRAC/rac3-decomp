@@ -100,9 +100,9 @@ void titanium_bolt_update_us(struct TitaniumBoltRecord *p)
         m->rotation.y = rand_angle_us();
         m->rotation.z = rand_angle_us();
         m->rotation.w = rand_angle_us();
-        q->spin_x=D_L02_001DC93C_00325618*0.017453292f*0.01666666754f;
-        q->spin_y=D_L02_001DC940_00325618*0.017453292f*0.01666666754f;
-        q->spin_z=D_L02_001DC944_00325618*0.017453292f*0.01666666754f;
+        q->spin_x=D_L02_001DC93C_00325618*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME;
+        q->spin_y=D_L02_001DC940_00325618*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME;
+        q->spin_z=D_L02_001DC944_00325618*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME;
         if (m->draw_dist < 0x40) m->draw_dist = 0x40;
         m->state = 1;
         titanium_bolt_glow_init_us(p);
@@ -110,10 +110,10 @@ void titanium_bolt_update_us(struct TitaniumBoltRecord *p)
     case 1:
         m->scale = ((TitaniumBoltRecordUnk24 *)p->unk_24)->unk_24*D_L02_001DC930_00325618;
         m->position.z = q->pos.z + D_L02_001DC934_00325618 + D_L02_001DC938_00325618 * fast_sin_us(m->rotation.w);
-        m->rotation.x = angle_add_us(m->rotation.x,D_L02_001DC93C_00325618*0.017453292f*0.01666666754f);
-        m->rotation.y = angle_add_us(m->rotation.y,D_L02_001DC940_00325618*0.017453292f*0.01666666754f);
-        m->rotation.z = angle_add_us(m->rotation.z,D_L02_001DC944_00325618*0.017453292f*0.01666666754f);
-        m->rotation.w = angle_add_us(m->rotation.w,D_L02_001DC948_00325618*0.017453292f*0.01666666754f);
+        m->rotation.x = angle_add_us(m->rotation.x,D_L02_001DC93C_00325618*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME);
+        m->rotation.y = angle_add_us(m->rotation.y,D_L02_001DC940_00325618*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME);
+        m->rotation.z = angle_add_us(m->rotation.z,D_L02_001DC944_00325618*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME);
+        m->rotation.w = angle_add_us(m->rotation.w,D_L02_001DC948_00325618*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME);
         titanium_bolt_glow_draw_us(p);
         titanium_bolt_spawn_sparkles_us(p);
         hero_pos = &hero_us.pos;

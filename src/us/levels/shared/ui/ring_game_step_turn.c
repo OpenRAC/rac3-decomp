@@ -46,9 +46,9 @@ s32 ring_game_step_turn_us(struct Moby *o) {
             a->sound = moby_play_sound_us(1, 4, o);
         }
         a->angle = angle_add_degrees(a->angle, 10.0f) ;
-        a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle2 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
-        a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle3 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, -D_001DE608_sda);
         break;
@@ -57,9 +57,9 @@ s32 ring_game_step_turn_us(struct Moby *o) {
             a->sound = moby_play_sound_us(0, 4, o);
         }
         a->angle = angle_add_degrees(a->angle, -10.0f) ;
-        a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle2 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
-        a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle3 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, D_001DE608_sda);
         break;
@@ -68,9 +68,9 @@ s32 ring_game_step_turn_us(struct Moby *o) {
             a->sound = moby_play_sound_us(1, 4, o);
         }
         a->angle = angle_add_degrees(a->angle, 20.0f) ;
-        a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle2 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
-        a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle3 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, -D_001DE608_sda * 2.0f);
         break;
@@ -79,16 +79,16 @@ s32 ring_game_step_turn_us(struct Moby *o) {
             a->sound = moby_play_sound_us(0, 4, o);
         }
         a->angle = angle_add_degrees(a->angle, -20.0f) ;
-        a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle2 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
-        a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
+        a->angle3 = angle_add_us(0.0f, a->angle * DEG_TO_RAD(1.0f));
         joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, D_001DE608_sda * 2.0f);
         break;
     default:
         break;
     }
-    a->unk_00->rotation.x = angle_add_us(0.0f, c->angle * 0.017453292f);
+    a->unk_00->rotation.x = angle_add_us(0.0f, c->angle * DEG_TO_RAD(1.0f));
     mat3_from_euler_vu0_us(a->unk_00->matrix, &a->unk_00->rotation);
     if (c->angle == c->unk_00) {
         c->state = 4;

@@ -46,20 +46,20 @@ s32 mp_heap_lock_depth[] = {
 #include "data_inc/D_0019DCE4.inc"
 };
 
-s8 mp_character_classes[] = {
-#include "data_inc/D_001B3330.inc"
-};
-
 s8 mp_assert_format[] = {
 #include "data_inc/D_001B3300.inc"
 };
 
-s32 mp_small_powers_of_five[] = {
-#include "data_inc/D_001B34E8.inc"
+s8 mp_character_classes[] = {
+#include "data_inc/D_001B3330.inc"
 };
 
 u8 mp_locale_conventions[] = {
 #include "data_inc/D_001B34A0.inc"
+};
+
+s32 mp_small_powers_of_five[] = {
+#include "data_inc/D_001B34E8.inc"
 };
 
 u32 mp_powers_of_ten[] = {

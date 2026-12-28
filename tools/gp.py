@@ -92,9 +92,9 @@ def from_elf(path):
 def programs(version):
     """[(program, retail ELF)] of one disc: frontbin, boot_elf and its levels."""
     import levels
-    base = os.path.join(ROOT, "baserom") if version == "pal" else os.path.join(ROOT, "baserom", "us")
+    base = os.path.join(ROOT, "baserom") if version == "pal" else os.path.join(ROOT, "baserom", version)
     out = [("frontbin", os.path.join(base, "frontbin.elf")), ("boot_elf", os.path.join(base, "boot_elf.elf"))]
-    table = os.path.join(ROOT, "config", "levels" if version == "pal" else "us/levels", "levels.tsv")
+    table = os.path.join(ROOT, "config", "levels" if version == "pal" else version + "/levels", "levels.tsv")
     for row in levels.read_table(table):
         out.append((levels.target_name(row["number"]), os.path.join(base, "levels", row["dir"] + ".elf")))
     return out
@@ -139,7 +139,7 @@ def sda_value(name, gp):
 
 def derive_all():
     rows, errors = [], []
-    for version in ("pal", "us"):
+    for version in ("pal", "us", "jp", "kr"):
         for program, path in programs(version):
             if not os.path.exists(path):
                 errors.append("%s %s: %s is missing" % (version, program, os.path.relpath(path, ROOT)))

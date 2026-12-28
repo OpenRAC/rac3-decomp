@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
@@ -30,6 +31,9 @@ void enemy_l07_spawner_update_us(struct Moby *moby) {
         break;
     case 3:
         if (obj->anim_flags & 2) {
+#ifdef VERSION_ASIA
+            moby_anim_frame_number(obj); /* the result is not used */
+#endif
             class_sounds_stop(0, obj);
             enemy_spawner_release_us(obj);
             enemy_spawner_set_state(obj, 4);
@@ -44,7 +48,7 @@ void enemy_l07_spawner_update_us(struct Moby *moby) {
             class_sounds_stop(1, obj);
             enemy_spawner_set_state(obj, 2);
         }
-        ((struct EnemyL07SpawnerRecord *)vars->attached_44)->unk_F0 = cosine_ease_us(0.0f, -1.5707964f, vars->unk_48);
+        ((struct EnemyL07SpawnerRecord *)vars->attached_44)->unk_F0 = cosine_ease_us(0.0f, -DEG_TO_RAD(90.0f), vars->unk_48);
         moby_update_bounds_us(vars->attached_44);
         break;
     case 2:
@@ -63,7 +67,7 @@ void enemy_l07_spawner_update_us(struct Moby *moby) {
             class_sounds_stop(1, obj);
             enemy_spawner_set_state(obj, 6);
         }
-        ((struct EnemyL07SpawnerRecord *)vars->attached_44)->unk_F0 = cosine_ease_us(0.0f, -1.5707964f, vars->unk_48);
+        ((struct EnemyL07SpawnerRecord *)vars->attached_44)->unk_F0 = cosine_ease_us(0.0f, -DEG_TO_RAD(90.0f), vars->unk_48);
         moby_update_bounds_us(vars->attached_44);
         break;
     case 6:

@@ -60,8 +60,8 @@ void gadgebot_init_us(u8 *moby) {
     s->unk_144 = 0.1f;
     s->unk_148 = 0.5f;
     s->unk_14C = 0.5f;
-    s->unk_150 = 1.5882496f;
-    s->unk_170 = 0.5235988f;
+    s->unk_150 = DEG_TO_RAD(91.0f);
+    s->unk_170 = DEG_TO_RAD(30.0f);
     s->unk_188 = s->unk_230;
     s->unk_18C = s->unk_2B0;
     s->unk_16C = 0.0055555557f;

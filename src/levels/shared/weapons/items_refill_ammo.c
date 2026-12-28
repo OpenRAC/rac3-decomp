@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -19,6 +20,9 @@ extern u8 *moby_list_last;
 extern void n60_bullet_remove(u8 *);
 extern void n90_bullet_remove(u8 *);
 extern void agent_remove(u8 *);
+#ifdef VERSION_ASIA
+extern void rift_discard(u8 *);
+#endif
 extern void miniturret_turret_expire(u8 *);
 extern void megaturret_turret_expire(u8 *);
 extern void holo_shield_fold(u8 *);
@@ -127,6 +131,11 @@ void weapon_objects_end(s32 (*filter)(u8 *), void (*fallback)(u8 *))
         case 6295:
             bouncer_bomblet_discard(moby);
             break;
+#ifdef VERSION_ASIA
+        case 6251:
+            rift_discard(moby);
+            break;
+#endif
         case 3291:
             moby_remove(moby);
             break;

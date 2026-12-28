@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -165,7 +166,7 @@ void mp_profile_editor_defaults(void *record) {
     profile->layout = 0;
     profile->flags = 0;
     profile->presets[0].axisTwo = 1; profile->presets[0].axisOne = 1; profile->presets[0].sensitivity = 0x32;
-    profile->presets[1].axisTwo = 1; profile->presets[1].axisOne = 1; profile->presets[1].sensitivity = 0x32;
+    profile->presets[1].axisTwo = ASIA_OR(0, 1); profile->presets[1].axisOne = ASIA_OR(0, 1); profile->presets[1].sensitivity = 0x32;
     profile->presets[2].axisTwo = 1; profile->presets[2].axisOne = 1;
     profile->slider = 0x300;
     profile->toggle = 1;

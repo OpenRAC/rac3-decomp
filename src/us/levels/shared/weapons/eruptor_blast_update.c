@@ -4,6 +4,7 @@
 #include "pvars/shared_weapons.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "version.h"
 #include "structs/shared_weapons_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
@@ -146,11 +147,11 @@ void eruptor_blast_update_us(struct Moby *self) {
         for (i = 0; i < 50; i++) {
             f32 r1, sz;
             s32 k;
-            r1 = angle_add_us(heading, rand_range_signed_us(0.0f, 2.268928f));
-            a.f[0] = fast_cos_us(r1) * (rand_range_us(18.0f, 27.0f) * 0.0166666675f);
-            a.f[1] = fast_sin_us(r1) * (rand_range_us(18.0f, 27.0f) * 0.0166666675f);
+            r1 = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(130.0f)));
+            a.f[0] = fast_cos_us(r1) * (rand_range_us(18.0f, 27.0f) * NTSC_FRAME_TIME);
+            a.f[1] = fast_sin_us(r1) * (rand_range_us(18.0f, 27.0f) * NTSC_FRAME_TIME);
             a.f[2] = 0.0f;
-            a.f[2] = rand_range_us(0.0f, 14.0f) * 0.0166666675f;
+            a.f[2] = rand_range_us(0.0f, 14.0f) * NTSC_FRAME_TIME;
             sz = rand_range_us(0.8f, 1.2f);
             k = rand_int_us(25, 35);
             particle_spawn_streak(pos, &a, 30, 0x3F8080FF, 0x8080FF, 0.04f, sz, k, 0, 2.7f, 2.5f);
@@ -179,9 +180,9 @@ void eruptor_blast_update_us(struct Moby *self) {
         for (j = 0; j < 5; j++) {
             f32 r1, r2;
             s32 k;
-            r2 = rand_range_us(0.08726646f, 0.5235988f);
-            r1 = angle_add_us(heading, rand_range_signed_us(0.0f, 1.3962634f));
-            dir_from_angles_us(&b, rand_range_us(8.0f, 15.0f) * 0.0166666675f, r1, r2);
+            r2 = rand_range_us(DEG_TO_RAD(5.0f), DEG_TO_RAD(30.0f));
+            r1 = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            dir_from_angles_us(&b, rand_range_us(8.0f, 15.0f) * NTSC_FRAME_TIME, r1, r2);
             k = rand_int_us(100, 130);
             debris_spawn_us(pos, &b, k, 3, 1, 0x80204080, 0, 1, 0x32, 0x78, 3.0f, 14.6f);
         }
@@ -195,11 +196,11 @@ void eruptor_blast_update_us(struct Moby *self) {
             b.f[2] = self->position.z + rand_range_us(-0.2f, 0.2f);
             sz = rand_range_us(0.15f, 0.2f);
             sp = rand_range_us(7.0f, 10.0f);
-            ang = angle_add_us(heading, rand_range_signed_us(0.0f, 1.3962634f));
-            c.f[0] = fast_cos_us(ang) * (sp * 0.0166666675f);
-            c.f[1] = fast_sin_us(ang) * (sp * 0.0166666675f);
+            ang = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            c.f[0] = fast_cos_us(ang) * (sp * NTSC_FRAME_TIME);
+            c.f[1] = fast_sin_us(ang) * (sp * NTSC_FRAME_TIME);
             c.f[2] = 0.0f;
-            c.f[2] = rand_range_us(0.0f, 12.0f) * 0.0166666675f;
+            c.f[2] = rand_range_us(0.0f, 12.0f) * NTSC_FRAME_TIME;
             k = rand_int_us(0x5A, 0x96);
             sz *= 210000.0f;
             p = particle_spawn_sprite_us(&b, &c, k, 0x273538, ri, 0x7F, 0x7F, sz, sz, 0.00405555591f, 1);
@@ -220,7 +221,7 @@ void eruptor_blast_update_us(struct Moby *self) {
                 if (*list == (u8 *)D_001A4BE0_0038A7B8.body_moby) continue;
                 if (!(8.0f < vec_distance_us(pos, *list + 0x10))) continue;
                 vec_sub_ab(&b, *list + 0x10, &self->position);
-                vec_set_length_us(&b, &b, rand_range_us(20.0f, 30.0f) * 0.0166666675f);
+                vec_set_length_us(&b, &b, rand_range_us(20.0f, 30.0f) * NTSC_FRAME_TIME);
                 enemy_bullet_spawn(self, pos, &b, 0x10000, 10.0f);
                 budget--;
             }
@@ -228,9 +229,9 @@ void eruptor_blast_update_us(struct Moby *self) {
         k = budget + 5;
         for (t = 0; t < k; t++) {
             f32 r2, ang;
-            r2 = rand_range_us(-0.34906584f, 0.2617994f);
+            r2 = rand_range_us(-DEG_TO_RAD(20.0f), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
             ang = rand_angle_us();
-            dir_from_angles_us(&b, rand_range_us(20.0f, 30.0f) * 0.0166666675f, ang, r2);
+            dir_from_angles_us(&b, rand_range_us(20.0f, 30.0f) * NTSC_FRAME_TIME, ang, r2);
             enemy_bullet_spawn(self, pos, &b, 0x10000, 10.0f);
         }
         self->state = 1;
@@ -253,7 +254,7 @@ void eruptor_blast_update_us(struct Moby *self) {
                 gravity_up(pos, &b);
                 vec_set_length_us(&b, &b, 0.3f);
                 vec_add_ab(&a, &inner->unk_10, &b);
-                ang = angle_add_us(heading, rand_range_signed_us(0.0f, -6.2831855f));
+                ang = angle_add_us(heading, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
                 c.f[0] = fast_cos_us(ang) * 0.25f;
                 c.f[1] = fast_sin_us(ang) * 0.25f;
                 c.f[2] = 0.0f;

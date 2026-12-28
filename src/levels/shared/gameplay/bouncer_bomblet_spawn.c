@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -1410,7 +1411,7 @@ void hydra_marks_draw(struct Moby *gun) {
     s32 i;
     vu0_v4 delta;
     f32 distance_ratio;
-    vars->phase = angle_add(vars->phase, 0.034906585f);
+    vars->phase = angle_add(vars->phase, DEG_TO_RAD(2.0f));
     for (i = 0; i < hydra_arc_count_003218A8; i++) {
         struct Moby *target = hydra_target_list[i];
         if (target == 0 || target->state == 0xFE || target->state == 0xFD || (target->mode_flags & 2) || !target->in_view) continue;
@@ -1636,6 +1637,7 @@ void hydra_charge_draw(struct Moby *gun) {
     f32 width;
 
     s32 t;
+    RETURN_IF_REMOVED(gun);
     blend_alpha = hydra_charge_frames / 2;
     t = ((HydraChargeDrawVars *)gun->pvar)->unk_44;
     D_L01_001DBCA0 |= 1;
@@ -1671,9 +1673,12 @@ void hydra_fire_draw(struct Moby *gun) {
     extern f32 rand_range(f32, f32);
     extern void hydra_arc_strip_draw(void *, s32, s32, u32, f32, f32, u32, s32, void *, s32, s32);
     extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
-    struct FlashEffectVars2 *vars = gun->pvar;
+    struct FlashEffectVars2 *vars;
     s32 i;
     f32 width;
+
+    RETURN_IF_REMOVED(gun);
+    vars = gun->pvar;
     if (vars->unk_44 != 0) {
         for (i = 0; i < hydra_arc_count; i++) {
             if (timer_tick((s32)&hydra_arc_start_delays[i])) {

@@ -27,8 +27,8 @@ void hero_surface_wobble_us(void) {
         hero_us.state == 0x50) {
         moby_wobble((u8 *)hero_us.body_moby,
                            (f32 *)&hero_us.unk_738[8],
-                           (f32 *)&hero_us.unk_738[12], 0.1745329252f,
-                           0.02617994137f, 0.03490658849f);
+                           (f32 *)&hero_us.unk_738[12], DEG_TO_RAD(10.0f),
+                           DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
     }
     if ((*(State *)&(*(State *)&hero_us)).unk_65C == 0) {
         return;

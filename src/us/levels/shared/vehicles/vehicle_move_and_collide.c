@@ -78,7 +78,7 @@ void vehicle_state_init_us(void *arg) {
     o->scale = o->pclass->scale * 0.8f;
     v->position_z = o->position.z;
     qzero(&v->angles);
-    v->rotor_speed = 0.043633234f;
+    v->rotor_speed = DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME;
     v->unk_3AC = -1;
     v->count = 8;
     v->timer_3D8 = 25;

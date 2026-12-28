@@ -57,8 +57,7 @@ s32 qwack_duck_v5_tick_us(void *self) {
         ((struct LightSlots *)((state->light<<5)+(s32)light_slots_us))->pos = pos.x;
         ((struct LightSlots *)((state->light<<5)+(s32)light_slots_us))->y = pos.y;
         ((struct LightSlots *)((state->light<<5)+(s32)light_slots_us))->z = pos.z;
-        phase = rand_range_us(800.0f,160.0f) * 0.01745329238474369f;
-        phase = angle_add_us(state->phase, phase * 0.0166666675f);
+        phase = angle_add_us(state->phase, rand_range_us(800.0f,160.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         state->phase = phase;
         ((struct LightSlots *)((state->light<<5)+(s32)light_slots_us))->w = (fast_sin_us(phase * 0.1f) * 0.5f + 0.5f) + 3.5f;
         color = colour_lerp_us(0x3065FF,0x5585FF,fast_sin_us(state->phase)*0.5f+0.5f);
@@ -69,7 +68,7 @@ s32 qwack_duck_v5_tick_us(void *self) {
     if (obj->state != 2 && obj->state != 3 && obj->state != 0) {
         struct Moby *target;
         targetpos = obj->position;
-        target = (struct Moby *)target_search_level(&targetpos,1.0471975803375244f,30.0f,-1.0f,-1.0f,0);
+        target = (struct Moby *)target_search_level(&targetpos,DEG_TO_RAD(60.0f),30.0f,-1.0f,-1.0f,0);
         state->target = target;
         if (!target || (target->mode_flags&2) || target->state == 0xFE || target->state == 0xFD ||
             !(u8 *)target->pclass || target->pclass->kind != 5) goto clear_target;

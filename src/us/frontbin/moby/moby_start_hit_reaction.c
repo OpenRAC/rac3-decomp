@@ -166,8 +166,8 @@ s32 moby_start_hit_reaction(struct Moby *obj, struct HitReaction *e, f32 *v, s32
         } else {
             ok = 0;
         }
-        e->rotation.x = 0.104719765f;
-        e->rotation.y = 0.418879062f;
+        e->rotation.x = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+        e->rotation.y = DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME;
         break;
     }
     moby_hit_flash_start_front_us(obj, e);
@@ -203,7 +203,7 @@ s32 moby_start_hit_reaction(struct Moby *obj, struct HitReaction *e, f32 *v, s32
                     __asm__("sqc2 %1, %0" : "=m"(*(Vec4f *)&e->velocity.x) : "j"(x));
                 }
             } else {
-                steer_reaction_direction(obj, v, v, 5.0f, 0.7853982f, 4.0f);
+                steer_reaction_direction(obj, v, v, 5.0f, DEG_TO_RAD(45.0f), 4.0f);
                 if (vec_length_xy(v) < 1.0f) {
                     ((void (*)(f32 *, f32 *, f32))set_vector_length_xy)(v, v, 1.0f);
                 }

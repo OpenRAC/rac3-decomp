@@ -24,7 +24,7 @@ void moby_bank_to_velocity_us(struct FlyingEnemyEndRecord *obj, void *other, f32
     f32 r;
     f32 t;
 
-    s = flying_enemy_max_bank_degrees_us * 0.017453292f;
+    s = flying_enemy_max_bank_degrees_us * DEG_TO_RAD(1.0f);
     obj->unk_F0 = obj->unk_F0 - x * D_L02_001DDD5C * D_L02_001DDD60;
     r = vec3_dot_us(other, obj->unk_D0) / 0.100000009f;
     if (r < 1.0f) {

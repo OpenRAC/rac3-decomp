@@ -78,10 +78,10 @@ void arena_trail_enemy_common_us(ArenaTrailEnemyMoby *a) {
         d = fast_atan2_us(s->unk_130 - a->radius.f[0], s->unk_134 - a->radius.f[1]);
         d = angle_sub_us(d, a->angle);
         s->angle = d;
-        if (d > 1.5707964f) {
-            s->angle = 1.5707964f;
-        } else if (d < -1.5707964f) {
-            s->angle = -1.5707964f;
+        if (d > DEG_TO_RAD(90.0f)) {
+            s->angle = DEG_TO_RAD(90.0f);
+        } else if (d < -DEG_TO_RAD(90.0f)) {
+            s->angle = -DEG_TO_RAD(90.0f);
         }
     } else {
         s->angle = 0.0f;
@@ -94,18 +94,18 @@ void arena_trail_enemy_common_us(ArenaTrailEnemyMoby *a) {
         d = fast_atan2_us(s->unk_140->unk_10 - v.f[0], s->unk_140->unk_14 - v.f[1]);
         d = angle_wrap_us(d - s->unk_2A8 - a->angle);
         s->angle3 = d;
-        if (d > 0.7853982f) {
-            s->angle3 = 0.7853982f;
-        } else if (d < -0.7853982f) {
-            s->angle3 = -0.7853982f;
+        if (d > DEG_TO_RAD(45.0f)) {
+            s->angle3 = DEG_TO_RAD(45.0f);
+        } else if (d < -DEG_TO_RAD(45.0f)) {
+            s->angle3 = -DEG_TO_RAD(45.0f);
         }
         d = fast_atan2_us(vec_distance_xy_us(&v, &s->unk_140->unk_10), s->unk_140->unk_18 - v.f[2]);
         d = -d;
         s->angle2 = d;
-        if (d > 0.2617994f) {
-            s->angle2 = 0.2617994f;
-        } else if (d < -0.2617994f) {
-            s->angle2 = -0.2617994f;
+        if (d > (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+            s->angle2 = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
+        } else if (d < -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+            s->angle2 = -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
         }
     }
     joint_layer_drive(a, s->layer3, 4, 0.0299999993f, 0.300000012f);

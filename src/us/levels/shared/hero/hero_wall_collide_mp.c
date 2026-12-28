@@ -131,7 +131,7 @@ void hero_wall_collide_mp_us(struct MpHero *s, s32 a1) {
         if (coll_line_us(&buf, &b, 2, (void *)s->body_moby, 0) != 0 && coll_result_mp_us.surface > 0) {
             hit = hero_slope_angle_mp(s, &coll_result_mp_us.normal);
         }
-        if (hit >= 0.87266463f || r == 8 || r == 12) {
+        if (hit >= DEG_TO_RAD(50.0f) || r == 8 || r == 12) {
             f32 dot;
             s->unk_200 = (s32)coll_result_mp_us.moby;
             hero_set_up_component_mp((HeroWallGravityView *)s, &coll_result_mp_us.normal, &coll_result_mp_us.normal, 0.0f);

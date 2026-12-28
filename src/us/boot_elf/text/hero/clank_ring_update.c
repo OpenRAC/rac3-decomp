@@ -83,7 +83,7 @@ void clank_ring_update_us(ClankRingWidget *p) {
                 a = ang + 3.1415927f;
                 n = D_U_001D9F68_00395370;
                 a = a + 3.1415927f;
-                p->unk_74 = (s32)((a + 1.5707964f + 3.1415927f / (f32)n) * ((f32)n / 6.2831855f)) % n;
+                p->unk_74 = (s32)((a + 1.5707964f + 3.1415927f / (f32)n) * ((f32)n / DEG_TO_RAD(360.0f))) % n;
             }
         } else {
             if (D_001D52FC_00395370->menu_pressed & 0xF000) {

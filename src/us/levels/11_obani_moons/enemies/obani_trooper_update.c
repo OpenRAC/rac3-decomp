@@ -242,7 +242,7 @@ void obani_trooper_update_us(struct Moby *a0)
                 }
             }
             v->timer_324 = rand_int_us(0x190, 0x212);
-            walker_set_params(a0, 0.002222222276f, 0.03333333507f, 0.00698131742f, 0.139626354f);
+            walker_set_params(a0, 0.002222222276f, 0.03333333507f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
         }
         walker_gravity_move_to(a0, &v->goal_310);
         if (vec_distance_us(&a0->position, &v->goal_310) < 2.0f) {
@@ -265,7 +265,7 @@ void obani_trooper_update_us(struct Moby *a0)
         break;
     case 9:
         if (moby_state_entered(a0) != 0) {
-            walker_set_params(a0, 0.002222222276f, 0.03333333507f, 0.007757019252f, 0.2617993951f);
+            walker_set_params(a0, 0.002222222276f, 0.03333333507f, (DEG_TO_RAD(1600.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
         }
         if (walker_l11_follow_path(a0, D_L11_0021CB80_003A81C8[v->map_path_index2]) != 0) {
             moby_set_state(a0, 1, -1);
@@ -276,7 +276,7 @@ void obani_trooper_update_us(struct Moby *a0)
         break;
     case 8:
         if (moby_state_entered(a0) != 0) {
-            walker_set_params(a0, 0.004444444552f, 0.1000000089f, 0.007757019252f, 0.2617993951f);
+            walker_set_params(a0, 0.004444444552f, 0.1000000089f, (DEG_TO_RAD(1600.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
         }
         if (walker_l11_follow_path(a0, D_L11_0021CB80_003A81C8[v->map_path_index]) != 0) {
             moby_set_state(a0, 4, -1);
@@ -291,13 +291,13 @@ void obani_trooper_update_us(struct Moby *a0)
         break;
     case 4:
         if (moby_state_entered(a0) != 0) {
-            walker_set_params(a0, 0.004444444552f, 0.1000000089f, 0.007757019252f, 0.2617993951f);
+            walker_set_params(a0, 0.004444444552f, 0.1000000089f, (DEG_TO_RAD(1600.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
         }
         walker_gravity_move_to(a0, &v->target_info.position);
         vec_sub_ba(&d, &v->target_info.position, &a0->position);
         f20 = moby_relative_yaw_abs(a0, &d, 0);
         if (vec_distance_xy_us(&a0->position, &v->target_info.position) < 8.0f) {
-            if (f20 < 0.43633232f) {
+            if (f20 < DEG_TO_RAD(25.0f)) {
                 if (a0->cur_seq != 0x17) {
                     moby_anim_blend_us(a0, 0x17, 0, 10);
                 }
@@ -307,7 +307,7 @@ void obani_trooper_update_us(struct Moby *a0)
         break;
     case 7:
         if (moby_state_entered(a0) != 0) {
-            walker_set_params(a0, 0.004444444552f, 0.1000000089f, 0.007757019252f, 0.2617993951f);
+            walker_set_params(a0, 0.004444444552f, 0.1000000089f, (DEG_TO_RAD(1600.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
             {
                 ObaniTrooperUpdateEntry *entry = (u8 *)D_L11_001DEA4C_003A81C8 + v->unk_2DC * 0x30;
                 u8 *arr = entry->arr;
@@ -332,7 +332,7 @@ void obani_trooper_update_us(struct Moby *a0)
         if (vec_distance_us(&a0->position, &v->goal_2F0) < 1.0f) {
             vec_sub_ba(&d, &v->target_info.position, &a0->position);
             walker_gravity_step(a0, &a0->position, &d);
-            if (moby_relative_yaw_abs(a0, &d, 0) < 0.17453292f) {
+            if (moby_relative_yaw_abs(a0, &d, 0) < DEG_TO_RAD(10.0f)) {
                 moby_set_state(a0, 5, -1);
                 if (a0->cur_seq != 0x17) {
                     moby_anim_blend_us(a0, 0x17, 0, rand_int_us(10, 15));
@@ -406,7 +406,7 @@ void obani_trooper_update_us(struct Moby *a0)
                 ret->texture = *(u8 *)D_L11_0021E6C8_003A81C8[0];
             }
         }
-        v->unk_330 = v->unk_330 + 0.01666666754f;
+        v->unk_330 = v->unk_330 + NTSC_FRAME_TIME;
         if (v->unk_330 > 1.0f) {
             v->unk_330 = 1.0f;
         }

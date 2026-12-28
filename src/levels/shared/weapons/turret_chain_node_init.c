@@ -290,7 +290,7 @@ join:
         vec_rotate_by_matrix(&turret_pos, &turret_chain_node_turret_offset, moby->matrix);
         vec_add_ab(&turret_pos, &turret_pos, &moby->position);
         turret_angles = moby->rotation;
-        turret_angles.z = angle_add(turret_angles.z, 3.14159274f);
+        turret_angles.z = angle_add(turret_angles.z, DEG_TO_RAD(180.0f));
         *(u8 **)&pvars->pitch = auto_turret_spawn(moby, &turret_pos, &turret_angles, *(s32 *)&pvars->unk_80, *(s32 *)&pvars->angle,
                                                *(f32 *)pvars->unk_84, pvars->lift, pvars->velocity);
         (*(u8 **)&pvars->pitch)[0x30] = moby->update_dist;

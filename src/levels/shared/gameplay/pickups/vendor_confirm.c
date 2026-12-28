@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
@@ -10,6 +11,8 @@
 /* declared by functions of L01_004BCAE8.c, which this file was cut from */
 
 /* localdecomp:start func_L01_004BD4A8 */
+extern u8 vendor_second_card_unused;
+__asm__(".extern vendor_second_card_unused, 4");
 typedef struct {
     s32 state;
     u8 pad4[8];
@@ -67,6 +70,16 @@ void vendor_confirm(void) {
             vendor_buy(&D_L01_001E0F30_004BD4A8, &D_L01_001E0F31_004BD4A8);
             return;
         }
+#ifdef VERSION_ASIA
+        pad0_held = 0;
+        if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0) {
+            pad0_held = memory_card_state.pads[0].state == 2;
+        }
+        pad1_held = 0;
+        if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0 && memory_card_state.pads[1].state == 2) {
+            pad1_held = vendor_second_card_unused == 0;
+        }
+#else
         pad0_held = 0;
         if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0 && memory_card_state.pads[0].state == 2) {
             pad0_held = memory_card_state.pads[0].held != 0;
@@ -75,6 +88,7 @@ void vendor_confirm(void) {
         if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0 && memory_card_state.pads[1].state == 2) {
             pad1_held = memory_card_state.pads[1].held != 0;
         }
+#endif
         if (pad0_held | pad1_held) {
             ((VendorPurchaseScreen *)vendor_screen)->unk_38 = 4;
         }

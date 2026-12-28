@@ -38,14 +38,14 @@ void moby_glows_update_mp_us(void) {
             t = o->oclass;
             if (t == 0xFA0) {
                 if (o->pvar != 0) {
-                    func_L01_0044EB38_0059CC68(o, o->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                    func_L01_0044EB38_0059CC68(o, o->pvar + 0xC, 0x80AAAAD2, 0x80396464, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
                 }
             } else if (t == 0x1DEE || t == 0x19BC) {
-                func_L01_0044EB38_0059CC68(o, &D_001D7500_sda, 0x80505080, 0x80404038, 0.031997703f);
+                func_L01_0044EB38_0059CC68(o, &D_001D7500_sda, 0x80505080, 0x80404038, DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
             } else if (t == 0x1977) {
-                func_L01_0044EB38_0059CC68(o, &D_L39_00242D94_0059CC68, 0x8080AAAA, 0x80464646, 0.0378154702f);
+                func_L01_0044EB38_0059CC68(o, &D_L39_00242D94_0059CC68, 0x8080AAAA, 0x80464646, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
             } else if (t == 0x1766) {
-                func_L01_0044EB38_0059CC68(o, &D_L39_00242D98_0059CC68, 0x80AAAAFF, 0x80646496, 0.110537529f);
+                func_L01_0044EB38_0059CC68(o, &D_L39_00242D98_0059CC68, 0x80AAAAFF, 0x80646496, DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
             } else if (t == 0x195B || t == 0x1B58 || t == 0x195C || t == 0x175A) {
                 func_L01_00402498_0059CC68(func_L01_00421438_0059CC68, o);
             }

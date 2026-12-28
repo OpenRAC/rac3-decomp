@@ -34,8 +34,8 @@ s32 enemy_pair_init_us(void *arg)
     p->unk_74 = 0.5f;
     p->unk_78 = 0.75f;
     p->unk_7C = 1.0f;
-    p->unk_80 = 1.4835298f;
-    p->unk_A0 = 0.34906584f;
+    p->unk_80 = DEG_TO_RAD(85.0f);
+    p->unk_A0 = DEG_TO_RAD(20.0f);
     p->unk_9C = 0.0027222223579883575f;
     p->unk_1D7 = one;
     p->unk_1D8 = 0;
@@ -44,7 +44,7 @@ s32 enemy_pair_init_us(void *arg)
     if (m->uid != 0x25) {
         p->unk_AC = p->unk_310;
     }
-    walker_set_params(m, 0.003888888983055949f, 0.0833333358168602f, 0.0069813174195587635f, 0.20943953096866608f);
+    walker_set_params(m, 0.003888888983055949f, 0.0833333358168602f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->unk_58 = 0x14;
     p->unk_5A = 0xE;
     if (p->unk_34 == 0) {

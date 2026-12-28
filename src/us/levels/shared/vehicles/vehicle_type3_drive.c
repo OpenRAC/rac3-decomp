@@ -100,7 +100,7 @@ void vehicle_type3_drive_us(struct Moby *a0) {
             x = D_L39_0024AD94_00532580 * -t;
         }
         if (x != 0.0f) {
-            game_spring(&q->old_speed, (f32 *)p->rate, x * 0.016666668f, vehicle_type3_throttle_gain_us,
+            game_spring(&q->old_speed, (f32 *)p->rate, x * NTSC_FRAME_TIME, vehicle_type3_throttle_gain_us,
                               vehicle_type3_throttle_damping_us, vehicle_type3_throttle_accel_cap_us * 0.00027777778f);
         } else {
             game_spring(&q->old_speed, (f32 *)p->rate, 0.0f, vehicle_type3_coast_gain_us,
@@ -121,9 +121,9 @@ void vehicle_type3_drive_us(struct Moby *a0) {
     if (g != 0) {
         roll = g->unk_110 * D_L39_0024ADB0_00532580;
         if (back) {
-            a0->rotation.z = angle_sub_us(a0->rotation.z, roll * 0.017453292f * 0.016666668f);
+            a0->rotation.z = angle_sub_us(a0->rotation.z, roll * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         } else {
-            a0->rotation.z = angle_add_us(a0->rotation.z, roll * 0.017453292f * 0.016666668f);
+            a0->rotation.z = angle_add_us(a0->rotation.z, roll * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         }
     }
     roll = 0.0f;

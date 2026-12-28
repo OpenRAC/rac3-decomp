@@ -61,7 +61,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
             v->searched_goal.pos = p->pos;
             agent_of_doom_find_way(m, 12.0f);
             v->search_position.pos = m->pos;
-            walker_set_params(m, 0.003611111f, 0.041666668f, 0.0034906587f, 0.20943953f);
+            walker_set_params(m, 0.003611111f, 0.041666668f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         mode = agent_drop_check((u8 *)m);
         if (mode == 0) {
@@ -93,7 +93,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
             yp = &m->yaw;
             walker_step(m, vp, m->yaw);
             ang = fast_atan2_us(v->waypoint.f[0] - m->pf[0], v->waypoint.f[1] - m->pf[1]);
-            angle_approach(yp, ang, v->goal, 0.008726646f, 0.008726646f, 0.5235988f, 0);
+            angle_approach(yp, ang, v->goal, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
         }
         if (vec_distance_xy_us(&m->pos, &hero_position_us) < 2.0f) {
             if (m->cur_seq != 5) moby_anim_blend_us(m, 5, 0, 10);
@@ -109,7 +109,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
         } else if (mode == 2) {
             yp = &m->yaw;
             ang = fast_atan2_us(v->unk_190.f[0] - m->pf[0], v->unk_190.f[1] - m->pf[1]);
-            angle_approach(yp, ang, v->goal, 0.008726646f, 0.008726646f, 0.5235988f, 0);
+            angle_approach(yp, ang, v->goal, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
         }
         break;
     }
@@ -307,7 +307,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
             f32 a;
             f32 b;
             v->unk_64 = 0.4f;
-            walker_set_params(m, 0.00027777778f, 0.004166667f, 0.0017453294f, 0.017453294f);
+            walker_set_params(m, 0.00027777778f, 0.004166667f, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
             a = rand_angle_us();
             b = rand_range_us(2.0f, 6.0f);
             qzero(&v->goal2);
@@ -318,7 +318,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
         walker_step(m, &v->goal2, m->yaw);
         yp = &m->yaw;
         ang = fast_atan2_us(v->goal2.f[0] - m->pf[0], v->goal2.f[1] - m->pf[1]);
-            angle_approach(yp, ang, v->goal, 0.0012605157f, 0.0012605157f, 0.017453294f, 0);
+            angle_approach(yp, ang, v->goal, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, 0);
         if (vec_distance_xy_us(&m->pos, &v->goal2) <= 0.5f) {
             f32 a;
             f32 b;
@@ -344,7 +344,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
         struct DamageRecord *s;
         if (moby_state_entered(m)) {
             AgentOfDoomMoby *p;
-            walker_set_params(m, 0.003611111f, 0.041666668f, 0.0034906587f, 0.20943953f);
+            walker_set_params(m, 0.003611111f, 0.041666668f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             p = v->moby;
             v->goal_moby = p;
             v->unk_190.pos = p->pos;
@@ -384,7 +384,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
             yp = &m->yaw;
             walker_step(m, vp, m->yaw);
             ang = fast_atan2_us(v->waypoint.f[0] - m->pf[0], v->waypoint.f[1] - m->pf[1]);
-            angle_approach(yp, ang, v->goal, 0.008726646f, 0.008726646f, 0.5235988f, 0);
+            angle_approach(yp, ang, v->goal, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
         }
         v->unk_190.pos = v->goal_moby->pos;
         if (mode == 1) {
@@ -397,7 +397,7 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
         } else if (mode == 2) {
             yp = &m->yaw;
             ang = fast_atan2_us(v->unk_190.f[0] - m->pf[0], v->unk_190.f[1] - m->pf[1]);
-            angle_approach(yp, ang, v->goal, 0.008726646f, 0.008726646f, 0.5235988f, 0);
+            angle_approach(yp, ang, v->goal, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
         }
         if (v->moby) {
             s = moby_damage_record_us(v->moby);

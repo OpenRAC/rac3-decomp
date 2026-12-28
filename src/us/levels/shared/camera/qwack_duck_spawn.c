@@ -96,12 +96,12 @@ u8 *qwack_duck_spawn_us(struct Moby *src) {
         p->unk_64=0.5f;
         p->unk_34=0.25f;
         p->unk_30=0.45f;
-        p->unk_60=2.094395160675049f;
+        p->unk_60=DEG_TO_RAD(120.0f);
         p->unk_5C=0.0027222223579883575f;
         p->unk_38=0.75f;
         p->unk_3C=1.0f;
-        p->unk_40=1.5707963705062866f;
-        walker_set_params(m,0.0005555555690079927f,0.01250000111758709f,0.0034906587097793818f,0.20943953096866608f);
+        p->unk_40=DEG_TO_RAD(90.0f);
+        walker_set_params(m,0.0005555555690079927f,0.01250000111758709f,DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         duck_list_add((s32 *)m);
         m->collision=((struct QwackDuckSpawnRecord *)m->pclass)->collision;
         p->unk_178=4.0f;

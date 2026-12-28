@@ -74,43 +74,43 @@ void gadgebot_glow_update_us(void *a) {
     case 7:
         c.a = D_L19_001DCC30_003336C8[0];
         c.b = D_L19_001DCC30_003336C8[1];
-        w = D_L19_001DCC70_003336C8 * 0.017453292f * 0.0166666675f;
+        w = D_L19_001DCC70_003336C8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     case 8:
         c.a = D_L19_001DCC38_003336C8[0];
         c.b = D_L19_001DCC38_003336C8[1];
-        w = gadgebot_mode8_glow_pulse_speed_us * 0.017453292f * 0.0166666675f;
+        w = gadgebot_mode8_glow_pulse_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     case 2:
         c.a = D_L19_001DCC38_003336C8[0];
         c.b = D_L19_001DCC38_003336C8[1];
-        w = gadgebot_command_glow_pulse_speed_us * 0.017453292f * 0.0166666675f;
+        w = gadgebot_command_glow_pulse_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     case 3:
         c.a = D_L19_001DCC50_003336C8[0];
         c.b = D_L19_001DCC50_003336C8[1];
-        w = gadgebot_command_glow_pulse_speed_us * 0.017453292f * 0.0166666675f;
+        w = gadgebot_command_glow_pulse_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     case 4:
         c.a = D_L19_001DCC60_003336C8[0];
         c.b = D_L19_001DCC60_003336C8[1];
-        w = gadgebot_command_glow_pulse_speed_us * 0.017453292f * 0.0166666675f;
+        w = gadgebot_command_glow_pulse_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     case 5:
         c.a = gadgebot_lift_glow_colours_us[0];
         c.b = gadgebot_lift_glow_colours_us[1];
-        w = gadgebot_command_glow_pulse_speed_us * 0.017453292f * 0.0166666675f;
+        w = gadgebot_command_glow_pulse_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     case 6:
         c.a = gadgebot_device_glow_colours_us[0];
         c.b = gadgebot_device_glow_colours_us[1];
-        w = gadgebot_command_glow_pulse_speed_us * 0.017453292f * 0.0166666675f;
+        w = gadgebot_command_glow_pulse_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     case 0:
     default:
         c.a = D_L19_001DCC28_003336C8[0];
         c.b = D_L19_001DCC28_003336C8[1];
-        w = gadgebot_idle_glow_pulse_speed_us * 0.017453292f * 0.0166666675f;
+        w = gadgebot_idle_glow_pulse_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         break;
     }
     p->angle = angle_add_us(p->angle, w);

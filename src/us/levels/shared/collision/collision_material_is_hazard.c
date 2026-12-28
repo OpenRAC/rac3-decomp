@@ -76,7 +76,10 @@ speed_check:
         if (timer_tick_us(p) || m->position.x < 2.0f || m->position.x > 1021.0f ||
             m->position.y < 2.0f || m->position.y > 1021.0f ||
             m->position.z < 2.0f) goto destroy;
-        if (!(m->position.z > 1021.0f)) break;
+        if (m->position.z > 1021.0f) {
+        } else {
+            break;
+        }
         goto destroy;
     case 1:
         if (moby_state_entered(m)) {

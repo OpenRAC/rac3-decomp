@@ -44,7 +44,7 @@ void flux_scope_beam_rings(struct Moby *beam) {
     vec_sub_ab(&direction, &beam->position, &pvars->unk_20);
     vec_set_length(&direction, &direction, 1.0f);
     angles.x = 0.0f;
-    angles.y = -fast_atan2(vec_length_xy(&direction), direction.z) + -1.5707963705f;
+    angles.y = -fast_atan2(vec_length_xy(&direction), direction.z) + -DEG_TO_RAD(90.0f);
     angles.z = fast_atan2(direction.x, direction.y);
     angles.w = 1.0f;
     matrix_from_angles(frame, &angles);
@@ -64,11 +64,11 @@ void flux_scope_beam_rings(struct Moby *beam) {
     ring_color = (flux_scope_ring_timer << 24) | 0x204080;
     dim_color = (flux_scope_ring_timer << 24) | 0x104080;
     outer_color = (flux_scope_ring_timer << 24) | 0x80C4FF;
-    vec_rotate_axis(&frame[0], &frame[0], &frame[2], 0.7853981853f);
-    vec_rotate_axis(&frame[1], &frame[1], &frame[2], 0.7853981853f);
+    vec_rotate_axis(&frame[0], &frame[0], &frame[2], DEG_TO_RAD(45.0f));
+    vec_rotate_axis(&frame[1], &frame[1], &frame[2], DEG_TO_RAD(45.0f));
     fx_ring_fan(frame, flux_scope_ring_texture_0, ring_color, 8, 1, flux_scope_ring_scroll_0);
-    vec_rotate_axis(&frame[0], &frame[0], &frame[2], -1.5707963705f);
-    vec_rotate_axis(&frame[1], &frame[1], &frame[2], -1.5707963705f);
+    vec_rotate_axis(&frame[0], &frame[0], &frame[2], -DEG_TO_RAD(90.0f));
+    vec_rotate_axis(&frame[1], &frame[1], &frame[2], -DEG_TO_RAD(90.0f));
     fx_ring_fan(frame, flux_scope_ring_texture_1, dim_color, 8, 1, flux_scope_ring_scroll_1);
     fx_ring_fan(frame, flux_scope_ring_texture_2, ring_color, 8, 1, flux_scope_ring_scroll_2);
     vec_scale(&frame[0], &frame[0], 1.1f);

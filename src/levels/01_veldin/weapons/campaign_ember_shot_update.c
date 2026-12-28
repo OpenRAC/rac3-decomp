@@ -135,7 +135,7 @@ void campaign_ember_shot_draw(struct Moby *moby) {
     f32 angle;
     if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD) {
         pvars = moby->pvar;
-        angle = func_0040F3F8(pvars->x, D_001DD6B4_sda * 0.01745329238474369f);
+        angle = func_0040F3F8(pvars->x, D_001DD6B4_sda * DEG_TO_RAD(1.0f));
         pvars->x = angle;
         angle = func_0040F3F8(-angle * 1.5f, 0.0f);
         func_0040A6C0(&moby->position, D_001DD6AC_sda, D_001DD6B0_sda, 1, D_001DD6BC_sda, 0.0799999982118f, angle);

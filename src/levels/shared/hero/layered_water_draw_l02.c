@@ -127,7 +127,7 @@ void layered_water_draw_l02(struct Moby *moby) {
     color0 = (pvars->unk_00[3] << 24) | (pvars->unk_00[2] << 16) | (pvars->unk_00[1] << 8) | pvars->unk_00[0];
     color0_clear = (pvars->unk_00[2] << 16) | (pvars->unk_00[1] << 8) | pvars->unk_00[0];
     if (hero.state != 0x7D && game_mode_current == 0) {
-        pvars->wave_phase = angle_add(pvars->wave_phase, pvars->wave_speed * 0.017453292f);
+        pvars->wave_phase = angle_add(pvars->wave_phase, pvars->wave_speed * DEG_TO_RAD(1.0f));
     }
     for (i = 0; i < path->count; i++) {
         s32 k = pvars->end_fade_count;

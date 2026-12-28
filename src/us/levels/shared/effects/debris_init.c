@@ -31,9 +31,9 @@ void debris_init_us(struct Moby *m, s32 mode, s32 index, vu0_q *a, vu0_q *b, s32
     d->unk_38 = 0.45f;
     d->unk_3C = 0.0333333351f;
     d->unk_40 = 0.5f;
-    d->unk_44 = 0.0130899707f;
+    d->unk_44 = DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME;
     d->gravity = f;
-    d->unk_4C = 0.00174532935f;
+    d->unk_4C = DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME;
     d->life = half;
     d->sound = byte;
     d->state = mode;

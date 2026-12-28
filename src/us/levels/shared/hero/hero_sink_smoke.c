@@ -30,7 +30,7 @@ void hero_sink_smoke_us(void) {
         }
         do {
             angle = rand_angle_us();
-            elevation = rand_range_us(0.34906584f, 1.39626336f);
+            elevation = rand_range_us(DEG_TO_RAD(20.0f), DEG_TO_RAD(80.0f));
             radius = rand_range_us(0.05f, hero->unk_284 + 0.2f);
         } while (0);
         dir_from_angles_us(&v.velocity, speed, angle, elevation);

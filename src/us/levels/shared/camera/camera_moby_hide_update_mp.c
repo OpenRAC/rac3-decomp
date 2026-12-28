@@ -51,9 +51,9 @@ void camera_moby_hide_update_mp_us(CameraMobyHideObjectMp *self) {
             p->mode_flags |= 1;
         }
     }
-    self->angle = angle_add_us(self->angle, 0.00436332356184721f);
+    self->angle = angle_add_us(self->angle, DEG_TO_RAD(15.0f) * NTSC_FRAME_TIME);
     o->counter++;
-    camera_fov_set_us(0, 0, 0, 1.2217305f, 0.005f, 0.2f, 0.0f);
+    camera_fov_set_us(0, 0, 0, DEG_TO_RAD(70.0f), 0.005f, 0.2f, 0.0f);
     if (o->timer >= 0) {
         v = (f32)o->timer / 30.0f;
         if (v > 1.0f) v = 1.0f;

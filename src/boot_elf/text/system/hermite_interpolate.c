@@ -13,7 +13,8 @@ extern void assert_fail(void *, s32, void *);
    is reported through `assert_fail` (probably an assert) but still evaluated. */
 f32 hermite_interpolate(f32 t, f32 p0, f32 m0, f32 m1, f32 p1) {
     f32 t_squared, t_cubed;
-    if (!(t >= 0.0f && t <= 1.0f)) {
+    if (t >= 0.0f && t <= 1.0f) {
+    } else {
         assert_fail(gui_math_util_source_path, 0x24, gui_hermite_range_assert_text);
     }
     t_squared = t * t;

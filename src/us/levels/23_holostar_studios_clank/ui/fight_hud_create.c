@@ -193,7 +193,7 @@ void holostar_fight_update_us(struct Moby *o)
             }
         }
         if (point_in_cuboid_us(hero_position_us, v->cuboid_index2, 0))
-            ((struct HeroPosition *)hero_position_us)->unk_19DC = 0.61086524f;
+            ((struct HeroPosition *)hero_position_us)->unk_19DC = DEG_TO_RAD(35.0f);
         else
             ((struct HeroPosition *)hero_position_us)->unk_19DC = 0.0f;
         ((FightHudCreateMobyArrayHolostar *)(((struct Moby *)moby_array_holostar_us)[v->moby_index2].pvar))->unk_0C =

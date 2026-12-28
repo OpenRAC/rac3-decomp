@@ -97,31 +97,30 @@ extern void holo_quad(void *, void *, s32, u32, s32, f32, f32, f32);
 void holo_wall_draw_v3(HoloShieldMoby *shield) {
     W_379398 *vars = (W_379398 *)shield->state;
     f32 dist;
-    f32 t;
     f32 fade_a;
     f32 fade_b;
     u32 rgba_a, rgba_b, rgba_c, rgba_d;
     f32 *centre_a, *centre_b, *centre_c, *centre_d, *centre_e;
 
-    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * 0.017453292f);
-    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * 0.017453292f);
-    vars->roll38 = angle_add(vars->roll38, rand_range(-1.5f, -2.5f) * 0.017453292f);
-    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    vars->roll3c = angle_add(vars->roll3c, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->roll38 = angle_add(vars->roll38, rand_range(-1.5f, -2.5f) * DEG_TO_RAD(1.0f));
+    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->roll3c = angle_add(vars->roll3c, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
     dist = dist2_xy(shield->pos, camera_position);
     if (dist < holo_shield_fade_a_end) {
-        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
+        fade_a = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
-        t = 1.0f;
+        fade_a = 1.0f;
     }
-    fade_a = t < 0.0f ? 0.0f : t;
+    fade_a = fade_a < 0.0f ? 0.0f : fade_a;
     if (dist < holo_shield_fade_b_end) {
-        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
+        fade_b = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
-        t = 1.0f;
+        fade_b = 1.0f;
     }
-    fade_b = t < 0.0f ? 0.0f : t;
+    fade_b = fade_b < 0.0f ? 0.0f : fade_b;
     if (0.25f < fade_b && holo_shield_billboard_on != 0) {
         rgba_a = 0x4FFF4020;
         if (fade_b != 1.0f) {
@@ -249,30 +248,29 @@ void holo_wall_draw_v1(struct Moby *shield) {
     Vec4f *centre_a, *centre_b, *centre_c;
     struct HoloWallDrawV1Vars *vars = shield->pvar;
     f32 dist;
-    f32 t;
     f32 fade_a;
     f32 fade_b;
     u32 rgba_a, rgba_b, rgba_c, rgba_d;
 
-    vars->strip_spin_44 = angle_add(vars->strip_spin_44, rand_range(-0.5f, -1.0f) * 0.017453292f);
-    vars->quad_spin_34 = angle_add(vars->quad_spin_34, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    vars->strip_spin_48 = angle_add(vars->strip_spin_48, rand_range(-1.0f, -1.5f) * 0.017453292f);
-    vars->quad_spin_38 = angle_add(vars->quad_spin_38, rand_range(1.5f, 2.5f) * 0.017453292f);
-    vars->strip_spin_4C = angle_add(vars->strip_spin_4C, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    vars->quad_spin_3C = angle_add(vars->quad_spin_3C, rand_range(0.5f, 1.5f) * 0.017453292f);
+    vars->strip_spin_44 = angle_add(vars->strip_spin_44, rand_range(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_34 = angle_add(vars->quad_spin_34, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    vars->strip_spin_48 = angle_add(vars->strip_spin_48, rand_range(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_38 = angle_add(vars->quad_spin_38, rand_range(1.5f, 2.5f) * DEG_TO_RAD(1.0f));
+    vars->strip_spin_4C = angle_add(vars->strip_spin_4C, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_3C = angle_add(vars->quad_spin_3C, rand_range(0.5f, 1.5f) * DEG_TO_RAD(1.0f));
     dist = dist2_xy(&shield->position, camera_position);
     if (dist < holo_shield_fade_a_end) {
-        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
+        fade_a = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
-        t = 1.0f;
+        fade_a = 1.0f;
     }
-    fade_a = t < 0.0f ? 0.0f : t;
+    fade_a = fade_a < 0.0f ? 0.0f : fade_a;
     if (dist < holo_shield_fade_b_end) {
-        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
+        fade_b = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
-        t = 1.0f;
+        fade_b = 1.0f;
     }
-    fade_b = t < 0.0f ? 0.0f : t;
+    fade_b = fade_b < 0.0f ? 0.0f : fade_b;
     if (holo_shield_v1_flat_strip_on != 0) {
         holo_masked_strip(shield, &shield->position, 71, 72, 0x8FFF0032, 1.0f, 1.0f, 1.7f, vars->strip_spin_44, vars->quad_spin_34, 0.0f, 0);
     }
@@ -408,7 +406,6 @@ static inline u32 holo_shield_fade_colour(u32 color, f32 fade, f32 scale) {
 void holo_hit_draw_v3(struct Moby *shield) {
     HoloShieldHitPvars *vars = (HoloShieldHitPvars *)shield->pvar;
     f32 dist;
-    f32 t;
     f32 fade_a;
     f32 fade_b;
     u32 rgba_a, rgba_b, rgba_c, rgba_d, rgba_e;
@@ -418,25 +415,25 @@ void holo_hit_draw_v3(struct Moby *shield) {
     u32 rgb;
     f32 *centre;
 
-    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * 0.017453292f);
-    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * 0.017453292f);
-    vars->roll38 = angle_add(vars->roll38, rand_range(-1.5f, -2.5f) * 0.017453292f);
-    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    vars->roll3c = angle_add(vars->roll3c, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->roll38 = angle_add(vars->roll38, rand_range(-1.5f, -2.5f) * DEG_TO_RAD(1.0f));
+    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->roll3c = angle_add(vars->roll3c, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
     dist = dist2_xy(&shield->position.x, camera_position);
     if (dist < holo_shield_fade_a_end) {
-        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
+        fade_a = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
-        t = 1.0f;
+        fade_a = 1.0f;
     }
-    fade_a = t < 0.0f ? 0.0f : t;
+    fade_a = fade_a < 0.0f ? 0.0f : fade_a;
     if (dist < holo_shield_fade_b_end) {
-        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
+        fade_b = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
-        t = 1.0f;
+        fade_b = 1.0f;
     }
-    fade_b = t < 0.0f ? 0.0f : t;
+    fade_b = fade_b < 0.0f ? 0.0f : fade_b;
     centre = &shield->position.x;
     if (0.25f < fade_b && holo_shield_billboard_on != 0) {
         {
@@ -525,30 +522,29 @@ static inline u32 fade_0037A880(u32 color, f32 fade) {
 void holo_hit_draw_v1(struct Moby *shield) {
     W_37A880 *vars = (W_37A880 *)shield->pvar;
     f32 dist;
-    f32 t;
     f32 fade_a;
     f32 fade_b;
     f32 *centre;
 
-    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * 0.017453292f);
-    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * 0.017453292f);
-    vars->roll38 = angle_add(vars->roll38, rand_range(1.5f, 2.5f) * 0.017453292f);
-    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    vars->roll3c = angle_add(vars->roll3c, rand_range(0.5f, 1.5f) * 0.017453292f);
+    vars->roll44 = angle_add(vars->roll44, rand_range(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+    vars->roll34 = angle_add(vars->roll34, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    vars->roll48 = angle_add(vars->roll48, rand_range(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->roll38 = angle_add(vars->roll38, rand_range(1.5f, 2.5f) * DEG_TO_RAD(1.0f));
+    vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->roll3c = angle_add(vars->roll3c, rand_range(0.5f, 1.5f) * DEG_TO_RAD(1.0f));
     dist = dist2_xy(&shield->position.x, camera_position);
     if (dist < holo_shield_fade_a_end) {
-        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
+        fade_a = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
-        t = 1.0f;
+        fade_a = 1.0f;
     }
-    fade_a = t < 0.0f ? 0.0f : t;
+    fade_a = fade_a < 0.0f ? 0.0f : fade_a;
     if (dist < holo_shield_fade_b_end) {
-        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
+        fade_b = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
-        t = 1.0f;
+        fade_b = 1.0f;
     }
-    fade_b = t < 0.0f ? 0.0f : t;
+    fade_b = fade_b < 0.0f ? 0.0f : fade_b;
     centre = &shield->position.x;
     if (holo_shield_v1_flat_strip_on != 0) {
         holo_masked_strip(shield, centre, 71, 72, 0x8F800032, 1.0f, 1.0f, 1.7f, vars->roll44, vars->roll34, 0.0f, 0);
@@ -598,7 +594,6 @@ void holo_fold_draw_v3(struct Moby *shield) {
     struct HoloFoldVars *vars = shield->pvar;
 
     f32 dist;
-    f32 t;
     f32 fade_a;
     f32 fade_b;
     u32 rgba_a, rgba_b, rgba_c, rgba_d;
@@ -606,25 +601,25 @@ void holo_fold_draw_v3(struct Moby *shield) {
     if (vars == 0) {
         return;
     }
-    vars->strip_spin_44 = angle_add(vars->strip_spin_44, rand_range(-0.5f, -1.0f) * 0.017453292f);
-    vars->quad_spin_34 = angle_add(vars->quad_spin_34, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    vars->strip_spin_48 = angle_add(vars->strip_spin_48, rand_range(-1.0f, -1.5f) * 0.017453292f);
-    vars->quad_spin_38 = angle_add(vars->quad_spin_38, rand_range(-1.5f, -2.5f) * 0.017453292f);
-    vars->strip_spin_4C = angle_add(vars->strip_spin_4C, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    vars->quad_spin_3C = angle_add(vars->quad_spin_3C, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    vars->strip_spin_44 = angle_add(vars->strip_spin_44, rand_range(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_34 = angle_add(vars->quad_spin_34, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    vars->strip_spin_48 = angle_add(vars->strip_spin_48, rand_range(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_38 = angle_add(vars->quad_spin_38, rand_range(-1.5f, -2.5f) * DEG_TO_RAD(1.0f));
+    vars->strip_spin_4C = angle_add(vars->strip_spin_4C, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_3C = angle_add(vars->quad_spin_3C, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
     dist = dist2_xy(&shield->position, camera_position);
     if (dist < holo_shield_fade_a_end) {
-        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
+        fade_a = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
-        t = 1.0f;
+        fade_a = 1.0f;
     }
-    fade_a = t < 0.0f ? 0.0f : t;
+    fade_a = fade_a < 0.0f ? 0.0f : fade_a;
     if (dist < holo_shield_fade_b_end) {
-        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
+        fade_b = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
-        t = 1.0f;
+        fade_b = 1.0f;
     }
-    fade_b = t < 0.0f ? 0.0f : t;
+    fade_b = fade_b < 0.0f ? 0.0f : fade_b;
     if (0.25f < fade_b && holo_shield_billboard_on != 0) {
         rgba_a = 0x4FFF4020;
         if (fade_b != 1.0f) {
@@ -751,7 +746,6 @@ extern u8 camera_position[];      /* the point the fades measure from */
 void holo_fold_draw_v1(struct Moby *shield) {
     struct HoloFoldVars *vars = shield->pvar;
     f32 dist;
-    f32 t;
     f32 fade_a;
     f32 fade_b;
     u32 rgba_a, rgba_c, rgba_d;
@@ -759,25 +753,25 @@ void holo_fold_draw_v1(struct Moby *shield) {
     if (vars == 0) {
         return;
     }
-    vars->strip_spin_44 = angle_add(vars->strip_spin_44, rand_range(-0.5f, -1.0f) * 0.017453292f);
-    vars->quad_spin_34 = angle_add(vars->quad_spin_34, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    vars->strip_spin_48 = angle_add(vars->strip_spin_48, rand_range(-1.0f, -1.5f) * 0.017453292f);
-    vars->quad_spin_38 = angle_add(vars->quad_spin_38, rand_range(1.5f, 2.5f) * 0.017453292f);
-    vars->strip_spin_4C = angle_add(vars->strip_spin_4C, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    vars->quad_spin_3C = angle_add(vars->quad_spin_3C, rand_range(0.5f, 1.5f) * 0.017453292f);
+    vars->strip_spin_44 = angle_add(vars->strip_spin_44, rand_range(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_34 = angle_add(vars->quad_spin_34, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    vars->strip_spin_48 = angle_add(vars->strip_spin_48, rand_range(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_38 = angle_add(vars->quad_spin_38, rand_range(1.5f, 2.5f) * DEG_TO_RAD(1.0f));
+    vars->strip_spin_4C = angle_add(vars->strip_spin_4C, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+    vars->quad_spin_3C = angle_add(vars->quad_spin_3C, rand_range(0.5f, 1.5f) * DEG_TO_RAD(1.0f));
     dist = dist2_xy(&shield->position, camera_position);
     if (dist < holo_shield_fade_a_end) {
-        t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
+        fade_a = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
-        t = 1.0f;
+        fade_a = 1.0f;
     }
-    fade_a = t < 0.0f ? 0.0f : t;
+    fade_a = fade_a < 0.0f ? 0.0f : fade_a;
     if (dist < holo_shield_fade_b_end) {
-        t = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
+        fade_b = (dist - holo_shield_fade_b_start) / (holo_shield_fade_b_end - holo_shield_fade_b_start);
     } else {
-        t = 1.0f;
+        fade_b = 1.0f;
     }
-    fade_b = t < 0.0f ? 0.0f : t;
+    fade_b = fade_b < 0.0f ? 0.0f : fade_b;
     if (holo_shield_v1_flat_strip_on != 0) {
         holo_masked_strip(shield, &shield->position, 71, 72, ((0x8F - vars->frame * 2) << 24) | 0xFF0032, 1.0f, 1.0f, 1.7f, vars->strip_spin_44, vars->quad_spin_34, 0.0f, 0);
     }

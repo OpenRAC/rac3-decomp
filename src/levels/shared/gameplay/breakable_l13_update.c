@@ -34,7 +34,7 @@ struct Moby *tyhrranoid_missile_spawn(u8 *parent, vu0_v4 *pos, vu0_v4 *direction
         pvars = moby->pvar;
         *(vu0_v4 *)&pvars->velocity_0 = velocity;
         *(vu0_v4 *)&pvars->velocity_10 = velocity;
-        pvars->velocity_0.z = angle_add(pvars->velocity_0.z, rand_range_signed(2.0f, 25.0f) * 0.017453292f);
+        pvars->velocity_0.z = angle_add(pvars->velocity_0.z, rand_range_signed(2.0f, 25.0f) * DEG_TO_RAD(1.0f));
         moby->rotation.y = -fast_atan2(vec_length_xy(velocity_ptr), velocity_ptr->z);
         moby->rotation.z = fast_atan2(velocity.x, velocity_ptr->y);
         moby->scale = moby->pclass->scale * 1.75f;

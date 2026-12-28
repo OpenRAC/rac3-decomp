@@ -2,6 +2,10 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+s32 D_001D9030_003C1158[] = {
+#include "data_inc/D_001D9030_003C1158.inc"
+};
+
 s32 packet_soft_reserve[] = {
 #include "data_inc/D_001D5BA4.inc"
 };
@@ -40,10 +44,6 @@ u32 D_001D8FD0_003C12A8[] = {
 
 u8 D_001D9010_003C12A8[] = {
 #include "data_inc/D_001D9010_003C12A8.inc"
-};
-
-s32 D_001D9030_003C1158[] = {
-#include "data_inc/D_001D9030_003C1158.inc"
 };
 
 s32 D_001D9030[] = {

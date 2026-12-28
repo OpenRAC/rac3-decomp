@@ -313,7 +313,7 @@ def run_for_all(argv, elf_only=False):
     import version
     worst = 0
     for t in EXECUTABLES.values():
-        if t is MP_CORE and version.is_us():
+        if t is MP_CORE and not version.is_pal():
             continue
         print("=== %s ===" % t.name, flush=True)
         # Setup derives the multiplayer ELF from the loader supplied by the player.

@@ -174,7 +174,7 @@ void scripted_sequence_controller_update_us(Obj *o) {
             c[0]=0;c[1]=-fast_atan2_us(vec_distance_xy_us(&a,&b),b[2]-a[2]);c[2]=fast_atan2_us(b[0]-a[0],b[1]-a[1])+6.283185482f;
             math_lerp_vec4_us(&c,&d,&c,t);
         } else {
-            t-=90.0f; t*=0.0125f;
+            t-=90.0f; t*=(0.3f / 24.0f);
             if(t<1.0f)catmull_rom_vec3(&a,D_L19_001DF800_003CBDA8+p->unk_44*128+0x30,D_L19_001DF800_003CBDA8+p->unk_44*128+0x30,D_L19_001DF800_003CBDA8+p->unk_48*128+0x30,D_L19_001DF800_003CBDA8+p->unk_4C*128+0x30,t);
             else if(t<2.0f)catmull_rom_vec3(&a,D_001DF800_sda+p->unk_44*128+0x30,D_001DF800_sda+p->unk_48*128+0x30,D_001DF800_sda+p->unk_4C*128+0x30,D_001DF800_sda+p->unk_50*128+0x30,t-1.0f);
             else if(t<3.0f)catmull_rom_vec3(&a,D_L19_001DF800_003CBDA8+p->unk_48*128+0x30,D_L19_001DF800_003CBDA8+p->unk_4C*128+0x30,D_L19_001DF800_003CBDA8+p->unk_50*128+0x30,D_L19_001DF800_003CBDA8+p->unk_50*128+0x30,t-2.0f);

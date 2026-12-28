@@ -93,11 +93,11 @@ void hero_idle_look_mp_us(struct HeroIdleLookRecord *self) {
         self->idle_look_timer = rand_int_mp_us(0x28, 0x46);
     }
     if (timer_tick_us(&self->idle_look_timer)) {
-        self->idle_look_pitch = -rand_range_mp_us(-0.15707964f, 0.43633232f);
+        self->idle_look_pitch = -rand_range_mp_us(-DEG_TO_RAD(9.0f), DEG_TO_RAD(25.0f));
         if (self->wall_probe_distance < 1.5f) {
-            self->idle_look_yaw = rand_range_signed_mp_us(0.87266463f, 1.2217305f);
+            self->idle_look_yaw = rand_range_signed_mp_us(DEG_TO_RAD(50.0f), DEG_TO_RAD(70.0f));
         } else {
-            self->idle_look_yaw = rand_range_signed_mp_us(0.34906584f, 0.99483764f);
+            self->idle_look_yaw = rand_range_signed_mp_us(DEG_TO_RAD(20.0f), DEG_TO_RAD(57.0f));
         }
         r = rand_range_mp_us(0.0f, 1.0f);
         self->idle_look_rate = lerp_us(0.015f, 0.007f, r);
@@ -105,13 +105,13 @@ void hero_idle_look_mp_us(struct HeroIdleLookRecord *self) {
         self->idle_look_timer = rand_int_mp_us(0x5A, 0xC8) + (s32)(r * 80.0f);
     }
     if ((u32)(((u8 *)self->body_moby)[0x43] - 1) < 2) {
-        if (0.34906584f < self->idle_look_yaw) {
-            self->idle_look_yaw = 0.34906584f;
-        } else if (self->idle_look_yaw < -0.34906584f) {
-            self->idle_look_yaw = -0.34906584f;
+        if (DEG_TO_RAD(20.0f) < self->idle_look_yaw) {
+            self->idle_look_yaw = DEG_TO_RAD(20.0f);
+        } else if (self->idle_look_yaw < -DEG_TO_RAD(20.0f)) {
+            self->idle_look_yaw = -DEG_TO_RAD(20.0f);
         }
-        if (0.2617994f < self->idle_look_pitch) {
-            self->idle_look_pitch = 0.2617994f;
+        if ((DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) < self->idle_look_pitch) {
+            self->idle_look_pitch = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
         }
         if (self->idle_look_pitch < 0.0f) {
             self->idle_look_pitch = 0.0f;

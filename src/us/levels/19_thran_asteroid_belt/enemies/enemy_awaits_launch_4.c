@@ -154,12 +154,12 @@ void launcher_update_us(struct Moby *obj) {
                     p->slot = moby_play_sound_us(1, 4, obj);
                 launcher_next_aim(obj);
             }
-            angle_approach(&p->unk_B0, p->rate_AC, &p->goal_A8, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
+            angle_approach(&p->unk_B0, p->rate_AC, &p->goal_A8, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, 0);
             quat_from_axis_rotation_us(p->unk_D0, 2, p->unk_B0);
-            angle_approach(&p->angle_x, p->rate_B8, &p->goal_B4, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
+            angle_approach(&p->angle_x, p->rate_B8, &p->goal_B4, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, 0);
             quat_from_axis_rotation_us(p->unk_110, 1, 1.5707964f - p->angle_x);
-            if (obj->state_time >= 0x3D && __builtin_fabsf(p->goal_B4) < 0.00029088822f &&
-                __builtin_fabsf(p->goal_A8) < 0.00029088822f) {
+            if (obj->state_time >= 0x3D && __builtin_fabsf(p->goal_B4) < (DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME) &&
+                __builtin_fabsf(p->goal_A8) < (DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME)) {
                 if (p->slot != -1 &&
                     ((struct SoundSlot *)(sound_slots_base_us + (p->slot << 7)))->owner == obj &&
                     ((struct SoundSlot *)(sound_slots_base_us + (p->slot << 7)))->state != 0)
@@ -207,14 +207,14 @@ void launcher_update_us(struct Moby *obj) {
                 ((struct SoundSlot *)(sound_slots_base_us + (p->slot << 7)))->state != 0)
                 sound_stop_us(p->slot);
             p->slot = -1;
-            if (-0.2617994f < p->angle_x) {
-                angle_approach(&p->angle_x, -1.5707964f, &p->goal_B4, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
+            if (-(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) < p->angle_x) {
+                angle_approach(&p->angle_x, -DEG_TO_RAD(90.0f), &p->goal_B4, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, 0);
                 quat_from_axis_rotation_us(p->unk_110, 1, 1.5707964f - p->angle_x);
             }
             if (obj->state_time < 0x3C0) {
                 vu0_v4 *pv = &v90;
                 qzero(&v90);
-                v90.z = rand_range_us(0.016666668f, 0.025000002f);
+                v90.z = rand_range_us(NTSC_FRAME_TIME, 0.025000002f);
                 qzero(&va0);
                 v90.w = 0.1f;
                 va0.w = 0.2f;

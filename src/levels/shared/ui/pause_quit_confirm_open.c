@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -114,10 +115,10 @@ void pause_quit_confirm_open(void) {
 
     pause_options_popup_state = 1;
     libc_sprintf(pause_quit_confirm_text, (char *)text_get(0x17C));
-    left_label = text_get(0x1926);
+    left_label = text_get(ASIA_OR(0x1FEA, 0x1926));
     right_label = text_get(0x8DF);
     popup_open(0, left_label, right_label, (s32)pause_quit_confirm_text, 0);
-    popup_set_buttons(0x80, 0x10);
+    popup_set_buttons(ASIA_OR(0x60, 0x80), 0x10);
     level_sound_play(4, 0, 0);
 }
 /* localdecomp:end func_L01_004927E0 */

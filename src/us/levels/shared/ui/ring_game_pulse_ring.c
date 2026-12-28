@@ -14,7 +14,7 @@ extern s32 PulseColor(s32, s32, f32);
  * PulseColor from the two given colours and that phase. */
 void ring_game_pulse_ring_us(struct Moby *a0, s32 a1, s32 a2) {
     struct RingGameVars *pv = a0->pvar;
-    f32 x = angle_add_us(pv->phase, 0.104719765f);
+    f32 x = angle_add_us(pv->phase, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     pv->phase = x;
     moby_pack_render_fields_us((struct Moby *)pv->ring, PulseColor(a1, a2, x), 14, 14, 14);
     moby_pack_render_fields_us(pv->moby, PulseColor(a1, a2, pv->phase), 14, 14, 14);

@@ -190,9 +190,9 @@ void cuboid_field_update(struct Moby *moby) {
         }
         break;
     }
-    pvars->angle += 0.05235988f;
-    if (pvars->angle >= 3.1415927f) {
-        pvars->angle -= 6.2831855f;
+    pvars->angle += DEG_TO_RAD(3.0f);
+    if (pvars->angle >= DEG_TO_RAD(180.0f)) {
+        pvars->angle -= DEG_TO_RAD(360.0f);
     }
     if (pvars->alpha > 0.0f) {
         draw_callback3_add(force_field_draw, moby);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -18,7 +19,7 @@ extern s32 quick_select_edit_ring1_items_us[2];
 
 /* localdecomp:start func_L01_004849E8 */
 typedef struct {
-    u8 pad0[0x4954];
+    u8 pad0[0x4954 + DISC_TOC_SHIFT];
     s32 unk_4954;
 } S_160C40;
 extern S_160C40 D_00160C40_004849E8;
@@ -195,10 +196,10 @@ void quick_select_menu_build_us(void) {
     D_L01_001D8918_004849E8 = -1;
     quick_select_image_buffer_us = (s32)buffer_pool_take_us(0);
     quick_select_image_work_buffer_us = (s32)buffer_pool_take_us(0);
-    image_loader_configure_us(image_loader_get_us(0), quick_select_image_buffer_us, quick_select_image_work_buffer_us, D_00160C40_004849E8.unk_4954, (s32)&D_00160C40_004849E8 + 0x6C70);
+    image_loader_configure_us(image_loader_get_us(0), quick_select_image_buffer_us, quick_select_image_work_buffer_us, D_00160C40_004849E8.unk_4954, (s32)&D_00160C40_004849E8 + DISC_TOC_SHIFT + 0x6C70);
     func_L01_00514D50_004849E8(0x190014);
     gui_frame_build_us(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005,
-        0xD0008, text_get_us(0x104), 0xD0006, 0x124, 0xD0007, 0xCD5, 9.75f);
+        0xD0008, text_get_us(0x104), 0xD0006, ASIA_OR(0x1FE1, 0x124), 0xD0007, 0xCD5, 9.75f);
     gui_text_create_us(0xD0009, text_get_us(0x1B80), 0x8066CCFF, 0.035f, 0.5f, 1.0f, 1.0f);
     gui_element_set_font_us(0xD0009, 1);
     gui_text_create_us(0xD000A, text_get_us(0x1B81), 0x8066CCFF, 0.97f, 0.5f, 1.0f, 1.0f);

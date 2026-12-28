@@ -52,8 +52,8 @@ u8 *storm_ball_move_us(struct Moby *ball) {
     struct Moby *target;
     struct LightSlots *light;
     f32 jitter;
-    ball->rotation.x = angle_add_us(ball->rotation.x, 0.0523598827f);
-    ball->rotation.y = angle_sub_us(ball->rotation.y, 0.0130899707f);
+    ball->rotation.x = angle_add_us(ball->rotation.x, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
+    ball->rotation.y = angle_sub_us(ball->rotation.y, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
     *(s32 *)&ball->rotation.w = 0;
     mat3_from_euler_vu0_us(ball->matrix, &ball->rotation);
     old = ball->position;

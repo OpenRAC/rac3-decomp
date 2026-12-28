@@ -47,7 +47,7 @@ void red_orb_glow_draw_us(struct Moby *a0) {
 
     p = a0->pvar;
     col = colour_lerp_us(D_001DF1B0_sda, D_001DF1B4_sda, fast_sin_us(D_001DF1B8_sda_003E5C28) * 0.5f + 0.5f);
-    nb = angle_add_us(D_001DF1B8_sda_003E5C28, rand_range_us(D_001DF1BC_sda_003E5C28, D_001DF1C0_sda_003E5C28) * 0.017453292f * 0.016666668f);
+    nb = angle_add_us(D_001DF1B8_sda_003E5C28, rand_range_us(D_001DF1BC_sda_003E5C28, D_001DF1C0_sda_003E5C28) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     pf = p->roll;
     D_001DF1B8_sda_003E5C28 = nb;
     fx_billboard_us(&a0->position, 0x43, col, 1, 2.25f, -0.1f, pf);

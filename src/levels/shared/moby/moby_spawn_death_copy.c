@@ -469,10 +469,10 @@ void vidcomic_l31_enemy_update(struct Moby *moby) {
         turn_left = angle_sub(vars->unk_1D0, moby->rotation.z);
         if (vidcomic_enemy_facing_tolerance_l31 < fabs_asm(turn_left)) {
             angle_approach(&moby->rotation.z, vars->rate, vars->unk_1D0 == 0.0f ? 1 : -1, vars->unk_1D0, vidcomic_enemy_turn_accel, vidcomic_enemy_turn_decel, vidcomic_enemy_turn_rate_max);
-            if (turn_left > 2.0943952f) {
-                turn_left = 2.0943952f;
-            } else if (turn_left < -2.0943952f) {
-                turn_left = -2.0943952f;
+            if (turn_left > DEG_TO_RAD(120.0f)) {
+                turn_left = DEG_TO_RAD(120.0f);
+            } else if (turn_left < -DEG_TO_RAD(120.0f)) {
+                turn_left = -DEG_TO_RAD(120.0f);
             }
             vars->unk_B8 = turn_left * 0.5f;
             vars->unk_138 = turn_left * 0.4f;
@@ -489,7 +489,7 @@ void vidcomic_l31_enemy_update(struct Moby *moby) {
         if (alignment < 0.0f) {
             alignment = 0.0f;
         }
-        moby->anim_speed = lerp(speed_ratio, vidcomic_enemy_turn_anim_speed, fabs_asm(turn_left) / 2.0943952f);
+        moby->anim_speed = lerp(speed_ratio, vidcomic_enemy_turn_anim_speed, fabs_asm(turn_left) / DEG_TO_RAD(120.0f));
         max_speed = max_speed * fabs_asm(alignment);
         ((Fn5818_003A4410)vidcomic_enemy_run_to_target)(moby, vars->pos, 0, vidcomic_enemy_goal_reach_distance, vidcomic_enemy_walk_speed, vidcomic_enemy_walk_accel_l31, vidcomic_enemy_walk_decel_l31);
         if (max_speed < vars->velocity[0]) {

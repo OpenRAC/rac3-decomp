@@ -6,16 +6,20 @@ u32 hero_shimmy_19_step_table_aquatos[] = {
 #include "data_inc/D_L08_001DA440.inc"
 };
 
-u32 hero_shimmy_19_step_table_aquatos_us[] = {
-#include "data_inc/D_L08_001DA480.inc"
-};
-
 s32 D_L08_001DBB50[] = {
 #include "data_inc/D_L08_001DBB50.inc"
 };
 
 s32 D_L08_001DBB60[] = {
 #include "data_inc/D_L08_001DBB60.inc"
+};
+
+u8 D_L08_001DBCD8[] = {
+#include "data_inc/D_L08_001DBCD8.inc"
+};
+
+u32 hero_shimmy_19_step_table_aquatos_us[] = {
+#include "data_inc/D_L08_001DA480.inc"
 };
 
 s32 D_L08_001DBB90[] = {
@@ -30,10 +34,6 @@ f32 hero_walk_tunables_aquatos_us[] = {
 #include "data_inc/D_L08_001DBCC4.inc"
 };
 
-u8 D_L08_001DBCD8[] = {
-#include "data_inc/D_L08_001DBCD8.inc"
-};
-
 s32 hero_walk_start_keyframes_aquatos_us[] = {
 #include "data_inc/D_L08_001DBCF0.inc"
 };
@@ -46,12 +46,12 @@ u8 D_L08_001DBD18[] = {
 #include "data_inc/D_L08_001DBD18.inc"
 };
 
-u32 hero_shimmy_49_step_table_aquatos_us[] = {
-#include "data_inc/D_L08_002EF340.inc"
-};
-
 u32 hero_shimmy_49_step_table_aquatos[] = {
 #include "data_inc/D_L08_002EF380.inc"
+};
+
+u32 hero_shimmy_49_step_table_aquatos_us[] = {
+#include "data_inc/D_L08_002EF340.inc"
 };
 
 u8 swim_stroke_speed_table_aquatos_us[] = {

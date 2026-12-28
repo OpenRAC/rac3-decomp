@@ -226,7 +226,7 @@ s32 dme_cached_peer_key_mode[] = {
 #include "data_inc/D_001A2AA0.inc"
 };
 
-u32 dme_layout_field_count[] = {
+s32 dme_layout_field_count[] = {
 #include "data_inc/D_001A30B8.inc"
 };
 

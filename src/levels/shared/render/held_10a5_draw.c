@@ -87,7 +87,7 @@ void held_10a5_draw(struct Moby *moby) {
         return;
     }
     moby_point_position(moby, 1, tip);
-    pvars->angle = angle_add(pvars->angle, 0.01745329238f);
+    pvars->angle = angle_add(pvars->angle, DEG_TO_RAD(1.0f));
     fx_billboard(tip, 57, 0x50505050, 1, 0.25f, 0.0f, angle_add(pvars->angle * 2.5f, 0.0f));
     fx_billboard(tip, 42, 0x307F2040, 1, 0.25f, 0.0f, angle_add(-pvars->angle * 1.5f, 0.0f));
     fx_billboard(tip, 44, 0x307F2040, 1, 0.25f, 0.0f, angle_add(pvars->angle, 0.0f));

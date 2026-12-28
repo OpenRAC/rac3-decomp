@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 #include "structs/shared_hero_records.h"
 #include "structs/globals_network.h"
@@ -38,7 +39,7 @@ void hero_position_message_send_mp_us(struct HeroPositionMessageObject *object, 
     payload.third = vector[2];
     if (mp_network_state_us.offline == 0) {
         dme_send_app_us(mp_network_state_us.reliable | 0x80, mp_network_state_us.connection, -1,
-                        *(s32 *)0x00240764, 0x10, &payload);
+                        *(s32 *)BY_VERSION(0x00240764, 0x246CA4, 0x286F64), 0x10, &payload);
     }
 }
 /* localdecomp:end func_L39_0065F000 */

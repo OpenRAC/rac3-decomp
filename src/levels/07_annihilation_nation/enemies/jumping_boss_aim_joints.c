@@ -62,18 +62,10 @@ void jumping_boss_face(struct Moby *moby) {
 
     pvars = moby->pvar;
     face_mode = pvars->face_mode;
-    if (0.0f < pvars->walker.velocity.z) {
-        if (face_mode & 1) {
-            look_at = (u8 *)pvars->anim + 0x10;
-        } else {
-            look_at = &pvars->target_info.position;
-        }
+    if (0.0f < pvars->walker.velocity.z ? face_mode & 1 : face_mode & 2) {
+        look_at = (u8 *)pvars->anim + 0x10;
     } else {
-        if (face_mode & 2) {
-            look_at = (u8 *)pvars->anim + 0x10;
-        } else {
-            look_at = &pvars->target_info.position;
-        }
+        look_at = &pvars->target_info.position;
     }
     yaw = &moby->rotation.z;
     target_yaw = fast_atan2(*(f32 *)look_at - moby->position.x,
@@ -100,7 +92,7 @@ void jumping_boss_leap_around(struct Moby *moby) {
     f32 self_angle = fast_atan2(
         moby->position.x - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_10,
         moby->position.y - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_14);
-    f32 angle = rand_range(1.3962633609771729f, 2.7925267219543457f);
+    f32 angle = rand_range(DEG_TO_RAD(80.0f), DEG_TO_RAD(160.0f));
 
     if (0.0f < angle_sub(self_angle, home_angle)) {
         angle = angle_add(self_angle, angle);
@@ -251,7 +243,7 @@ f32 jumping_boss_lead_yaw(struct Moby *moby, struct RingGrabberVars *point) {
     } else if (closeness < 0.0f) {
         closeness = 0.0f;
     }
-    offset = closeness * -0.139626339f + 0.17453292f;
+    offset = closeness * -DEG_TO_RAD(8.0f) + DEG_TO_RAD(10.0f);
     yaw = fast_atan2(point->unk_00.x - moby->position.x,
                       point->unk_00.y - moby->position.y);
     return angle_add(yaw, offset);
@@ -390,9 +382,9 @@ void jumping_boss_thrusters(struct Moby *moby) {
     f32 scale;
     f32 amount;
 
-    arena_boss_joint_jets_angled(moby, 14, 1.0f, 0.43633232f);
+    arena_boss_joint_jets_angled(moby, 14, 1.0f, DEG_TO_RAD(25.0f));
     scale = 0.4f;
-    amount = 0.7853982f;
+    amount = DEG_TO_RAD(45.0f);
     arena_boss_joint_jets_angled(moby, 15, scale, amount);
     arena_boss_joint_jets_angled(moby, 16, scale, amount);
 }

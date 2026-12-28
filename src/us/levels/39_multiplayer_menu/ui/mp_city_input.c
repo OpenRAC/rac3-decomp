@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
@@ -336,7 +337,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             return 1;
         }
     }
-    if (input == 7) {
+    if (input == 7 KOREA_ONLY(|| input == 6)) {
         st = self->state;
         if (st == 9 && self->count > 0) {
             level_sound_play_now(4, 0, 0);
@@ -460,10 +461,10 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
         }
     }
 
-    if (input == 7) {
+    if (input == 7 KOREA_ONLY(|| input == 6)) {
         st = self->state;
         if (st == 3) {
-            (*(VI_006BBD80 *)&((CityWidgetMethodsView *)self->objs[3]->vt)->unk_14)(self->objs[3], 7);
+            (*(VI_006BBD80 *)&((CityWidgetMethodsView *)self->objs[3]->vt)->unk_14)(self->objs[3], BY_VERSION(7, 7, input));
         } else if (st == 10) {
             s32 sel;
             level_sound_play_now(4, 0, 0);

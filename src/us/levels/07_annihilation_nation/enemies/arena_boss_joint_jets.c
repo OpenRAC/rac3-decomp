@@ -24,7 +24,7 @@ void arena_boss_joint_jets_us(void *o,s32 n) {
     f32 speed;
     moby_joint_matrix_us(o,n,matrix);
     vec_neg(&dir,&matrix[2]);
-    vec_rotate_axis_us(&dir,&dir,&matrix[1],0.7853981852531433f);
+    vec_rotate_axis_us(&dir,&dir,&matrix[1],DEG_TO_RAD(45.0f));
     vec_set_length_us(&dir,&dir,1.0f);
     for(i=0;i<3;i++) {
         pos.unk_00=matrix[3].unk_00;

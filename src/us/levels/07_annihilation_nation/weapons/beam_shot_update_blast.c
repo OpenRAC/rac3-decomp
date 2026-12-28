@@ -25,7 +25,7 @@ s32 beam_shot_update_blast_us(struct Moby *self) {
         t = st->radius;
         if (t < 1.6f) {
             if (t < 1.0f) {
-                t = t * 0.7f;
+                t = t * (42.0f / 60.0f);
             } else {
                 t = 0.7f;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
@@ -52,7 +53,7 @@ void mp_challenges_screen_enter(MpChallengesEnterScreen *menu) {
     mp_menu_slot_push(0x260000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(menu, text_get(0xFCF));
-    mp_menu_set_footer_left(menu, text_get(0x124));
+    mp_menu_set_footer_left(menu, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(menu, text_get(0xCD5));
     mp_menu_enter(menu);
 

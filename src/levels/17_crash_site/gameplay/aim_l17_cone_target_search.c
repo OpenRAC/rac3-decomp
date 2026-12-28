@@ -135,7 +135,7 @@ u8 *aim_l17_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
                     f = vec3_dot(&probe, hero.body_moby->matrix);
                     {
                         f32 d1 = vec_length(&probe);
-                        if (d1 != 0.0f && 1.5707964f - fast_asin(f / d1) < 1.0471976f) {
+                        if (d1 != 0.0f && 1.5707964f - fast_asin(f / d1) < DEG_TO_RAD(60.0f)) {
                             usable = 1;
                         }
                     }
@@ -144,7 +144,7 @@ u8 *aim_l17_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
         } else if (distance < 2.5f) {
             AimL17ConeTargetSearchData *c = (u8 *)hero.body_moby;
             a = fast_atan2(moby->position.x - hero.pos.x, moby->position.y - hero.pos.y);
-            if (angle_between(c->angle_a, a) < 1.0471976f && __builtin_fabsf(ray_origin->z - target_pos.z) < 2.0f) {
+            if (angle_between(c->angle_a, a) < DEG_TO_RAD(60.0f) && __builtin_fabsf(ray_origin->z - target_pos.z) < 2.0f) {
                 usable = 1;
             }
         }
@@ -164,7 +164,7 @@ u8 *aim_l17_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
         vec_add_ab(&aim_point, &aim_point, ray_origin);
         a = fast_asin(vec_distance(&aim_point, &target_pos) / (distance + distance));
         a = a + a;
-        if (aim_cone_angle_degrees_l17 * 0.017453292f < a) {
+        if (aim_cone_angle_degrees_l17 * DEG_TO_RAD(1.0f) < a) {
             record = moby_damage_record(moby);
             if (record != 0) {
                 f = (f32)((struct DamageRecord *)record)->radius;
@@ -178,7 +178,7 @@ u8 *aim_l17_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
                 }
             }
         }
-        if (a < aim_cone_angle_degrees_l17 * 0.017453292f) {
+        if (a < aim_cone_angle_degrees_l17 * DEG_TO_RAD(1.0f)) {
             usable = 1;
             probe = *ray_origin;
             for (tries = 0; coll_line(&probe, &target_pos, 6, shooter, 0) != 0; ) {
@@ -206,7 +206,7 @@ u8 *aim_l17_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
             if (usable != 0) {
                 *pitch = -target_pitch;
                 best_distance = distance;
-                if (yaw_diff < 0.17453292f) {
+                if (yaw_diff < DEG_TO_RAD(10.0f)) {
                     *yaw = target_yaw;
                 }
                 best = moby;

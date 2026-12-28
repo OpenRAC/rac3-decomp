@@ -453,7 +453,7 @@ void hover_vehicle_find_exit_position(void *vehicle, void *exit_pos) {
             result->q = best.q;
             searching = 0;
         }
-        angle = angle_sub(angle, 0.5235988f);
+        angle = angle_sub(angle, DEG_TO_RAD(30.0f));
     } while (searching);
 }
 /* localdecomp:end func_L09_003C6900 */

@@ -41,13 +41,13 @@ void triggered_rotator_update_us(struct Moby *a0) {
         o = D_L14_001DF71C_003604B8 + (s->moby_index << 8);
         t = 1.0f - (f32)s->timer / (f32)s->timer2;
         if (s->unk_04 != 0.0f) {
-            o->rotation.x = s->rotation_x + cosine_ease_us(0.0f, s->unk_04 * 0.017453292f, t);
+            o->rotation.x = s->rotation_x + cosine_ease_us(0.0f, s->unk_04 * DEG_TO_RAD(1.0f), t);
         }
         if (s->unk_08 != 0.0f) {
-            o->rotation.y = s->rotation_y + cosine_ease_us(0.0f, s->unk_08 * 0.017453292f, t);
+            o->rotation.y = s->rotation_y + cosine_ease_us(0.0f, s->unk_08 * DEG_TO_RAD(1.0f), t);
         }
         if (s->unk_0C != 0.0f) {
-            o->rotation.z = s->rotation_z + cosine_ease_us(0.0f, s->unk_0C * 0.017453292f, t);
+            o->rotation.z = s->rotation_z + cosine_ease_us(0.0f, s->unk_0C * DEG_TO_RAD(1.0f), t);
         }
         moby_update_bounds_us(o);
         if (timer_tick_short_us(&s->timer) != 0) {

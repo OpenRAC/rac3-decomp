@@ -93,10 +93,10 @@ void phoenix_collectible_b6_glow_draw_us(struct Moby *self) {
     vec_rotate_by_matrix_us(&pos, &D_L03_001DEE30_003C3340, self->matrix);
     vec_add_ab(&pos, &pos, &self->position);
     if (rand_below_us(4) == 0) {
-        vec_random_direction_length(&vel, phoenix_collectible_b6_spark_speed_min_us * 0.016666668f, phoenix_collectible_b6_spark_speed_max_us * 0.016666668f);
+        vec_random_direction_length(&vel, phoenix_collectible_b6_spark_speed_min_us * NTSC_FRAME_TIME, phoenix_collectible_b6_spark_speed_max_us * NTSC_FRAME_TIME);
         particle_spawn_drift(&pos, &vel, D_L03_001DEE08_003C3340, D_L03_001DEE10_003C3340, D_L03_001DEE04_003C3340, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         for (i = 0; i < 3; i++) {
-            vec_random_direction_length(&w, phoenix_collectible_b6_trail_jitter_min_us * 0.016666668f, phoenix_collectible_b6_trail_jitter_max_us * 0.016666668f);
+            vec_random_direction_length(&w, phoenix_collectible_b6_trail_jitter_min_us * NTSC_FRAME_TIME, phoenix_collectible_b6_trail_jitter_max_us * NTSC_FRAME_TIME);
             vec_add_ab(&vel, &vel, &w);
             particle_spawn_drift(&pos, &vel, D_L03_001DEE0C_003C3340, D_L03_001DEE14_003C3340, D_L03_001DEE04_003C3340, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         }

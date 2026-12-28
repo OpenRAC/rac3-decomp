@@ -199,9 +199,9 @@ void hover_vehicle_physics_update_us(u8 *a0) {
             tmp = tmp * 0.15f;
         }
         if (neg) {
-            *yawp = angle_sub_us(o->rotation.z, tmp * 0.017453292f * 0.016666668f);
+            *yawp = angle_sub_us(o->rotation.z, tmp * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         } else {
-            *yawp = angle_add_us(o->rotation.z, tmp * 0.017453292f * 0.016666668f);
+            *yawp = angle_add_us(o->rotation.z, tmp * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         }
         if ((m->held & 0x40) && !(g->unk_710 & 8)) {
             g->unk_78C += 1;
@@ -224,7 +224,7 @@ void hover_vehicle_physics_update_us(u8 *a0) {
                 b = 0.1f;
                 accel = 23.5f;
             }
-            game_spring(&c->speed, &g->speed_rate, accel * 0.016666668f, a, b, s->forward_cap * 0.00027777778f);
+            game_spring(&c->speed, &g->speed_rate, accel * NTSC_FRAME_TIME, a, b, s->forward_cap * 0.00027777778f);
         } else {
             g->unk_78C -= 2;
         }
@@ -235,9 +235,9 @@ void hover_vehicle_physics_update_us(u8 *a0) {
         }
         if ((((m->held & 0x80) && !(g->unk_710 & 8)) || ((g->unk_710 & 8) && 0.0f < c->speed)) && c->unk_128 == 0) {
             if (c->speed <= 0.0f) {
-                game_spring(&c->speed, &g->speed_rate, s->reverse_top_speed * 0.016666668f, s->reverse_gain, s->reverse_damping, s->reverse_cap * 0.00027777778f);
+                game_spring(&c->speed, &g->speed_rate, s->reverse_top_speed * NTSC_FRAME_TIME, s->reverse_gain, s->reverse_damping, s->reverse_cap * 0.00027777778f);
             } else if ((m->held & 0x40) && !(g->unk_710 & 8)) {
-                game_spring(&c->speed, &g->speed_rate, s->top_speed * 0.6f * 0.016666668f, s->forward_gain, s->forward_damping, s->forward_cap * 0.00027777778f);
+                game_spring(&c->speed, &g->speed_rate, s->top_speed * 0.6f * NTSC_FRAME_TIME, s->forward_gain, s->forward_damping, s->forward_cap * 0.00027777778f);
             } else {
                 game_spring(&c->speed, &g->speed_rate, 0.0f, s->brake_gain, s->brake_damping, s->brake_cap * 0.00027777778f);
             }
@@ -258,7 +258,7 @@ void hover_vehicle_physics_update_us(u8 *a0) {
         spd = 0.0f;
         c->speed = spd;
     }
-    ratio = spd / (accel * 0.016666668f);
+    ratio = spd / (accel * NTSC_FRAME_TIME);
     if (1.0f < ratio) {
         ratio = 1.0f;
     }
@@ -291,13 +291,13 @@ void hover_vehicle_physics_update_us(u8 *a0) {
         if (c->counter >= 0x1A || ratio < 0.5f || s->grip * 0.15f <= g->grip) {
             tmp = angle_between_us(o->rotation.z, g->unk_70C);
             g->unk_710 &= ~1;
-            if (g->slide_frames >= 11 && 0.43633232f < tmp) {
+            if (g->slide_frames >= 11 && DEG_TO_RAD(25.0f) < tmp) {
                 g->unk_710 |= 2;
                 g->unk_71E = 0x1E;
             }
         }
     }
-    turn = lerp_us(s->unk_04 * 0.017453292f * 0.016666668f, s->unk_00 * 0.017453292f * 0.016666668f, ratio);
+    turn = lerp_us(s->unk_04 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, s->unk_00 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, ratio);
     lim = (1.0f - ratio) + 1.0f;
     if (1.9f < lim) {
         lim = 1.9f;
@@ -307,8 +307,8 @@ void hover_vehicle_physics_update_us(u8 *a0) {
         a = a * 0.5f;
         turn = turn * 0.5f;
     }
-    if (spd < s->full_turn_speed * 0.016666668f) {
-        tmp = spd / (s->full_turn_speed * 0.016666668f);
+    if (spd < s->full_turn_speed * NTSC_FRAME_TIME) {
+        tmp = spd / (s->full_turn_speed * NTSC_FRAME_TIME);
 
         if (g->unk_714) {
             if (tmp < 0.7f) {
@@ -326,14 +326,14 @@ void hover_vehicle_physics_update_us(u8 *a0) {
         a = a * 1.15f;
         turn = turn * 1.15f;
     }
-    if (turn < 0.00029088822f) {
-        turn = 0.00029088822f;
+    if (turn < (DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME)) {
+        turn = DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     }
-    approach_float_us(&g->damping, turn, 0.0058177644f);
+    approach_float_us(&g->damping, turn, DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME);
     if (o->state == 2) {
         if (c->unk_128) {
             if (yaw0 == *yawp) {
-                c->angle -= c->angle * 0.016666668f;
+                c->angle -= c->angle * NTSC_FRAME_TIME;
                 if (fabs_asm(c->angle) < 0.001f) {
                     c->angle = 0.0f;
                 }
@@ -349,7 +349,7 @@ void hover_vehicle_physics_update_us(u8 *a0) {
             angle_spring(&o->rotation.z, *yawp, &c->angle, a, b, g->damping, 0);
         }
     } else {
-        c->angle -= c->angle * 0.016666668f;
+        c->angle -= c->angle * NTSC_FRAME_TIME;
         if (fabs_asm(c->angle) < 0.005f) {
             c->angle = 0.0f;
         }
@@ -379,8 +379,8 @@ void hover_vehicle_physics_update_us(u8 *a0) {
         func_L01_0040C1F8(&c->vel, &c->vel, spd);
     } else {
         c->vel.z -= s->gravity * 0.00027777778f;
-        if (c->vel.z < s->gravity * -3.0f * 0.016666668f) {
-            c->vel.z = s->gravity * -3.0f * 0.016666668f;
+        if (c->vel.z < s->gravity * -3.0f * NTSC_FRAME_TIME) {
+            c->vel.z = s->gravity * -3.0f * NTSC_FRAME_TIME;
         }
         clamp_vector_length(&c->vel, &c->vel, spd);
     }
@@ -443,7 +443,7 @@ void hover_vehicle_physics_update_us(u8 *a0) {
         if (c->counter >= 0x1F) {
             g->unk_700 = s->unk_84;
         }
-        approach_float_us(&g->unk_700, s->target, s->unk_88 * 0.016666668f);
+        approach_float_us(&g->unk_700, s->target, s->unk_88 * NTSC_FRAME_TIME);
         c->counter = 0;
         g->pos_z = o->position.z;
     }

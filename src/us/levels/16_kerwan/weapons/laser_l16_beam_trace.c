@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_16.h"
 #include "names/us/levels/shared.h"
@@ -204,7 +205,7 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
             }
             break;
         }
-        if (hp->oclass == 0x192F || hp->oclass == 0x1930) {
+        if (hp->oclass == 0x192F || hp->oclass == 0x1930 ASIA_ONLY(|| hp->oclass == 0x1A77)) {
             vcopy_00361998(&v40, &h->pos);
             if (coll_ignore_list_add(D_L16_001E1B48_00360D30, &laser_ignore_count_kerwan_us, hp) == 0) break;
             continue;

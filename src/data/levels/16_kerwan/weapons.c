@@ -2,6 +2,22 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+f32 kerwan_fight_teleport_lift[] = {
+#include "data_inc/D_L16_001DF654.inc"
+};
+
+f32 D_L16_001DF658[] = {
+#include "data_inc/D_L16_001DF658.inc"
+};
+
+f32 D_L16_001DF65C[] = {
+#include "data_inc/D_L16_001DF65C.inc"
+};
+
+f32 D_L16_001DF660[] = {
+#include "data_inc/D_L16_001DF660.inc"
+};
+
 s32 laser_ignore_count_kerwan_us[] = {
 #include "data_inc/D_L16_001DD788.inc"
 };
@@ -84,22 +100,6 @@ s32 beam_burst_outer_texture[] = {
 
 u8 beam_burst_pulse_alpha[] = {
 #include "data_inc/D_L16_001DF650.inc"
-};
-
-f32 kerwan_fight_teleport_lift[] = {
-#include "data_inc/D_L16_001DF654.inc"
-};
-
-f32 D_L16_001DF658[] = {
-#include "data_inc/D_L16_001DF658.inc"
-};
-
-f32 D_L16_001DF65C[] = {
-#include "data_inc/D_L16_001DF65C.inc"
-};
-
-f32 D_L16_001DF660[] = {
-#include "data_inc/D_L16_001DF660.inc"
 };
 
 f32 kerwan_fight_teleport_lift_us[] = {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -61,7 +62,7 @@ typedef struct {
 } MapDiscEntry;
 
 typedef struct {
-    u8 pad0[18772];
+    u8 pad0[18772 + DISC_TOC_SHIFT];
     s32 base;
     u8 pad4958[24008 - 18776];
     MapDiscEntry a[60];

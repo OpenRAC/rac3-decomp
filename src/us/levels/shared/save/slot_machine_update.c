@@ -101,11 +101,11 @@ void slot_machine_update_us(struct Moby *o) {
     case 2:
         if (moby_state_entered(o) != 0) {
             slot_machine_pick_prize(o);
-            s->slew = 1.5707964f;
+            s->slew = DEG_TO_RAD(90.0f);
             s->timer = 0x2D;
             moby_set_colour(o, s->unk_264, s->unk_265, s->unk_266);
         }
-        angle_approach(&s->unk_20C, s->rate, 0, s->slew, 0.00581776444f, 0.00872664619f, 0.52359879f);
+        angle_approach(&s->unk_20C, s->rate, 0, s->slew, (DEG_TO_RAD(1200.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f));
         if (timer_tick_us(&s->timer) != 0) {
             moby_set_state(o, 3, -1);
         }
@@ -129,7 +129,7 @@ void slot_machine_update_us(struct Moby *o) {
         for (i = 0; i < 3; i++) {
             sum += approach_eased_us((f32 *)&s->unk_1E4[28] + i, (f32 *)s->unk_230 + i, *((f32 *)s->unk_210 + i), ta[i], tb[i], tc[i]);
         }
-        if (timer_tick_us(p) != 0 && sum < 0.004363323f) {
+        if (timer_tick_us(p) != 0 && sum < DEG_TO_RAD(0.25f)) {
             id2 = s->sound_id;
             if (id2 != -1) {
                 e = sound_slots_base_us + id2 * 0x80;
@@ -157,10 +157,10 @@ void slot_machine_update_us(struct Moby *o) {
             x = -x;
         }
         ((SlotMachineUpdatePvarEntry *)s)[i].angle = angle_wrap_us(x);
-        joint_layer_drive(o, (u8 *)s + i * 0x80, i, 0.174532935f, 0.174532935f);
+        joint_layer_drive(o, (u8 *)s + i * 0x80, i, DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME);
     }
     s->angle = angle_wrap_us(s->unk_20C);
-    joint_layer_drive(o, q1, 3, 0.174532935f, 0.174532935f);
+    joint_layer_drive(o, q1, 3, DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME);
     moby_colour_pulse(o, q2, 0x80A0A0A0, 0x80505050, s->unk_25C);
     o->hit = 0xFF;
 }

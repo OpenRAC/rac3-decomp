@@ -14,7 +14,7 @@ extern f32 moby_bearing_to_point(struct Moby *, f32 *, s32);
    (bearing below 90 degrees). */
 s32 hero_in_front_within(struct Moby *moby, f32 x_range, f32 z_range) {
     if (fabs_asm(hero.pos.x - moby->position.x) < x_range
-        && moby_bearing_to_point(moby, &hero.pos.x, 0) < 1.5707964f
+        && moby_bearing_to_point(moby, &hero.pos.x, 0) < DEG_TO_RAD(90.0f)
         && fabs_asm(hero.pos.z - moby->position.z) < z_range) {
         return 1;
     }

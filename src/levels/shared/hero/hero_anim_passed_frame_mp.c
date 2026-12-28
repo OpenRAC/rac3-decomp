@@ -210,11 +210,11 @@ void hero_stick_move_mp(void *object, s32 mode, f32 scale) {
         if (!eq) {
             s32 direction = 2;
             f32 stick_angle = fast_atan2(stick.x, stick.y);
-            if (angle_between(stick_angle, 1.5707964f) < 0.78539819f) {
+            if (angle_between(stick_angle, DEG_TO_RAD(90.0f)) < DEG_TO_RAD(45.0f)) {
                 direction = 3;
-            } else if (angle_between(stick_angle, 0.0f) < 0.78539819f) {
+            } else if (angle_between(stick_angle, 0.0f) < DEG_TO_RAD(45.0f)) {
                 direction = 1;
-            } else if (angle_between(stick_angle, 3.1415927f) < 0.78539819f) {
+            } else if (angle_between(stick_angle, DEG_TO_RAD(180.0f)) < DEG_TO_RAD(45.0f)) {
                 direction = 0;
             }
             ratchet->direction = direction;

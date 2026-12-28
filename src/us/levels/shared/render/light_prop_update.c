@@ -26,9 +26,9 @@ void debris_chunk_spawn_us(u8 *a0, f32 scale, f32 lo, f32 hi) {
 
     if (*local_player_count_ptr_us < 3) {
         s1 = 0;
-        f20 = rand_range_mp_us(10.0f, 20.0f) * 0.016666668f * scale;
+        f20 = rand_range_mp_us(10.0f, 20.0f) * NTSC_FRAME_TIME * scale;
         f21 = func_L39_005B25C8_0041ACB0();
-        dir_from_angles_us(vec, f20, f21, rand_range_mp_us(0.4363323152065277f, 0.7853981852531433f));
+        dir_from_angles_us(vec, f20, f21, rand_range_mp_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(45.0f)));
         if (rand_below_mp_us(3) != 0) {
             if (D_001DCB3C_sda < 0.8f) {
                 s1 = 1;

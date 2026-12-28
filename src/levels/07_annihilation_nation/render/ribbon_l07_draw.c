@@ -593,10 +593,10 @@ void selector_wheel_start(struct Moby *moby, u8 entry)
     pvars->unk_18 = (f32)kerwan_boss_joint_gain * 3.1415927f * 2.0f;
     value = pvars->unk_08[entry];
     if (value == 1) {
-        pvars->unk_18 = pvars->unk_18 + 4.1887903f;
+        pvars->unk_18 = pvars->unk_18 + DEG_TO_RAD(240.0f);
         moby_set_state(moby, 2, -1);
     } else if (value == 2) {
-        pvars->unk_18 = pvars->unk_18 + 2.0943952f;
+        pvars->unk_18 = pvars->unk_18 + DEG_TO_RAD(120.0f);
         moby_set_state(moby, 2, -1);
     } else {
         moby_set_state(moby, 1, -1);

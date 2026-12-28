@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -108,7 +109,7 @@ void mp_local_players_open_us(LocalPlayersScreen *this) {
     mp_menu_slot_push(0x410000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(this, text_get_us(0xFF4));
-    mp_menu_set_footer_left(this, text_get_us(0x124));
+    mp_menu_set_footer_left(this, text_get_us(ASIA_OR(0x1FE9, 0x124)));
     mp_menu_footer_centre_set(this, D_L39_00248CD8, 0x706EC8FF, 1.0f, 1.0f);
     mp_menu_set_footer_right(this, text_get_us(0xCD5));
     mp_menu_scroll_arrow_set(this, 0, 0x332299DE, D_001DD3BC_sda, D_001DD3C0_sda, D_001DD3C4_sda, D_001DD3C8_sda);

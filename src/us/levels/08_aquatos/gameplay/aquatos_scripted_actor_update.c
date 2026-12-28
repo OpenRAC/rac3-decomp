@@ -169,7 +169,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
     case 7:
         if (moby_state_entered(a) != 0) {
             controller_set_action_done(((u8 *)a->parent), 0);
-            walker_set_params(0.0019444444915279746f, 0.0416666679084301f, 0.013962634839117527f, 1.6755162477493286f, a);
+            walker_set_params(0.0019444444915279746f, 0.0416666679084301f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(5760.0f) * NTSC_FRAME_TIME, a);
             moby_anim_blend_us(a, 3, 0, (v->unk_47C));
         }
         {
@@ -187,7 +187,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
     case 8:
         if (moby_state_entered(a) != 0) {
             controller_set_action_done(((u8 *)a->parent), 0);
-            walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.013962634839117527f, 1.6755162477493286f, a);
+            walker_set_params(0.004444444552063942f, 0.10833334177732468f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(5760.0f) * NTSC_FRAME_TIME, a);
             moby_anim_blend_us(a, 4, 0, (v->unk_47C));
         }
         {
@@ -208,7 +208,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
         struct ControllerOrders *w;
         if (moby_state_entered(a) != 0) {
             controller_set_action_done(((u8 *)a->parent), 0);
-            walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.0034906587097793818f, 0.41887906193733215f, a);
+            walker_set_params(0.004444444552063942f, 0.10833334177732468f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, a);
             moby_anim_blend_us(a, 3, 0, (v->unk_47C));
         }
         rot = &a->rotation.z;
@@ -224,7 +224,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
         }
         if ((a->state) == 0xF) {
             r = fast_atan2_us((v->unk_4A0.x) - (a->position.x), (v->unk_4A0.y) - (a->position.y));
-            if (angle_between_us((a->rotation.z), r) <= 0.034906585f) {
+            if (angle_between_us((a->rotation.z), r) <= DEG_TO_RAD(2.0f)) {
                 moby_set_state(a, 0x10, -1);
             }
         }
@@ -233,7 +233,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
     case 10:
         if (moby_state_entered(a) != 0) {
             controller_set_action_done(((u8 *)a->parent), 0);
-            walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.013962634839117527f, 1.6755162477493286f, a);
+            walker_set_params(0.004444444552063942f, 0.10833334177732468f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(5760.0f) * NTSC_FRAME_TIME, a);
             moby_anim_blend_us(a, 0xE, 0, (v->unk_47C));
             vec_scale_us(&v->walker_velocity, a->matrix, 0.13333334028720856f);
             (v->ground_material) = -1;
@@ -263,7 +263,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
     case 11:
         if (moby_state_entered(a) != 0) {
             controller_set_action_done(((u8 *)a->parent), 0);
-            walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.0034906587097793818f, 0.41887906193733215f, a);
+            walker_set_params(0.004444444552063942f, 0.10833334177732468f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, a);
             D_L08_001DE020_00397F78 = 0;
             moby_set_phase(a, 0);
         }
@@ -284,7 +284,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
                 moby_set_phase(a, 2);
             } else {
                 r = fast_atan2_us(hero_us.pos.x - (a->position.x), hero_us.pos.y - (a->position.y));
-                if (1.3089969f < angle_between_us((a->rotation.z), r)) {
+                if (DEG_TO_RAD(75.0f) < angle_between_us((a->rotation.z), r)) {
                     moby_set_phase(a, 1);
                 }
             }
@@ -316,7 +316,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
                 moby_set_phase(a, 2);
             } else {
                 r = fast_atan2_us(hero->pos.x - (a->position.x), hero->pos.y - (a->position.y));
-                if (angle_between_us((a->rotation.z), r) <= 0.034906585f) {
+                if (angle_between_us((a->rotation.z), r) <= DEG_TO_RAD(2.0f)) {
                     moby_set_phase(a, 0);
                 }
             }
@@ -407,12 +407,12 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
             vec_add_ba(&sp10, &w->unk_10, &sp10);
             *(vu0_q *)&sp20 = (*(vu0_q *)&a->position);
             math_lerp_vec4_us(&a->position, &sp10, &sp20, f20);
-            (a->rotation.z) = lerp_us(angle_add_us((w->angle), 3.1415927f), (a->rotation.z), f20);
+            (a->rotation.z) = lerp_us(angle_add_us((w->angle), DEG_TO_RAD(180.0f)), (a->rotation.z), f20);
         } else {
             vec_rotate_axis_us(&sp10, D_L08_001DE010_00397F78, D_L08_001D9A60, (w->angle));
             vec_add_ab(&sp10, &w->unk_10, &sp10);
             (*(vu0_q *)&a->position) = *(vu0_q *)&sp10;
-            (a->rotation.z) = angle_add_us((w->angle), 3.1415927f);
+            (a->rotation.z) = angle_add_us((w->angle), DEG_TO_RAD(180.0f));
         }
         if (((a->anim_flags) & 2) != 0) {
             s32 j = ((struct AquatosSquadVars *)a->parent->parent->pvar)->moby_index;

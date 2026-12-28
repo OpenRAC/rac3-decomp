@@ -235,7 +235,7 @@ void glow_draw(struct Moby *moby) {
     quad.col[1] = color;
     quad.col[0] = color;
     spin_degrees = rand_range_mp(-0.15f, -0.3f);
-    pvars->angle = angle_add(pvars->angle, spin_degrees * 0.017453292f);
+    pvars->angle = angle_add(pvars->angle, spin_degrees * DEG_TO_RAD(1.0f));
     fx_billboard(&pvars->position, 0x43, 0x4FFF4040, 1, 0.4f, 0.0f, pvars->angle);
     packet_set_gs_register(0x47, 0x5360B);
 }

@@ -157,10 +157,10 @@ void vidcomic_thrower_update(struct Moby *moby) {
         }
         vidcomic_move_with_gravity(moby, (u8 *)&moby->position, vars->move, vidcomic_thrower_gravity, moby_target_size((u8 *)moby), 0.0f, 0.0f, vidcomic_thrower_fall_speed_max, 1.0f, 0.0f, 0);
         aim = angle_sub(hero_position[0] < moby->position.x ? 3.1415927f : 0.0f, moby->rotation.z);
-        if (aim > 2.0943952f) {
-            aim = 2.0943952f;
-        } else if (aim < -2.0943952f) {
-            aim = -2.0943952f;
+        if (aim > DEG_TO_RAD(120.0f)) {
+            aim = DEG_TO_RAD(120.0f);
+        } else if (aim < -DEG_TO_RAD(120.0f)) {
+            aim = -DEG_TO_RAD(120.0f);
         }
         vars->unk_108 = aim * 0.5f;
         vars->unk_188 = aim * 0.4f;

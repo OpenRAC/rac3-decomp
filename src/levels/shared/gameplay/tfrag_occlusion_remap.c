@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -13,7 +14,7 @@
 #include "structs/shared_moby_records.h"
 
 typedef struct {
-    u8 pad0[0x79A4];
+    u8 pad0[0x79A4 + DISC_TOC_SHIFT];
     s32 base;
     u8 pad79A8[0x28];
     struct DiscTocEntries entries[1];

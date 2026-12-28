@@ -57,7 +57,7 @@ s32 armed_walker_common_update_us(struct Moby *m) {
                 p->sound_slot = moby_play_sound_us(7, 4, &p->held_moby->bsphere);
             }
         }
-        moby_bob(m, p->phase, p->offset, armed_walker_stun_bob_amplitude_us, armed_walker_stun_bob_step_degrees_us * 0.017453292f * 0.0166666675f, -1.0f);
+        moby_bob(m, p->phase, p->offset, armed_walker_stun_bob_amplitude_us, armed_walker_stun_bob_step_degrees_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, -1.0f);
         t = m->cur_seq;
         if (t != 0xE) {
             if (t != 0xD) {

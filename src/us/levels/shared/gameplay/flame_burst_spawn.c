@@ -40,9 +40,9 @@ void flame_burst_spawn_us(void *arg) {
         pos = *origin;
         vec_jitter_us(&pos, 0.3f);
         tint = 0;
-        speed = rand_range_us(3.0f, 5.5f) * 0.0166666675f;
+        speed = rand_range_us(3.0f, 5.5f) * NTSC_FRAME_TIME;
         heading = rand_angle_us();
-        elevation = rand_range_us(1.0471976f, 3.1415927f);
+        elevation = rand_range_us(DEG_TO_RAD(60.0f), 3.1415927f);
         dir_from_angles_us(&vel, speed, heading, elevation);
         spin = rand_below_us(2) == 0 ? 3 : 0xFD;
         life = (rand_int_us(20, 40));

@@ -55,13 +55,13 @@ void phoenix_scene_update_us(void) {
         if (o != 0) {
             if (o->oclass == 0xFA0) {
                 if (o->pvar != 0)
-                    moby_colour_pulse(o, o->pvar + 12, 0x80AAAAD2, 0x80396464, 0.06108652800321579f);
+                    moby_colour_pulse(o, o->pvar + 12, 0x80AAAAD2, 0x80396464, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
             } else if (o->oclass == 0x1DEE || o->oclass == 0x19BC) {
-                moby_colour_pulse(o, phoenix_pulse_phase_class_1dee_us, 0x80505080, 0x80404038, 0.03199770301580429f);
+                moby_colour_pulse(o, phoenix_pulse_phase_class_1dee_us, 0x80505080, 0x80404038, DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
             } else if (o->oclass == 0x1977) {
-                moby_colour_pulse(o, &phoenix_pulse_phase_class_1977_us, 0x8080AAAA, 0x80464646, 0.03781547024846077f);
+                moby_colour_pulse(o, &phoenix_pulse_phase_class_1977_us, 0x8080AAAA, 0x80464646, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
             } else if (o->oclass == 0x1766) {
-                moby_colour_pulse(o, &phoenix_pulse_phase_class_1766_us, 0x80AAAAFF, 0x80646496, 0.11053753f);
+                moby_colour_pulse(o, &phoenix_pulse_phase_class_1766_us, 0x80AAAAFF, 0x80646496, DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
             } else if (o->oclass == 0x195B || o->oclass == 0x1B58 || o->oclass == 0x195C || o->oclass == 0x175A) {
                 draw_callback2_add(moby_joint2_glow_draw, o);
             }

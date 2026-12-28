@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_pause_menu_show_confirm.h"
@@ -128,7 +129,7 @@ void mp_pause_menu_update(s32 screen) {
                 }
             } while (!found);
             level_sound_play_mp(3, 0, 0);
-        } else if (buttons & 0x40) {
+        } else if (buttons & PAD_CONFIRM) {
             if (mp_pause_menu_items_005E4150[D_001D8308_sda[context]].unk_08 && mp_pause_menu_items_005E4150[D_001D8308_sda[context]].unk_0C) {
                 mp_pause_menu_items_005E4150[D_001D8308_sda[context]].unk_0C();
                 tyhrranoid_one_eyed_remove_quiet(screen);
@@ -144,7 +145,7 @@ void mp_pause_menu_update(s32 screen) {
     } else {
         if (buttons & 0x10) {
             mp_pause_menu_show_main();
-        } else if (buttons & 0x20) {
+        } else if (buttons & ASIA_OR(0x60, 0x20)) {
             mp_quit_to_menu();
         }
     }

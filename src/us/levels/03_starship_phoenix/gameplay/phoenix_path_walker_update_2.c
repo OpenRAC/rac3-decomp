@@ -32,10 +32,10 @@ void phoenix_path_walker_init_us(struct Moby *a0) {
     obj->walker.clearance = 0.3f;
     obj->walker.stop_distance = 0.2f;
     obj->walker.step_down = 0.8f;
-    obj->walker.max_slope = 1.4835298f;
-    obj->walker.turn_limit = 0.08726646f;
+    obj->walker.max_slope = DEG_TO_RAD(85.0f);
+    obj->walker.turn_limit = DEG_TO_RAD(5.0f);
     obj->walker.gravity = 0.00272222236f;
-    walker_set_params(a0, 0.0355555564f, 0.13333334f, 0.0104719754f, 0.279252708f);
+    walker_set_params(a0, 0.0355555564f, 0.13333334f, DEG_TO_RAD(0.6f), DEG_TO_RAD(960.0f) * NTSC_FRAME_TIME);
     obj->direction = 1;
     p = (void **)&obj->spline_index;
     i = 1;

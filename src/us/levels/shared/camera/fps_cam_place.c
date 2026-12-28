@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -51,7 +52,7 @@ void fps_cam_place_us(void *o_, void *a, void *b) {
     vec_sub_ab(&v20, &v0, &v10);
     d = vec3_dot_us(&v20, &v20);
     len = vec_length_us(&o->unk_C0[0]);
-    if (fabs_asm(d) > 0.01f) {
+    if (fabs_asm(d) > 0.01f ASIA_ONLY(&& fabs_asm(d) < 8.0f)) {
         t = coll_sphere_cast(pv10, &v0, 0x84, fps_cam_probe_radius_us, o->skip_moby);
         if (t < 1.0f) {
             if (coll_result_us.moby == 0 || t > 0.0f) {

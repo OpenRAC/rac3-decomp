@@ -74,16 +74,16 @@ void thrower_projectile_update_us(struct Moby *m) {
         va=*(vu0_v4 *)&m->matrix[2]; vb=u.mtx[2];
         math_lerp_vec4_us(&m->matrix[2],&va,&vb,0.25f);
         vec_set_length_us(&m->matrix[2],&m->matrix[2],1.0f);
-        vec_rotate_axis_us(m->matrix,m->matrix,&m->matrix[2],0.93084234f);
-        vec_rotate_axis_us(&m->matrix[1],&m->matrix[1],&m->matrix[2],0.93084234f);
+        vec_rotate_axis_us(m->matrix,m->matrix,&m->matrix[2],DEG_TO_RAD(3200.0f) * NTSC_FRAME_TIME);
+        vec_rotate_axis_us(&m->matrix[1],&m->matrix[1],&m->matrix[2],DEG_TO_RAD(3200.0f) * NTSC_FRAME_TIME);
     } else {
         u.mtx[0]=zero_vector_florana_us;
         u.mtx[0].z=1.0f;
         u.mtx[1]=*(vu0_v4 *)&m->matrix[2];
         math_lerp_vec4_us(&m->matrix[2],&u.mtx[1],&u.mtx[0],0.041f);
         vec_set_length_us(&m->matrix[2],&m->matrix[2],1.0f);
-        vec_rotate_axis_us(m->matrix,m->matrix,&m->matrix[2],0.93084234f);
-        vec_rotate_axis_us(&m->matrix[1],&m->matrix[1],&m->matrix[2],0.93084234f);
+        vec_rotate_axis_us(m->matrix,m->matrix,&m->matrix[2],DEG_TO_RAD(3200.0f) * NTSC_FRAME_TIME);
+        vec_rotate_axis_us(&m->matrix[1],&m->matrix[1],&m->matrix[2],DEG_TO_RAD(3200.0f) * NTSC_FRAME_TIME);
     }
     {
         s32 i=p->sound;

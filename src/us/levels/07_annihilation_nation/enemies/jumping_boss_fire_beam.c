@@ -31,7 +31,7 @@ void jumping_boss_fire_beam_us(struct Moby *obj, s32 shot) {
 
     moby_point_position_us(obj, id, &a);
     one = 1.0f;
-    ratio = angle_between_us(jumping_boss_lead_yaw(obj, &vars->target_info.position), obj->rotation.z) / 0.5235988f;
+    ratio = angle_between_us(jumping_boss_lead_yaw(obj, &vars->target_info.position), obj->rotation.z) / DEG_TO_RAD(30.0f);
     if (ratio > one) {
         ratio = one;
     }

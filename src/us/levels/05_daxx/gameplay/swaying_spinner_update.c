@@ -69,8 +69,8 @@ void swaying_spinner_update_us(struct Moby *o) {
     }
     moby_sway_update_us(o, &v->wobble, 0);
     matrix_to_angles_us(o->matrix, &o->rotation);
-    dv = swaying_spinner_spin_speed_us * 0.017453292f * 0.016666668f - v->angle2;
-    lim = D_L05_001DD5C0_003546C8 * 0.017453292f * 0.00027777778f;
+    dv = swaying_spinner_spin_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME - v->angle2;
+    lim = D_L05_001DD5C0_003546C8 * DEG_TO_RAD(1.0f) * 0.00027777778f;
     if (dv > lim) {
         dv = lim;
     } else if (dv < -lim) {

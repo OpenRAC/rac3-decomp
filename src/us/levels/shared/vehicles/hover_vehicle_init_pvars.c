@@ -52,7 +52,7 @@ void hover_vehicle_init_pvars_us(struct Moby *a0) {
     a0->scale = a0->pclass->scale * 0.8f;
     s->position2_z = a0->position.z;
     qzero(&s->unk_2C0);
-    s->unk_390 = 0.04363323375582695f;
+    s->unk_390 = DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME;
     s->unk_3AC = -1;
     s->timer = 8;
     s->timer2 = 0x19;

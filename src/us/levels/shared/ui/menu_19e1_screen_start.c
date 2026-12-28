@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_ui.h"
@@ -8,6 +9,7 @@
 
 /* NTSC-U version of `func_L01_004948E8`: the last call passes 0xA, not 8. */
 /* localdecomp:start func_L01_004910F0 */
+extern void popup_reset_us(void);
 typedef struct {
     /* 0x00 */ u8 pad[0x10];
     /* 0x10 */ s32 (*isA)(void *, s32);
@@ -142,5 +144,8 @@ void menu_19e1_screen_start_us(void)
     }
     o->unk_50 = image_loader_get_us(0);
     gui_sprite_set_fade_frames_by_id_us(0x1A0014, 1, 0xA);
+#ifdef VERSION_ASIA
+    popup_reset_us();
+#endif
 }
 /* localdecomp:end func_L01_004910F0 */

@@ -119,25 +119,25 @@ void pad_controlled_exhibit_update_us(struct Moby *o) {
         if (x > 0) {
             v->rate = 0.0f;
         } else {
-            v->rate = 3.1415927f;
+            v->rate = DEG_TO_RAD(180.0f);
         }
-        angle_approach(&o->rotation.z, v->rate, v->goal, 0.2617994f, 0.2617994f, 0.29088822f, 0);
+        angle_approach(&o->rotation.z, v->rate, v->goal, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, 0);
         break;
     case 4:
         if (x > 0) {
-            v->rate = 1.5707964f;
+            v->rate = DEG_TO_RAD(90.0f);
         } else {
-            v->rate = 4.712389f;
+            v->rate = DEG_TO_RAD(270.0f);
         }
-        angle_approach(&o->rotation.z, v->rate, v->goal, 0.2617994f, 0.2617994f, 0.29088822f, 0);
+        angle_approach(&o->rotation.z, v->rate, v->goal, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, 0);
         break;
     case 3:
         if (x > 0) {
             v->rate = 0.0f;
         } else {
-            v->rate = 3.1415927f;
+            v->rate = DEG_TO_RAD(180.0f);
         }
-        angle_approach(&o->rotation.z, v->rate, v->goal, 0.2617994f, 0.2617994f, 0.29088822f, 0);
+        angle_approach(&o->rotation.z, v->rate, v->goal, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, 0);
         break;
     case 5:
         res = enemy_knockback_update(o, &v->reaction);

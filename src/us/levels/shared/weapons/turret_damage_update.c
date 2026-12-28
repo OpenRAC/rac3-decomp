@@ -94,10 +94,10 @@ s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
                 }
             }
         } else {
-            st->unk_138 = st->unk_138 + 0.008726646f;
+            st->unk_138 = st->unk_138 + DEG_TO_RAD(0.5f);
             f = st->unk_138;
-            if (0.6981317f < st->unk_138) {
-                st->unk_138 = 0.6981317f;
+            if (DEG_TO_RAD(40.0f) < st->unk_138) {
+                st->unk_138 = DEG_TO_RAD(40.0f);
             }
             st->unk_1B8 = st->unk_138;
             joint_layer_drive(o, &s->layer_F0, 2, 0.0299999993f, 0.300000012f);

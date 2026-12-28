@@ -180,8 +180,8 @@ void twin_blade_enemy_update_us(struct Moby *self) {
             moby_point_position_us(self, 4, &b);
             ang = angle_sub_us(vec3_scale_in_place_us(v->target_info.position.x - b.x, v->target_info.position.y - b.y),
                                 self->rotation.z);
-            if (ang > 0.7853982f) ang = 0.7853982f;
-            else if (ang < -0.7853982f) ang = -0.7853982f;
+            if (ang > DEG_TO_RAD(45.0f)) ang = DEG_TO_RAD(45.0f);
+            else if (ang < -DEG_TO_RAD(45.0f)) ang = -DEG_TO_RAD(45.0f);
             ang = angle_add_us(self->rotation.z, ang);
             a.x = fast_cos_us(ang) * 0.8333334f;
             a.y = fast_sin_us(ang) * 0.8333334f;

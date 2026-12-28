@@ -1737,7 +1737,7 @@ void agent_path_find(struct Moby *moby, f32 min_distance) {
         angle = fast_atan2(direction.x, direction.y);
         distance = vec_length_xy(&direction);
         if (distance < min_distance) distance = min_distance;
-        step = spread_degrees * 0.01745329238474369f;
+        step = spread_degrees * DEG_TO_RAD(1.0f);
         candidate.x = fast_cos(angle_add(step, angle)) * distance;
         candidate.y = fast_sin(angle_add(step, angle)) * distance;
         candidate.z = 0.0f;
@@ -1761,7 +1761,7 @@ void agent_path_find(struct Moby *moby, f32 min_distance) {
                 path->best = *(vu0_q *)&coll_hit_point_l01;
             }
         }
-        step = -(spread_degrees * 0.01745329238474369f);
+        step = -(spread_degrees * DEG_TO_RAD(1.0f));
         candidate.x = fast_cos(angle_add(step, angle)) * distance;
         candidate.y = fast_sin(angle_add(step, angle)) * distance;
         candidate.z = 0.0f;
@@ -1851,7 +1851,7 @@ s32 agent_drop_check(struct Moby *moby) {
         normal.q=coll_hit_normal;
         slope=vec_length_xy(&normal);
         slope=fast_atan2(normal.f[2],slope);
-        if(lowest_z<ground_z && slope<0.1745329201221466f) {
+        if(lowest_z<ground_z && slope<DEG_TO_RAD(10.0f)) {
             vars->ground_z=ground_z;
             return 1;
         }
@@ -3318,7 +3318,7 @@ void transport_seat_hero(s32 moby_addr, s32 unused, s32 riding) {
         __asm__("sqc2 %1, %0" : "=m"(seat) : "j"(qr));
     }
     qzero(&angles);
-    angles.z = angle_add(yaw, 3.1415927f);
+    angles.z = angle_add(yaw, DEG_TO_RAD(180.0f));
     *(vu0_q *)hero_position = *(vu0_q *)&seat;
     ratchet = hero_position - 0x80;
     ((TransportSeatHeroRatchetUnk25C0 *)ratchet->body_moby)->unk_10 = *(vu0_q *)&seat;
@@ -3480,7 +3480,7 @@ void transport_teleport_hero_to_seat(struct Moby *moby) {
     vec_rotate_by_matrix(&seat, transport_seat_offset, moby->matrix);
     vec_add_ba(&seat, &seat, &moby->position);
     qzero(&angles);
-    angles.z = angle_add(moby->rotation.z, 3.1415927f);
+    angles.z = angle_add(moby->rotation.z, DEG_TO_RAD(180.0f));
     (*(V_003C6288 *)&hero).unk_170 = 0;
     (*(V_003C6288 *)&hero).unk_174 = 0;
     (*(V_003C6288 *)&hero).unk_180 = 0;
@@ -3504,7 +3504,7 @@ void transport_back_direction(struct Moby *moby, f32 *direction) {
 /* Writes the angles facing the opposite way to the transport. */
 void transport_back_angles(struct Moby *moby, struct NitroAcidArcRecord *angles) {
     qzero(angles);
-    angles->unk_00.z = angle_add(moby->rotation.z, 3.1415927f);
+    angles->unk_00.z = angle_add(moby->rotation.z, DEG_TO_RAD(180.0f));
 }
 /* localdecomp:end func_L01_003C6350 */
 

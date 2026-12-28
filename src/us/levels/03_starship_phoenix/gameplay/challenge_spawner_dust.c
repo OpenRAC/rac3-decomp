@@ -41,7 +41,7 @@ void challenge_spawner_flame_us(void *arg) {
             vu0_v4 dir;
             dir = angle_dir_00399D30(rand_angle_us());
             {
-                f32 sp = rand_range_us(4.0f, 6.0f) * 0.0166666675f;
+                f32 sp = rand_range_us(4.0f, 6.0f) * NTSC_FRAME_TIME;
                 f32 life = (sp + sp) / 0.00138888892f;
                 f32 k = rand_range_us(0.8f, 1.6f);
                 n = life;

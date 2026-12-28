@@ -301,24 +301,25 @@ u8 *lock_on_target_find(f32 *origin, f32 *aim, f32 yaw_max, f32 pitch_max, f32 r
         if ((u8 *)moby->pclass == 0) continue;
         if (moby->pclass->kind != 5) continue;
         distance = vec_distance_xy(origin, &moby->position);
-        if (!(distance < range)) continue;
-        *(vu0_q *)aim_point = *(vu0_q *)&moby->position;
-        aim_point[2] = aim_point[2] + (record->aim_height + 0.1f);
-        angle = angle_between(aim[2], fast_atan2(aim_point[0] - origin[0], aim_point[1] - origin[1]));
-        score = angle * angle;
-        if (score < yaw_max * yaw_max) {
-            angle = angle_between(aim[1], fast_atan2(distance, aim_point[2] - origin[2]));
-            angle = angle * angle;
-            if (angle < pitch_max * pitch_max) {
-                if (5.0f < distance) {
-                    score = score * angle * distance;
-                    score = score + distance;
-                } else {
-                    score = distance / 5.0f;
-                }
-                if (score < best_score && coll_line(origin, aim_point, 2, moby, 0) == 0) {
-                    best_score = score;
-                    best = moby;
+        if (distance < range) {
+            *(vu0_q *)aim_point = *(vu0_q *)&moby->position;
+            aim_point[2] = aim_point[2] + (record->aim_height + 0.1f);
+            angle = angle_between(aim[2], fast_atan2(aim_point[0] - origin[0], aim_point[1] - origin[1]));
+            score = angle * angle;
+            if (score < yaw_max * yaw_max) {
+                angle = angle_between(aim[1], fast_atan2(distance, aim_point[2] - origin[2]));
+                angle = angle * angle;
+                if (angle < pitch_max * pitch_max) {
+                    if (5.0f < distance) {
+                        score = score * angle * distance;
+                        score = score + distance;
+                    } else {
+                        score = distance / 5.0f;
+                    }
+                    if (score < best_score && coll_line(origin, aim_point, 2, moby, 0) == 0) {
+                        best_score = score;
+                        best = moby;
+                    }
                 }
             }
         }
@@ -651,9 +652,11 @@ void vehicle_weapons_update(struct Moby *moby) {
     } else if ((hero_pad->held & 0x81) != 0 && pvars->vehicle_shell_fire_delay == 0) {
         vehicle_aim_shell(moby);
         draw_callback_add(vehicle_aim_marker_draw, moby);
-    } else if ((hero_pad->pressed & 4) == 0 || pvars->vehicle_shell_fire_delay != 0 || !(pvars->unk_148 < -0.6981317f)) {
+    } else if ((hero_pad->pressed & 4) != 0 && pvars->vehicle_shell_fire_delay == 0 && pvars->unk_148 < -DEG_TO_RAD(40.0f)) {
+        if ((u8 *)&pvars->unk_1A0->bsphere != 0 && pvars->unk_1A0->state != 0xFE && pvars->unk_1A0->state != 0xFD) {
         pvars->unk_1A4 = 0;
-    } else if ((u8 *)&pvars->unk_1A0->bsphere != 0 && pvars->unk_1A0->state != 0xFE && pvars->unk_1A0->state != 0xFD) {
+    }
+    } else {
         pvars->unk_1A4 = 0;
     }
     moby->collision = moby->pclass->collision;

@@ -2,24 +2,12 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
-f32 D_001D6AE0_sda_004214C0[] = {
-#include "data_inc/D_001D6AE0_sda_004214C0.inc"
-};
-
 f32 veldin_pulse_phase_class_1977[] = {
 #include "data_inc/D_L01_001D6AE4.inc"
 };
 
-f32 D_L01_001D6AE4_004214C0[] = {
-#include "data_inc/D_L01_001D6AE4_004214C0.inc"
-};
-
 f32 veldin_pulse_phase_class_1766[] = {
 #include "data_inc/D_L01_001D6AE8.inc"
-};
-
-f32 D_L01_001D6AE8_004214C0[] = {
-#include "data_inc/D_L01_001D6AE8_004214C0.inc"
 };
 
 f32 veldin_launch_target_from_y[] = {
@@ -36,6 +24,18 @@ f32 veldin_launch_target_to_y[] = {
 
 f32 veldin_launch_target_to_z[] = {
 #include "data_inc/D_L01_001DC738.inc"
+};
+
+f32 D_001D6AE0_sda_004214C0[] = {
+#include "data_inc/D_001D6AE0_sda_004214C0.inc"
+};
+
+f32 D_L01_001D6AE4_004214C0[] = {
+#include "data_inc/D_L01_001D6AE4_004214C0.inc"
+};
+
+f32 D_L01_001D6AE8_004214C0[] = {
+#include "data_inc/D_L01_001D6AE8_004214C0.inc"
 };
 
 u8 D_L01_001DC750_003135C0[] = {
@@ -74,7 +74,7 @@ f32 D_001DE7B4_sda[] = {
 #include "data_inc/D_001DE7B4_sda.inc"
 };
 
-f32 D_001DE7B8_sda[] = {
+u32 D_001DE7B8_sda[] = {
 #include "data_inc/D_001DE7B8_sda.inc"
 };
 

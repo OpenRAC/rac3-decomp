@@ -64,7 +64,7 @@ void teleport_flash_draw_us(struct Moby *o) {
     vec_add_ba(&q[3], &o->position, &e);
     vec_scale_us(&q[0], &q[0], 0.5f);
     vec_add_ab(&q[3], &q[3], &q[0]);
-    v->warp_texture = angle_add_us(v->warp_texture, 0.0465421155f);
+    v->warp_texture = angle_add_us(v->warp_texture, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
     if (t < 0.05f) {
         al = (u8)(s32)(t * 20.0f * 127.0f);
     } else {

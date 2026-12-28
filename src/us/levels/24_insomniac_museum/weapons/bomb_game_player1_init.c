@@ -33,8 +33,8 @@ s32 bomb_game_player1_init_us(struct Moby *arg) {
     p->unk_74 = 0.1f;
     p->unk_78 = 0.5f;
     p->unk_7C = 1.0f;
-    p->unk_80 = 0.785398185f;
-    p->unk_A0 = 0.34906584f;
+    p->unk_80 = DEG_TO_RAD(45.0f);
+    p->unk_A0 = DEG_TO_RAD(20.0f);
     p->unk_9C = 0.0027222223579883575f;
     if (p->unk_34 == 0) {
         p->unk_34 = 100;
@@ -60,7 +60,7 @@ s32 bomb_game_player1_init_us(struct Moby *arg) {
     p->unk_8DC->collision = ((struct BombGamePlayer1Record *)p->unk_8DC->pclass)->collision;
     p->unk_90C = D_L24_001DD5C4_003B48D0;
     p->unk_930 = D_L24_001DD5C0_003B48D0;
-    walker_set_params(a0, D_L24_001DD5BC, D_L24_001DD5BC, 0.41887906f, 0.41887906f);
+    walker_set_params(a0, D_L24_001DD5BC, D_L24_001DD5BC, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
     p->start_position = *(vu0_q *)&a0->position;
     moby_set_state(a0, 1, -1);
     return 0;

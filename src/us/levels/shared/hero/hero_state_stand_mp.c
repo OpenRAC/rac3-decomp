@@ -155,12 +155,12 @@ void hero_state_stand_mp_us(struct MpHero *o) {
         if (DecEq_0064AA70(&o->state, 4) || DecEq_0064AA70(&o->state, 1) ||
             DecEq_0064AA70(&o->state, 0x1D) || o->unk_24FD != 0) {
             if (DecEq_0064AA70(&o->state, 4)) {
-                hero_turn_towards_mp_us(o, 0, 0.002f, 0.07f, 0.11635529f);
+                hero_turn_towards_mp_us(o, 0, 0.002f, 0.07f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
             } else {
-                hero_turn_towards_mp_us(o, 0, 0.037f, 0.13f, 0.20362175f);
+                hero_turn_towards_mp_us(o, 0, 0.037f, 0.13f, DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME);
             }
             v = o->yaw_rate;
-            if (0.0058177644f < fabs_asm(v)) {
+            if ((DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME) < fabs_asm(v)) {
                 a = v < 0.0f;
                 if (DecEq_0064AA70(&o->state, 4) || o->unk_24FD != 0) {
                     a += 14;
@@ -193,7 +193,7 @@ void hero_state_stand_mp_us(struct MpHero *o) {
                     } else {
                         hero_anim_set_mp(o, a, 0, 0, r);
                     }
-                    o->anim_speed = fabs_asm(o->yaw_rate) / 0.055268764f;
+                    o->anim_speed = fabs_asm(o->yaw_rate) / (DEG_TO_RAD(190.0f) * NTSC_FRAME_TIME);
                     if (o->anim_speed < 0.55f) {
                         o->anim_speed = 0.55f;
                     }

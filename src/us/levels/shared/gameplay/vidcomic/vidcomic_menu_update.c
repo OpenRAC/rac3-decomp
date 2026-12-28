@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -64,7 +65,11 @@ void vidcomic_menu_update_us(s32 a0) {
     st = vidcomic_menu_popup_state_us;
     switch (st) {
     case 1:
+        #ifdef VERSION_ASIA
+        popup_open_us(0, text_get_us(0x1FEA), text_get_us(0x1FDD), (char *)text_get_us(0x1FDC), 0);
+#else
         popup_open_us(0, text_get_us(0x8E2), text_get_us(0x177), vidcomic_menu_time_format, 0);
+#endif
         vidcomic_menu_popup_state_us = 2;
         return;
     case 2:
@@ -192,7 +197,7 @@ void vidcomic_menu_update_us(s32 a0) {
             func_L01_005120B8_004922A0(a0);
             return;
         }
-        if (s5 != 0 && (b2 & 0x40)) {
+        if (s5 != 0 && (b2 & PAD_CONFIRM)) {
             level_sound_play_us(4, 0, 0);
             if (challenge_mode_active() != 0) {
                 vidcomic_menu_popup_state_us = 1;

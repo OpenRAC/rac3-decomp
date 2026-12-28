@@ -132,12 +132,12 @@ s32 camera_blend_orbit(struct CameraBlendCam *cam, struct CameraBlendOrbitRecord
     vec_scale((f32 *)&plane_point, &basis[2], plane_dist);
     vec_sub_ba(&flat_offset, cam, &plane_point);
     dot = vec3_dot(&basis[0], &flat_offset);
-    angle = 1.5707964f - fast_asin(dot / vec_length(&flat_offset));
+    angle = DEG_TO_RAD(90.0f) - fast_asin(dot / vec_length(&flat_offset));
     sign = vec3_dot(&flat_offset, &basis[1]) >= 0.0f ? 1.0f : -1.0f;
     angle *= sign;
     if (fabs_asm(yaw_diff) > 1.5707964f && ((yaw_diff >= 0.0f && sign < 0.0f) || (yaw_diff < 0.0f && sign >= 0.0f))) {
-        if (angle < 0.0f) angle += 6.2831855f;
-        else angle -= 6.2831855f;
+        if (angle < 0.0f) angle += DEG_TO_RAD(360.0f);
+        else angle -= DEG_TO_RAD(360.0f);
     }
     step = angle * step_fraction;
     if (fabs_asm(step) < 0.00001f) {

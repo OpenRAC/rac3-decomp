@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/movie/init_movie_buffers.h"
 #include "structs/frontbin_records.h"
@@ -82,6 +83,9 @@ extern u8 disc_toc[];
 extern void popup_queue_mark_seen(s32 *);
 extern void set_queued_movie(s32, s32, s32, s32, s32);
 
+extern s32 movie_without_subtitles;
+__asm__(".extern movie_without_subtitles, 4");
+
 typedef struct {
     /* 0x00 */ u8 pad_00[0xC];
     /* 0x0C */ s32 unk_0C;
@@ -98,6 +102,9 @@ void queue_movie(s32 movie_id) {
     s32 movie_table;
     struct DiscToc2 *toc;
     s32 is_movie_1f;
+#ifdef VERSION_ASIA
+    s32 movie_size;
+#endif
     if (movie_id < 0) {
         queued_movie_size = 0;
         return;
@@ -110,9 +117,18 @@ void queue_movie(s32 movie_id) {
     movie_table = (s32)toc + 8;
     entry_offset = (movie_index * 4 + 2) << 2;
     movie_sector = *(s32 *)(entry_offset + movie_table);
+#ifdef VERSION_ASIA
+    movie_size = *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C;
+#endif
     language = current_language[0];
     if (popup_queue[0]) language = 0;
+#ifdef VERSION_ASIA
+    movie_without_subtitles = movie_id == 0x2B;
+    is_movie_1f = (u32)(movie_index - 0x1F) < 2;
+    set_queued_movie(movie_sector + toc->unk_04, movie_size, (movie_index << 4) + movie_table, language, is_movie_1f);
+#else
     is_movie_1f = movie_index == 0x1F;
     set_queued_movie(movie_sector + toc->unk_04, *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C, (movie_index << 4) + movie_table, language, is_movie_1f);
+#endif
 }
 /* localdecomp:end func_003A88B8 */

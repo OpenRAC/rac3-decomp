@@ -66,10 +66,10 @@ void corkscrew_shot_update_mp_us(struct Moby *m) {
         f32 len;
 
         m->rotation.z = angle_spring_step(m->rotation.z, fast_atan2_us(d.x, d.y), (f32 *)&v->target_3C,
-                                               0.026179939f, 0.0f, 0.0f);
+                                               DEG_TO_RAD(1.5f), 0.0f, 0.0f);
         len = vec_length_xy_us(&d);
         m->rotation.y = angle_spring_step(m->rotation.y, -fast_atan2_us(len, d.z), (f32 *)&v->target_40,
-                                               0.026179939f, 0.0f, 0.0f);
+                                               DEG_TO_RAD(1.5f), 0.0f, 0.0f);
         vec_sub_ab(&d, &v->unk_10, &v->unk_20);
         len = vec_length_us(&d);
         if (len < 6.0f) {
@@ -90,8 +90,8 @@ void corkscrew_shot_update_mp_us(struct Moby *m) {
             r.y = rand_range_mp_us(-1.0f, 1.0f);
             r.z = rand_range_mp_us(-1.0f, 1.0f);
             q = r;
-            vec_set_length_us(&q, &q, rand_range_mp_us(0.1f, 0.2f) * 0.016666668f);
-            vec_set_length_us(&w, &e, -rand_range_mp_us(0.0016666668f, 0.016666668f));
+            vec_set_length_us(&q, &q, rand_range_mp_us(0.1f, 0.2f) * NTSC_FRAME_TIME);
+            vec_set_length_us(&w, &e, -rand_range_mp_us(0.0016666668f, NTSC_FRAME_TIME));
             vec_add_ba(&q, &q, &w);
             vec_set_length_us(&w, &e, rand_range_mp_us(0.0f, 1.0f) * v->length);
             vec_add_ab(&w, &w, &m->position);
@@ -123,7 +123,8 @@ void corkscrew_shot_update_mp_us(struct Moby *m) {
                 } else {
                     break;
                 }
-                if (!(0.1f < dist)) {
+                if (0.1f < dist) {
+                } else {
                     break;
                 }
             }

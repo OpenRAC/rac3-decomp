@@ -105,10 +105,10 @@ s32 aquatos_walker_enemy_init_us(struct Moby *m) {
     p->unk_9C = 0;
     p->unk_78 = 0.5f;
     p->unk_7C = 1.0f;
-    p->unk_80 = 1.4835298f;
-    p->unk_A0 = 0.34906584f;
+    p->unk_80 = DEG_TO_RAD(85.0f);
+    p->unk_A0 = DEG_TO_RAD(20.0f);
     p->unk_A8 |= 5;
-    walker_set_params(m, 0.0044444446f, 0.125f, 0.0069813174f, 0.20943953f);
+    walker_set_params(m, 0.0044444446f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->unk_58 = 0x14;
     p->unk_5A = 0xE;
     if (p->unk_34 == 0) {

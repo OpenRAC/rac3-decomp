@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/text/text_widget_get_bounds.h"
 #include "structs/boot_elf_records.h"
@@ -300,7 +301,7 @@ void *text_box_widget_construct(T_3EB180 *element) {
         text_box_widget_set_color(element, 0x80808080);
         text_box_widget_set_scroll_offset((u8 *)element, 1, 0.0f, 0.0f);
         text_box_widget_set_alignment((u8 *)element, 0, 0);
-        text_box_widget_set_line_spacing(element, 0.03846f);
+        text_box_widget_set_line_spacing(element, BY_VERSION(0.03846f, 0.03846f, 0.050480768f));
         text_box_widget_set_font(element, 2);
         text_box_widget_set_scroll_speed((u8 *)element, 0.0005f);
         text_box_widget_set_start_delay(element, 0);

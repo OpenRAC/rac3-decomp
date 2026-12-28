@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -96,13 +97,13 @@ void help_open(void) {
     }
     text = help_table[help->index].text;
     depth = 0x100;
-    font_set_window_forward(&box, 0xF0, 0x1E0, 0x2C, 0x1D4, depth, 0x168, 0x10, 7);
+    font_set_window_forward(&box, 0xF0, 0x1E0, 0x2C, 0x1D4, depth, 0x168, BY_VERSION(0x10, 0x10, 0x13), 7);
     box.flags |= 0x20;
     box.unk_18 = 2;
     box.unk_1A = 2;
     font_select(1);
     /* RGBA (255, 204, 102, 0x80) */
-    text_box_draw_scaled(&box, 0x8066CCFF, text, -1, fx_tex0(1), font_current_glyphs, 0x80000000, 1.0f);
+    text_box_draw_scaled(&box, 0x8066CCFF, text, -1, fx_tex0(1), font_current_glyphs, 0x80000000, ASIA_OR(help->text_scale, 1.0f));
     help->half_width = ((s16)box.width >> 1) + 10;
     help->half_height = ((s16)box.height >> 1) + 5;
     help->unk_10 = depth;
@@ -417,7 +418,11 @@ typedef struct {
     s32 unk_3C;          /* 0x3C */
     s32 yoff;         /* 0x40 */
     s32 yoff_timer;   /* 0x44 */
-    s32 shown;        /* 0x48 */
+#ifdef VERSION_ASIA
+    s32 text_scale_timer; /* 0x48 */
+    f32 text_scale;   /* 0x4C */
+#endif
+    s32 shown;        /* 0x48, 0x50 in Asia */
 } HelpState;
 extern s32 D_L01_001D6520;
 extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
@@ -433,12 +438,25 @@ void help_draw(void) {
     HelpTextBox box;
 
     ((HelpState *)&help_state)->yoff_timer--;
+#ifdef VERSION_ASIA
+    ((HelpState *)&help_state)->text_scale_timer--;
+#endif
     if (((HelpState *)&help_state)->yoff_timer < 0) {
         ((HelpState *)&help_state)->yoff_timer = 0;
     }
+#ifdef VERSION_ASIA
+    if (((HelpState *)&help_state)->text_scale_timer < 0) {
+        ((HelpState *)&help_state)->text_scale_timer = 0;
+    }
+#endif
     if (((HelpState *)&help_state)->yoff_timer == 0) {
         ((HelpState *)&help_state)->yoff = 0;
     }
+#ifdef VERSION_ASIA
+    if (((HelpState *)&help_state)->text_scale_timer == 0) {
+        ((HelpState *)&help_state)->text_scale = 1.0f;
+    }
+#endif
     if (help_state.state == 0) {
         return;
     }
@@ -547,10 +565,10 @@ void help_draw(void) {
                 text = help_table[help_state.index].text;
                 if (help_table[help_state.index].icon > 0) {
                     font_set_window_forward(&box, ((HelpState *)&help_state)->yoff + y0, ((HelpState *)&help_state)->yoff + y1,
-                                  0x70, x1, 0x70, help_state.top + ((HelpState *)&help_state)->yoff, 0x10, 2);
+                                  0x70, x1, 0x70, help_state.top + ((HelpState *)&help_state)->yoff, BY_VERSION(0x10, 0x10, 0x14), 2);
                 } else {
                     font_set_window_forward(&box, ((HelpState *)&help_state)->yoff + y0, ((HelpState *)&help_state)->yoff + y1,
-                                  x0, x1, cx, help_state.top + ((HelpState *)&help_state)->yoff, 0x10, 3);
+                                  x0, x1, cx, help_state.top + ((HelpState *)&help_state)->yoff, BY_VERSION(0x10, 0x10, 0x14), 3);
                 }
             }
             box.unk_18 = 2;
@@ -580,7 +598,7 @@ void help_draw(void) {
                     break;
                 default:
                     font_set_window_forward(&box, ((HelpState *)&help_state)->yoff + 0xF0, ((HelpState *)&help_state)->yoff + 0x1E0,
-                                  0x2C, 0x1D4, 0x100, help_state.top + ((HelpState *)&help_state)->yoff, 0x10, 3);
+                                  0x2C, 0x1D4, 0x100, help_state.top + ((HelpState *)&help_state)->yoff, BY_VERSION(0x10, 0x10, 0x14), 3);
                     box.unk_18 = 2;
                     box.unk_1A = 2;
                     box.flags |= 0x20;
@@ -593,7 +611,12 @@ void help_draw(void) {
                 D_L01_001D6520 = 2;
             }
             font_select(1);
+#ifdef VERSION_ASIA
+            text_box_draw(&box, 0x8066CCFFUL, text, -1, 0x80000000UL, ((HelpState *)&help_state)->text_scale,
+                          ((HelpState *)&help_state)->text_scale);
+#else
             text_box_draw(&box, 0x8066CCFFUL, text, -1, 0x80000000UL, 1.0f, 1.0f);
+#endif
         } else {
             help_draw_box_hidden();
         }
@@ -667,6 +690,8 @@ extern s16 help_queue_texts;
 extern s16 help_queue_slots;
 /* Queues a help message (text and help slot) in a 9-entry ring to show later; ignored if the
    ring is full or already holds the text. */
+extern u16 help_last_queued_text;
+__asm__(".extern help_last_queued_text, 4");
 void help_queue_add(s32 text,s32 slot)
 {
  s32 i;
@@ -674,6 +699,9 @@ void help_queue_add(s32 text,s32 slot)
   for(i=help_queue_count-1;i>=0;i--){
    if((&help_queue_texts)[(help_queue_start+i)%9]==text)return;
   }
+#ifdef VERSION_ASIA
+  if((s16)help_last_queued_text==text)return;
+#endif
   (&help_queue_texts)[(help_queue_start+help_queue_count)%9]=text;
   (&help_queue_slots)[(help_queue_start+help_queue_count)%9]=slot;
   help_queue_count++;
@@ -682,12 +710,17 @@ void help_queue_add(s32 text,s32 slot)
 /* localdecomp:end func_L01_0041BE28 */
 
 /* localdecomp:start func_L01_0041BF08 */
+extern u16 help_last_queued_text;
+__asm__(".extern help_last_queued_text, 4");
 extern s32 help_show(s32 a0, s32 a1);
 /* Tries to show the oldest queued help message and removes it from the ring once help_show
    accepts it. */
 void help_queue_update(void) {
     if (help_queue_count != 0) {
         if (help_show((&help_queue_texts)[help_queue_start], (&help_queue_slots)[help_queue_start]) != 0) {
+#ifdef VERSION_ASIA
+            help_last_queued_text = (&help_queue_texts)[help_queue_start];
+#endif
             help_queue_count = help_queue_count - 1;
             help_queue_start = (help_queue_start + 1) % 9;
         }

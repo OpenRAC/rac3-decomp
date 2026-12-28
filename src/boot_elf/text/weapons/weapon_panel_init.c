@@ -382,7 +382,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_mode(&panel->fx7E8, 0);
     tween_set_interpolator(&panel->fx7E8, (s32)&panel->unk_B1C);
     tween_play((u8 *)&panel->fx7E8, -1);
-    tween_set_speed(&panel->fx7E8, display_is_50hz[0] ? 1.0f : 0.8333333f);
+    tween_set_speed(&panel->fx7E8, display_is_50hz[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running(&panel->fx7E8, 0);
 
     ((Init_003ADB90)tween_init)(&panel->fx870, pool);
@@ -394,7 +394,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_mode(&panel->fx870, 0);
     tween_set_interpolator(&panel->fx870, (s32)&panel->unk_B18);
     tween_play((u8 *)&panel->fx870, -1);
-    tween_set_speed(&panel->fx870, display_is_50hz[0] ? 1.0f : 0.8333333f);
+    tween_set_speed(&panel->fx870, display_is_50hz[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running(&panel->fx870, 0);
 
     ((Init_003ADB90)tween_init)(&panel->fxA08, pool);
@@ -411,7 +411,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_mode(&panel->fxA08, 0);
     tween_set_interpolator(&panel->fxA08, (s32)&panel->unk_B1C);
     tween_play((u8 *)&panel->fxA08, -1);
-    tween_set_speed(&panel->fxA08, display_is_50hz[0] ? 1.0f : 0.8333333f);
+    tween_set_speed(&panel->fxA08, display_is_50hz[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running(&panel->fxA08, 0);
 
     ((Init_003ADB90)tween_init)(&panel->fx8F8, pool);
@@ -427,7 +427,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_mode(&panel->fx8F8, 0);
     tween_set_interpolator(&panel->fx8F8, (s32)&panel->unk_B1C);
     tween_play((u8 *)&panel->fx8F8, -1);
-    tween_set_speed(&panel->fx8F8, display_is_50hz[0] ? 1.0f : 0.8333333f);
+    tween_set_speed(&panel->fx8F8, display_is_50hz[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running(&panel->fx8F8, 0);
 
     ((Init_003ADB90)tween_init)(&panel->fx980, pool);
@@ -439,7 +439,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_mode(&panel->fx980, 0);
     tween_set_interpolator(&panel->fx980, (s32)&panel->unk_B18);
     tween_play((u8 *)&panel->fx980, -1);
-    tween_set_speed(&panel->fx980, display_is_50hz[0] ? 1.0f : 0.8333333f);
+    tween_set_speed(&panel->fx980, display_is_50hz[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running(&panel->fx980, 0);
 
     ((Init_003ADB90)tween_init)(&panel->fxA90, pool);
@@ -451,7 +451,7 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     tween_set_mode(&panel->fxA90, 0);
     tween_set_interpolator(&panel->fxA90, (s32)&panel->unk_B18);
     tween_play((u8 *)&panel->fxA90, -1);
-    tween_set_speed(&panel->fxA90, display_is_50hz[0] ? 1.0f : 0.8333333f);
+    tween_set_speed(&panel->fxA90, display_is_50hz[0] ? 1.0f : (50.0f / 60.0f));
     tween_set_running(&panel->fxA90, 0);
 
     panel->unk_B28 = 0;

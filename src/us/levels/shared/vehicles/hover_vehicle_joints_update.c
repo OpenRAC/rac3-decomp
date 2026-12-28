@@ -46,7 +46,7 @@ void hover_vehicle_joints_update_us(struct Moby *a) {
             q = p->unk_2534;
         }
         if (((HoverJointVehicle *)o->vehicle)->unk_2D8 == 0) {
-            approach_float_us(&o->unk_390, 0.04363323375582695f, 0.0024240685161203146f);
+            approach_float_us(&o->unk_390, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME, (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED));
         } else {
             f = p->unk_110;
             m = fabs_asm(f);
@@ -123,7 +123,7 @@ void hover_vehicle_joints_update_us(struct Moby *a) {
         }
         hover_vehicle_exhaust_spawn_us(a);
     }
-    k = 0.02908882312476635f;
+    k = DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME;
     o->unk_388 = angle_sub_us(o->unk_388, o->unk_390);
     o->unk_38C = angle_add_us(o->unk_38C, o->unk_390);
     quat_from_axis_rotation_us(&o->unk_00[160], 2, o->unk_388);

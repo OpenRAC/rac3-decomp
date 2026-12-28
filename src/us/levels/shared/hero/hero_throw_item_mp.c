@@ -83,7 +83,7 @@ void hero_throw_item_mp_us(struct MpHero *o) {
     }
     if (flag && hero_aim_at_camera_target_mp(o) == 0) {
         o->aim_yaw = o->look_angles.z;
-        o->aim_pitch = angle_add_us(-o->look_angles.y, 0.12217305f);
+        o->aim_pitch = angle_add_us(-o->look_angles.y, DEG_TO_RAD(7.0f));
     }
     m = o->item_moby;
     if (hero_moby_is_wrench_mp(o, m) != 0) {
@@ -95,7 +95,7 @@ void hero_throw_item_mp_us(struct MpHero *o) {
         m->state = 10;
         m->state_time = 0;
         p = m->pvar;
-        if (o->wall_probe_distance < 1.2f && 0.663225114f < o->wall_normal_pitch && o->wall_is_crate == 0) {
+        if (o->wall_probe_distance < 1.2f && DEG_TO_RAD(38.0f) < o->wall_normal_pitch && o->wall_is_crate == 0) {
             p->unk_76 = 1;
         }
         q = &p->unk_00[64];

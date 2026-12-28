@@ -1477,9 +1477,9 @@ void megabot_mortar_marker_draw(MegabotMarkerShell *shell) {
             blend = (progress - 0.0f) * 2.0f;
             quad_set_blended_color((u8 *)&quad, 0x20C03030, 0x80C03030, blend);
             fade = 1.0f - blend;
-            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f + fade * 0.8f * 0.5f, shell->angle + fade * 0.7853981852531433f);
+            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f + fade * 0.8f * 0.5f, shell->angle + fade * DEG_TO_RAD(45.0f));
             fx_quad_draw(&quad, &ctx, 0);
-            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f - fade * 0.8f * 0.5f, shell->angle + fade * -0.7853981852531433f);
+            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f - fade * 0.8f * 0.5f, shell->angle + fade * -DEG_TO_RAD(45.0f));
             fx_quad_draw(&quad, &ctx, 0);
         }
         if (progress >= 0.5f && progress < 0.9f) {
@@ -1491,9 +1491,9 @@ void megabot_mortar_marker_draw(MegabotMarkerShell *shell) {
         if (progress >= 0.5f && progress < 1.0f) {
             blend = (progress - 0.5f) * 2.0f;
             quad_set_blended_color((u8 *)&quad, 0x80800080, 0x04F00060, blend);
-            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f + blend * 0.8f * 0.25f, shell->angle + blend * 0.2617993950843811f);
+            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f + blend * 0.8f * 0.25f, shell->angle + blend * (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
             fx_quad_draw(&quad, &ctx, 0);
-            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f - blend * 0.8f * 0.25f, shell->angle + blend * -0.2617993950843811f);
+            quad_set_rotated_corners((u8 *)pvars, (u8 *)&quad, 0.8f - blend * 0.8f * 0.25f, shell->angle + blend * -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
             fx_quad_draw(&quad, &ctx, 0);
         }
         if (progress >= 0.5f && progress < 0.7f) {

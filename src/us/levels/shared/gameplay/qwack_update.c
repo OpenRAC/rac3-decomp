@@ -168,7 +168,7 @@ void qwack_update_us(struct Moby *m) {
         target_mark_draw(&tmp[0], target, 0);
         if ((*(Hero_0037EFC8 *)&hero_us).state != 0x1D && (*(Hero_0037EFC8 *)&hero_us).mode == 0) {
             dist = vec_distance_us(&D_L01_001E2A40_0037DEB0, &tmp[0]) / 150.0f;
-            ang = angle_add_us(vars->spin, 0.034906585f);
+            ang = angle_add_us(vars->spin, DEG_TO_RAD(2.0f));
             dist *= 0.65f;
             vars->spin = ang;
             reticle_marker_add(0, m, 0xFF0FFF0F, &tmp[0], 0x26, -1, 4, fabs_asm(0.9f - dist), -ang, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
@@ -208,7 +208,7 @@ void qwack_update_us(struct Moby *m) {
                 }
             }
             D_L01_001DDBC8_0037DEB0 = (weapon_table_l01_us + item_weapon_rows_us[0x8F])->damage;
-            vars->left = vars->left - D_L01_001DDBC8_0037DEB0 * 0.0166666675f;
+            vars->left = vars->left - D_L01_001DDBC8_0037DEB0 * NTSC_FRAME_TIME;
             if (vars->left < 0.0f) {
                 vars->left = 0.0f;
             }
@@ -217,7 +217,7 @@ void qwack_update_us(struct Moby *m) {
             D_L01_001DDBFC_0037DEB0 = 1.0f;
         }
         ang = lerp_us(D_L01_001DDBD8_0037DEB0, D_L01_001DDBDC_0037DEB0, D_L01_001DDBFC_0037DEB0);
-        screen_gauge_show(1, colour_pulse_step(vars->phase, D_L01_001DDBD0_0037DEB0, D_L01_001DDBD4_0037DEB0, ang * 0.017453292f * 0.0166666675f), 0, 0, D_L01_001DDBFC_0037DEB0);
+        screen_gauge_show(1, colour_pulse_step(vars->phase, D_L01_001DDBD0_0037DEB0, D_L01_001DDBD4_0037DEB0, ang * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME), 0, 0, D_L01_001DDBFC_0037DEB0);
         if (vars->target != 0 && vars->left <= 0.0f) {
             moby_play_sound_us(1, 0, m);
             lv = (weapon_table_l01_us + item_weapon_rows_us[0x8F])->level;

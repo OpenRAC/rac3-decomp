@@ -152,7 +152,7 @@ void fx_ring_fan(void *matrix, s32 texture, s32 colour, s32 ring_count, s32 mode
     f32 ring_angle, angle, fade, fade_step, ring_radius;
     s32 k;
     packet_set_gs_register(8, 0);
-    ring_angle = 0.31415927f;
+    ring_angle = DEG_TO_RAD(18.0f);
     packet_set_gs_register(0x14, 0xFF9000000260UL);
     packet_set_gs_register(6, fx_tex0(texture));
     if (mode != 0) {

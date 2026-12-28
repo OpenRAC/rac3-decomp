@@ -63,7 +63,7 @@ void hover_vehicle_parts_update_us(struct Moby *m) {
     p->unk_6F0 = angle_add_us(p->unk_6F0, p->unk_6F4);
     if (m->state == 2) {
         angle_spring((s32)&p->unk_74C, D_001A6E40[0] * hover_vehicle_pod_tilt_scale_us, (s32)&p->unk_750,
-                          hover_vehicle_pod_tilt_accel_us * 0.017453292f * 0.00027777778f, hover_vehicle_pod_tilt_decel_us * 0.017453292f * 0.00027777778f, 0.0f, 0);
+                          hover_vehicle_pod_tilt_accel_us * (3.1415927f / 180.0f) * 0.00027777778f, hover_vehicle_pod_tilt_decel_us * (3.1415927f / 180.0f) * 0.00027777778f, 0.0f, 0);
         if (hover_vehicle_pod_tilt_limit_us < p->unk_74C) {
             p->unk_74C = hover_vehicle_pod_tilt_limit_us;
         }

@@ -131,7 +131,7 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
                 f.x = moby->position.x + rand_range_signed_us(0.0f, 0.15f);
                 f.y = moby->position.y + rand_range_signed_us(0.0f, 0.15f);
                 f.z = moby->position.z - 0.3f;
-                angle = angle_add_us(angle, rand_range_signed_us(0.0f, -6.2831855f));
+                angle = angle_add_us(angle, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
                 h100.x = fast_cos_us(angle) * 0.166666672f;
                 h100.y = fast_sin_us(angle) * 0.166666672f;
                 h100.z = 0.0f;
@@ -146,8 +146,8 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
         }
     }
     k = (f32)vars->ribbon_frames * vars->ribbon_frames_inv;
-    vars->angle = angle_add_us(vars->angle, shock_cannon_ribbon_spin_degrees_us * 0.017453292f);
-    vars->angle2 = angle_add_us(vars->angle2, shock_cannon_cross_ribbon_spin_degrees_us * 0.017453292f);
+    vars->angle = angle_add_us(vars->angle, shock_cannon_ribbon_spin_degrees_us * DEG_TO_RAD(1.0f));
+    vars->angle2 = angle_add_us(vars->angle2, shock_cannon_cross_ribbon_spin_degrees_us * DEG_TO_RAD(1.0f));
     fx_quad_setup_us(&quad, 0x3D, 1, 0x80);
     colour = ((s32)(k * 20.0f) << 24) | 0xFF8080;
     quad.uv[0][0] = 0.0f; quad.uv[0][1] = 0.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
@@ -70,7 +71,7 @@ s32 mp_invite_input_us(struct MpTitledListScreen *this, s32 arg)
     mp_invite_refresh_buddies(this);
     mp_invite_refresh_clan(this);
     mp_invite_refresh_recent(this);
-    if (arg == 7) {
+    if (arg == 7 KOREA_ONLY(|| arg == 6)) {
         switch (this->state) {
         case 0:
             mp_invite_pick_buddy(this);

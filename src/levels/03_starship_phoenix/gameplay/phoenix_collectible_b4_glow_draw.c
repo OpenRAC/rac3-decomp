@@ -297,7 +297,7 @@ void phoenix_collectible_b4_camera_move(struct Moby *moby) {
     progress = frame / 170.0f;
     if (pvars->start_cuboid == -1 || pvars->end_cuboid == -1) {
         struct Hero *ratchet = &hero;
-        f32 orbit_yaw = angle_add(progress * 0.6981317f - 0.34906584f, ratchet->rot.z);
+        f32 orbit_yaw = angle_add(progress * DEG_TO_RAD(40.0f) - DEG_TO_RAD(20.0f), ratchet->rot.z);
         camera_position[0] = fast_cos(orbit_yaw) * 5.0f;
         camera_position[1] = fast_sin(orbit_yaw) * 5.0f;
         camera_position[2] = 0.0f;

@@ -91,7 +91,7 @@ void ryno_sun_update_us(struct Moby *obj) {
         }
         zero_qwords_us(objects, 128);
         ReleaseDeadOrExpiredSlots(obj);
-        gun_aim_target(&obj->position, &direction, &count, 4.71238899230957f, 1.3962633609771729f, 60.0f, 0.0f, objects, 32, 0, 0.0f, 0, 0, 1, -1, 0);
+        gun_aim_target(&obj->position, &direction, &count, DEG_TO_RAD(270.0f), DEG_TO_RAD(80.0f), 60.0f, 0.0f, objects, 32, 0, 0.0f, 0, 0, 1, -1, 0);
         for (i = 0; i < count; i++) {
             u8 *state = ((u8 *(*)(void *))moby_damage_record_us)(objects[i]);
             if (objects[i] != 0 && ((RynoSunUpdateObjects *)objects[i])->unk_24 != 0

@@ -37,7 +37,7 @@ void turret_l12_track_target(struct Moby *moby, struct TurretVars *pvars) {
     f32 dist;
 
     if (*(s16 *)&pvars->layer_F0.speed.w != 0) {
-        deg = 0.017453292f;
+        deg = DEG_TO_RAD(1.0f);
         moby_point_position(moby, 1, &muzzle);
         target_pos = *(vu0_v4 *)&pvars->layer_F0.rotation;
         vec_sub_ab(&delta, &target_pos, &muzzle);

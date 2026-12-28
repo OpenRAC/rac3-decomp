@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -256,8 +257,11 @@ s32 mp_choice_row_input(struct MpChoiceRow *self, s32 event) {
             new_index = self->count - 1;
         }
         self->selected = new_index;
-    } else if (event == 4 || event == 7) {
+    } else if (event == 4 || event == 7 ASIA_ONLY(|| event == 6)) {
         s32 has_next;
+#ifdef VERSION_ASIA
+        s32 selected = self->selected;
+#endif
 
         has_next = selected < self->count - 1;
         self->changed = 1;

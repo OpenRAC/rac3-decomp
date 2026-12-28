@@ -37,10 +37,10 @@ void thruster_flame_burst_us(u8 *p, f32 a, f32 b) {
         n = r;
         do {
             n--;
-            s1 = rand_range_us(15.0f, 20.0f) * 0.0166666675f;
-            t2 = rand_range_us(-0.52359879f, 0.52359879f);
+            s1 = rand_range_us(15.0f, 20.0f) * NTSC_FRAME_TIME;
+            t2 = rand_range_us(-DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f));
             t3 = angle_add_us(a, t2);
-            t4 = rand_range_us(-0.52359879f, 0.52359879f);
+            t4 = rand_range_us(-DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f));
             func_00382760(v, s1, t3, t4);
             t5 = rand_range_us(2.5f, 3.0f) * b;
             n2 = func_00382498(4, 10);

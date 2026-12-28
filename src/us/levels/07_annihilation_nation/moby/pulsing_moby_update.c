@@ -20,6 +20,6 @@ void pulsing_moby_update_us(struct Moby *moby) {
     if (moby->state == 0) {
         moby_init_disabled(moby);
     }
-    moby_colour_pulse(moby, p->unk_08, 0x7FC81414, 0x7FC81460, 0.0785398185f);
+    moby_colour_pulse(moby, p->unk_08, 0x7FC81414, 0x7FC81460, DEG_TO_RAD(4.5f));
 }
 /* localdecomp:end func_L07_003D1040 */

@@ -61,11 +61,11 @@ s32 hero_push_direction_mp(struct MpHero *ratchet) {
     } else {
         relative_angle = angle_sub(ratchet->move_yaw, ratchet->rotation.z);
     }
-    if (angle_between(relative_angle, 3.1415927f) < 0.7853982f) {
+    if (angle_between(relative_angle, DEG_TO_RAD(180.0f)) < DEG_TO_RAD(45.0f)) {
         direction = 3;
-    } else if (angle_between(relative_angle, -1.5707964f) < 0.7853982f) {
+    } else if (angle_between(relative_angle, -DEG_TO_RAD(90.0f)) < DEG_TO_RAD(45.0f)) {
         direction = 1;
-    } else if (angle_between(relative_angle, 1.5707964f) < 0.7853982f) {
+    } else if (angle_between(relative_angle, DEG_TO_RAD(90.0f)) < DEG_TO_RAD(45.0f)) {
         direction = 0;
     }
     return direction;
@@ -122,7 +122,7 @@ void hero_find_aim_target_mp(struct MpHero *ratchet, s32 wide_cone) {
         if (distance > 16.0f) {
             continue;
         }
-        cone_a = 0.7853982f;
+        cone_a = DEG_TO_RAD(45.0f);
         {
             u8 *q = &ratchet->state;
             u8 buf[16];
@@ -144,9 +144,9 @@ void hero_find_aim_target_mp(struct MpHero *ratchet, s32 wide_cone) {
             }
         }
         if ((state ^ 0x2C) == 0 || wide_cone != 0) {
-            cone_a = 1.4835298f;
+            cone_a = DEG_TO_RAD(85.0f);
         }
-        cone_b = 0.7853982f;
+        cone_b = DEG_TO_RAD(45.0f);
         {
             u8 *q = &ratchet->state;
             u8 buf[16];
@@ -168,7 +168,7 @@ void hero_find_aim_target_mp(struct MpHero *ratchet, s32 wide_cone) {
             }
         }
         if ((state ^ 0x2C) == 0 || wide_cone != 0) {
-            cone_b = 1.4835298f;
+            cone_b = DEG_TO_RAD(85.0f);
         }
         {
             u8 *q = &ratchet->state;
@@ -191,7 +191,7 @@ void hero_find_aim_target_mp(struct MpHero *ratchet, s32 wide_cone) {
             }
         }
         if ((state ^ 1) == 0) {
-            cone_b = 0.08726646f;
+            cone_b = DEG_TO_RAD(5.0f);
             cone_a = cone_b;
         } else {
         {
@@ -215,7 +215,7 @@ void hero_find_aim_target_mp(struct MpHero *ratchet, s32 wide_cone) {
             }
         }
         if ((state ^ 0x1D) == 0 || ratchet->unk_24FE != 0) {
-            cone_b = 0.08726646f;
+            cone_b = DEG_TO_RAD(5.0f);
             cone_a = cone_b;
         }
         }

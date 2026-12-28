@@ -169,8 +169,8 @@ s32 mp_start_moby_reaction_us(struct Moby *obj, struct HitReaction *e, f32 *v, s
         } else {
             ok = 0;
         }
-        e->rotation.x = 0.104719765f;
-        e->rotation.y = 0.418879062f;
+        e->rotation.x = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+        e->rotation.y = DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME;
         break;
     }
     mp_start_moby_colour_timer_us(obj, e);
@@ -194,7 +194,7 @@ s32 mp_start_moby_reaction_us(struct Moby *obj, struct HitReaction *e, f32 *v, s
                 func_U_002803F0(m40, m30, -b * s);
                 vec_add_ab(&e->velocity.x, &e->velocity.x, m40);
             } else {
-                func_U_0029BFB8(obj, v, v, 5.0f, 0.7853982f, 4.0f);
+                func_U_0029BFB8(obj, v, v, 5.0f, DEG_TO_RAD(45.0f), 4.0f);
                 if (func_U_00280360(v) < 1.0f) {
                     ((void (*)(f32 *, f32 *, f32))func_U_00280440)(v, v, 1.0f);
                 }

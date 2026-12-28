@@ -51,13 +51,13 @@ s32 chain_arm_walker_init_us(void *arg) {
         s->damage.health = 100.0f;
     }
     s->damage.aim_height = 2.0f;
-    s->walker.max_slope = 0.9599311f;
-    s->walker.turn_limit = 1.4835298f;
+    s->walker.max_slope = DEG_TO_RAD(55.0f);
+    s->walker.turn_limit = DEG_TO_RAD(85.0f);
     s->walker.gravity = 0.00138888892f;
     s->walker.stop_distance = 1.5f;
     s->walker.clearance = 4.5f;
     s->walker.radius = 6.0f;
-    walker_set_params(obj, 0.00333333341f, 0.100000009f, 0.00484813703f, 0.395607978f);
+    walker_set_params(obj, 0.00333333341f, 0.100000009f, (DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(1360.0f) * NTSC_FRAME_TIME);
     obj->scale = obj->pclass->scale * 0.75f;
     s->unk_584 = 0;
     chain_arms_create(obj);

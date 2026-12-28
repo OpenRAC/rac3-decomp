@@ -57,7 +57,7 @@ void camera_shake_apply_boot_us(s32 player, CameraShake *shake, s32 mode) {
             cube = ratio * ratio * ratio;
             elapsed = (f32)(shake->duration - shake->timer) / 60.0f;
             fade = elapsed * 6.0f;
-            angle = camera_shake_roll_frequency_degrees_us * 0.01745329238474369f;
+            angle = camera_shake_roll_frequency_degrees_us * DEG_TO_RAD(1.0f);
             if (fade > 1.0f) fade = 1.0f;
             shake->value = shake->strength * fast_sin(angle_wrap_front(elapsed * angle - angle * 10.0f)) * cube * fade;
             func_U_003C4F38_00384620(&v, &entry->unk_380, shake->value);

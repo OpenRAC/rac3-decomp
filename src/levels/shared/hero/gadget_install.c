@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -14,7 +15,7 @@
 /* localdecomp:start func_L01_0042CE68 */
 /* The gadget WAD's table in the table of contents: 48 entries of 20 bytes */
 typedef struct {
-    u8 pad0[0x4590];
+    u8 pad0[0x4590 + DISC_TOC_SHIFT];
     struct DiscTocGadgets gadgets[48];
 } GadgetTocView;
 extern GadgetTocView disc_toc_0042CE68;
@@ -99,7 +100,7 @@ typedef struct {
     s32 sound_bank;      /* 0x10 */
 } Gadget;
 typedef struct {
-    u8 pad0[0x4590];
+    u8 pad0[0x4590 + DISC_TOC_SHIFT];
     Gadget gadgets[48];
 } Gadgets;
 typedef struct {
@@ -204,7 +205,7 @@ void gadget_select(s32 class) {
 /* localdecomp:start func_L01_0042D330 */
 
 typedef struct {
-    u8 pad[17808];
+    u8 pad[17808 + DISC_TOC_SHIFT];
     struct DiscTocGadgets e[48];
 } T_160C40;
 

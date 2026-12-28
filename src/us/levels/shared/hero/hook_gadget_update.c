@@ -234,7 +234,7 @@ void hook_gadget_update_us(struct Moby *moby) {
         }
         draw_callback2_add((s32)tether_beam_draw_us, (s32)moby);
         state->wave_amplitude *= 0.899999976f;
-        state->wave_phase += 0.69813168f;
+        state->wave_phase += DEG_TO_RAD(40.0f);
         if (state->wave_amplitude < 0.1680000126f) {
             hero->unk_624 = 0;
             if ((u8 *)state->hook && vec_distance_us((u8 *)state->hook + 0x10, &hero_position_us) > 3.5f) {
@@ -261,7 +261,7 @@ void hook_gadget_update_us(struct Moby *moby) {
     case 5:
         ((struct Moby *)state->hook)->position = hero_us.grapple_target->position;
         state->wave_amplitude *= 0.899999976f;
-        state->wave_phase += 0.69813168f;
+        state->wave_phase += DEG_TO_RAD(40.0f);
         draw_callback2_add((s32)tether_beam_draw_us, (s32)moby);
         if ((u32)(hero_us.state - 0x24) >= 2)
             moby->state = 6;
@@ -306,7 +306,7 @@ void hook_gadget_update_us(struct Moby *moby) {
     case 11:
         draw_callback2_add((s32)tether_beam_draw_us, (s32)moby);
         state->wave_amplitude *= 0.400000006f;
-        state->wave_phase += 0.69813168f;
+        state->wave_phase += DEG_TO_RAD(40.0f);
         if (state->wave_amplitude < 0.1680000126f) {
             hero_us.swing_hooked = 1;
             moby->state = 12;
@@ -316,7 +316,7 @@ void hook_gadget_update_us(struct Moby *moby) {
         if (hero_us.swing_target_moby)
             ((struct Moby *)state->hook)->position = hero_us.swing_target_moby->position;
         state->wave_amplitude *= 0.400000006f;
-        state->wave_phase += 0.69813168f;
+        state->wave_phase += DEG_TO_RAD(40.0f);
         draw_callback2_add((s32)tether_beam_draw_us, (s32)moby);
         if (hero_us.state != 0x2B)
             moby->state = 13;
@@ -381,7 +381,7 @@ void hook_gadget_update_us(struct Moby *moby) {
     case 17:
         draw_callback2_add((s32)tether_beam_draw_us, (s32)moby);
         state->wave_amplitude *= 0.400000006f;
-        state->wave_phase += 0.69813168f;
+        state->wave_phase += DEG_TO_RAD(40.0f);
         if (state->wave_amplitude < 0.1680000126f) {
             hero_us.unk_A9C = 1;
             moby->state = 18;
@@ -391,7 +391,7 @@ void hook_gadget_update_us(struct Moby *moby) {
         if (hero_us.second_target)
             ((struct Moby *)state->hook)->position = hero_us.second_target->position;
         state->wave_amplitude *= 0.400000006f;
-        state->wave_phase += 0.69813168f;
+        state->wave_phase += DEG_TO_RAD(40.0f);
         draw_callback2_add((s32)tether_beam_draw_us, (s32)moby);
         if (hero_us.state_type != 0x21)
             moby->state = 19;

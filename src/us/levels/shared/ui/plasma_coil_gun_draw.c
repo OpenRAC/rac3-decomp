@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_ui_records.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "structs/globals_ui.h"
@@ -54,6 +55,9 @@ void plasma_coil_gun_draw_us(struct PlasmaCoilRecord *obj) {
     s32 a124;
     s32 i;
 
+#ifdef VERSION_ASIA
+    if (obj == 0 || obj->unk_20[0] >= 0xFD || obj->unk_68 == 0) return;
+#endif
     random_point_near_us(0x47, 0x53001);
     vars = obj->unk_68;
     wobble_oscillators_update((s32)obj, (f32 *)plasma_coil_arc_oscillators_us, 4);
@@ -66,8 +70,8 @@ void plasma_coil_gun_draw_us(struct PlasmaCoilRecord *obj) {
     plasma_coil_glow_offsets_us[1].x = -fast_cos_us(D_L01_001DC800_00315FA8) * 0.01510000042617321f;
     plasma_coil_glow_offsets_us[1].z = fast_cos_us(plasma_coil_glow_angle_a_us) * 0.01489999983459711f;
     plasma_coil_glow_offsets_us[1].y = -(fast_sin_us(plasma_coil_glow_angle_a_us) * 0.014999999664723873f + 0.4000000059604645f);
-    plasma_coil_glow_angle_a_us = angle_add_us(plasma_coil_glow_angle_a_us, 0.418879062f);
-    D_L01_001DC800_00315FA8 = angle_add_us(D_L01_001DC800_00315FA8, 0.413061261f);
+    plasma_coil_glow_angle_a_us = angle_add_us(plasma_coil_glow_angle_a_us, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
+    D_L01_001DC800_00315FA8 = angle_add_us(D_L01_001DC800_00315FA8, DEG_TO_RAD(1420.0f) * NTSC_FRAME_TIME);
     for (i = 0; i < 5; i++) {
         vec4_transform_us(&o[i], &plasma_coil_glow_offsets_us[i], &mat[0]);
     }

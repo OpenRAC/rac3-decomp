@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/menu_19e1_screen_update.h"
@@ -6,6 +7,12 @@
 #include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L01_00494DC8 */
+extern s32 save_screen_flags;
+extern s32 save_screen_flags_near;
+__asm__(".extern save_screen_flags, 16");
+__asm__(".extern save_screen_flags_near, 4");
+extern s32 popup_open(s32, s32, s32, s32, s32);
+extern s32 text_get(s32);
 extern u8 story_flags[];
 extern struct Pad *hero_pad;
 extern s32 level_current;
@@ -29,6 +36,20 @@ extern s32 gui_element_set_size(s32, f32, f32);
 void menu_19e1_screen_update(u8 *screen) {
     u8 *methods = class_vtable_get_kind0(0x19E1, 0x6C);
     s32 old_row;
+#ifdef VERSION_ASIA
+    if (save_screen_flags & 1) {
+        s32 text;
+        save_screen_flags_near = save_screen_flags & ~1;
+        text = text_get(0x8E2);
+        popup_open(1, text, 0, text_get(0x194), 0);
+        popup_set_buttons(0x60, 0);
+        return;
+    }
+    if (popup_update_input()) {
+        popup_answer_get();
+        return;
+    }
+#endif
     pause_menu_call_empty_hooks();
     if (story_flags[0x71] == 0xFF && story_flags[0x72] == 0xFF) {
         story_flags[0x71] = 0;

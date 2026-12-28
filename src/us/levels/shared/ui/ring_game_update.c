@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
@@ -271,7 +272,7 @@ void ring_game_update_us(struct Moby *a0) {
     case 1: {
         s32 bits; struct WeaponRow *tab;
         if (vec_distance_xy_us(&hero_us.pos, &a0->position) <= 2.5f
-            && angle_between_us(a0->rotation.z, fast_atan2_us(hero_us.pos.x - a0->position.x, hero_us.pos.y - a0->position.y)) < 1.5707964f
+            && angle_between_us(a0->rotation.z, fast_atan2_us(hero_us.pos.x - a0->position.x, hero_us.pos.y - a0->position.y)) < DEG_TO_RAD(90.0f)
             && D_00142CB4[0] != 0) {
             if (!(D_L03_00235A80.spent[(s16)a0->uid] != 0
                   || (bits = moby_kill_counts_us[((s16)a0->uid >> 1) + (level_current_us << 10)],
@@ -516,7 +517,7 @@ void ring_game_update_us(struct Moby *a0) {
             moby_set_state((u8 *)a0, 9, -1);
             break;
         }
-        if (hero_pad_us->pressed & 0x40) {
+        if (hero_pad_us->pressed & PAD_CONFIRM) {
             RingGameUpdateView *w;
             pending_moby_request_clear_us();
             ring_game_hud_swap_prompt(0);
@@ -646,7 +647,7 @@ void ring_game_update_us(struct Moby *a0) {
         vec_sub_ab(&hero_us.carry_accum, &b, &hero_us.pos);
         hero_us.carry_accum.z = 0.0f;
         vec_clamp_length_us(&hero_us.carry_accum, 0.012500001f);
-        StepAngleTowardTarget(&hero_us.rot.z, 0, angle_add_us(a0->rotation.z, 3.1415927f), 0.0174532942f);
+        StepAngleTowardTarget(&hero_us.rot.z, 0, angle_add_us(a0->rotation.z, 3.1415927f), DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
         hero_us.unk_222 = 3;
         if (hero_us.anim_flags & 2) {
             hero_anim_set(0x4C, 0, 7.0f);
@@ -676,16 +677,16 @@ void ring_game_update_us(struct Moby *a0) {
             hero_anim_set(0x4C, 0, 0.0f);
         }
         if (moby_state_entered(a0)) {
-            D_L03_001E2964[0] = 0.017453292f;
-            camera_fov_set_us(0, 0x28, 1, 0.017453292f, 0.005f, 0.2f, 0.0f);
+            D_L03_001E2964[0] = DEG_TO_RAD(1.0f);
+            camera_fov_set_us(0, 0x28, 1, DEG_TO_RAD(1.0f), 0.005f, 0.2f, 0.0f);
         }
         hero_us.unk_222 = 3;
         if (a0->state_time++ < 0x15) break;
         approach_float_us(&v->dim, 1.0f, 0.116666675f);
         screen_dim_level_l03_us[0] = v->dim;
         if (a0->state_time < 0x29) break;
-        D_L03_001E2964[0] = 1.1100293f;
-        camera_fov_set_us(0, 1, 0, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        D_L03_001E2964[0] = DEG_TO_RAD(63.6f);
+        camera_fov_set_us(0, 1, 0, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
         camera_end_current(0, 3);
         moby_set_state((u8 *)a0, 2, -1);
         break;
@@ -801,7 +802,7 @@ void ring_game_update_us(struct Moby *a0) {
         break;
     }
     }
-    v->unk_D0 = (level_frame_count_us % 359) * 0.017453292f;
+    v->unk_D0 = (level_frame_count_us % 359) * DEG_TO_RAD(1.0f);
     joint_layer_drive(a0, v->unk_70, 3, 0.03f, 0.3f);
     if (a0->in_view != 0) {
         s32 period = 120;

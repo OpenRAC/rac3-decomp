@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
@@ -90,9 +91,12 @@ void mp_player_details_open(PlayerDetailsScreen *screen)
     mp_menu_slot_push(0x3B0000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xF88));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
+#ifdef VERSION_ASIA
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
+#endif
     mp_menu_footer_centre_set(screen, text_get(0x160E), 0x706EC8FF, 1.0f, 1.0f);
-    mp_menu_set_footer_right(screen, text_get(0xCD5));
+    mp_menu_set_footer_right(screen, text_get(BY_VERSION(0xCD5, 0xCD5, 0x1FEB)));
     mp_menu_scroll_arrow_set(screen, 0, 0x332299DE, D_001DD854_sda, D_001DD858_sda, D_001DD85C_sda, D_001DD860_sda);
     mp_menu_scroll_arrow_set(screen, 1, 0x332299DE, D_001DD864_sda, D_001DD868_sda, D_001DD86C_sda, D_001DD870_sda);
     mp_menu_scroll_arrow_set(screen, 2, 0x332299DE, D_001DD874_sda, D_001DD878_sda, D_001DD87C_sda, D_001DD880_sda);

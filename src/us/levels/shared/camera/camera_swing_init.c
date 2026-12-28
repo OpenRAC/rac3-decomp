@@ -57,9 +57,9 @@ void camera_swing_init_us(struct CameraSwingRecord *mp) {
     CameraSwingVars *pb;
 
     q->unk_4C = 1.5f;
-    q->unk_48 = 0.20943952f;
-    q->unk_58 = 0.0017453292f;
-    q->unk_5C = -0.004363323f;
+    q->unk_48 = DEG_TO_RAD(12.0f);
+    q->unk_58 = DEG_TO_RAD(0.1f);
+    q->unk_5C = -DEG_TO_RAD(0.25f);
     q->unk_40 = 0;
     q->unk_44 = b->unk_F0;
     a = &m->pv->a;

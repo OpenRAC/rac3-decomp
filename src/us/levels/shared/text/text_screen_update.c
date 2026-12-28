@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -61,6 +62,24 @@ void text_screen_update_us(void)
         if (D_001CCFD4[0])
             break;
         n = 0;
+#ifdef VERSION_ASIA
+        text_screen_set_page_us(0x1FF1, 0x1FF2, 0x206B, 1, 40, 80, 1, 10, 32, 0, n++);
+        text_screen_set_page_us(0x20CE, 0x20CF, 0x20D0, 2, 40, 80, 0, 2, 130, 2, n++);
+        text_screen_set_page_us(0x2127, 0x2128, 0x212B, 3, 40, 80, 0, 4, 80, 6, n++);
+        text_screen_set_page_us(0x2127, 0x212C, 0x212D, 4, 40, 80, 0, 1, 240, 10, n++);
+        text_screen_set_page_us(0x2127, 0x212E, 0x2130, 5, 40, 80, 0, 3, 80, 5, n++);
+        text_screen_set_page_us(0x2127, 0x2131, 0x2131, 6, 40, 80, 0, 1, 220, 7, n++);
+        text_screen_set_page_us(0x2127, 0x2132, 0x2136, 7, 40, 80, 0, 2, 160, 5, n++);
+        text_screen_set_page_us(0x2137, 0x2138, 0x214C, 8, 40, 80, 0, 4, 80, 5, n++);
+        text_screen_set_page_us(0x20D1, 0x20D2, 0x20D6, 9, 40, 80, 0, 5, 56, 5, n++);
+        text_screen_set_page_us(0, 0x20A0, 0x20A0, 10, 0, 160, 0, 1, 100, 1, n++);
+        text_screen_set_page_us(0, 0x20FD, 0x20FD, 11, 0, 160, 0, 1, 100, 1, n++);
+        text_screen_set_page_us(0, 0x209F, 0x209F, 12, 0, 160, 0, 1, 100, 1, n++);
+        text_screen_set_page_us(0, 0x20E7, 0x20E7, 13, 0, 160, 0, 1, 100, 1, n++);
+        text_screen_set_page_us(0, 0x20E8, 0x20E8, 14, 0, 80, 0, 1, 200, 6, n++);
+        text_screen_set_page_us(0, 0x214D, 0x214D, 15, 40, 80, 0, 1, 260, 5, n++);
+        text_screen_set_page_us(0, 0x20FE, 0x20FE, 16, 0, 80, 0, 1, 200, 6, n++);
+#else
         text_screen_set_page_us(0x1EC1, 0x1EC2, 0x1F3B, 1, 40, 80, 1, 10, 32, 0, n++);
         text_screen_set_page_us(0x1F9E, 0x1F9F, 0x1FA0, 2, 40, 80, 0, 2, 130, 2, n++);
         text_screen_set_page_us(0, 0x1F3C, 0x1F3C, 3, 0, 160, 0, 1, 100, 1, n++);
@@ -89,6 +108,7 @@ void text_screen_update_us(void)
         text_screen_set_page_us(0x1FB9, 0x1FBA, 0x1FC9, 26, 40, 80, 0, 5, 56, 5, n++);
         text_screen_set_page_us(0x1FB9, 0x1FCA, 0x1FCB, 27, 40, 80, 0, 2, 150, 9, n++);
         text_screen_set_page_us(0, 0x1FCD, 0x1FCD, 28, 0, 80, 0, 1, 200, 6, n++);
+#endif
         text_screen_pages_us[32].unk_00 = n;
         ((TextScreen *)text_screen_state_us)->frame = 0;
         ((TextScreen *)text_screen_state_us)->buffer = 0;
@@ -106,9 +126,11 @@ void text_screen_update_us(void)
         ((TextScreen *)text_screen_state_us)->repeats = 5;
         ((TextScreen *)text_screen_state_us)->speed = 0.03f;
         ((TextScreen *)text_screen_state_us)->limit = 18;
+#ifndef VERSION_ASIA
         lang = movie_language_us[0];
-        disc_read_start_us(((TextScreen *)text_screen_state_us)->buffers[2], disc_toc_us.intro[lang].offset + disc_toc_us.base_694,
-                      disc_toc_us.intro[lang].size);
+#endif
+        disc_read_start_us(((TextScreen *)text_screen_state_us)->buffers[2], disc_toc_us.intro[ASIA_OR(ASIA_LANGUAGE, lang)].offset + disc_toc_us.base_694,
+                      disc_toc_us.intro[ASIA_OR(ASIA_LANGUAGE, lang)].size);
         ((TextScreen *)text_screen_state_us)->state = 1;
         break;
     case 1:
@@ -125,6 +147,9 @@ void text_screen_update_us(void)
     case 3:
         if (D_001CCFD4[0])
             break;
+#ifdef VERSION_ASIA
+        approach_float_us(&screen_fade_level_us, 0.0f, 0.06666667f);
+#endif
         if (((s32 (*)(void *))timer_tick_us)(&((TextScreen *)text_screen_state_us)->timer)) {
             ((TextScreen *)text_screen_state_us)->ready = 1;
             ((TextScreen *)text_screen_state_us)->buffer ^= 1;

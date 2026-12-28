@@ -101,7 +101,7 @@ void walker_move_to_us(struct Moby *self, struct WalkerRecord *d, f32 *tgt, f32 
                 if (h1 - h0 < 0.15f) {
                     u8 *w = &d->ground_normal;
                     a = fast_atan2_us(d->ground_normal.z, vec_length_xy_us(w));
-                    if (0.08726646f < a) {
+                    if (DEG_TO_RAD(5.0f) < a) {
                         if (-vec3_dot_us(pos, w) < d->velocity.z) {
                             d->velocity.z = -vec3_dot_us(pos, w);
                         }

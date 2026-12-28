@@ -44,7 +44,7 @@ void transport_fold_parts_us(struct Moby *self, s32 axis, s32 next) {
         p->target = transport_part_goal_angle(3, 1);
     }
     angle = angle_approach(&p->row[axis][p->phase],
-        transport_part_goal_angle(0, 1), 0.0004848137032240629f, 0.0004848137032240629f, 45.0f, &p->velocity, 0);
+        transport_part_goal_angle(0, 1), (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), 45.0f, &p->velocity, 0);
     for (i = 3; i > p->phase; i--) {
         ((Angle *)((u8 *)p + axis * 0x80 + i * 0x20))->angle = angle_add_us(((Angle *)((u8 *)p + axis * 0x80 + i * 0x20))->angle, angle);
     }

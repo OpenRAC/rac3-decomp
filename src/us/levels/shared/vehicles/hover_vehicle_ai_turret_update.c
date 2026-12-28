@@ -154,14 +154,14 @@ void hover_vehicle_auto_turret_update_us(struct Moby *m) {
             p->unk_764 = angle_add_us(p->unk_764, turn);
             p->unk_760 = func_00382498(30, 300);
         }
-        p->unk_770 = angle_add_us(p->unk_770, 0.0581776462f);
+        p->unk_770 = angle_add_us(p->unk_770, DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
         turn = fast_cos_us(p->unk_770) * 0.019f;
         p->unk_764 += turn;
     }
     func_L01_00448728(&p->unk_724, p->unk_764, &p->unk_768[4],
-                      (accel * 0.017453292f) * 0.000277777785f,
-                      (speed * 0.017453292f) * 0.000277777785f,
-                      (limit * 0.017453292f) * 0.0166666675f, 0);
+                      (accel * DEG_TO_RAD(1.0f)) * 0.000277777785f,
+                      (speed * DEG_TO_RAD(1.0f)) * 0.000277777785f,
+                      (limit * DEG_TO_RAD(1.0f)) * NTSC_FRAME_TIME, 0);
     yaw = angle_sub_us(p->unk_724, m->rotation.z);
     quat_from_axis_rotation_us(&p->unk_00[1392], 2, yaw);
 }

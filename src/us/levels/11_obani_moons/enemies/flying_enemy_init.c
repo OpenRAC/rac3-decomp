@@ -49,9 +49,9 @@ s32 flying_enemy_init_us(struct Moby *a0)
     v->walker.clearance = 0.5f;
     v->walker.step_up = 0.5f;
     v->walker.step_down = 60.0f;
-    v->walker.max_slope = 1.3089969f;
-    v->walker.turn_limit = 0.34906584f;
-    walker_set_params(a0, 0.00444444455f, 0.0500000045f, 0.00698131742f, 0.209439531f);
+    v->walker.max_slope = DEG_TO_RAD(75.0f);
+    v->walker.turn_limit = DEG_TO_RAD(20.0f);
+    walker_set_params(a0, 0.00444444455f, 0.0500000045f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     v->damage.look_distance = 0x14;
     v->damage.look_height = 0xE;
     if (v->damage.max_health == 0) {

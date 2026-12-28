@@ -55,15 +55,15 @@ void linked_slider_update_us(struct Moby *self) {
         s1->velocity = 0.0f;
         s1->sound = -1;
         s1->position2 = self->position;
-        ang = angle_add_us(self->rotation.z, s1->reverse != 0 ? 4.71238899f : 1.57079637f);
+        ang = angle_add_us(self->rotation.z, s1->reverse != 0 ? DEG_TO_RAD(270.0f) : DEG_TO_RAD(90.0f));
         d.x = fast_cos_us(ang) * s1->length;
         d.y = fast_sin_us(ang) * s1->length;
         d.z = 0.0f;
         vec_add_ba(&self->position, &self->position, &d);
         s1->position = self->position;
         if (s1->unk_70 >= 0) {
-            s1->max_speed = s1->max_speed * 0.0166666675f;
-            s1->accel = s1->accel * 0.0166666675f;
+            s1->max_speed = s1->max_speed * NTSC_FRAME_TIME;
+            s1->accel = s1->accel * NTSC_FRAME_TIME;
             if (s1->unk_70 > 0) {
                 void (**tt)(u8 *) = class_vtable_get_kind0(0x19E1, 0x6C);
                 s1->unk_70 = -1;

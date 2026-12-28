@@ -22,7 +22,7 @@ f32 armed_walker_stun_bob_amplitude[] = {
 #include "data_inc/D_L10_001DE774.inc"
 };
 
-s32 armed_walker_stun_bob_step_degrees[] = {
+f32 armed_walker_stun_bob_step_degrees[] = {
 #include "data_inc/D_L10_001DE778.inc"
 };
 

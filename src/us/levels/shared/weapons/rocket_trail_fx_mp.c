@@ -44,7 +44,7 @@ void rocket_trail_fx_mp_us(struct Moby *m, vu0_v4 *from, s32 mode) {
     *bp = *from;
     p = m->pvar;
     len = (hero_weapon_upgraded_mp_us(p->ratchet, h) ? &((RocketTrailWeaponRowMp *)mp_weapon_table_us)[((RocketTrailWeaponRowMp *)mp_weapon_table_us)[h].mp_weapon_index] : &((RocketTrailWeaponRowMp *)mp_weapon_table_us)[h])->unk_24 *
-          0.0166666675f;
+          NTSC_FRAME_TIME;
     n = len / 0.1f;
     switch (mode) {
     case 2:

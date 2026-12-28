@@ -207,7 +207,7 @@ void launched_enemy_update_us(struct Moby *obj) {
                 v20.z = 0.0f;
                 vec_add_ba(&v20, &v20, &obj->position);
                 v20.z = v20.z + p->walker.radius;
-                r = rand_range_us(0.5f, 2.0f) * 0.0166666675f;
+                r = rand_range_us(0.5f, 2.0f) * NTSC_FRAME_TIME;
                 v30.x = fast_cos_us(a) * r;
                 v30.y = fast_sin_us(a) * r;
                 v30.z = 0.0f;
@@ -215,7 +215,7 @@ void launched_enemy_update_us(struct Moby *obj) {
                 qzero(&v40);
                 v30.z = v10.z * h;
                 v30.w = 0.05f;
-                v40.z = -0.0166666675f;
+                v40.z = -NTSC_FRAME_TIME;
                 v40.w = 0.05f;
                 n = rand_int_us(4, 0xC);
                 k = rand_int_us(0x14, 0x46);
@@ -254,7 +254,7 @@ void launched_enemy_update_us(struct Moby *obj) {
             p->walker.ground_surface = 0;
         }
         v10 = obj->position;
-        obj->rotation.y = angle_add_us(obj->rotation.y, 0.209439531f);
+        obj->rotation.y = angle_add_us(obj->rotation.y, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         launched_enemy_fly((char *)obj);
         for (i = 0; i < 2; i++) {
             qzero(&v20);

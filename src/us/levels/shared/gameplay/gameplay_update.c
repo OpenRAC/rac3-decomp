@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -34,6 +35,9 @@ typedef struct {
 extern s32 D_L01_001D6694_004B5368;
 extern u8 D_L01_001D672D_004B5368;
 extern s32 D_001D4CEC_sda_004B5368;
+extern s32 is_level_24(s32);
+extern s32 save_screen_flags_us;
+extern s32 game_mode_update_count_get(void);
 __asm__(".extern D_001D4CEC_sda_004B5368, 4");
 extern s32 D_001D6694_sda_004B5368;
 __asm__(".extern D_001D6694_sda_004B5368, 4");
@@ -118,7 +122,8 @@ void gameplay_update_us(void) {
     s32 t;
     s32 i;
 
-    if (D_L01_001D6694_004B5368 == 0 && D_L01_001D672D_004B5368 == 0 && (D_001D4CEC_sda_004B5368 & 1)) {
+    if (D_L01_001D6694_004B5368 == 0 && D_L01_001D672D_004B5368 == 0 && (D_001D4CEC_sda_004B5368 & 1)
+        ASIA_ONLY(&& game_mode_update_count_get() >= 0xB)) {
         game_mode_push_us(4, 1, 1, 0, 0);
         return;
     }
@@ -173,7 +178,24 @@ void gameplay_update_us(void) {
         && ((hero_pad_us->pressed & 0x800) || hero_pad_not_ready) && D_001DFBC8_sda >= 8
         && hero_us.state != 0x74 && hero_us.state != 0x58
         && !(hero_us.item_slots[0].unk_3C == 2 && (*(Hero_004B5368 *)&hero_us).held_item != 9)
-        && flag && D_001D6694_sda_004B5368 == 0 && hero_us.land_lockout == 0) {
+        && flag && D_001D6694_sda_004B5368 == 0 && hero_us.land_lockout == 0
+        ASIA_ONLY(&& !(save_screen_flags_us & 0x401))) {
+#ifdef VERSION_ASIA
+        s32 pushed;
+
+        if (D_001DAB70_sda) {
+            pushed = game_mode_push_us(3, 1, 8, 0, 0);
+        } else if (is_vidcomic_level(D_001D545C_sda_004B5368)) {
+            pushed = game_mode_push_us(3, 1, 5, 0, 0);
+        } else {
+            pushed = game_mode_push_us(3, 1, 1, 0, 0);
+        }
+        if (pushed >= 0) {
+            game_mode_set_apply_delay(func_L01_003EE980_004B5368() != 0);
+            func_L01_0047A230_004B5368();
+            return;
+        }
+#else
         if (D_001DAB70_sda) {
             game_mode_push_us(3, 1, 8, 0, 0);
         } else if (is_vidcomic_level(D_001D545C_sda_004B5368)) {
@@ -184,6 +206,7 @@ void gameplay_update_us(void) {
         game_mode_set_apply_delay(func_L01_003EE980_004B5368() != 0);
         func_L01_0047A230_004B5368();
         return;
+#endif
     }
 
     if (hero_us.land_lockout == 0 && game_mode_frames_us >= 8
@@ -194,7 +217,8 @@ void gameplay_update_us(void) {
         && hero_us.state != 0xB0 && hero_us.state != 0x16 && hero_us.state != 0x39
         && D_001D6694_sda_004B5368 == 0
         && (!func_L01_005103A0_004B5368() || !func_L01_005103A8_004B5368())
-        && !is_vidcomic_level(D_001D545C_sda_004B5368)) {
+        && !is_vidcomic_level(D_001D545C_sda_004B5368)
+        ASIA_ONLY(&& !is_level_24(D_001D545C_sda_004B5368))) {
         if (D_L01_001D673C_004B5368 != 0 && D_001D6740_sda == 0) {
             if (level_current_us == 0x1A || (hero_us.state != 0x5F && hero_us.state != 0x5C))
                 game_mode_push_us(4, 1, 6, 0, 0);

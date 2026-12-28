@@ -32,15 +32,15 @@ void moby_bank_with_velocity_us(struct Moby *self, u8 *a1, f32 f) {
     f32 u;
 
     f32 q0 = self->rotation.x;
-    g = -(tyhrranoid_bank_max_angle_us * 0.017453292f);
+    g = -(tyhrranoid_bank_max_angle_us * DEG_TO_RAD(1.0f));
     self->rotation.x = q0 - f * tyhrranoid_bank_turn_gain_us * tyhrranoid_bank_ease_us;
-    t = (vec3_dot_us(a1, &self->matrix[1]) / (D_L13_001DE690_003AD0C8 * 0.0166666675f) < 1.0f)
-            ? g * (vec3_dot_us(a1, &self->matrix[1]) / (D_L13_001DE690_003AD0C8 * 0.0166666675f))
+    t = (vec3_dot_us(a1, &self->matrix[1]) / (D_L13_001DE690_003AD0C8 * NTSC_FRAME_TIME) < 1.0f)
+            ? g * (vec3_dot_us(a1, &self->matrix[1]) / (D_L13_001DE690_003AD0C8 * NTSC_FRAME_TIME))
             : g;
-    h = tyhrranoid_bank_max_angle_us * 0.017453292f;
+    h = tyhrranoid_bank_max_angle_us * DEG_TO_RAD(1.0f);
     self->rotation.x = self->rotation.x * (1.0f - tyhrranoid_bank_ease_us) + t * tyhrranoid_bank_ease_us;
-    u = (vec3_dot_us(a1, self->matrix) / (D_L13_001DE690_003AD0C8 * 0.0166666675f) < 1.0f)
-            ? h * (vec3_dot_us(a1, self->matrix) / (D_L13_001DE690_003AD0C8 * 0.0166666675f))
+    u = (vec3_dot_us(a1, self->matrix) / (D_L13_001DE690_003AD0C8 * NTSC_FRAME_TIME) < 1.0f)
+            ? h * (vec3_dot_us(a1, self->matrix) / (D_L13_001DE690_003AD0C8 * NTSC_FRAME_TIME))
             : h;
     self->rotation.y = self->rotation.y * (1.0f - tyhrranoid_bank_ease_us) + u * tyhrranoid_bank_ease_us;
 }

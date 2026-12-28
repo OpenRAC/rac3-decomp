@@ -86,7 +86,7 @@ void megabot_mortar_shell_update_us(u8 *a0) {
         *(s16 *)&((MegabotMortarShellUpdateDataView *)v)->unk_38 = (f32)D_L06_001DD418 * f;
         ((struct MegabotMortarVars *)v)->unk_3A = (f32)D_L06_001DD41A * f;
         vec_add_ba(&pos, a0 + 0x10, v + 0x10);
-        ((struct MegabotMortarShellRecord2 *)a0)->angle = angle_add_us(((struct MegabotMortarShellRecord2 *)a0)->angle, 0.09308423f);
+        ((struct MegabotMortarShellRecord2 *)a0)->angle = angle_add_us(((struct MegabotMortarShellRecord2 *)a0)->angle, DEG_TO_RAD(320.0f) * NTSC_FRAME_TIME);
         mat3_from_euler_vu0_us(a0 + 0xC0, a0 + 0xF0);
         ((MegabotMortarShellUpdateData *)a0)->unk_10 = *(vu0_q *)&pos;
         megabot_mortar_exhaust(a0, v);

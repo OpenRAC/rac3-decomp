@@ -74,12 +74,12 @@ void ride_camera_update_us(u8 *obj,RideCameraVars *state,s32 enabled) {
     }
     if(hero_us.ground_clearance<ride_camera_slow_speed_us && !hero_us.ground_moby) {
         blend=0;
-        angle=ride_camera_slow_pitch_us*0.01745329238474369f;
+        angle=ride_camera_slow_pitch_us*DEG_TO_RAD(1.0f);
         side=ride_camera_slow_distance_us;
         height=ride_camera_slow_height_us;
     } else if(hero_us.ground_clearance<ride_camera_fast_speed_us && !hero_us.ground_moby) {
         blend=(hero_us.ground_clearance-ride_camera_slow_speed_us)/(ride_camera_fast_speed_us-ride_camera_slow_speed_us);
-        angle=(ride_camera_slow_pitch_us+(ride_camera_fast_pitch_us-ride_camera_slow_pitch_us)*blend)*0.01745329238474369f;
+        angle=(ride_camera_slow_pitch_us+(ride_camera_fast_pitch_us-ride_camera_slow_pitch_us)*blend)*DEG_TO_RAD(1.0f);
         side=ride_camera_slow_distance_us+(ride_camera_fast_distance_us-ride_camera_slow_distance_us)*blend;
         height=ride_camera_slow_height_us+(D_L01_001DF2C8_003CF438-ride_camera_slow_height_us)*blend;
     } else {
@@ -91,14 +91,14 @@ void ride_camera_update_us(u8 *obj,RideCameraVars *state,s32 enabled) {
             if(step<0.002f) step=0.002f;
             state->blend+=step;
             if(state->blend>1.0f) state->blend=1.0f;
-            angle=ride_camera_fast_pitch_us*0.01745329238474369f;
+            angle=ride_camera_fast_pitch_us*DEG_TO_RAD(1.0f);
             blend=state->blend;
             side=ride_camera_fast_distance_us;
             height=D_L01_001DF2C8_003CF438;
         } else {
             ride_block_look_us(obj);
             blend=1.0f;
-            angle=ride_camera_fast_pitch_us*0.01745329238474369f;
+            angle=ride_camera_fast_pitch_us*DEG_TO_RAD(1.0f);
             side=ride_camera_fast_distance_us;
             height=D_L01_001DF2C8_003CF438;
         }

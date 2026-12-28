@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -7,6 +8,8 @@
 #include "structs/gui.h"
 
 /* localdecomp:start func_L39_005D7398 */
+__asm__(".extern mp_hud_button_text_down, 4");
+extern f32 mp_hud_button_text_down;
 __asm__(".extern D_L39_002412A0, 16");
 __asm__(".extern D_001D7F10_sda, 8");
 __asm__(".extern D_001D7F40_sda, 1");
@@ -152,21 +155,21 @@ void mp_player_hud_start_us(s32 arg0) {
     gui_element_set_flags(0x20014, 1, 0);
     mp_gui_element_call_s32x2(0x20014, hud_gui_movie_block_get_us(), 0x2F);
     gui_element_set_colour(0x20014, 0x332299DE);
-    gui_element_set_position(0x20014, b, a);
+    gui_element_set_position(0x20014, b, ASIA_OR(mp_hud_button_text_down + a, a));
     gui_element_set_size(0x20014, c, d);
     gui_create_model_us(0x20015);
     gui_element_set_flags(0x20015, 1, 0);
     mp_gui_element_call_s32x2(0x20015, hud_gui_movie_block_get_us(), 0x30);
     gui_element_set_colour(0x20015, 0x331465B7);
-    gui_element_set_position(0x20015, b, a);
+    gui_element_set_position(0x20015, b, ASIA_OR(mp_hud_button_text_down + a, a));
     gui_element_set_size(0x20015, c, d);
     gui_container_add_two_us(0x20013, 0x20015, 0x20014);
-    gui_sprite_create_us(0x20016, 0x706EC8FF, b, 0.876f, b, 0.12f, 0);
+    gui_sprite_create_us(0x20016, 0x706EC8FF, b, ASIA_OR(mp_hud_button_text_down + 0.876f, 0.876f), b, 0.12f, 0);
     gui_element_set_flags(0x20016, 1, 0);
-    gui_sprite_create_us(0x20017, 0x8000FF00, b, 0.866f, 0.03f, 0.03f, 0);
+    gui_sprite_create_us(0x20017, 0x8000FF00, b, ASIA_OR(mp_hud_button_text_down + 0.866f, 0.866f), 0.03f, 0.03f, 0);
     gui_element_set_flags(0x20017, 1, 0);
     gui_element_set_sprite(0x20017, 0xED35);
-    gui_sprite_create_us(0x20018, 0x8000FF00, 0.075f, 0.085f, 0.025f, 0.025f, 0);
+    gui_sprite_create_us(0x20018, 0x8000FF00, 0.075f, ASIA_OR(mp_hud_button_text_down + 0.085f, 0.085f), 0.025f, 0.025f, 0);
     gui_element_set_flags(0x20018, 1, 0);
     gui_element_set_sprite(0x20018, 0xED35);
     gui_container_add_three(0x20013, 0x20016, 0x20017, 0x20018);

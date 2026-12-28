@@ -54,7 +54,6 @@ void energy_tube_update_us(struct Moby *a0) {
     vu0_v4 e;
     struct Hero *h;
     struct Hero *h2;
-    f32 dt;
     s32 i;
     f32 k;
     f32 *p;
@@ -108,13 +107,12 @@ void energy_tube_update_us(struct Moby *a0) {
     }
     if (q->unk_00 == 0.0f)
         return;
-    dt = 0.0166666675f;
     vec4_scale_us(&a.x, a0, 0.0009765625f);
-    q->angle = angle_add_us(q->angle, D_L04_001DD350 * 0.017453292f * dt);
-    q->unk_0C = q->unk_0C + (D_L04_001DD354 + rand_range_signed_us(0.25f, 0.5f)) * dt;
+    q->angle = angle_add_us(q->angle, D_L04_001DD350 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    q->unk_0C = q->unk_0C + (D_L04_001DD354 + rand_range_signed_us(0.25f, 0.5f)) * NTSC_FRAME_TIME;
     if (1.0f < q->unk_0C)
         q->unk_0C = q->unk_0C - 1.0f;
-    k = D_L04_001DD358 * dt;
+    k = D_L04_001DD358 * NTSC_FRAME_TIME;
     p = &q->unk_04;
     for (i = 0; i < 2; i++) {
         *p = *p + k;

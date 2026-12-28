@@ -49,10 +49,10 @@ void swinging_structure_init_us(struct Moby *self) {
         if (p->unk_06 != 0) {
             if (p->unk_A4 == 0 || (progress_flags_us[D_001D545C_sda_0039BA00][self->mission] & 0x80) == 0) {
                 if (p->unk_90 != 0) {
-                    self->rotation.y = -1.5707964f;
+                    self->rotation.y = -DEG_TO_RAD(90.0f);
                     self->position.z = p->unk_0C + 10.0f;
                 } else {
-                    self->rotation.y = 1.5707964f;
+                    self->rotation.y = DEG_TO_RAD(90.0f);
                 }
             }
             st = 2;

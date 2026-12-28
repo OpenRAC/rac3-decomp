@@ -198,7 +198,7 @@ void blade_bot_update_us(struct Moby *obj) {
         dist = vec_distance_xy_us(&obj->position, t);
         if (dist <= 1.0f) {
             ang = vec3_scale_in_place_us(p->target_info.position.x - obj->position.x, p->target_info.position.y - obj->position.y);
-            if (angle_between_us(obj->rotation.z, ang) < 0.43633232f || obj->prev_seq == 0xE) {
+            if (angle_between_us(obj->rotation.z, ang) < DEG_TO_RAD(25.0f) || obj->prev_seq == 0xE) {
                 if (obj->cur_seq != 0xE) moby_anim_blend_us(obj, 0xE, 0, 0xF);
                 if (anim_frame_reached_us(obj, 14.0f) && obj->prev_seq == 0xE) {
                     vu0_v4 *pv = &v20;

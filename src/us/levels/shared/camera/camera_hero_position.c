@@ -78,7 +78,7 @@ void moby_sticking_beacon_update_us(struct Moby *m) {
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
             __asm__("sqc2 %1, %0" : "=m"(m->position) : "j"(qa));
         }
-        m->rotation.z = angle_add_us(m->rotation.z, sticking_beacon_spin_degrees_us * 0.017453292f);
+        m->rotation.z = angle_add_us(m->rotation.z, sticking_beacon_spin_degrees_us * DEG_TO_RAD(1.0f));
         hero_us.body_moby->collision = 0;
 
         if (coll_sphere_push(&m->position, 0, m, 0.2f)) {
@@ -138,7 +138,7 @@ void moby_sticking_beacon_update_us(struct Moby *m) {
         c = temp;
         c.z += 1.0f;
         __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(&vector)) : "m"(*(vu0_v4 *)(&c)), "m"(*(vu0_v4 *)(&temp)) : "vf1", "vf2");
-        vec_set_length_us((f32 *)&vector, (f32 *)&vector, rand_range_us(1.5f, 2.0f) * 0.0166666675f);
+        vec_set_length_us((f32 *)&vector, (f32 *)&vector, rand_range_us(1.5f, 2.0f) * NTSC_FRAME_TIME);
         size = (rand_int_us(10, 15));
         particle_spawn_sprite_us(&temp, &vector, size, D_L01_001DF68C, angleStep, 0x7F, 0x7F, 46200.0f, 4200.0f, -0.000833333354f, 1);
         angleStep = -(angleStep * 2);

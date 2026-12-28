@@ -17,7 +17,7 @@ s32 megabot_land_update_us(struct Moby *a0) {
     if (moby_state_entered(a0)) {
         v->unk_350 = 0;
         v->unk_A4 = 0.5f;
-        walker_set_params(a0, 0.00388888898f, 0.0833333358f, 0.00698131742f, 0.209439531f);
+        walker_set_params(a0, 0.00388888898f, 0.0833333358f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     }
     if (a0->cur_seq == 8 && (a0->anim_flags & 2)) {
         moby_set_state(a0, 3, -1);

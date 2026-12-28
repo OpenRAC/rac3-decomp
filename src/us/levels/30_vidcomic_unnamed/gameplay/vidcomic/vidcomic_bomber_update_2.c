@@ -18,6 +18,6 @@ void vidcomic_beam_walker_spin_joint_us(struct Moby *object) {
         func_L30_00409890(object, 0, &state->layer);
     }
     func_L30_003E0528(&state->layer.transform, 2, state->angle);
-    state->angle = func_L30_003E0978(state->angle, 0.14544411f);
+    state->angle = func_L30_003E0978(state->angle, DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L30_003413C8 */

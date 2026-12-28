@@ -22,8 +22,8 @@ void bouncing_bomb_update_us(struct Moby *object) {
         if (effect != 0) {
             effect->size = 157500.0f;
         }
-        object->rotation.x = func_L01_0040CEC8(object->rotation.x, 0.0349065885f);
-        object->rotation.y = func_L01_0040CEC8(object->rotation.y, 0.1308996975f);
+        object->rotation.x = func_L01_0040CEC8(object->rotation.x, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
+        object->rotation.y = func_L01_0040CEC8(object->rotation.y, DEG_TO_RAD(7.5f));
         bouncing_bomb_tint_us(object);
     }
 }

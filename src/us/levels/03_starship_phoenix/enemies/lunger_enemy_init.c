@@ -30,7 +30,7 @@ void lunger_enemy_init_us(struct Moby *moby) {
         s->reaction.probe_range = 0.5f;
         s->reaction.probe_offset = 0.5f;
         s->reaction.hit_speed = 0.25f;
-        s->reaction.hit_up_speed = 0.01666666753590107f;
+        s->reaction.hit_up_speed = NTSC_FRAME_TIME;
         s->reaction.hit_acceleration = 0.0069444444961845875f;
         s->reaction.hit_fall_acceleration = 0.009722222574055195f;
         s->reaction.damping = 0.0005555555690079927f;
@@ -40,9 +40,9 @@ void lunger_enemy_init_us(struct Moby *moby) {
         s->look_height = 14;
         s->unk_39 = 0;
         s->aim_height = 1.0f;
-        s->max_slope = 1.5707964f;
+        s->max_slope = DEG_TO_RAD(90.0f);
         s->unk_23C = 0;
-        s->turn_limit = 0.2443461f;
+        s->turn_limit = DEG_TO_RAD(14.0f);
         s->clearance = 0.5f;
         s->step_up = 0.5f;
         s->gravity = 0.16333334147930145f;
@@ -51,7 +51,7 @@ void lunger_enemy_init_us(struct Moby *moby) {
         s->unk_254 = lunger_enemy_activate;
         s->unk_258 = lunger_enemy_reset;
         s->unk_26D = 2;
-        walker_set_params(moby, 0.0008333333535119891f, 0.05000000447034836f, 0.0008726646774448454f, 0.05235988274216652f);
+        walker_set_params(moby, 0.0008333333535119891f, 0.05000000447034836f, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         s->unk_26A = -1;
         lunger_enemy_reset(moby);
         s->weapon = 0;

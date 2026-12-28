@@ -2,16 +2,16 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+u8 dnas_client_id[] = {
+#include "data_inc/D_L39_004543DC.inc"
+};
+
 s32 dnas_initialized[] = {
 #include "data_inc/D_L39_00453FAC.inc"
 };
 
 u8 dnas_session[] = {
 #include "data_inc/D_L39_00453FB0.inc"
-};
-
-u8 dnas_client_id[] = {
-#include "data_inc/D_L39_004543DC.inc"
 };
 
 u8 dnas_input_block[] = {
@@ -366,18 +366,6 @@ s8 dnas_auth_thread_name_us[] = {
 #include "data_inc/D_L39_00474BC8.inc"
 };
 
-s8 dnas_ssl2_version_label[] = {
-#include "data_inc/D_L39_00474D58.inc"
-};
-
-s8 dnas_ssl3_version_label[] = {
-#include "data_inc/D_L39_00474D60.inc"
-};
-
-s8 dnas_tls1_version_label[] = {
-#include "data_inc/D_L39_00474D68.inc"
-};
-
 s8 dnas_subject_attribute_fallback[] = {
 #include "data_inc/D_L39_004750A8.inc"
 };
@@ -392,6 +380,34 @@ s8 D_L39_004751A8[] = {
 
 s8 D_L39_004751B8[] = {
 #include "data_inc/D_L39_004751B8.inc"
+};
+
+s8 dnas_debug_error_suffix_format[] = {
+#include "data_inc/D_L39_00476110.inc"
+};
+
+s8 dnas_content_length_format[] = {
+#include "data_inc/D_L39_00476118.inc"
+};
+
+u8 dnas_content_length_chars[] = {
+#include "data_inc/D_L39_00476150.inc"
+};
+
+s8 dnas_error_number_format_us[] = {
+#include "data_inc/D_L39_00476210.inc"
+};
+
+s8 dnas_ssl2_version_label[] = {
+#include "data_inc/D_L39_00474D58.inc"
+};
+
+s8 dnas_ssl3_version_label[] = {
+#include "data_inc/D_L39_00474D60.inc"
+};
+
+s8 dnas_tls1_version_label[] = {
+#include "data_inc/D_L39_00474D68.inc"
 };
 
 u32 dnas_resource_decode_key[] = {
@@ -504,20 +520,4 @@ u32 dnas_triple_cbc_decrypt_provider[] = {
 
 u32 dnas_triple_cbc_decrypt_mode[] = {
 #include "data_inc/D_L39_00476080.inc"
-};
-
-s8 dnas_debug_error_suffix_format[] = {
-#include "data_inc/D_L39_00476110.inc"
-};
-
-s8 dnas_content_length_format[] = {
-#include "data_inc/D_L39_00476118.inc"
-};
-
-u8 dnas_content_length_chars[] = {
-#include "data_inc/D_L39_00476150.inc"
-};
-
-s8 dnas_error_number_format_us[] = {
-#include "data_inc/D_L39_00476210.inc"
 };

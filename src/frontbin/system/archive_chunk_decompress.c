@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/archive_chunk_decompress.h"
 #include "structs/frontbin_records.h"
@@ -20,9 +21,9 @@ extern void archive_chunk_decompress();
 /* localdecomp:start func_003990F0 */
 
 typedef struct { u8 unk_00[0x18]; s32 unk_18; u8 p1c[0x1C]; unsigned long unk_38; } S_16C580_00393DC8_f;
-typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 p1[0xAD8]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393DC8_f;
+typedef struct { u8 unk_00[0x1284 + DISC_TOC_SHIFT]; s32 unk_1284; u8 p1[0xAD8]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393DC8_f;
 typedef struct { u8 unk_00[0x30]; s32 unk_30; u8 unk_34[4]; unsigned long unk_38; } S_16C580_00393E90_ff;
-typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 p1[0xAF0]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393E90_ff;
+typedef struct { u8 unk_00[0x1284 + DISC_TOC_SHIFT]; s32 unk_1284; u8 p1[0xAF0]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393E90_ff;
 
 typedef struct {
     /* 0x00 */ s32 off;
@@ -134,8 +135,8 @@ void texture_write_gs_regs(unsigned long *packet, VramTextureEntry *tex, s32 lod
 /* localdecomp:start func_00399450 */
 /* declarations of 398040.c's earlier functions (tools/port_from_us.py) */
 extern unsigned long preset_texture_table_fff[3];
-typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 p1[0xAD8]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393DC8_ff;
-typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 p1[0xAF0]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393E90_fff;
+typedef struct { u8 unk_00[0x1284 + DISC_TOC_SHIFT]; s32 unk_1284; u8 p1[0xAD8]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393DC8_ff;
+typedef struct { u8 unk_00[0x1284 + DISC_TOC_SHIFT]; s32 unk_1284; u8 p1[0xAF0]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393E90_fff;
 void func_003A0B60(u8 *, u32);
 
 extern unsigned long texture_preset_minus2_f[];
@@ -709,7 +710,7 @@ s32 transition_load_step(void) {
         x = ((toc->unk_79B4 << 11) + 0xFFF) & m;
         c = a - x;
         /* `front_level_archive` by address: as a declared scalar, reorg moves this store into the b delay slot */
-        *(s32 *)0x1D4B50 = c;
+        *(s32 *)CORE_ADDRESS(0x1D4B50) = c;
         disc_read_blocking(c, toc->unk_79B0 + toc->unk_79A4, toc->unk_79B4);
         transition_load_progress++;
         break;

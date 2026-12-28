@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -96,7 +97,7 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
     s32 st;
     s32 flag = 0;
 
-    if (ev == 6 || (self->state == 0x17 && ev == 7)) {
+    if (ev == 6 || (self->state == 0x17 && (ev == 7 KOREA_ONLY(|| ev == 6)))) {
         flag = 1;
     }
     mp_game_info_refresh_us(self, flag);
@@ -145,7 +146,7 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         }
         return 1;
     }
-    if (ev == 7) {
+    if (ev == 7 KOREA_ONLY(|| ev == 6)) {
         level_sound_play_now(4, 0, 0);
         sound_update_mp_us();
         st = self->state;

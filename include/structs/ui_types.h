@@ -3,6 +3,7 @@
 
 /* Types that several ui files use. */
 
+#include "version.h"
 #include "common.h"
 #include "structs/shared_types.h"
 #include "vu0.h"
@@ -12,7 +13,7 @@ struct GuiElementMethods;
 struct Moby;
 
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x4954];
+    /* 0x0000 */ u8 pad0[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 unk_4958[0x25D8];
     /* 0x6F30 */ u8 unk_6F30[1];
@@ -168,7 +169,7 @@ typedef struct {
 } ListWidgetDesc;
 
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x4954];
+    /* 0x0000 */ u8 pad0[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 unk_4958[0x25D8];
     /* 0x6F30 */ u8 unk_6F30[1];
@@ -268,7 +269,7 @@ typedef struct {
 } Owner;
 
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x4954];
+    /* 0x0000 */ u8 pad0[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 unk_4958[0x2568];
     /* 0x6EC0 */ u8 fX[1];
@@ -1303,7 +1304,7 @@ struct Menu1c4SlideToPreviousImageLoader {
 };
 
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x4954];
+    /* 0x0000 */ u8 pad0[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 unk_4958[0x238];
     /* 0x4B90 */ u8 unk_4B90[1];

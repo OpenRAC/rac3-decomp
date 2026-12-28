@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -62,22 +63,22 @@ void camera_l39_follow_update_mp_us(CameraL39FollowUpdateFollowCameraObject *m)
     matrix_rotation_to_quaternion_us(&q0, m);
     i = ((CameraL39FollowUpdateMpIdx *)hero_local_get_us(m->idx))->unk_2544;
     D_L39_00242518_0056F368[m->idx] =
-        ((f32)net_camera_speeds_us[mp_player_settings_us.time[i]][i] / 100.0f) * 0.0567232035f + 0.021816615f;
+        ((f32)net_camera_speeds_us[mp_player_settings_us.time[i]][i] / 100.0f) * (DEG_TO_RAD(BY_VERSION(195.0f, 120.0f, 195.0f)) * NTSC_FRAME_TIME) + DEG_TO_RAD(BY_VERSION(1.25f, 1.0f, 1.25f));
     src = &*(vu0_v4 *)&D_L39_0024DF80_0056F368[m->idx].hero_carry.x;
     pos = *src;
     d = pos.z - m->platform_z;
     if (d > 0.0f) {
-        if (d > D_L39_0024B7FC_0056F368 * 0.016666668f) {
-            d = D_L39_0024B7FC_0056F368 * 0.016666668f;
+        if (d > D_L39_0024B7FC_0056F368 * NTSC_FRAME_TIME) {
+            d = D_L39_0024B7FC_0056F368 * NTSC_FRAME_TIME;
         }
     } else if (d < 0.0f) {
-        if (d < -(D_L39_0024B7FC_0056F368 * 0.016666668f)) {
-            d = -(D_L39_0024B7FC_0056F368 * 0.016666668f);
+        if (d < -(D_L39_0024B7FC_0056F368 * NTSC_FRAME_TIME)) {
+            d = -(D_L39_0024B7FC_0056F368 * NTSC_FRAME_TIME);
         }
     }
     m->platform_z = m->platform_z + d;
     if (pos.z == 0.0f) {
-        if (fabsf(m->platform_z) <= D_L39_0024B7FC_0056F368 * 0.016666668f) {
+        if (fabsf(m->platform_z) <= D_L39_0024B7FC_0056F368 * NTSC_FRAME_TIME) {
             m->platform_z = 0.0f;
         }
     }

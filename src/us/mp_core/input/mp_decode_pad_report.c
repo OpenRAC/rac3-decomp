@@ -184,7 +184,7 @@ void mp_decode_pad_report_us(u8 *a0, u8 *a1, s32 n) {
         }
         if (!(pad->pressed & 0x10000)) {
             for (k = 1; k < 5; k++) {
-                if (0.9599311f < func_U_00280A60(pad->angle_ring[(pad->ring_index - k + 30) % 30], ang)) {
+                if (DEG_TO_RAD(55.0f) < func_U_00280A60(pad->angle_ring[(pad->ring_index - k + 30) % 30], ang)) {
                     pad->pressed |= 0x10000;
                     break;
                 }

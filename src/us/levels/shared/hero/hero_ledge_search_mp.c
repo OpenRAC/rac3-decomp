@@ -156,7 +156,7 @@ s32 hero_ledge_search_mp_us(struct MpHero *g, vu0_v4 *pos, void *rotation, HeroL
                 if (coll_line_us(&v10, &v20, 4, g->body_moby, 0) != 0) {
                     r = collision_hit_material_us();
                     if (r != 9 && r != 12 && r != 0 &&
-                        hero_slope_angle_mp(g, &coll_hit_normal_mp_us) < 0.349065840f) {
+                        hero_slope_angle_mp(g, &coll_hit_normal_mp_us) < DEG_TO_RAD(20.0f)) {
                         hit = 1;
                     }
                 }
@@ -234,7 +234,8 @@ s32 hero_ledge_search_mp_us(struct MpHero *g, vu0_v4 *pos, void *rotation, HeroL
                     if (!found) {
                         return 0;
                     }
-                    if (!(vec3_dot_us(&g->matrix_x, &vC0) < fast_cos_us(1.13446403f))) {
+                    if (vec3_dot_us(&g->matrix_x, &vC0) < fast_cos_us(DEG_TO_RAD(65.0f))) {
+                    } else {
                         return 0;
                     }
                     v120 = v60;

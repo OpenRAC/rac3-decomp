@@ -47,7 +47,7 @@ void camera_moby_hide_check_mp_us(CameraMobyHideCheckObjectMp *self) {
     } else {
         t->unk_44 = 0x1E;
     }
-    camera_fov_set_us(0, 0, 0, 1.1100293f, 0.005f, 0.2f, 0.0f);
+    camera_fov_set_us(0, 0, 0, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
     self->ending = 4;
     (mp_game_cameras_us + self->player)->reset_timer = 3;
     for (p = mp_moby_instances_us; p < mp_moby_instances_last_us; p++) {

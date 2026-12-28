@@ -191,7 +191,7 @@ s32 beam_cannon_fire(struct Moby *moby, struct BeamCannonVars *pvars) {
     if (0.5f < progress) {
         progress = (progress - 0.5f) * beam_cannon_recoil_return_rate + 0.5f;
     }
-    angle = progress * 3.1415927f;
+    angle = progress * DEG_TO_RAD(180.0f);
     recoil = fast_sin(angle);
     if (0.0f < recoil) {
         if (progress < 0.5f) {
@@ -203,7 +203,7 @@ s32 beam_cannon_fire(struct Moby *moby, struct BeamCannonVars *pvars) {
     } else {
         pvars->unk_200 = 0.0f;
     }
-    recoil = fast_sin(angle_add(angle, -(beam_cannon_recoil_delay_degrees * 0.017453292f)));
+    recoil = fast_sin(angle_add(angle, -(beam_cannon_recoil_delay_degrees * DEG_TO_RAD(1.0f))));
     if (0.0f < recoil) {
         if (progress < 0.5f) {
             recoil = 1.0f - recoil * recoil;

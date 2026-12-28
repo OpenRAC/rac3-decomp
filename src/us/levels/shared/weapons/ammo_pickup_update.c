@@ -78,9 +78,9 @@ void ammo_pickup_update_mp_us(struct Moby *m) {
             m->mode_flags &= ~0x41;
         }
         if (m->rotation.x == 0.0f && m->rotation.y == 0.0f) {
-            m->rotation.z = angle_add_us(m->rotation.z, 0.0785398185f);
+            m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(4.5f));
         } else {
-            quaternion_from_axis_angle_us((f32 *)&a, &m->matrix[2], 0.0785398185f);
+            quaternion_from_axis_angle_us((f32 *)&a, &m->matrix[2], DEG_TO_RAD(4.5f));
             quat_rotate_vec_us(m->matrix, m->matrix, &a);
             quat_rotate_vec_us(&m->matrix[1], &m->matrix[1], &a);
             matrix_to_angles_us(m->matrix, &m->rotation);

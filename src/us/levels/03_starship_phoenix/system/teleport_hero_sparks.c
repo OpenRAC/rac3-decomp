@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_gameplay.h"

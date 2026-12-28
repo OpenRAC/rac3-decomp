@@ -131,7 +131,7 @@ s32 hero_ledge_search_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
                 if (coll_line_us(&v10, &v20, 4, hero_us.body_moby, 0) != 0) {
                     r = collision_hit_material_us();
                     if (r != 9 && r != 12 && r != 0 &&
-                        hero_frame_angle_from_up(&collision_output_us.unk_40) < 0.349065840f) {
+                        hero_frame_angle_from_up(&collision_output_us.unk_40) < DEG_TO_RAD(20.0f)) {
                         hit = 1;
                     }
                 }
@@ -222,7 +222,8 @@ s32 hero_ledge_search_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
                     if (!found) {
                         return 0;
                     }
-                    if (!(vec3_dot_us(&hero_us.facing_dir, &vC0) < fast_cos_us(1.13446403f))) {
+                    if (vec3_dot_us(&hero_us.facing_dir, &vC0) < fast_cos_us(DEG_TO_RAD(65.0f))) {
+                    } else {
                         return 0;
                     }
                     vcopy_004BDFD8(&v120, &v60);

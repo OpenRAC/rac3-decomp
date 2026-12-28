@@ -36,13 +36,13 @@ void hover_vehicle_smoke_puff_us(struct Moby *object, int a1, int joint, float r
     point[1] = initial[1] + rand_range_signed_us(0, radius);
     point[2] = initial[2] + rand_range_signed_us(0, radius);
     if (joint != 0) {
-        speed = rand_range_us(radius * 0.016666668f, radius * 2 * 0.016666668f);
-        tilt = rand_range_signed_us(0, 1.3962634f);
+        speed = rand_range_us(radius * NTSC_FRAME_TIME, radius * 2 * NTSC_FRAME_TIME);
+        tilt = rand_range_signed_us(0, DEG_TO_RAD(80.0f));
     } else {
-        speed = rand_range_us(radius * 2 * 0.016666668f, radius * 4.0f * 0.016666668f);
-        tilt = rand_range_signed_us(0.69813168f, 0.87266463f);
+        speed = rand_range_us(radius * 2 * NTSC_FRAME_TIME, radius * 4.0f * NTSC_FRAME_TIME);
+        tilt = rand_range_signed_us(DEG_TO_RAD(40.0f), DEG_TO_RAD(50.0f));
     }
-    yaw = angle_add_us(heading, rand_range_signed_us(0, 1.5707964f));
+    yaw = angle_add_us(heading, rand_range_signed_us(0, DEG_TO_RAD(90.0f)));
     dir_from_angles_us(velocity, speed, yaw, tilt);
     particle = particle_spawn_smoke_us(0, 1.0f, 1.01f, radius * 210000.0f,
                              point, -one, velocity, 0x101010, 0);

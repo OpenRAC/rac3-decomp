@@ -292,9 +292,9 @@ void gatling_turret_update_us(struct Moby *m) {
             fill_words_us(v->unk_80, 0, 0x80);
             fill_words_us(v->unk_100, 0, 0x80);
             fill_words_us(v->layer, 0, 0x80);
-            v->unk_248 = v->unk_248 * 0.0174532924f * 0.0166666675f;
-            v->unk_24C = v->unk_24C * 0.0174532924f * 0.0166666675f;
-            v->angle3 = v->angle3 * 0.0174532924f * 0.0166666675f;
+            v->unk_248 = v->unk_248 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+            v->unk_24C = v->unk_24C * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+            v->angle3 = v->angle3 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             {
                 f32 r = v->unk_254 * 0.75f;
                 v->unk_258 = r * r;
@@ -454,7 +454,7 @@ void gatling_turret_update_us(struct Moby *m) {
             ray.start.f[1] = rand_range_mp_us(D_L40_0024792C, shock_bolt_muzzle_offset);
             ray.start.f[2] = rand_range_mp_us(D_L40_00247934, D_L40_00247938);
             ray.dir = ray.start;
-            vec_set_length_us(&ray.dir, &ray.dir, shock_bolt_lifetime * 0.0166666675f);
+            vec_set_length_us(&ray.dir, &ray.dir, shock_bolt_lifetime * NTSC_FRAME_TIME);
             particle_spawn_drifting_smoke_us(&pos, &ray.dir,
                               (D_L40_00247910 << 24) | (D_L40_0024790C << 16) | (D_L40_00247908 << 8) | D_L40_00247904,
                               (D_L40_0024790C << 16) | (D_L40_00247908 << 8) | D_L40_00247904,
@@ -466,7 +466,7 @@ void gatling_turret_update_us(struct Moby *m) {
             moby_joint_matrix_us(m, 3, &info);
             ray.dir = info.dir;
             ray.start = info.pos;
-            vec_set_length_us(&ray.dir, &ray.dir, D_L40_0024793C * 0.0166666675f);
+            vec_set_length_us(&ray.dir, &ray.dir, D_L40_0024793C * NTSC_FRAME_TIME);
             tmp = info.pos;
             at = info.pos;
             vec_add_ab(&ray.end, &tmp, &ray.dir);

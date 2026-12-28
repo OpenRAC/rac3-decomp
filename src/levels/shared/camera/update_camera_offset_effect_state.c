@@ -109,14 +109,14 @@ void camera_look_up_offer(s32 player, s32 target) {
     distance = vec_length(&to_target);
     if (distance < 22.0f && 0.0f < distance && distance < look->distance && 0.0f < to_target.z) {
         angle = 1.5707964f - fast_asin(vec3_dot(m, &to_target) / distance);
-        if (angle < 1.1170107f) {
+        if (angle < DEG_TO_RAD(64.0f)) {
             vec_sub_ba(&to_target, (void *)(target + 0x10), &m->unk_30);
             distance = vec_length(&to_target);
             if (distance == 0.0f) {
                 distance = 0.0001f;
             }
             angle = 1.5707964f - fast_asin(vec3_dot(m, &to_target) / distance);
-            if (angle < 0.62831855f) {
+            if (angle < DEG_TO_RAD(36.0f)) {
                 look->distance = distance;
                 look->target = target;
                 camera->look.unk_00 = (s32)m;

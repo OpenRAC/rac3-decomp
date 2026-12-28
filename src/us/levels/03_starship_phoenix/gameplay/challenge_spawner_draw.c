@@ -40,9 +40,9 @@ void challenge_spawner_draw_us(void *arg) {
         if (((s->unk_80 >> i) ^ 1) & 1) {
             if (((s->unk_7F >> i) & 1) || rand_below_us(0x5A) == 0) {
                 e->h = rand_range_us(-0.95f, 1.15f);
-                e->dh = rand_range_us(-4.0f, 4.0f) * 0.0166666675f;
+                e->dh = rand_range_us(-4.0f, 4.0f) * NTSC_FRAME_TIME;
                 e->ang = rand_angle_us();
-                e->spin = rand_range_us(-90.0f, 90.0f) * 0.017453292f * 0.0166666675f;
+                e->spin = rand_range_us(-90.0f, 90.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
                 s->unk_7F &= ~(1 << i);
             }
             e->h = e->h + e->dh;

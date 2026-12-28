@@ -30,6 +30,22 @@ u32 D_L02_001DBBEC[] = {
 #include "data_inc/D_L02_001DBBEC.inc"
 };
 
+u32 D_L02_001DBCCC[] = {
+#include "data_inc/D_L02_001DBCCC.inc"
+};
+
+u32 D_L02_001DBCF0[] = {
+#include "data_inc/D_L02_001DBCF0.inc"
+};
+
+u32 D_L02_001DBCF8[] = {
+#include "data_inc/D_L02_001DBCF8.inc"
+};
+
+u32 D_L02_001DD530[] = {
+#include "data_inc/D_L02_001DD530.inc"
+};
+
 u32 hero_jump_height_level0_florana_us[] = {
 #include "data_inc/D_L02_001DBBF0.inc"
 };
@@ -48,22 +64,6 @@ u32 hero_state86_jump_height_florana_us[] = {
 
 u32 hero_state86_jump_gravity_florana_us[] = {
 #include "data_inc/D_L02_001DBC2C.inc"
-};
-
-u32 D_L02_001DBCCC[] = {
-#include "data_inc/D_L02_001DBCCC.inc"
-};
-
-u32 D_L02_001DBCF0[] = {
-#include "data_inc/D_L02_001DBCF0.inc"
-};
-
-u32 D_L02_001DBCF8[] = {
-#include "data_inc/D_L02_001DBCF8.inc"
-};
-
-u32 D_L02_001DD530[] = {
-#include "data_inc/D_L02_001DD530.inc"
 };
 
 u32 D_L02_002F4030[] = {

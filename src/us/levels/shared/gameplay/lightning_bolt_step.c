@@ -117,11 +117,11 @@ void lightning_bolt_step_us(struct Moby *obj) {
             damage_queue(&state->struck_moby->bsphere, &hit);
         }
     }
-    step = (distance + (0.01f - distance) * ((f32)state->timer / 6.0f)) / 10.0f;
+    step = (distance + ((0.07f / 7.0f) - distance) * ((f32)state->timer / 6.0f)) / 10.0f;
     {
     f32 r;
     f32 d;
-    r = angle_add_us(state->angle, lightning_bolt_short_wave_speed_degrees_us * 0.01745329238474369f);
+    r = angle_add_us(state->angle, lightning_bolt_short_wave_speed_degrees_us * DEG_TO_RAD(1.0f));
     d = lightning_bolt_long_wave_speed_us;
     state->angle = r;
     r = angle_sub_us(state->angle2, d);
@@ -136,7 +136,7 @@ void lightning_bolt_step_us(struct Moby *obj) {
         z = lightning_bolt_short_wave_amplitude_us;
         if (j == 0 || j == 9) z = 0.0f;
         else {
-            z *= fast_sin_us(angle_wrap(state->angle + index * 0.6283185482025146f));
+            z *= fast_sin_us(angle_wrap(state->angle + index * DEG_TO_RAD(36.0f)));
             z += rand_range_signed_us(0.0f, lightning_bolt_jitter_max_us);
         }
         ((LightningBoltStepUnk00Entry *)state->unk_00)[j].unk_08 = z;
@@ -164,11 +164,11 @@ void lightning_bolt_step_us(struct Moby *obj) {
     }
     draw_callback_add(lightning_bolt_draw_us, obj);
     if (state->timer <= 0) {
-        f32 speed_scale = 0.016666668f;
+        f32 speed_scale = NTSC_FRAME_TIME;
         {
         s32 j;
         for (j = 4; j >= 0; j--) {
-            speed = rand_range_us(1.0f, 6.0f) * 0.016666668f;
+            speed = rand_range_us(1.0f, 6.0f) * NTSC_FRAME_TIME;
             yaw = rand_angle_us();
             pitch = rand_angle_us();
             dir_from_angles_us(&hit.direction, speed, yaw, pitch);

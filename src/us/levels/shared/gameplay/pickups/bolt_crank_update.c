@@ -77,7 +77,7 @@ void bolt_crank_update_us(struct Moby *m) {
     struct BoltCrankVars *pv = (m->pvar);
 
     if (pv == 0) {
-        m->rotation.z = angle_add_us(m->rotation.z, 0.104719765f);
+        m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         return;
     }
     {
@@ -143,7 +143,7 @@ void bolt_crank_update_us(struct Moby *m) {
         }
         {
             if (vec_distance_xy_us(&m->position, &hero_us.pos.x) < 3.0f && !hero_us.item_slots[0].thrown && !hero_us.body_kind &&
-                angle_between_us(hero_us.rot.z, fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y)) < 19.198622f &&
+                angle_between_us(hero_us.rot.z, fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y)) < DEG_TO_RAD(1100.0f) &&
                 fabs_asm(hero_us.pos.z - 0.3f - m->position.z) < 0.2f && hero_us.item_slots[0].item == 9 && hero_us.item_slots[0].moby != 0 &&
                 pad_pressed_within(0x80, 12, 0, 0) != 0 && pv->counter >= 31 && m->position.z == pv->position_z &&
                 pv->progress < 1.0f) {
@@ -179,7 +179,7 @@ void bolt_crank_update_us(struct Moby *m) {
                 }
             } else if (pv->progress < 1.0f) {
                 (pv->counter)++;
-                approach_float_us(&pv->progress, 0.0f, 0.0166666675f);
+                approach_float_us(&pv->progress, 0.0f, NTSC_FRAME_TIME);
                 if (0.0f < pv->progress) {
                     m->rotation.z = angle_sub_us(m->rotation.z, pv->unk_70 * 6.2831855f / 60.0f);
                 }
@@ -375,7 +375,7 @@ void bolt_crank_update_us(struct Moby *m) {
         {
         f32 *playerYaw = (f32 *)hero_yaw_us;
         BoltCrankUpdateCrankPlayer *player = (BoltCrankUpdateCrankPlayer *)((u8 *)playerYaw - 0x98);
-        StepAngleTowardTarget(playerYaw, player->targetYaw, 0, 0.104719765f);
+        StepAngleTowardTarget(playerYaw, player->targetYaw, 0, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         pv->fall_speed = pv->fall_speed + 0.00272222236f;
         player->position[2] -= pv->fall_speed - 2.0f;
         groundHeight = raycast_down_height_us(player->position, 0, 0, 0.5f);
@@ -385,12 +385,12 @@ void bolt_crank_update_us(struct Moby *m) {
             *(s32 *)&pv->fall_speed = 0;
         }
         if (player->moby[0x43] != 0x3F) {
-            f32 a = angle_add_us(0.2617994f, ang2);
-            StepAngleTowardTarget(&m->rotation.z, a, 0, 0.0523598827f);
-            if (angle_sub_us(m->rotation.z, a) > 1.0471976f) {
-                m->rotation.z = angle_sub_us(m->rotation.z, 1.0471976f);
-            } else if (angle_sub_us(m->rotation.z, a) < -1.0471976f) {
-                m->rotation.z = angle_add_us(m->rotation.z, 1.0471976f);
+            f32 a = angle_add_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, ang2);
+            StepAngleTowardTarget(&m->rotation.z, a, 0, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
+            if (angle_sub_us(m->rotation.z, a) > DEG_TO_RAD(60.0f)) {
+                m->rotation.z = angle_sub_us(m->rotation.z, DEG_TO_RAD(60.0f));
+            } else if (angle_sub_us(m->rotation.z, a) < -DEG_TO_RAD(60.0f)) {
+                m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(60.0f));
             }
         }
         }

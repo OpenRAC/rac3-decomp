@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_09.h"
 #include "names/levels/frontbin.h"
@@ -51,7 +52,7 @@ void enemy_l09_hatch_update(struct Moby *moby) {
             q->unk_32 = 200;
             q->unk_30 = 200;
         }
-        level = *(s32 *)0x1D545C;
+        level = *(s32 *)LEVEL_ADDRESS(0x1D545C);
         pvars->unk_0C = 0.01f;
         if ((progress_flags[level][moby->mission] & 0x80) && pvars->unk_1C != 0) {
             moby_set_state(moby, 3, -1);

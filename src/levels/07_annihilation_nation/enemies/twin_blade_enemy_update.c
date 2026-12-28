@@ -551,7 +551,7 @@ void twin_blade_enemy_approach(struct Moby *moby, f32 leeway) {
     facing_error = angle_between(fast_atan2(vars->target_info.position.x - moby->position.x,
                                     vars->target_info.position.y - moby->position.y),
                       moby->rotation.z);
-    if (facing_error < 0.7853982f) {
+    if (facing_error < DEG_TO_RAD(45.0f)) {
         distance = twin_blade_target_distance(moby);
         if (0.0f < leeway) {
             max_range = *(f32 *)(D_L07_001DD604_sdata + vars->next_attack * 8);

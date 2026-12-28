@@ -107,18 +107,18 @@ void mp_dome_blast_effects_us(struct Moby *obj, u8 *pos)
         v.z = rand_range_mp_us(-1.0f, 1.0f);
         sum = v;
         dir.z += dist * 0.5f;
-        vec_set_length_us(&sum, &sum, dist / 5.0f * 0.0166666675f);
-        vec_set_length_us(&dir, &dir, (dist + dist) * 0.0166666675f);
+        vec_set_length_us(&sum, &sum, dist / 5.0f * NTSC_FRAME_TIME);
+        vec_set_length_us(&dir, &dir, (dist + dist) * NTSC_FRAME_TIME);
         vec_add_ab(&sum, &sum, &dir);
         clamp_vector_length(&sum, &sum, 0.166666672f);
         vec_rotate_by_matrix_us(&sum, &sum, &obj->matrix[0]);
         debris_piece_spawn_us(pos, &sum, rand_int_mp_us(60, 90), 0, 0, 0);
         n--;
         for (i = 0; i < n; i++) {
-            a = rand_range_mp_us(0.43633232f, 0.7853982f);
+            a = rand_range_mp_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(45.0f));
             b = func_L39_005B25C8_0051F928();
             s = rand_range_mp_us(13.0f, 20.0f);
-            dir_from_angles_us(&v, s * 0.0166666675f, b, a);
+            dir_from_angles_us(&v, s * NTSC_FRAME_TIME, b, a);
             vec_rotate_by_matrix_us(&v, &v, &obj->matrix[0]);
             debris_piece_spawn_us(pos, &v, rand_int_mp_us(60, 90), 1, 0, 0);
         }
@@ -127,7 +127,7 @@ void mp_dome_blast_effects_us(struct Moby *obj, u8 *pos)
     qzero(&sum);
     while (m != 0) {
         m--;
-        s = rand_range_mp_us(8.0f, 10.0f) * 0.0166666675f;
+        s = rand_range_mp_us(8.0f, 10.0f) * NTSC_FRAME_TIME;
         *(MpDomeBlastEffectsView *)c1 = mp_dome_blast_fireball_start_colors_us;
         *(MpDomeBlastEffectsView *)c2 = D_L39_0024AA70_0051F928;
         x = &c1[rand_below_mp_us(6)];
@@ -144,10 +144,10 @@ void mp_dome_blast_effects_us(struct Moby *obj, u8 *pos)
         light_moby_spawn((u8 *)e, pos, 0, 0);
 
     for (m = 0; m < count; m++) {
-        a = rand_range_mp_us(0.13962634f, 0.61086523f);
+        a = rand_range_mp_us(DEG_TO_RAD(8.0f), DEG_TO_RAD(35.0f));
         b = func_L39_005B25C8_0051F928();
         s = rand_range_mp_us(16.0f, 30.0f);
-        dir_from_angles_us(&v, s * 0.0166666675f, b, a);
+        dir_from_angles_us(&v, s * NTSC_FRAME_TIME, b, a);
         u = colour_swap_channels(0x4F007FFF, 0);
         w = colour_swap_channels(0x1F00007F, 0);
         vec_rotate_by_matrix_us(&v, &v, &obj->matrix[0]);

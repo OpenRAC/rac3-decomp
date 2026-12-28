@@ -76,7 +76,7 @@ void hero_wall_slide_vidcomic_us(s32 force)
     if (coll_line_us(&a, &b, 2, hero_us.body_moby, 0) != 0 && D_L30_001E9000_004B99D0.unk_1C > 0) {
         f = hero_frame_angle_from_up(&D_L30_001E9000_004B99D0.unk_40);
     }
-    if (f >= 0.87266463f || r == 8 || r == 12) {
+    if (f >= DEG_TO_RAD(50.0f) || r == 8 || r == 12) {
         hero_us.moby_stood_on = D_L30_001E9000_004B99D0.moby_stood_on;
         hero_set_up_component(&D_L30_001E9000_004B99D0.unk_40, &D_L30_001E9000_004B99D0.unk_40, 0.0f);
         vec_set_length_us(&D_L30_001E9000_004B99D0.unk_40, &D_L30_001E9000_004B99D0.unk_40, 1.0f);

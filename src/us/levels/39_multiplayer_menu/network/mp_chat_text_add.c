@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
@@ -52,6 +53,9 @@ void mp_chat_text_add_us(s32 owner, char *text) {
             if (((u8 *)text)[k - 1] == ' ') {
                 space = k;
             }
+#ifdef VERSION_ASIA
+            n = lines + 1;
+#endif
             mp_memset_us(line, 0, 0x70);
             mp_strncpy_us(line, text, k);
             if (galaxy_map_screen_pre_draw(line, len, 1.0f) >= maxw) {
@@ -66,10 +70,13 @@ void mp_chat_text_add_us(s32 owner, char *text) {
                 line += 0x70;
                 lines++;
                 k = 1;
+
             } else {
                 k++;
             }
+#ifndef VERSION_ASIA
             n = lines + 1;
+#endif
         } while (total + k <= len);
     }
     func_00389920(saved);

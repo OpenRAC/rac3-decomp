@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/cutscene.h"
 
@@ -37,12 +38,17 @@ void draw_subtitles_us(void) {
     s32 t, s, e;
 
     if (!D_U_00225780_00385E40.subtitles) return;
+#ifdef VERSION_ASIA
+    /* The text in the disc's own language is the sixth. */
+    idx = BY_VERSION(5, 5, 6);
+#else
     idx = 0;
     if (D_00143950_00385E40[0xB7] == 5) idx = D_00143950_00385E40[0xB7] - 2;
     else if (D_00143950_00385E40[0xB7] == 4) idx = D_00143950_00385E40[0xB7];
     else if (D_00143950_00385E40[0xB7] >= 2 && D_00143950_00385E40[0xB7] < 6) idx = D_00143950_00385E40[0xB7] - 1;
+#endif
 
-    end = (SubtitleCueUs *)(D_U_00225780_00385E40.subtitles + ((SubtitleCueUs *)D_U_00225780_00385E40.subtitles)->text[0]);
+    end = (SubtitleCueUs *)(D_U_00225780_00385E40.subtitles + ((SubtitleCueUs *)D_U_00225780_00385E40.subtitles)->text[ASIA_OR(5, 0)]);
     p = (SubtitleCueUs *)D_U_00225780_00385E40.subtitles;
     ty = 0xD0;
     for (; p < end; p++) {
@@ -78,7 +84,7 @@ void draw_subtitles_us(void) {
             if (e - t < 8) fade = (s32)(e - (long)(t - 1)) << 4;
             else if (t - s < 8) fade = (s32)(t - (long)(s - 1)) << 4;
             font_set_window_forward(win, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
-                          n, 0x12, 7);
+                          n, BY_VERSION(0x12, 0x12, 0x14), 7);
             color = fade + (fade >> 1);
             color = color | (color << 8) | (color << 16) | (fade << 24);
             font1_text_box_draw(win, color, D_U_00225780_00385E40.subtitles + p->text[idx], -1);

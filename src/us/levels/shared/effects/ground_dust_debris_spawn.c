@@ -37,14 +37,14 @@ void explosion_debris_chunk_throw_us(struct Moby *obj, vu0_q *point) {
     u32 color;
     s32 low, cheap;
     *(vu0_q *)&position = *point;
-    speed = rand_range_us(3.0f, 5.0f) * 0.0166666675f * explosion_debris_speed_scale_us;
+    speed = rand_range_us(3.0f, 5.0f) * NTSC_FRAME_TIME * explosion_debris_speed_scale_us;
     yaw = rand_angle_us();
-    tilt = rand_range_us(0.4363323152065277f, 0.7853981852531433f);
+    tilt = rand_range_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(45.0f));
     dir_from_angles_us(&velocity, speed, yaw, tilt);
     if (state->own_gravity == 0) {
-        velocity.z = fabs_asm(velocity.z) + rand_range_us(state->height * 2.75f, state->height * 3.75f) * 0.0166666675f;
+        velocity.z = fabs_asm(velocity.z) + rand_range_us(state->height * 2.75f, state->height * 3.75f) * NTSC_FRAME_TIME;
     } else {
-        vec_scale_us(&work.temp, state, rand_range_us(state->height * 2.75f, state->height * 3.75f) * 0.0166666675f);
+        vec_scale_us(&work.temp, state, rand_range_us(state->height * 2.75f, state->height * 3.75f) * NTSC_FRAME_TIME);
         vec_add_ab(&velocity, &work.temp, &velocity);
     }
     if (state->unk_B4 & 0x40) {

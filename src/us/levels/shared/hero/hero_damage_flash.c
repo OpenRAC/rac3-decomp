@@ -59,11 +59,11 @@ void hero_moby_effects_us(struct Moby *obj) {
         }
     } else if (obj->oclass==0x57) {
         moby_point_position_us(obj,7,&point.q);
-        hero_us.hand_history[13][0].z=angle_add_us(hero_us.hand_history[13][0].z,0.06690429151058197f);
+        hero_us.hand_history[13][0].z=angle_add_us(hero_us.hand_history[13][0].z,DEG_TO_RAD(230.0f) * NTSC_FRAME_TIME);
         hero_glow_queue_add(&point.q,(((s32)((fast_sin_us(hero_us.hand_history[13][0].z)*0.5f+0.5f)*13.0f)+0x17)<<24)|0xC0,0.04f,0.07f);
     } else if (obj->oclass==10 || obj->oclass==0x1F6B) {
         moby_point_position_us(obj,1,&point.q);
-        hero_us.hand_history[13][0].z=angle_add_us(hero_us.hand_history[13][0].z,0.06690429151058197f);
+        hero_us.hand_history[13][0].z=angle_add_us(hero_us.hand_history[13][0].z,DEG_TO_RAD(230.0f) * NTSC_FRAME_TIME);
         hero_glow_queue_add(&point.q,(((s32)((fast_sin_us(hero_us.hand_history[13][0].z)*0.5f+0.5f)*13.0f)+0x17)<<24)|0xC0,0.04f,0.07f);
     }
     cls=obj->oclass;

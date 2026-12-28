@@ -146,7 +146,7 @@ void camera_follow_vertical_mp_us(MpVerticalCamera *cam, q_00569EB0 *out) {
     case 2:
         if (hero->state == 0x11 ||
             (hero->unk_12A != 0 && hero->unk_114 > 0.2f &&
-             ((angle = camera_head_angle(cam, v->look_height)) < -0.01f || angle > 1.5707964f))) {
+             ((angle = camera_head_angle(cam, v->look_height)) < -0.01f || angle > DEG_TO_RAD(90.0f)))) {
             v->mode = 1;
             v->blend_frames = 10;
             v->blend_rate = 1.0f / v->blend_frames;

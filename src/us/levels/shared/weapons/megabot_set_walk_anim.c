@@ -17,15 +17,15 @@ void megabot_set_walk_anim_us(struct Moby *a0, u8 *a1, s32 st) {
     }
     switch (st) {
     case 5:
-        walker_set_params(a0, 0.004166667f, 0.16666667f, 0.0069813174f, 0.20943953f);
+        walker_set_params(a0, 0.004166667f, 0.16666667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         megabot_change_walk_anim(a0, a1, 5);
         break;
     case 0x14:
-        walker_set_params(a0, 0.003888889f, 0.083333336f, 0.0069813174f, 0.20943953f);
+        walker_set_params(a0, 0.003888889f, 0.083333336f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         megabot_set_body_anim(a0, a1, 0x14, 0, 10);
         break;
     case 0x15:
-        walker_set_params(a0, 0.003888889f, -0.083333336f, 0.0069813174f, 0.20943953f);
+        walker_set_params(a0, 0.003888889f, -0.083333336f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         megabot_set_body_anim(a0, a1, 0x15, 0, 10);
         break;
     }

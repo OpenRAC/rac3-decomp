@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/enemy.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/collision/point_in_cuboid.h"
@@ -964,12 +965,12 @@ s32 camera_blend_orbit(struct CameraBlendCam2 *cam, S_00383C48 *blend) {
     vec_scale((f32 *)&plane_point, &basis[2], dot);
     vec_sub_ba(&flat_offset, cam, &plane_point);
     dot = vec3_dot(&basis[0], &flat_offset);
-    angle = 1.5707964f - fast_asin(dot / vec_length(&flat_offset));
+    angle = DEG_TO_RAD(90.0f) - fast_asin(dot / vec_length(&flat_offset));
     sign = vec3_dot(&flat_offset, &basis[1]) >= 0.0f ? 1.0f : -1.0f;
     angle *= sign;
     if (fabs_asm(yaw_diff) > 1.5707964f && ((yaw_diff >= 0.0f && sign < 0.0f) || (yaw_diff < 0.0f && sign >= 0.0f))) {
-        if (angle < 0.0f) angle += 6.2831855f;
-        else angle -= 6.2831855f;
+        if (angle < 0.0f) angle += DEG_TO_RAD(360.0f);
+        else angle -= DEG_TO_RAD(360.0f);
     }
     step = angle * step_fraction;
     if (fabs_asm(step) < 0.00001f) {
@@ -2136,6 +2137,13 @@ extern void zero_qwords();
 extern void or_qwords();
 extern f32 vec_distance_xy();
 /* localdecomp:start func_00386730 */
+/* The merged mask: one for each view in the Asian versions. */
+#ifdef VERSION_ASIA
+extern u8 front_occlusion_merged_masks[][0x80];
+#define MERGED_MASK front_occlusion_merged_masks[front_view_index]
+#else
+#define MERGED_MASK front_occlusion_merged_mask
+#endif
 extern void occlusion_cell_lookup_pair(s32, s32, s32, s32, s32, s32, f32);
 
 /* Fills the visibility mask at `front_occlusion_mask` for the camera position, using the grid cell (4 units
@@ -2160,11 +2168,11 @@ s32 occlusion_mask_update(void) {
             s32 b = ((s32 (*)(s32, s32, s32, s32, s32, s32, f32))occlusion_cell_lookup_pair)(x, y - 1, z, x, y + 1, z, front_render_camera.y * 0.25f - y);
             s32 c = ((s32 (*)(s32, s32, s32, s32, s32, s32, f32))occlusion_cell_lookup_pair)(x, y, z - 1, x, y, z + 1, front_render_camera.z * 0.25f - z);
             if (a != 0 || b != 0 || c != 0) {
-                zero_qwords(front_occlusion_merged_mask, 0x80);
-                if (a != 0) or_qwords(front_occlusion_merged_mask, front_occlusion_merged_mask, a, 0x80);
-                if (b != 0) or_qwords(front_occlusion_merged_mask, front_occlusion_merged_mask, b, 0x80);
-                if (c != 0) or_qwords(front_occlusion_merged_mask, front_occlusion_merged_mask, c, 0x80);
-                mask = front_occlusion_merged_mask;
+                zero_qwords(MERGED_MASK, 0x80);
+                if (a != 0) or_qwords(MERGED_MASK, MERGED_MASK, a, 0x80);
+                if (b != 0) or_qwords(MERGED_MASK, MERGED_MASK, b, 0x80);
+                if (c != 0) or_qwords(MERGED_MASK, MERGED_MASK, c, 0x80);
+                mask = MERGED_MASK;
                 front_occlusion_last_cells[front_view_index] = mask;
                 copy_qwords(front_occlusion_mask, mask, 0x80);
             }
@@ -4013,6 +4021,11 @@ extern void font_draw_string_0038A3B8(
     f32, s32, s32, unsigned long, f32, f32
 );
 
+extern s32 *front_dma_cursor_0038A3B8;
+extern u8 gfx_frame_start_packet_0038A3B8[];
+__asm__(".extern front_dma_cursor_0038A3B8, 16");
+extern s32 *front_dma_cursor_near;
+__asm__(".extern front_dma_cursor_near, 4");
 /* When `movie_play_flags` is 1, draws text string 0x244 near the top of the screen, pulsing between two
    colors over a 100-tick cycle. It sits higher in widescreen. */
 void front_pulsing_top_message_draw(void) {
@@ -4031,7 +4044,17 @@ void front_pulsing_top_message_draw(void) {
             0x7FE0E0E0, 0x5F66CCFF, (pulse + 1.0f) * 0.5f
         );
 
+#ifdef VERSION_ASIA
+        /* Sends the prepared frame setup packet by reference first. */
+        front_dma_cursor_0038A3B8[0] = 0x30000013;
+        front_dma_cursor_0038A3B8[1] = (s32)gfx_frame_start_packet_0038A3B8;
+        front_dma_cursor_0038A3B8[2] = 0;
+        front_dma_cursor_0038A3B8[3] = 0x50000013;
+        front_dma_cursor_near = front_dma_cursor_0038A3B8 + 4;
         saved_state = font_current_index;
+#else
+        saved_state = font_current_index;
+#endif
         font_select(0);
         font_draw_string_0038A3B8(
             480.0f, text_y, 1.0f, n, text_get(0x244), -1,

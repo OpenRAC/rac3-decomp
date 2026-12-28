@@ -43,18 +43,18 @@ void arena_blade_enemy_orient_us(u8 *self, f32 *target) {
         if (self[0x42] == 7) {
             if (dist2_xy(target, position) > 0.0001f) {
                 angle = fast_atan2_us(((struct Moby *)self)->position.x - target[0], ((struct Moby *)self)->position.y - target[1]);
-                if (angle_between_us(((struct Moby *)self)->rotation.z, angle) > 1.5707963705062866f) angle = angle_add_us(angle, 3.1415927410125732f);
+                if (angle_between_us(((struct Moby *)self)->rotation.z, angle) > DEG_TO_RAD(90.0f)) angle = angle_add_us(angle, 3.1415927410125732f);
                 angle_approach((f32 *)(self + 0xF8), (f32 *)(vars + 0x204), 0, angle, ((struct ArenaBladeEnemyOrientVars *)vars)->accel, ((struct ArenaBladeEnemyOrientVars *)vars)->top, ((struct ArenaBladeEnemyOrientVars *)vars)->mode);
             }
         } else {
             if (dist2_xy(target, position) > 0.0001f) {
                 angle = fast_atan2_us(((struct Moby *)self)->position.x - target[0], ((struct Moby *)self)->position.y - target[1]);
-                if (angle_between_us(fast_atan2_us(((struct ArenaBladeEnemyOrientVars *)vars)->unk_130 - ((struct Moby *)self)->position.x, ((struct ArenaBladeEnemyOrientVars *)vars)->unk_134 - ((struct Moby *)self)->position.y), angle) > 1.5707963705062866f) angle = angle_add_us(angle, 3.1415927410125732f);
+                if (angle_between_us(fast_atan2_us(((struct ArenaBladeEnemyOrientVars *)vars)->unk_130 - ((struct Moby *)self)->position.x, ((struct ArenaBladeEnemyOrientVars *)vars)->unk_134 - ((struct Moby *)self)->position.y), angle) > DEG_TO_RAD(90.0f)) angle = angle_add_us(angle, 3.1415927410125732f);
                 angle_approach((f32 *)(self + 0xF8), (f32 *)(vars + 0x204), 0, angle, ((struct ArenaBladeEnemyOrientVars *)vars)->accel, ((struct ArenaBladeEnemyOrientVars *)vars)->top, ((struct ArenaBladeEnemyOrientVars *)vars)->mode);
             }
             ((struct ArenaBladeEnemyOrientVars *)vars)->angle = angle_sub_us(fast_atan2_us(((struct ArenaBladeEnemyOrientVars *)vars)->unk_130 - ((struct Moby *)self)->position.x, ((struct ArenaBladeEnemyOrientVars *)vars)->unk_134 - ((struct Moby *)self)->position.y), ((struct Moby *)self)->rotation.z);
-            if (((struct ArenaBladeEnemyOrientVars *)vars)->angle > 1.5707963705062866f) ((struct ArenaBladeEnemyOrientVars *)vars)->angle = 1.5707963705062866f;
-            else if (((struct ArenaBladeEnemyOrientVars *)vars)->angle < -1.5707963705062866f) ((struct ArenaBladeEnemyOrientVars *)vars)->angle = -1.5707963705062866f;
+            if (((struct ArenaBladeEnemyOrientVars *)vars)->angle > DEG_TO_RAD(90.0f)) ((struct ArenaBladeEnemyOrientVars *)vars)->angle = DEG_TO_RAD(90.0f);
+            else if (((struct ArenaBladeEnemyOrientVars *)vars)->angle < -DEG_TO_RAD(90.0f)) ((struct ArenaBladeEnemyOrientVars *)vars)->angle = -DEG_TO_RAD(90.0f);
         }
     } else ((ArenaBladeEnemyOrientVarsView *)vars)->unk_2A8 = 0;
     joint_layer_drive(self, vars + 0x240, 2, 0.01f, 0.3f);

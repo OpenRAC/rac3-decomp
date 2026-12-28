@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -12,10 +13,15 @@ extern void mp_menu_close(void *);
 extern void mp_stats_close(void *);
 
 extern s32 mp_menu_slot_pop();
+extern u8 font_color_codes_locked;
+__asm__(".extern font_color_codes_locked, 16");
 /* Pop the GUI slot and close the Stats widgets. */
 void mp_stats_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);
+#ifdef VERSION_ASIA
+    font_color_codes_locked = 0;
+#endif
 }
 /* localdecomp:end func_L39_006C5B30 */
 

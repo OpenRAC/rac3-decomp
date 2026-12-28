@@ -40,7 +40,7 @@ struct Moby *amoeboid_spit_us(struct Moby *a0, vu0_q *a1, vu0_q *a2, s32 a3, s32
         q->owner = a0;
         q->damage = a5;
         q->angle = rand_angle_us();
-        q->unk_1C = rand_range_us(0.209439531f, 0.628318548f);
+        q->unk_1C = rand_range_us(DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(36.0f));
         q->unk_20 = 1.0f;
         q->target = a4;
         p->opacity = 0x5D;

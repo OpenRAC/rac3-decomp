@@ -34,7 +34,7 @@ ClankThrowShot *clank_throw_spawn_us(void *a0, void *a1, void *a2) {
     if (m != 0) {
         d = m->pvar;
         d->unk_00 = 0xC8;
-        d->unk_08 = rand_range_us(-0.034906588f, 0.034906588f);
+        d->unk_08 = rand_range_us(-(DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME), DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
         *(vu0_q *)&d->unk_20 = *(vu0_q *)a2;
         moby_follow_parent(m, a0);
         q = *(vu0_q *)a1;

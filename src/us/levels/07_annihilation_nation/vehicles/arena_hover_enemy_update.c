@@ -107,7 +107,7 @@ void arena_hover_enemy_update_us(struct Moby *obj) {
         break;
     case 14: {
         u8 *position = &obj->position;
-        obj->rotation.z = func_U_0040D7D8(obj->rotation.z, 0.41887906f);
+        obj->rotation.z = func_U_0040D7D8(obj->rotation.z, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         q = &tmp;
         vec_add_ba(&obj->position, &obj->position, &s->velocity);
         tmp = obj->position;

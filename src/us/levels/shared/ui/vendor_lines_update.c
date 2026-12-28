@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_gameplay.h"
@@ -37,7 +38,7 @@ void vendor_lines_update_us(void) {
  switch(vendor_screen_us.state) {
  case 0:case 1:
   if(vendor_screen_us.skip){vendor_screen_us.state=6;break;}
-  if(memory_card_state.count<3 && memory_card_state.timer<0 && memory_card_state.mode==2 && memory_card_state.ready && popup_close()) {
+  if(memory_card_state.count<3 && memory_card_state.timer<0 && ASIA_OR(memory_card_state.mode==2, memory_card_state.mode==2 && memory_card_state.ready) && popup_close()) {
    if(memory_card_state.timer<0){memory_card_state.kind=0;memory_card_state.timer=24;}
    vendor_popup_show_us(0x17f4);next=vendor_screen_us.state==1 ? 3 : 2;vendor_screen_us.state=next;
   }else {
@@ -58,7 +59,7 @@ void vendor_lines_update_us(void) {
   }break;
  case 4:
   if(memory_card_state.count<3 && memory_card_state.timer<0) {
-   if(memory_card_state.mode2==2 && memory_card_state.ready2){memory_card_state.timer=24;memory_card_state.kind=1;vendor_popup_show_us(0x1b90);vendor_screen_us.state=5;}
+   if(ASIA_OR(memory_card_state.mode2==2, memory_card_state.mode2==2 && memory_card_state.ready2)){memory_card_state.timer=24;memory_card_state.kind=1;vendor_popup_show_us(0x1b90);vendor_screen_us.state=5;}
    else vendor_screen_us.state=1;
   }break;
  case 6:break;

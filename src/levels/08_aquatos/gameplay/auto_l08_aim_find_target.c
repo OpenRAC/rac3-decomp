@@ -117,14 +117,14 @@ struct Moby *auto_l08_aim_find_target(struct Moby *self, vu0_v4 pos, f32 *yaw, f
                     forward_dot = vec3_dot(&ray_start, &hero.body_moby->matrix[0]);
                     length = vec_length(&ray_start);
                     if (length != 0.0f) {
-                        if (1.5707964f - fast_asin(forward_dot / length) < 1.0471976f) found = 1;
+                        if (1.5707964f - fast_asin(forward_dot / length) < DEG_TO_RAD(60.0f)) found = 1;
                     }
                 }
             }
         } else {
             if (distance < 2.5f) {
                 struct Moby *hm = hero.body_moby;
-                if (angle_between(hm->rotation.z, fast_atan2(m->position.x - hero.pos.x, m->position.y - hero.pos.y)) < 1.0471976f) {
+                if (angle_between(hm->rotation.z, fast_atan2(m->position.x - hero.pos.x, m->position.y - hero.pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (fabs_asm(pos.z - aim_point.z) < 2.0f) found = 1;
                 }
             }
@@ -142,7 +142,7 @@ struct Moby *auto_l08_aim_find_target(struct Moby *self, vu0_v4 pos, f32 *yaw, f
         dir_from_angles(&offset, distance, *yaw, *pitch + hero.ground_pitch * 0.5f);
         vec_add_ab(&offset, &offset, &pos);
         off_aim_angle = 2.0f * fast_asin(vec_distance(&offset, &aim_point) / (distance + distance));
-        if (aquatos_aim_cone_degrees * 0.017453292f < off_aim_angle) {
+        if (aquatos_aim_cone_degrees * DEG_TO_RAD(1.0f) < off_aim_angle) {
             damage_record = moby_damage_record(m);
             if (damage_record != 0) {
                 f32 rad = (f32)damage_record->radius * 0.125f;
@@ -153,7 +153,7 @@ struct Moby *auto_l08_aim_find_target(struct Moby *self, vu0_v4 pos, f32 *yaw, f
                 }
             }
         }
-        if (off_aim_angle < aquatos_aim_cone_degrees * 0.017453292f) {
+        if (off_aim_angle < aquatos_aim_cone_degrees * DEG_TO_RAD(1.0f)) {
             found = 1;
             ray_start = pos;
             for (j = 0; coll_line(&ray_start, &aim_point, 6, self, 0); ) {
@@ -176,7 +176,7 @@ struct Moby *auto_l08_aim_find_target(struct Moby *self, vu0_v4 pos, f32 *yaw, f
             if (found) {
                 *pitch = -target_pitch;
                 best_distance = distance;
-                if (yaw_error < 0.17453292f) *yaw = target_yaw;
+                if (yaw_error < DEG_TO_RAD(10.0f)) *yaw = target_yaw;
                 result = m;
                 if (m == aim_state->target) return result;
             }

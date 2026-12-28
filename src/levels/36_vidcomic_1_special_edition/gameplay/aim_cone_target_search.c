@@ -131,7 +131,7 @@ struct Moby *aim_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw
                     w = vec3_dot(&delta, &hero_base3->body_moby->matrix[0]);
                     flat_length = vec_length(&delta);
                     if (flat_length != 0.0f) {
-                        if (1.5707964f - fast_asin(w / flat_length) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(w / flat_length) < DEG_TO_RAD(60.0f)) {
                             flag = 1;
                         }
                     }
@@ -141,7 +141,7 @@ struct Moby *aim_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw
             if (dist < 2.5f) {
                 if (angle_between(hero_base2->body_moby->rotation.z,
                                   fast_atan2(moby->position.x - hero_base2->pos.x,
-                                                moby->position.y - hero_base2->pos.y)) < 1.0471976f) {
+                                                moby->position.y - hero_base2->pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (__builtin_fabsf(eye_ptr->z - target_pos.z) < 2.0f) {
                         flag = 1;
                     }
@@ -165,7 +165,7 @@ struct Moby *aim_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw
         vec_add_ab(&point, &point, eye_ptr);
         angle = fast_asin(vec_distance(&point, &target_pos) / (dist + dist));
         angle = angle + angle;
-        if (aim_cone_search_angle * 0.017453292f < angle) {
+        if (aim_cone_search_angle * DEG_TO_RAD(1.0f) < angle) {
             record = moby_damage_record(moby);
             if (record != 0) {
                 w = record->radius;
@@ -179,42 +179,41 @@ struct Moby *aim_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw
                 }
             }
         }
-        if (!(angle < aim_cone_search_angle * 0.017453292f)) {
-            continue;
-        }
-        flag = 1;
-        delta = *eye_ptr;
-        j = 0;
-        /* Up to six blocking mobys of the three skipped classes are stepped past, with their
-           collision switched off until the end. */
-        while (coll_line(&delta, &target_pos, 6, shooter, 0) != 0 && ++j < 7) {
-            blocker = coll_hit_moby[0];
-            if (blocker != 0) {
-                if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
-                    ignored[ignored_count++] = blocker;
-                    blocker->collision = 0;
-                    if (ignored_count >= 0x80) {
+        if (angle < aim_cone_search_angle * DEG_TO_RAD(1.0f)) {
+            flag = 1;
+            delta = *eye_ptr;
+            j = 0;
+            /* Up to six blocking mobys of the three skipped classes are stepped past, with their
+               collision switched off until the end. */
+            while (coll_line(&delta, &target_pos, 6, shooter, 0) != 0 && ++j < 7) {
+                blocker = coll_hit_moby[0];
+                if (blocker != 0) {
+                    if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
+                        ignored[ignored_count++] = blocker;
+                        blocker->collision = 0;
+                        if (ignored_count >= 0x80) {
+                            break;
+                        }
+                        delta = *hit;
+                        continue;
+                    }
+                    if (blocker == moby) {
                         break;
                     }
-                    delta = *hit;
-                    continue;
                 }
-                if (blocker == moby) {
-                    break;
+                flag = 0;
+                break;
+            }
+            if (flag != 0) {
+                *pitch = -target_pitch;
+                best_distance = dist;
+                if (yaw_error < DEG_TO_RAD(10.0f)) {
+                    *yaw = target_yaw;
                 }
-            }
-            flag = 0;
-            break;
-        }
-        if (flag != 0) {
-            *pitch = -target_pitch;
-            best_distance = dist;
-            if (yaw_error < 0.17453292f) {
-                *yaw = target_yaw;
-            }
-            found = moby;
-            if (moby == ((struct Moby **)pvars)[4]) {
-                return found;
+                found = moby;
+                if (moby == ((struct Moby **)pvars)[4]) {
+                    return found;
+                }
             }
         }
     }

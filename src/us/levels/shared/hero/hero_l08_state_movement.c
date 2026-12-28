@@ -84,7 +84,7 @@ void hero_l08_state_movement_us(void) {
         f32 d;
 
         if (hero_us.state_timer >= 41) {
-            hero_turn_towards(0, 0.04f, 0.2f, 0.25016388f);
+            hero_turn_towards(0, 0.04f, 0.2f, DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME);
             hero_velocity_steer_us(0.0055555557f);
         }
         d = hero_us.anim_frame;
@@ -123,7 +123,7 @@ void hero_l08_state_movement_us(void) {
         } else {
             hero_us.move_angle = hero_us.flip_yaw;
             *(vu0_q *)&hero_us.move_dir = *(vu0_q *)&hero_us.flip_facing_vec;
-            hero_turn_towards(0, 0.04f, 0.2f, 0.11635529f);
+            hero_turn_towards(0, 0.04f, 0.2f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         }
         if (hero_us.flip_direction != 3) {
             hero_us.speed = hero_us.flip_target_speed;
@@ -191,7 +191,7 @@ void hero_l08_state_movement_us(void) {
         hero_us.move_angle = hero_us.wall_jump_normal.w;
         *(vu0_q *)&hero_us.move_dir = *(vu0_q *)&hero_us.wall_jump_normal;
         if (hero_us.state_timer >= 10) {
-            hero_turn_towards(-1, 0.042f, 0.2f, 0.19780399f);
+            hero_turn_towards(-1, 0.042f, 0.2f, DEG_TO_RAD(680.0f) * NTSC_FRAME_TIME);
         }
         if (hero_us.state_timer >= 9) {
             if (hero_us.gravity_boots_on == 0) {
@@ -233,7 +233,7 @@ void hero_l08_state_movement_us(void) {
         hero_push_decay(0.7f, 0.0f);
         *(vu0_q *)&hero_us.momentum = *(vu0_q *)&hero_us.move_impulse;
         speed = 0.0055555557f;
-        if (hero_us.speed_target < D_L08_001DBCD8_004CEAF0 * 0.016666668f * 0.2f) {
+        if (hero_us.speed_target < D_L08_001DBCD8_004CEAF0 * NTSC_FRAME_TIME * 0.2f) {
             if (hero_us.state_type == 2) {
                 f32 rate;
 

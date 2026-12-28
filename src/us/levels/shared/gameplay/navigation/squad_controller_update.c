@@ -306,7 +306,7 @@ void squad_controller_update_us(struct Moby *obj) {
 
                 vec_sub_ab(&t0, &d8C->aim, &v->base);
                 f = 1.0f;
-                ang = angle_add_us(fast_atan2_us(t0.x, t0.y), squad_bot_formation_angles_us[i] * 0.017453292f);
+                ang = angle_add_us(fast_atan2_us(t0.x, t0.y), squad_bot_formation_angles_us[i] * DEG_TO_RAD(1.0f));
                 tab = squad_distance_table_us[i];
                 do {
                     r = f * tab;
@@ -401,7 +401,7 @@ void squad_controller_update_us(struct Moby *obj) {
                 t = 0.0f;
             }
             t = (D_L39_0024B440_00558FC0[i] - D_L39_0024B460_00558FC0[i]) + t * D_L39_0024B460_00558FC0[i];
-            ang = angle_add_us(ang, t * 0.017453292f);
+            ang = angle_add_us(ang, t * DEG_TO_RAD(1.0f));
             vec_distance_xy_us((u8 *)&m->position, (u8 *)&v->base);
             /* f is set after the call: with the call right before the loop
                label, flow adds a (use (const_int 0)) after it and sched1 orders

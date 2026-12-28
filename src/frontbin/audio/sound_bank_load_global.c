@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/audio/sound_bank_load_global.h"
 #include "structs/frontbin_records.h"
@@ -87,7 +88,7 @@ typedef struct {
     /* 0x04 */ s32 w;
 } SoundBankDiscEntry;
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x79A4];
+    /* 0x0000 */ u8 pad0[0x79A4 + DISC_TOC_SHIFT];
     /* 0x79A4 */ s32 unk_79A4;
     /* 0x79A8 */ u8 pad1[0x79E8 - 0x79A8];
     /* 0x79E8 */ SoundBankDiscEntry e[1];
@@ -380,7 +381,7 @@ snd_queue_command_2c_short((s32)y4, (s32)y5, 0, 0, volume, 0, 1, 0, 0, 1, music_
 
 /* localdecomp:start func_003A1930 */
 typedef struct {
-    /* 0x0000 */ u8 unk_00[0x7A04];
+    /* 0x0000 */ u8 unk_00[0x7A04 + DISC_TOC_SHIFT];
     /* 0x7A04 */ s32 unk_7A04;
     /* 0x7A08 */ s32 t[1];
 } S_160_8A8;
@@ -407,7 +408,7 @@ snd_queue_command_2c_short((s32)first_location, (s32)next_location, 0, 0, volume
 /* localdecomp:end func_003A1930 */
 
 /* localdecomp:start func_003A1A28 */
-typedef struct { u8 unk_00[0x7A04]; s32 base; struct { s32 a; s32 b; } e[1]; } S_160C40_39C9A0;
+typedef struct { u8 unk_00[0x7A04 + DISC_TOC_SHIFT]; s32 base; struct { s32 a; s32 b; } e[1]; } S_160C40_39C9A0;
 extern struct StreamState stream_state_003A1A28;
 extern S_160C40_39C9A0 disc_toc_003A1A28;
 extern void music_primary_replace_callback();

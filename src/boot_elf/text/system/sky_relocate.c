@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/system/sky_relocate.h"
 #include "vu0.h"
@@ -91,7 +92,7 @@ void armor_load(s32 requested_armor) {
     s32 tex_index, tex_addr, clut_addr;
     packet_wait_flags(1);
     armor = requested_armor;
-    buffer = *(u8 **)0x1D4B64;
+    buffer = *(u8 **)CORE_ADDRESS(0x1D4B64);
     disc_read_update(1);
     if (skin_get() > 0) armor = skin_get();
     disc_toc = &disc_toc_00398BE8;
@@ -100,8 +101,8 @@ void armor_load(s32 requested_armor) {
     vram = &gs_buffer_addresses_00398BE8;
     clut_addr = vram->clut;
     tex_addr = vram->tex;
-    *(s32 *)0x1D4B68 = *(s32 *)buffer;
-    for (tex_index = 0; tex_index < *(s32 *)0x1D4B68; tex_index++) {
+    *(s32 *)CORE_ADDRESS(0x1D4B68) = *(s32 *)buffer;
+    for (tex_index = 0; tex_index < *(s32 *)CORE_ADDRESS(0x1D4B68); tex_index++) {
         {
             s32 tex_block = tex_addr >> 8;
             struct ArmorLoadImage *image = buffer + *texture_offset;

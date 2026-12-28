@@ -196,9 +196,8 @@ static inline u32 DecW_00674398(u8 *qp) {
     if (*q == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
+    k = ((u32)q - (*q)) & 7;
+    m = (*q) + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
         *d++ = hero_value_decode_table_us[m + ((k + i) & 7) * 255];
@@ -318,10 +317,9 @@ void mp_hud_update_us(void) {
                 mp_health_readout_show(p->unk_2514, p);
                 p->unk_2514 = 0;
             }
-            t = mp_local_profile_indices_us[p->player];
             r = mp_player_profiles_us_l39;
             flag = 0;
-            switch (r[t].name[48]) {
+            switch (r[(mp_local_profile_indices_us[p->player])].name[48]) {
             case 0:
                 flag = (p->unk_2534->menu_pressed >> 8) & 1;
                 break;
@@ -381,10 +379,8 @@ void mp_hud_update_us(void) {
         if (mp_match_settings_ptr_us->options.capture_limit > 0) {
             f = mp_match_settings_ptr_us->options.capture_limit;
         } else {
-            x = D_L39_00352A40.unk_210->s8;
-            f = x < f ? f : x;
-            x = D_L39_00352A40.unk_210->sC;
-            f = x < f ? f : x;
+            f = (D_L39_00352A40.unk_210->s8) < f ? f : (D_L39_00352A40.unk_210->s8);
+            f = (D_L39_00352A40.unk_210->sC) < f ? f : (D_L39_00352A40.unk_210->sC);
         }
         a[0] = D_L39_00352A40.unk_210->s8 / f;
         a[1] = D_L39_00352A40.unk_210->sC / f;

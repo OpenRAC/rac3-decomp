@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 import name_variants
+import srcfiles
 import srcnames
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -454,6 +455,25 @@ def declared(text):
     return names
 
 
+ASIA_CALL = re.compile(r"\b(?:ASIA_ONLY|KOREA_ONLY)\(")
+
+
+def without_asia(text):
+    """The text without the parts that only the Japanese and Korean versions
+    compile. Those discs have no name headers: the link reads the address of
+    every name from the disc's own code (tools/asian.py)."""
+    text = srcfiles.drop_version_parts(text)
+    while True:
+        start = ASIA_CALL.search(text)
+        if not start:
+            return text
+        at, depth = start.end(), 1
+        while depth and at < len(text):
+            depth += (text[at] == "(") - (text[at] == ")")
+            at += 1
+        text = text[:start.start()] + text[at:]
+
+
 def foreign_names():
     """NTSC-U files that declare a name which none of their own headers
     defines, but which some other header gives to a symbol (PAL's name,
@@ -482,7 +502,7 @@ def foreign_names():
         for header in QUOTED.findall(text):
             for part in reached(header):
                 own.update(defined.get(part, ()))
-        for word in sorted((declared(text) & every) - own):
+        for word in sorted((declared(without_asia(text)) & every) - own):
             errors.append("%s: declares %s, a name no header it includes defines"
                           % (path.relative_to(ROOT).as_posix(), word))
     return errors

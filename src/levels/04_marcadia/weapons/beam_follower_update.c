@@ -80,7 +80,7 @@ void beam_follower_update(struct Moby *moby) {
         receiver->collision = receiver->pclass->collision;
         matrix_to_angles(moby->matrix, &moby->rotation);
         refractor_spinner_update(pvars->speed, pvars->angle, pvars->joint_mod, 0, moby_is_triggered(pvars->receiver));
-        if (vec_distance_squared(&moby->position, &pvars->position) > 0.0001f || vec_distance_squared(&moby->rotation, &pvars->rotation) > 3.0461742e-06f) {
+        if (vec_distance_squared(&moby->position, &pvars->position) > 0.0001f || vec_distance_squared(&moby->rotation, &pvars->rotation) > (DEG_TO_RAD(0.1f) * DEG_TO_RAD(0.1f))) {
             moby_attachments_place(moby, pvars->links);
             pvars->position = moby->position;
             pvars->rotation = moby->rotation;

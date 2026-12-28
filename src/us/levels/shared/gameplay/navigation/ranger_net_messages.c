@@ -112,7 +112,7 @@ void ranger_net_messages_us(s32 uid, struct Moby *m) {
                 v->unk_340 = msg->uid;
                 v->unk_290 = msg->uid;
                 ranger_anim_blend_both(m, 9, 0, 0x14);
-                walker_set_params(m, ranger_walk_acceleration_us * 0.000277777785f, ranger_walk_speed_us * 0.0166666675f, 0.00698131742f, 0.418879062f);
+                walker_set_params(m, ranger_walk_acceleration_us * 0.000277777785f, ranger_walk_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
                 if (m->next == 0 && m != local_hero_moby_us && msg->unk_1C != -1 && v->map_path_index != -1) {
                     f32 z = m->position.z;
                     f32 dz = 1.0f;
@@ -126,11 +126,11 @@ void ranger_net_messages_us(s32 uid, struct Moby *m) {
                 }
                 break;
             case 0:
-                walker_set_params(m, 0.00249999994f, 0.100000009f, 0.00969627406f, 0.58177644f);
+                walker_set_params(m, 0.00249999994f, 0.100000009f, (DEG_TO_RAD(2000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(2000.0f) * NTSC_FRAME_TIME);
                 v->uid = msg->uid;
                 moby_set_state(m, 2, -1);
                 if (v->uid == -1) {
-                    walker_set_params(m, ranger_walk_acceleration_us * 0.000277777785f, ranger_walk_speed_us * 0.0166666675f, 0.00969627406f, 0.58177644f);
+                    walker_set_params(m, ranger_walk_acceleration_us * 0.000277777785f, ranger_walk_speed_us * NTSC_FRAME_TIME, (DEG_TO_RAD(2000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(2000.0f) * NTSC_FRAME_TIME);
                     moby_set_state(m, 1, -1);
                 }
                 break;
@@ -146,7 +146,8 @@ void ranger_net_messages_us(s32 uid, struct Moby *m) {
                 *(Vec4f *)&v->unk_380 = *(Vec4f *)&msg->unk_20[24];
                 t = msg->hop_frame;
                 v->hop_frame = t;
-                if (!(ranger_hop_late_limit_us < (f32)(mp_network_state_us.time - t))) {
+                if (ranger_hop_late_limit_us < (f32)(mp_network_state_us.time - t)) {
+                } else {
                     m->state = 5;
                 }
                 break;

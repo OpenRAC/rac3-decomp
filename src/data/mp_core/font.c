@@ -14,20 +14,20 @@ u32 mp_active_kerning[] = {
 #include "data_inc/D_00241450.inc"
 };
 
-u32 mp_font_atlases[] = {
-#include "data_inc/D_00241458_00280A60.inc"
-};
-
-u32 mp_font_glyph_tables[] = {
-#include "data_inc/D_00241460_00280A60.inc"
-};
-
-s32 mp_font_kerning_tables[] = {
-#include "data_inc/D_00241468_00280A60.inc"
+u32 mp_font_atlases_00280B18[] = {
+#include "data_inc/D_00241458_00280B18.inc"
 };
 
 s32 mp_font_index[] = {
 #include "data_inc/D_00241470.inc"
+};
+
+u32 mp_font_glyph_tables_00280D98[] = {
+#include "data_inc/D_00241460_00280D98.inc"
+};
+
+u32 mp_font_kerning_tables_00280D98[] = {
+#include "data_inc/D_00241468_00280D98.inc"
 };
 
 s32 mp_font_upload_dirty[] = {
@@ -78,6 +78,6 @@ s32 mp_font_page_blocks[] = {
 #include "data_inc/D_00279D60.inc"
 };
 
-s32 mp_font_palette_blocks[] = {
+u8 mp_font_palette_blocks[] = {
 #include "data_inc/D_00279DE0.inc"
 };

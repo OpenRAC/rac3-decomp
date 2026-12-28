@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -70,22 +71,22 @@ void camera_follow_update_us(CameraL39FollowUpdateFollowCameraObject *m)
     p = m->unk_70 + 0x60;
     func_003BF2A0_003E8850(&q0, m);
     camera_stick_turn_speeds[m->idx] =
-        ((f32)camera_speed_options[display_is_50hz_us.view_setting][0] / 100.0f) * 0.0567232035f + 0.021816615f;
+        ((f32)camera_speed_options[display_is_50hz_us.view_setting][0] / 100.0f) * (DEG_TO_RAD(BY_VERSION(195.0f, 120.0f, 195.0f)) * NTSC_FRAME_TIME) + DEG_TO_RAD(BY_VERSION(1.25f, 1.0f, 1.25f));
     src = &camera_transform_us[m->idx].hero_carry;
     pos = *src;
     d = pos.z - m->platform_z;
     if (d > 0.0f) {
-        if (d > D_L01_001DF704 * 0.0166666675f) {
-            d = D_L01_001DF704 * 0.0166666675f;
+        if (d > D_L01_001DF704 * NTSC_FRAME_TIME) {
+            d = D_L01_001DF704 * NTSC_FRAME_TIME;
         }
     } else if (d < 0.0f) {
-        if (d < -(D_L01_001DF704 * 0.0166666675f)) {
-            d = -(D_L01_001DF704 * 0.0166666675f);
+        if (d < -(D_L01_001DF704 * NTSC_FRAME_TIME)) {
+            d = -(D_L01_001DF704 * NTSC_FRAME_TIME);
         }
     }
     m->platform_z = m->platform_z + d;
     if (pos.z == 0.0f) {
-        if (__builtin_fabsf(m->platform_z) <= D_L01_001DF704 * 0.0166666675f) {
+        if (__builtin_fabsf(m->platform_z) <= D_L01_001DF704 * NTSC_FRAME_TIME) {
             m->platform_z = 0.0f;
         }
     }

@@ -26,7 +26,7 @@ void particle_moby_front_glow_update_us(Particle *particle) {
     } else if (timer_tick_short_us(&particle->timer)) {
         particle_free_us(particle);
     } else {
-        particle->color = ((s32)(particle->timer * 21.166666f) << 24) | 0xFFFFFF;
+        particle->color = ((s32)(particle->timer * (1270.0f / 60.0f)) << 24) | 0xFFFFFF;
     }
 }
 /* localdecomp:end func_L01_004620A8 */

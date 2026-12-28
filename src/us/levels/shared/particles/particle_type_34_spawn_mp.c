@@ -38,7 +38,7 @@ Particle *particle_type_34_spawn_mp_us(vu0_v4 *a0, f32 *a1, s32 a2, f32 f12, f32
         else
             data->surface_z = f13;
         data->wobble_phase = func_L39_005B25C8_005C84F8();
-        data->wobble_speed = rand_range_mp_us(0.0290888231f, 0.116355292f);
+        data->wobble_speed = rand_range_mp_us(DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         data->wobble_amplitude = rand_range_mp_us(0.00833333377f, 0.0233333334f);
         data->velocity[0] = a1[0];
         data->velocity[1] = a1[1];

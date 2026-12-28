@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -82,13 +83,16 @@ void text_screen_leave(void) {
     extern void fade_to_black(s32);
     extern s32 screen_is_pending(s32);
     struct TextScreenState *screen;
+#ifdef VERSION_ASIA
+    disc_read_update(1);
+#endif
     packet_wait_flags(1);
     packet_buffers_set_size();
     packet_buffers_reset();
     screen=(struct TextScreenState *)text_screen_state;
     vram_alloc_base=screen->unk_18;
     fade_to_black(30);
-    if(screen_is_pending(4) && (D_001D4CEC_sda&1)) screen->unk_28=0;
+    if(screen_is_pending(4) && (D_001D4CEC_sda&1) ASIA_ONLY(&& game_mode_update_count_get() >= 11)) screen->unk_28=0;
 }
 /* localdecomp:end func_L01_003FEA00 */
 
@@ -770,7 +774,7 @@ extern u8 moby_kill_counts[][1024];
 /* Returns value times the percentage the table gives for how often the moby with this UID has
    been killed (0 to 7), divided by 100. */
 s32 moby_bolt_pct(u8 *table, s32 value, s32 uid) {
-    s32 kill_counts = moby_kill_counts[*(s32 *)0x1D545C][uid >> 1];
+    s32 kill_counts = moby_kill_counts[*(s32 *)LEVEL_ADDRESS(0x1D545C)][uid >> 1];
 
     return (table[(uid & 1) ? ((kill_counts >> 4) & 7) : (kill_counts & 7)] * value) / 100;
 }

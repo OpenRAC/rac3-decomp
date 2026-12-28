@@ -50,7 +50,7 @@ s32 amoeboid_large_init_us(void *self) {
     st->reaction.heavy_hit_key = 0;
     st->reaction.death_key = 0;
     fa = amoeboid_large_walk_accel_us * 0.000277777785f;
-    fb = amoeboid_large_walk_speed_us * 0.0166666675f;
+    fb = amoeboid_large_walk_speed_us * NTSC_FRAME_TIME;
     st->walker.flags |= 5;
     st->reaction.probe_range = 0.5f;
     st->reaction.repel = 0.15000001f;
@@ -59,10 +59,10 @@ s32 amoeboid_large_init_us(void *self) {
     st->walker.radius = 1.0f;
     st->walker.clearance = 0.15000001f;
     st->walker.step_down = 2.0f;
-    st->walker.max_slope = 12.566371f;
-    st->walker.turn_limit = 0.34906584f;
+    st->walker.max_slope = DEG_TO_RAD(720.0f);
+    st->walker.turn_limit = DEG_TO_RAD(20.0f);
     st->walker.gravity = 0.00272222236f;
-    walker_set_params(a0, fa, fb, 0.00698131742f, 0.209439531f);
+    walker_set_params(a0, fa, fb, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     st->damage.look_distance = 0x14;
     st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {

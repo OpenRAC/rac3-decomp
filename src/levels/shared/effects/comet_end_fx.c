@@ -102,33 +102,32 @@ typedef struct {
     u8 pad30[0x68 - 0x30];
     AgentCometTrailVars *data;
 } AgentComet;
-extern void trail_l01_ribbon_draw(Vec4 *, Vec4 *, f32, u32, s32, f32, f32);
-extern void glow_billboard_draw_00396E08(Vec4 *, u32, f32, s32, s32, s32, f32, f32);
-extern void agent_comet_glow_draw_00396E08(Vec4 *, u32, s32, f32, f32, s32, s32, Vec4 *);
+extern void func_L01_003973F8(Vec4 *, Vec4 *, f32, u32, s32, f32, f32);
+extern void func_L01_003970C8_00396E08(Vec4 *, u32, f32, s32, s32, s32, f32, f32);
+extern void func_L01_00397278_00396E08(Vec4 *, u32, s32, f32, f32, s32, s32, Vec4 *);
 /* Draw callback for an agents' comet. In state 1 (flying) it draws the trail ribbon through the
    stored points and a glow at the comet; in state 2 (landed) it counts a timer down and draws
    the fading trail and two glow quads facing along the stored direction. */
-void agent_comet_draw_callback(AgentComet *object) {
+void func_L01_00396E08(AgentComet *object) {
     AgentCometTrailVars *data = object->data;
     Vec4 position;
     f32 zero;
     switch (object->state) {
     case 1:
         position = object->position;
-        trail_l01_ribbon_draw(&position, &data->trail_points, 0.0f, 0x103080, 3, 1.0f, 0.25f);
-        glow_billboard_draw_00396E08(&object->position, 0x103080, object->scale * 80.0f, rand_int(79, 111), 11, 2, rand_angle(), -1.0f);
+        func_L01_003973F8(&position, &data->trail_points, 0.0f, 0x103080, 3, 1.0f, 0.25f);
+        func_L01_003970C8_00396E08(&object->position, 0x103080, object->scale * 80.0f, func_00382498(79, 111), 11, 2, func_00382538(), -1.0f);
         break;
     case 2:
         data->timer--;
         if (data->timer <= 0) data->timer = 0;
         position = object->position;
-        zero = 0.0f;
-        trail_l01_ribbon_draw(&position, &data->trail_points, zero, 0x103080, 3, 0.85f, 0.25f);
+        func_L01_003973F8(&position, &data->trail_points, 0.0f, 0x103080, 3, 0.85f, 0.25f);
         if (data->disabled == 0) {
-            f32 scale = object->scale;
-            f32 factor = 45.0f;
-            agent_comet_glow_draw_00396E08(&object->position, 0x103080, data->timer, scale * factor, zero, 11, 2, &data->facing);
-            agent_comet_glow_draw_00396E08(&object->position, 0x3F3F3F, data->timer, object->scale * factor * 0.75f, zero, 11, 2, &data->facing);
+            f32 scale;
+            f32 factor;
+            func_L01_00397278_00396E08(&object->position, 0x103080, data->timer, (object->scale) * 45.0f, 0.0f, 11, 2, &data->facing);
+            func_L01_00397278_00396E08(&object->position, 0x3F3F3F, data->timer, object->scale * 45.0f * 0.75f, 0.0f, 11, 2, &data->facing);
         }
         break;
     }

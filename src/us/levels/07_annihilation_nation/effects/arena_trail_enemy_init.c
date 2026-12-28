@@ -47,8 +47,8 @@ void arena_trail_enemy_init_us(struct Moby *self) {
     v->walker_radius = 0.9749999642372131f;
     v->clearance = 0.15f;
     v->step_down = 0.5f;
-    v->max_slope = 3.1415927f;
-    v->turn_limit = 0.7853982f;
+    v->max_slope = DEG_TO_RAD(180.0f);
+    v->turn_limit = DEG_TO_RAD(45.0f);
     v->gravity = 0.00272222236f;
     v->unk_23C = 0;
     (*(void (**)(void *))&v->unk_244) = arena_trail_enemy_activate;
@@ -57,7 +57,7 @@ void arena_trail_enemy_init_us(struct Moby *self) {
     v->unk_24C = -1;
     v->unk_25F = 7;
     v->timer = 0;
-    walker_set_params(self, 0.000972222246f, 0.0583333373f, 0.00349065871f, 0.104719765f);
+    walker_set_params(self, 0.000972222246f, 0.0583333373f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     arena_trail_enemy_reset(self);
 }
 /* localdecomp:end func_L07_003AAA78 */

@@ -47,7 +47,7 @@ void ring_blocker_draw_us(struct Moby *self) {
             st->target = D_L03_001DEAA4_003B5390;
         }
     }
-    ang = angle_add_us(0.0f, st->unk_34 * 0.017453292f);
+    ang = angle_add_us(0.0f, st->unk_34 * DEG_TO_RAD(1.0f));
     if (o->state == 6) {
         a = D_L03_001DEAB4_003B5390;
         b = D_L03_001DEAB8_003B5390;

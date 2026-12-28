@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -46,12 +47,25 @@ void help_box_draw_mp_us(void) {
     HelpTextBoxMp box;
 
     help_box_mp_us.yoff_timer--;
+#ifdef VERSION_ASIA
+    help_box_mp_us.unk_48--;
+#endif
     if (help_box_mp_us.yoff_timer < 0) {
         help_box_mp_us.yoff_timer = 0;
     }
+#ifdef VERSION_ASIA
+    if (help_box_mp_us.unk_48 < 0) {
+        help_box_mp_us.unk_48 = 0;
+    }
+#endif
     if (help_box_mp_us.yoff_timer == 0) {
         help_box_mp_us.unk_40 = 0;
     }
+#ifdef VERSION_ASIA
+    if (help_box_mp_us.unk_48 == 0) {
+        help_box_mp_us.text_scale = 1.0f;
+    }
+#endif
     if (help_box_mp_us.state == 0) {
         return;
     }
@@ -223,7 +237,8 @@ void help_box_draw_mp_us(void) {
                     D_L39_002429D0 = 2;
                 }
                 func_00389920(1);
-                font_print_window_mp_us(&box, 0x8066CCFFUL, text, -1, 0x80000000UL, 1.0f, 1.0f);
+                font_print_window_mp_us(&box, 0x8066CCFFUL, text, -1, 0x80000000UL, ASIA_OR(help_box_mp_us.text_scale, 1.0f),
+                                         ASIA_OR(help_box_mp_us.text_scale, 1.0f));
             }
         } else {
             burst_effect_draw_empty();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -40,6 +41,7 @@ extern MpNetEventState *D_001E1FD0_sda;
 extern void mp_menu_busy_icon_hide(void);
 extern s32 mp_strlen_us(u8 *);
 extern void text_to_utf8_n(u8 *, u8 *, s32);
+extern void text_from_utf8_n(u8 *, u8 *, s32);
 extern s32 text_get_us(s32);
 extern s32 mp_menu_message_box(void *, s32, s32, s32, s32, f32);
 extern void mp_menu_disconnect_us(void *, u8 *, u8 *);
@@ -73,7 +75,7 @@ void mp_menu_manager_update_us(MpMenuManager *manager)
             str = (s32)(&mp_network_state_us.unk_878[4]);
         } else {
             n = mp_strlen_us((&mp_network_state_us.unk_878[4]));
-            text_to_utf8_n(mp_notice_utf8_text_us, (&mp_network_state_us.unk_878[4]), n < 0x400 ? n : 0x3FF);
+            BY_VERSION(text_to_utf8_n, text_to_utf8_n, text_from_utf8_n)(mp_notice_utf8_text_us, (&mp_network_state_us.unk_878[4]), n < 0x400 ? n : 0x3FF);
             str = (s32)mp_notice_utf8_text_us;
         }
         switch (mp_network_state_us.notice_kind) {
@@ -130,7 +132,7 @@ void mp_menu_manager_update_us(MpMenuManager *manager)
                 manager->idle_frames = 0;
                 ez_net_ctl_get_status_us(a, c, 0x40);
                 buf = mp_menu_empty_text_us;
-                if (mp_menu_message_box(manager, text_get_us(0x1189), (s32)buf, 0x30, 0, 0.6f) == 0x20) {
+                if (mp_menu_message_box(manager, text_get_us(0x1189), (s32)buf, BY_VERSION(0x30, 0x30, 0x20), 0, 0.6f) == 0x20) {
                     mp_menu_disconnect_us(manager, a, c);
                     return;
                 }

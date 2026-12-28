@@ -193,13 +193,13 @@ extern void fx_ring_fan(void *, s32, s32, s32, s32, f32);
    phase, size and alpha. */
 void exhibit_fighter_draw_ring(struct Moby *moby, s32 angle_deg, s32 colour, s32 texture, f32 height) {
     f32 matrix[16] __attribute__((aligned(16)));
-    f32 pulse = fast_sin((f32)(angle_deg - 0xB4) * 0.017453292f) * 0.1f;
+    f32 pulse = fast_sin((f32)(angle_deg - 0xB4) * DEG_TO_RAD(1.0f)) * 0.1f;
     f32 alpha_wave;
     height = height * (3.0f - pulse);
     mat4_scale_uniform(matrix, pulse + 2.0f);
     matrix[10] = height;
     *(vu0_q *)&matrix[12] = *(vu0_q *)&moby->position;
-    alpha_wave = fast_cos((f32)(angle_deg % 0x168) * 0.017453292f);
+    alpha_wave = fast_cos((f32)(angle_deg % 0x168) * DEG_TO_RAD(1.0f));
     fx_ring_fan(matrix, texture, ((s32)(alpha_wave * 16.0f + 32.0f) << 24) | colour, 5, 1, (f32)angle_deg / 360.0f);
 }
 /* localdecomp:end func_L24_003A8400 */

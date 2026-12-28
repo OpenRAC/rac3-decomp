@@ -51,7 +51,7 @@ void phoenix_collectible_b6_pickup_start_us(struct Moby *a0) {
     v[2] = 0.0f;
     vec_add_ab(v, v, &q->position);
     qzero(w);
-    w[2] = angle_add_us(q->position.w, 3.1415927f);
+    w[2] = angle_add_us(q->position.w, DEG_TO_RAD(180.0f));
     fade_to_black_us(10);
     h = &hero_us;
     if (h->body_kind == 3) {
@@ -62,12 +62,12 @@ void phoenix_collectible_b6_pickup_start_us(struct Moby *a0) {
     v2[0] = fast_cos_us(q->position.w) * 1.25f;
     v2[1] = fast_sin_us(q->position.w) * 1.25f;
     v2[2] = 0.0f;
-    v2[0] = v2[0] + fast_cos_us(angle_add_us(q->position.w, 1.5707964f)) * 4.0f;
-    v2[1] = v2[1] + fast_sin_us(angle_add_us(q->position.w, 1.5707964f)) * 4.0f;
+    v2[0] = v2[0] + fast_cos_us(angle_add_us(q->position.w, DEG_TO_RAD(90.0f))) * 4.0f;
+    v2[1] = v2[1] + fast_sin_us(angle_add_us(q->position.w, DEG_TO_RAD(90.0f))) * 4.0f;
     vec_add_ab(v2, v2, &q->position);
     v2[2] = v2[2] + 1.0f;
     qzero(w2);
-    w2[2] = angle_sub_us(q->position.w, 1.3962633609771729f);
+    w2[2] = angle_sub_us(q->position.w, DEG_TO_RAD(80.0f));
     camera_scripted_set(0, v2, w2, 1, 0, 0);
     camera_scripted_set_position(0, v2);
     camera_scripted_set_angles(0, w2);

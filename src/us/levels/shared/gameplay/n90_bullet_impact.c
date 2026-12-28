@@ -50,9 +50,9 @@ void n90_bullet_impact_us(struct Moby *self, vu0_v4 *position, void *unused, s32
     f32 angle, random, size, speed;
     s32 life;
     if (vars->unk_3C < 2) {
-        angle = rand_range_us(-0.9599310755729675f, -1.3962633609771729f);
+        angle = rand_range_us(-DEG_TO_RAD(55.0f), -DEG_TO_RAD(80.0f));
         random = rand_angle_us();
-        speed = rand_range_us(0.0f, 0.5f) * 0.0166666675f;
+        speed = rand_range_us(0.0f, 0.5f) * NTSC_FRAME_TIME;
         dir_from_angles_us(&velocity, speed, random, angle);
         vec_sub_ba(&delta, &D_L01_001E2A40_00385220, position);
         vec_set_length_us(&delta, &delta, 0.15f);

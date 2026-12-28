@@ -91,7 +91,7 @@ void twin_lightning_bolt_spawn_us(struct Moby *obj) {
                 qzero(&b[i]);
             } else {
                 vec_random_direction_length(&a[i], 0.0f, D_L20_001DEB88_003CCB38);
-                vec_random_direction_length(&b[i], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
+                vec_random_direction_length(&b[i], 0.0f, D_L20_001DEB8C_003CCB38 * NTSC_FRAME_TIME);
             }
             a[i].w = 1.0f;
             a[i].y += f;
@@ -149,7 +149,7 @@ void twin_lightning_bolt_spawn_us(struct Moby *obj) {
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
                 vec_random_direction_length(&t1, 0.1f, 0.1f);
-                vec_random_direction_length(&v->r[0].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
+                vec_random_direction_length(&v->r[0].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * NTSC_FRAME_TIME);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j][k], &t1);
             }
@@ -172,7 +172,7 @@ void twin_lightning_bolt_spawn_us(struct Moby *obj) {
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
                 vec_random_direction_length(&t1, 0.1f, 0.1f);
-                vec_random_direction_length(&v->r[1].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * 0.016666668f);
+                vec_random_direction_length(&v->r[1].gvel[j][k], 0.0f, D_L20_001DEB8C_003CCB38 * NTSC_FRAME_TIME);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j][k], &t1);
             }
@@ -189,7 +189,7 @@ void twin_lightning_bolt_spawn_us(struct Moby *obj) {
 
             v->r[0].ang[2] = obj->rotation.z;
             v->r[0].ang[1] = obj->rotation.y;
-            v->r[0].ang[1] += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+            v->r[0].ang[1] += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             v->r[0].ang[0] = rand_angle_us();
             matrix_from_angles_us(m, v->r[0].ang);
             copy_003CE4F8(&m[3], &obj->position);
@@ -233,7 +233,7 @@ void twin_lightning_bolt_spawn_us(struct Moby *obj) {
 
             v->r[1].ang[2] = obj->rotation.z;
             v->r[1].ang[1] = obj->rotation.y;
-            v->r[1].ang[1] += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+            v->r[1].ang[1] += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             v->r[1].ang[0] = rand_angle_us();
             matrix_from_angles_us(m, v->r[1].ang);
             copy_003CE4F8(&m[3], &obj->position);

@@ -5,6 +5,7 @@
  * Globals of saves. A struct has the fields that the code reads and writes; the rest is unknown.
  */
 
+#include "version.h"
 #include "common.h"
 
 /* `disc_toc`, the data at 0x4590. */
@@ -136,7 +137,7 @@ struct DiscToc {
     /* 0x0690 */ u8 unk_690[0x4];
     /* 0x0694 */ s32 base_694;
     /* 0x0698 */ u8 unk_698[0x5B8];
-    /* 0x0C50 */ struct DiscTocIntro intro[6];
+    /* 0x0C50 */ struct DiscTocIntro intro[6 + DISC_TOC_SHIFT / 8];
     /* 0x0C80 */ struct DiscTocFrames frames[13];
     /* 0x0CE8 */ u8 unk_CE8[0x3F8];
     /* 0x10E0 */ u8 unk_10E0[1];

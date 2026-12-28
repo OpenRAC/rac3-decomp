@@ -393,12 +393,12 @@ void transport_flight_update_us(struct Moby *m)
         }
         transport_store_base_pose(obj, &m->position, &m->rotation);
         if (game_mode_in_cutscene() && v->bob_weight > 0.0f) {
-            v->bob_weight = v->bob_weight - 0.0166666675f;
+            v->bob_weight = v->bob_weight - NTSC_FRAME_TIME;
             if (v->bob_weight < 0.0f) {
                 v->bob_weight = 0.0f;
             }
         } else if (v->bob_weight < 1.0f) {
-            v->bob_weight = v->bob_weight + 0.0166666675f;
+            v->bob_weight = v->bob_weight + NTSC_FRAME_TIME;
             if (1.0f < v->bob_weight) {
                 v->bob_weight = 1.0f;
             }
@@ -410,9 +410,9 @@ void transport_flight_update_us(struct Moby *m)
             m->rotation.y = angle_add_us(m->rotation.y, c * v->bob_weight);
         }
         if (vec_distance_squared(&m->position, &v->unk_110) > 9.9999994e-11f ||
-            angle_between_us(m->rotation.x, v->angle) > 1.7453292e-06f ||
-            angle_between_us(m->rotation.y, v->angle2) > 1.7453292e-06f ||
-            angle_between_us(m->rotation.z, v->angle3) > 1.7453292e-06f) {
+            angle_between_us(m->rotation.x, v->angle) > DEG_TO_RAD(0.0001f) ||
+            angle_between_us(m->rotation.y, v->angle2) > DEG_TO_RAD(0.0001f) ||
+            angle_between_us(m->rotation.z, v->angle3) > DEG_TO_RAD(0.0001f)) {
             transport_update_parts(m, obj);
             moved = 1;
         }
@@ -444,7 +444,7 @@ void transport_flight_update_us(struct Moby *m)
             break;
         }
         if (!moved) {
-            if (fabs_asm(v->ramp_angle - v->unk_F8) > 1.7453292e-06f ||
+            if (fabs_asm(v->ramp_angle - v->unk_F8) > DEG_TO_RAD(0.0001f) ||
                 fabs_asm(v->ramp_extension - v->unk_FC) > 9.9999997e-06f) {
                 transport_update_parts(m, obj);
             }

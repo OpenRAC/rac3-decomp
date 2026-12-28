@@ -14,10 +14,6 @@ f32 spraying_breakable_reference_scale[] = {
 #include "data_inc/D_L10_001DE8DC.inc"
 };
 
-s32 D_L10_001DE8DC_003C47C8[] = {
-#include "data_inc/D_L10_001DE8DC_003C47C8.inc"
-};
-
 s32 spraying_breakable_jet_ticks[] = {
 #include "data_inc/D_L10_001DE8E0.inc"
 };
@@ -40,6 +36,10 @@ f32 particle_burst_pair_offset_y[] = {
 
 f32 particle_burst_pair_offset_z[] = {
 #include "data_inc/D_L10_001DE8F4.inc"
+};
+
+s32 D_L10_001DE8DC_003C47C8[] = {
+#include "data_inc/D_L10_001DE8DC_003C47C8.inc"
 };
 
 f32 D_L10_001DE908_003C47C8[] = {

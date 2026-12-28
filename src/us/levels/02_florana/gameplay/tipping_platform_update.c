@@ -72,7 +72,7 @@ void tipping_platform_update_us(struct Moby *self) {
             p->timer = 300;
             self->state = 4;
         } else {
-            self->rotation.x = cosine_ease_us(1.3089969f, 0.0f, p->timer * p->unk_70);
+            self->rotation.x = cosine_ease_us(DEG_TO_RAD(75.0f), 0.0f, p->timer * p->unk_70);
         }
         break;
     case 4:
@@ -87,7 +87,7 @@ void tipping_platform_update_us(struct Moby *self) {
         if (timer_tick_short_us(&p->timer)) {
             self->state = 1;
         } else {
-            self->rotation.x = cosine_ease_us(0.0f, 1.3089969f, p->timer * p->unk_70);
+            self->rotation.x = cosine_ease_us(0.0f, DEG_TO_RAD(75.0f), p->timer * p->unk_70);
         }
         break;
     case 6:

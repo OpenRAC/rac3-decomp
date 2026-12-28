@@ -174,7 +174,7 @@ void hero_joint_lean_mp_us(struct MpHero *o) {
         } else {
             v = o->yaw_error;
             if (o->stick_mag < 0.8f && o->state_timer < 0x28) {
-                approach_float_us(&v, 0.0f, (f32)(0x28 - o->state_timer) * 0.08726646f);
+                approach_float_us(&v, 0.0f, (f32)(0x28 - o->state_timer) * DEG_TO_RAD(5.0f));
             }
             f2 = v * 0.5f;
             if (f2 > 0.8f) {
@@ -247,21 +247,21 @@ void hero_joint_lean_mp_us(struct MpHero *o) {
                     o->unk_9D8 = -0.6f;
                 }
                 o->unk_9D0 = fabs_asm(f4) * 0.16f;
-                o->unk_7C4 = angle_add_us(o->unk_7C4, -0.12217305f);
+                o->unk_7C4 = angle_add_us(o->unk_7C4, -DEG_TO_RAD(7.0f));
                 if (o->stick_mag > 0.1f) {
                     e2 = angle_sub_us(o->move_yaw, o->rotation.z);
-                    d3 = o->stick_mag * 0.61086524f;
+                    d3 = o->stick_mag * DEG_TO_RAD(35.0f);
                     o->lean = -fast_sin_us(e2) * d3;
                     o->unk_7C4 = angle_add_us(o->unk_7C4, fast_cos_us(e2) * d3);
-                    if (o->lean > 0.47123888f) {
-                        o->lean = 0.47123888f;
-                    } else if (o->lean < -0.47123888f) {
-                        o->lean = -0.47123888f;
+                    if (o->lean > DEG_TO_RAD(27.0f)) {
+                        o->lean = DEG_TO_RAD(27.0f);
+                    } else if (o->lean < -DEG_TO_RAD(27.0f)) {
+                        o->lean = -DEG_TO_RAD(27.0f);
                     }
-                    if (o->unk_7C4 > 0.47123888f) {
-                        o->unk_7C4 = 0.47123888f;
-                    } else if (o->unk_7C4 < -0.47123888f) {
-                        o->unk_7C4 = -0.47123888f;
+                    if (o->unk_7C4 > DEG_TO_RAD(27.0f)) {
+                        o->unk_7C4 = DEG_TO_RAD(27.0f);
+                    } else if (o->unk_7C4 < -DEG_TO_RAD(27.0f)) {
+                        o->unk_7C4 = -DEG_TO_RAD(27.0f);
                     }
                 }
                 o->unk_D84 = 0.025f;
@@ -276,30 +276,30 @@ void hero_joint_lean_mp_us(struct MpHero *o) {
                     a = 0;
                     c = 0;
                 }
-                e3 = angle_add_us(o->outside_push.z * 5.0f, 0.29670596f);
+                e3 = angle_add_us(o->outside_push.z * 5.0f, DEG_TO_RAD(17.0f));
                 if (a != 0) {
                     o->unk_D40 = -e3;
-                    o->unk_D48 = -0.34906584f;
-                    if (o->unk_D40 > 0.61086524f) {
-                        o->unk_D40 = 0.61086524f;
-                    } else if (o->unk_D40 < -0.61086524f) {
-                        o->unk_D40 = -0.61086524f;
+                    o->unk_D48 = -DEG_TO_RAD(20.0f);
+                    if (o->unk_D40 > DEG_TO_RAD(35.0f)) {
+                        o->unk_D40 = DEG_TO_RAD(35.0f);
+                    } else if (o->unk_D40 < -DEG_TO_RAD(35.0f)) {
+                        o->unk_D40 = -DEG_TO_RAD(35.0f);
                     }
                 }
                 if (c != 0) {
                     o->fall_tilt = e3;
-                    o->unk_DF8 = 0.34906584f;
-                    if (o->fall_tilt > 0.61086524f) {
-                        o->fall_tilt = 0.61086524f;
-                    } else if (o->fall_tilt < -0.61086524f) {
-                        o->fall_tilt = -0.61086524f;
+                    o->unk_DF8 = DEG_TO_RAD(20.0f);
+                    if (o->fall_tilt > DEG_TO_RAD(35.0f)) {
+                        o->fall_tilt = DEG_TO_RAD(35.0f);
+                    } else if (o->fall_tilt < -DEG_TO_RAD(35.0f)) {
+                        o->fall_tilt = -DEG_TO_RAD(35.0f);
                     }
                 }
                 o->unk_9D4 = -o->outside_push.z * 7.7f;
-                if (o->unk_9D4 > 0.6457718f) {
-                    o->unk_9D4 = 0.6457718f;
-                } else if (o->unk_9D4 < -0.6457718f) {
-                    o->unk_9D4 = -0.6457718f;
+                if (o->unk_9D4 > DEG_TO_RAD(37.0f)) {
+                    o->unk_9D4 = DEG_TO_RAD(37.0f);
+                } else if (o->unk_9D4 < -DEG_TO_RAD(37.0f)) {
+                    o->unk_9D4 = -DEG_TO_RAD(37.0f);
                 }
             } else {
                 if ((get_state_00633CF8(o->state_type) ^ 2) == 0 || (get_state_00633CF8(o->state_type) ^ 4) == 0) {

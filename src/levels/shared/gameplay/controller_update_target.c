@@ -155,7 +155,7 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
         heading = fast_atan2(delta.x, delta.y);
         length = vec_length_xy(&delta);
         if (length < min_length) length = min_length;
-        swing_rad = (swing_deg * 0.017453292f);
+        swing_rad = (swing_deg * DEG_TO_RAD(1.0f));
         test.x = fast_cos(angle_add(swing_rad, heading)) * length;
         test.y = fast_sin(angle_add(swing_rad, heading)) * length;
         test.z = 0.0f;
@@ -184,7 +184,7 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
                 actor_data->best = coll_hit_point_l01;
             }
         }
-        swing_rad = -(swing_deg * 0.017453292f);
+        swing_rad = -(swing_deg * DEG_TO_RAD(1.0f));
         test.x = fast_cos(angle_add(swing_rad, heading)) * length;
         test.y = fast_sin(angle_add(swing_rad, heading)) * length;
         test.z = 0.0f;

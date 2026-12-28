@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -129,14 +130,14 @@ s32 mp_list_box_input(struct MpListBox *self, s32 event)
         return 0;
     }
     if (self->is_active == 0) {
-        if (event == 7) {
+        if (event == 7 ASIA_ONLY(|| event == 6)) {
             level_sound_play_now(4, 0, 0);
             self->is_active = 1;
             return 1;
         }
         return 0;
     }
-    if (event == 7) {
+    if (event == 7 ASIA_ONLY(|| event == 6)) {
         self->is_active = 0;
     } else if (event == 1) {
         if (cursor > 0) {
@@ -789,7 +790,7 @@ s32 level_sound_play_now(s32, s32, s32);
 s32 mp_spinner_input(struct MpSpinner *self, s32 event) {
     s32 used = 0;
 
-    if (event == 4 || event == 7) {
+    if (event == 4 || event == 7 ASIA_ONLY(|| event == 6)) {
         s32 next = self->value + self->step;
         self->value = next;
         if (self->maximum < next) {

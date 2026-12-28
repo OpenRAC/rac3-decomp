@@ -89,9 +89,9 @@ void explosion_effects_spawn_us(struct Moby *a0, s32 a1, s32 a2) {
         s = -s;
         p50.y = mid.y + rand_range_signed_mp_us(0.0f, 1.0f);
         p50.z = mid.z + rand_range_signed_mp_us(0.0f, 1.0f);
-        a = rand_range_mp_us(0.016666668f, 0.033333335f);
-        b = rand_range_signed_mp_us(0.0f, 1.3962634f);
-        dir_from_angles_us(&v60, a, angle_add_us(heading, rand_range_signed_mp_us(0.0f, 1.5707964f)), b);
+        a = rand_range_mp_us(NTSC_FRAME_TIME, 0.033333335f);
+        b = rand_range_signed_mp_us(0.0f, DEG_TO_RAD(80.0f));
+        dir_from_angles_us(&v60, a, angle_add_us(heading, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(90.0f))), b);
         q = particle_spawn_smoke_us(&p50, 0.0f, 1.0f, 1.01f, s, 315000.0f, &v60, 0x7F60A0FF, 1);
         if (q != 0) {
             s32 r;
@@ -136,13 +136,13 @@ void explosion_effects_spawn_us(struct Moby *a0, s32 a1, s32 a2) {
         p50.z = mid.z + rand_range_signed_mp_us(0.0f, 0.1f);
         sz = rand_range_mp_us(0.35f, 0.75f);
         sp = rand_range_mp_us(4.0f, 8.0f);
-        yaw = angle_add_us(heading, rand_range_signed_mp_us(0.0f, 1.3962634f));
-        sp *= 0.016666668f;
+        yaw = angle_add_us(heading, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(80.0f)));
+        sp *= NTSC_FRAME_TIME;
         big = sz * 210000.0f;
         v60.x = fast_cos_us(yaw) * sp;
         v60.y = fast_sin_us(yaw) * sp;
         v60.z = 0.0f;
-        v60.z = rand_range_mp_us(0.0f, 12.0f) * 0.016666668f;
+        v60.z = rand_range_mp_us(0.0f, 12.0f) * NTSC_FRAME_TIME;
         col = r;
         particle_spawn_flame(&p50, &v60, col, 0x7F7F7F, k, 0x7F, 0x7F, big, 2100.0f, 0.004055555909872055f, 1);
         p70.x = p50.x + rand_range_signed_mp_us(0.0f, 0.01f);
@@ -179,7 +179,7 @@ void explosion_effects_spawn_us(struct Moby *a0, s32 a1, s32 a2) {
         f32 sz;
         struct Particle *q;
         gravity_up_at_mp(&p70, &p70, 0);
-        vec_scale_us(&v60, &p70, -(rand_range_mp_us(0.2f, 3.0f) * 0.016666668f));
+        vec_scale_us(&v60, &p70, -(rand_range_mp_us(0.2f, 3.0f) * NTSC_FRAME_TIME));
         r = rand_int_mp_us(0x5A, 0xB4);
         k = rand_range_signed_mp_us(1.0f, 2.0f);
         sz = rand_range_mp_us(0.5f, 1.5f) * 210000.0f;

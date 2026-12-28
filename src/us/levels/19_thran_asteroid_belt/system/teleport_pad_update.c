@@ -226,7 +226,7 @@ after:
             }
         }
         t = p->unk_1C ? 0xA0 : 0x64;
-        p->angle = angle_add_us(p->angle, (f32)t * 0.0174532924f * 0.016666668f);
+        p->angle = angle_add_us(p->angle, (f32)t * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         self->glow_color = colour_lerp_us(0x5F4F4F4F, -1, fast_sin_us(p->angle) * 0.5f + 0.5f);
         v.q = *(vu0_q *)&self->position;
         v.f[3] = 1.0f;
@@ -240,7 +240,7 @@ after:
                 pos2.q = pos.q;
                 pos2.f[2] += 1.0f;
                 vec_sub_ab(&dir, &pos2, &pos);
-                vec_set_length_us(&dir, &dir, rand_range_us(2.0f, 3.0f) * 0.016666668f);
+                vec_set_length_us(&dir, &dir, rand_range_us(2.0f, 3.0f) * NTSC_FRAME_TIME);
                 particle_spawn_sprite_us(&pos, &dir, rand_int_us(10, 20), 0x204060, rnd, 0x7F, 0x7F, 54599.996f, 6300.0f, -0.0008333333535119891f, 1);
                 rnd = -(rnd << 1);
                 q = particle_spawn_sprite_us(&pos, &dir, rand_int_us(10, 20), 0x505070, rnd, 0x30, 0x30, 218399.984375f, 6300.0f, -0.0008333333535119891f, 0);

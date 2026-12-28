@@ -46,7 +46,7 @@ void bomb_explode_us(struct Moby *self, f32 *dir, f32 *axis) {
     struct BombExplodeVars *vars;
     f32 scale;
     f32 dist, twice, speed, force, dot;
-    s32 i, n, hit, count, ca, cb, na;
+    s32 i, n, hit, count;
 
     params = D_L01_002BE860_002FA220;
     vars = self->pvar;
@@ -68,22 +68,20 @@ void bomb_explode_us(struct Moby *self, f32 *dir, f32 *axis) {
         vec_sub_ab(&v80, &v80, &v70);
         vec_set_length_us(&v70, axis, rand_range_us(0.0f, 1.0f));
         vec_add_ab(&v80, &v80, &v70);
-        vec_set_length_us(&v80, &v80, scale * rand_range_us(3.5f, 6.5f) * 0.016666668f);
+        vec_set_length_us(&v80, &v80, scale * rand_range_us(3.5f, 6.5f) * NTSC_FRAME_TIME);
         vec_add_ab(&v80, &v80, dir);
         debris_piece_spawn_us(&self->position, (vu0_q *)&v80, rand_int_us(60, 120), 0, 1, 0);
     }
-    twice = dist + dist;
     for (n = 0; n < 4; n++) {
         *(vu0_q *)&v90 = 0;
         v90.x = rand_range_us(-1.0f, 1.0f);
         v90.y = rand_range_us(-1.0f, 1.0f);
         v80 = v90;
-        dot = vec3_dot_us((f32 *)&v80, axis);
-        vec_set_length_us(&v70, axis, dot);
+        vec_set_length_us(&v70, axis, vec3_dot_us((f32 *)&v80, axis));
         vec_sub_ab(&v80, &v80, &v70);
         vec_set_length_us(&v70, axis, rand_range_us(0.0f, 1.0f));
         vec_add_ab(&v80, &v80, &v70);
-        vec_set_length_us(&v80, &v80, scale * rand_range_us(6.5f, 10.0f) * 0.016666668f);
+        vec_set_length_us(&v80, &v80, scale * rand_range_us(6.5f, 10.0f) * NTSC_FRAME_TIME);
         vec_add_ab(&v80, &v80, dir);
         debris_piece_spawn_us(&self->position, (vu0_q *)&v80, rand_int_us(60, 90), 1, 1, 0);
     }
@@ -93,8 +91,8 @@ void bomb_explode_us(struct Moby *self, f32 *dir, f32 *axis) {
     v90.z = rand_range_us(-1.0f, 1.0f);
     v60.z = v60.z + dist * 0.5f;
     v80 = v90;
-    vec_set_length_us(&v80, &v80, dist / 5.0f * 0.016666668f);
-    vec_set_length_us(&v60, &v60, twice * 0.016666668f);
+    vec_set_length_us(&v80, &v80, dist / 5.0f * NTSC_FRAME_TIME);
+    vec_set_length_us(&v60, &v60, (dist + dist) * NTSC_FRAME_TIME);
     vec_add_ab(&v80, &v80, &v60);
     clamp_vector_length((f32 *)&v80, (f32 *)&v80, 0.16666667f);
     debris_piece_spawn_us(&self->position, (vu0_q *)&v80, rand_int_us(60, 90), 1, 1, 0);
@@ -110,24 +108,20 @@ void bomb_explode_us(struct Moby *self, f32 *dir, f32 *axis) {
     for (i = 0; i < count; i++) {
         force = scale;
         speed = scale * rand_range_us(8.0f, 10.0f);
-        speed *= 0.016666668f;
+        speed *= NTSC_FRAME_TIME;
         force *= 400000.0f;
         colsA = D_L01_001DC358_002FA220;
         colsB = bomb_fireball_end_colors_us;
-        speed -= twice * 0.016666668f;
-        ca = colour_swap_channels(colsA.c[rand_below_us(6)], 1);
-        cb = colour_swap_channels(colsB.c[rand_below_us(6)], 1);
-        na = rand_int_us(15, 20);
-        particle_spawn_fireball(&self->position, dir, ca, cb, force, na, rand_int_us(25, 30), speed, 0, 0);
+        speed -= twice * NTSC_FRAME_TIME;
+        particle_spawn_fireball(&self->position, dir, colour_swap_channels(colsA.c[rand_below_us(6)], 1), colour_swap_channels(colsB.c[rand_below_us(6)], 1), force, rand_int_us(15, 20), rand_int_us(25, 30), speed, 0, 0);
     }
     if (dist > 9.0f) {
-        f32 size = scale * 4.0f;
-        explosion_l01_dome_spawn(self, &self->position, dir, 15, size, 0x7F, 0x7F, 0x7F, 0x20);
+        explosion_l01_dome_spawn(self, &self->position, dir, 15, scale * 4.0f, 0x7F, 0x7F, 0x7F, 0x20);
         r1 = 0x7F;
         g1 = 0x20;
         b1 = 0;
         swap_color_channel_words(&r1, &g1, &b1, 1);
-        explosion_l01_dome_spawn(self, &self->position, dir, 24, size, (u8)r1, (u8)g1, (u8)b1, 0x20);
+        explosion_l01_dome_spawn(self, &self->position, dir, 24, scale * 4.0f, (u8)r1, (u8)g1, (u8)b1, 0x20);
     }
     r2 = 0x7F;
     g2 = 0x3F;

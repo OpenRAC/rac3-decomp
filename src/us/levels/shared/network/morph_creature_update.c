@@ -126,31 +126,31 @@ void morph_creature_update_us(struct Moby *obj) {
             p->timer = rand_int_mp_us(400, 600);
         }
         w = p->unk_78;
-        moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544411f, w, 0.00043633234f, 0.013089971f);
+        moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * DEG_TO_RAD(1.0f)), DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME, w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         vec_set_length_us(&t1, &obj->matrix[0], 0.004166667f);
         vec_add_ba(&t0, &obj->position, &t1);
         pos = obj->position;
-        if (move_with_collision_mp(obj, &obj->position, &t0, 0.1f, 2, 0.7f, 0.25f, 0.52359879f)) {
+        if (move_with_collision_mp(obj, &obj->position, &t0, 0.1f, 2, 0.7f, 0.25f, DEG_TO_RAD(30.0f))) {
             if (coll_sphere_push(&obj->position, 1, obj, 0.5f) && coll_result_mp_us.moby != 0) {
                 obj->position = pos;
             }
         } else {
-            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(20.0f, 135.0f) * 0.0174532924f), 4.8481368e-05f, w, 0.00043633234f, 0.013089971f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(20.0f, 135.0f) * DEG_TO_RAD(1.0f)), (DEG_TO_RAD(10.0f) * NTSC_FRAME_TIME_SQUARED), w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         }
         break;
     case 2:
         if (vec_distance_xy_us(&obj->position, &q->posA0) < 2.0f) {
             w = p->unk_78;
-            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544411f, w, 0.00043633234f, 0.013089971f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * DEG_TO_RAD(1.0f)), DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME, w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             vec_set_length_us(&t1, &obj->matrix[0], 0.004166667f);
             vec_add_ba(&t0, &obj->position, &t1);
             pos = obj->position;
-            if (move_with_collision_mp(obj, &obj->position, &t0, 0.5f, 2, 0.7f, 0.25f, 0.52359879f)) {
+            if (move_with_collision_mp(obj, &obj->position, &t0, 0.5f, 2, 0.7f, 0.25f, DEG_TO_RAD(30.0f))) {
                 if (coll_sphere_push(&obj->position, 1, obj, 0.5f) && coll_result_mp_us.moby != 0) {
                     obj->position = pos;
                 }
             } else {
-                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-90.0f, -10.0f) * 0.0174532924f), 5.8177644e-05f, w, 0.00043633234f, 0.013089971f);
+                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-90.0f, -10.0f) * DEG_TO_RAD(1.0f)), (DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME_SQUARED), w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             }
         } else {
             obj->anim_speed = 1.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -179,8 +180,12 @@ s32 vendor_special_items_check(void) {
     if (player_bolts.unk_48 & 8) vendor_flag_item_rows(19);
     if (player_bolts.unk_48 & 0x10) vendor_flag_item_rows(22);
     if (player_bolts.unk_48 & 0x20) vendor_flag_item_rows(16);
+#ifdef VERSION_ASIA
+    have_count = 0;
+#else
     ordinary_rows = 0;
     have_count = 0;
+#endif
     (*(VendorFlagScreen *)&vendor_screen).f1912 = 0;
     for (i = 0; i < (*(VendorFlagScreen *)&vendor_screen).count; i++) {
         item_id = (*(VendorFlagScreen *)&vendor_screen).e[i].type;
@@ -193,10 +198,12 @@ s32 vendor_special_items_check(void) {
     if ((player_bolts.unk_48 & 8) || D_00142CB3[0]) have_count++;
     if ((player_bolts.unk_48 & 0x10) || D_00142CB6[0]) have_count++;
     if ((player_bolts.unk_48 & 0x20) || D_00142CB0[0]) have_count++;
+#ifndef VERSION_ASIA
     for (i = 0; i < (*(VendorFlagScreen *)&vendor_screen).count; i++) {
         if ((*(VendorFlagScreen *)&vendor_screen).e[i].b19 == 0) ordinary_rows++;
     }
-    complete = have_count == ordinary_rows;
+#endif
+    complete = have_count == ASIA_OR(5, ordinary_rows);
     (*(VendorFlagScreen *)&vendor_screen).f1904 = complete;
     if (vendor_special_complete_last != complete) {
         vendor_special_complete_last = complete;

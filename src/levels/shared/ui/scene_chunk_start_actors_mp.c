@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -38,7 +39,7 @@ extern void disc_read_start_mp(s32, s32);
 extern void stream_pump_mp(s32);
 
 typedef struct {
-    /* 0x0000 */ u8 pad_00[0x121C];
+    /* 0x0000 */ u8 pad_00[0x121C + DISC_TOC_SHIFT];
     /* 0x121C */ s32 unk_121C;
 } SceneChunkStartActorsMpData;
 
@@ -63,7 +64,7 @@ s32 scene_chunk_read_mp(s32 index)
 
     k = (s32)toc_base + d;
     x = (u8 *)k;
-    t = x + 0x1258;
+    t = x + 0x1258 + DISC_TOC_SHIFT;
 
     start_sector = *(s32 *)((u8 *)t + (n + index * 4));
     end_sector = *(s32 *)((u8 *)t + (j4 + n));

@@ -33,7 +33,7 @@ void obani_homing_shot_draw_us(struct Moby *moby) {
     s32 j;
 
     s = moby->pvar;
-    s->angle = angle_add_us(s->angle, -0.5235988f);
+    s->angle = angle_add_us(s->angle, -DEG_TO_RAD(30.0f));
     obani_homing_shot_square_draw(&moby->position, 0xFF, s->angle);
     for (i = 0; i < s->count; i++) {
         obani_homing_shot_square_draw(&s->pos[i], 0xFF - i * 0x10, s->size[i]);

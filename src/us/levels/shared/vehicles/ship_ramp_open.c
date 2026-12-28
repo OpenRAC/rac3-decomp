@@ -77,8 +77,8 @@ s32 ship_ramp_open_us(struct Moby *a0, struct TransportVars *s2) {
         s3 = s2->ramp_4C;
         s4 = s2->ramp_extension_50;
     }
-    if (s2->wanted_angle < D_L01_001DEC60_003C5780 * 0.017453292f) {
-        f20 = D_L01_001DEC5C_003C5780 * 0.017453292f;
+    if (s2->wanted_angle < D_L01_001DEC60_003C5780 * DEG_TO_RAD(1.0f)) {
+        f20 = D_L01_001DEC5C_003C5780 * DEG_TO_RAD(1.0f);
     } else {
         ShipRampOpenP54 *p54;
         f32 t;
@@ -99,17 +99,17 @@ s32 ship_ramp_open_us(struct Moby *a0, struct TransportVars *s2) {
         vec_add_ab(&v0, &s3->unk_10, &v2);
         t = v0.z - raycast_down_height_us(&v1, 0, s4, 10.0f);
         if (coll_result_us.moby == s3 || f21 < t) {
-            f20 = D_L01_001DEC5C_003C5780 * 0.017453292f;
+            f20 = D_L01_001DEC5C_003C5780 * DEG_TO_RAD(1.0f);
         } else {
             f20 = angle_wrap_us(fast_asin_us(t / f21) + 1.5707964f);
             if (level_chunk_current_us[0] != s2->unk_E0) {
                 f20 = angle_sub_us(f20, a0->rotation.y);
                 if (f20 < 0.0f) {
-                    f20 += 6.2831855f;
+                    f20 += DEG_TO_RAD(360.0f);
                 }
             }
-            if (D_L01_001DEC5C_003C5780 * 0.017453292f < f20) {
-                f20 = D_L01_001DEC5C_003C5780 * 0.017453292f;
+            if (D_L01_001DEC5C_003C5780 * DEG_TO_RAD(1.0f) < f20) {
+                f20 = D_L01_001DEC5C_003C5780 * DEG_TO_RAD(1.0f);
             }
         }
         vec_set_length_us(&v1, &s3->unk_E0, f21);
@@ -121,17 +121,17 @@ s32 ship_ramp_open_us(struct Moby *a0, struct TransportVars *s2) {
             f32 g;
 
             if (coll_result_us.moby == s3 || f21 < t) {
-                g = D_L01_001DEC5C_003C5780 * 0.017453292f;
+                g = D_L01_001DEC5C_003C5780 * DEG_TO_RAD(1.0f);
             } else {
                 g = angle_wrap_us(fast_asin_us(t / f21) + 1.5707964f);
                 if (level_chunk_current_us[0] != s2->unk_E0) {
                     g = angle_sub_us(g, a0->rotation.y);
                     if (g < 0.0f) {
-                        g += 6.2831855f;
+                        g += DEG_TO_RAD(360.0f);
                     }
                 }
-                if (D_L01_001DEC5C_003C5780 * 0.017453292f < g) {
-                    g = D_L01_001DEC5C_003C5780 * 0.017453292f;
+                if (D_L01_001DEC5C_003C5780 * DEG_TO_RAD(1.0f) < g) {
+                    g = D_L01_001DEC5C_003C5780 * DEG_TO_RAD(1.0f);
                 }
             }
             if (g < f20) {
@@ -146,21 +146,21 @@ s32 ship_ramp_open_us(struct Moby *a0, struct TransportVars *s2) {
         s2->wanted_angle = f20;
         *(s32 *)&s2->goal_98 = 0;
     } else {
-        f32 acc = ship_ramp_open_start_speed_us * 0.017453292f * 0.0166666675f;
+        f32 acc = ship_ramp_open_start_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
 
         if (s2->goal_98 < acc) {
             s2->goal_98 = acc;
         }
-        angle_approach(&s2->wanted_angle, f20, &s2->goal_98, 0, D_L01_001DEC68_003C5780 * 0.017453292f * 0.000277777785f,
-                          D_L01_001DEC6C_003C5780 * 0.017453292f * 0.000277777785f, D_L01_001DEC64_003C5780 * 0.017453292f * 0.0166666675f);
+        angle_approach(&s2->wanted_angle, f20, &s2->goal_98, 0, D_L01_001DEC68_003C5780 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                          D_L01_001DEC6C_003C5780 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L01_001DEC64_003C5780 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     }
     s2->unk_694 = s2->wanted_angle;
     if (s2->ramp_state != 3) {
-        if (ship_ramp_extend_from_angle_us * 0.017453292f < s2->wanted_angle) {
+        if (ship_ramp_extend_from_angle_us * DEG_TO_RAD(1.0f) < s2->wanted_angle) {
             approach_eased_us(&s2->unk_6A8, s2->unk_9C, ship_ramp_extension_length_us,
-                          ship_ramp_extension_accel_us * 0.017453292f * 0.000277777785f,
-                          ship_ramp_extension_decel_us * 0.017453292f * 0.000277777785f,
-                          ship_ramp_extension_max_speed_us * 0.017453292f * 0.0166666675f);
+                          ship_ramp_extension_accel_us * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                          ship_ramp_extension_decel_us * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                          ship_ramp_extension_max_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         }
     }
     if (level_chunk_current_us[0] == s2->unk_E0) {

@@ -2,6 +2,98 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+f32 beam_cannon_yaw_speed[] = {
+#include "data_inc/D_L14_001DD840.inc"
+};
+
+f32 beam_cannon_yaw_accel[] = {
+#include "data_inc/D_L14_001DD844.inc"
+};
+
+f32 beam_cannon_pitch_speed[] = {
+#include "data_inc/D_L14_001DD848.inc"
+};
+
+f32 beam_cannon_pitch_accel[] = {
+#include "data_inc/D_L14_001DD84C.inc"
+};
+
+f32 beam_cannon_aim_tolerance[] = {
+#include "data_inc/D_L14_001DD85C.inc"
+};
+
+s32 beam_cannon_cutscene_aim_frame[] = {
+#include "data_inc/D_L14_001DD8CC.inc"
+};
+
+s32 beam_cannon_cutscene_fire_frame[] = {
+#include "data_inc/D_L14_001DD8D0.inc"
+};
+
+f32 beam_cannon_cutscene_aim_offset_x[] = {
+#include "data_inc/D_L14_001DD8D4.inc"
+};
+
+f32 beam_cannon_cutscene_aim_offset_z[] = {
+#include "data_inc/D_L14_001DD8D8.inc"
+};
+
+f32 D_L14_001DD938[] = {
+#include "data_inc/D_L14_001DD938.inc"
+};
+
+f32 beam_cannon_tip_width_scale[] = {
+#include "data_inc/D_L14_001DD97C.inc"
+};
+
+f32 beam_cannon_tip_length[] = {
+#include "data_inc/D_L14_001DD984.inc"
+};
+
+f32 beam_cannon_segment_repeats[] = {
+#include "data_inc/D_L14_001DD98C.inc"
+};
+
+f32 beam_cannon_scroll_speed_0[] = {
+#include "data_inc/D_L14_001DD990.inc"
+};
+
+f32 beam_cannon_scroll_speed_1[] = {
+#include "data_inc/D_L14_001DD994.inc"
+};
+
+s32 beam_cannon_color_0[] = {
+#include "data_inc/D_L14_001DD9A0.inc"
+};
+
+s32 beam_cannon_color_1[] = {
+#include "data_inc/D_L14_001DD9A4.inc"
+};
+
+f32 beam_cannon_grow_fraction[] = {
+#include "data_inc/D_L14_001DD9A8.inc"
+};
+
+f32 beam_cannon_grow_width_start[] = {
+#include "data_inc/D_L14_001DD9AC.inc"
+};
+
+f32 beam_cannon_grow_width_end[] = {
+#include "data_inc/D_L14_001DD9B0.inc"
+};
+
+f32 beam_cannon_sustain_width_start[] = {
+#include "data_inc/D_L14_001DD9B4.inc"
+};
+
+s32 beam_cannon_spark_count[] = {
+#include "data_inc/D_L14_001DD9C0.inc"
+};
+
+s32 beam_cannon_spark_life_min[] = {
+#include "data_inc/D_L14_001DD9DC.inc"
+};
+
 f32 koros_carrier_lift_max_speed[] = {
 #include "data_inc/D_L14_001DD6D4.inc"
 };
@@ -46,20 +138,20 @@ f32 beam_cannon_recoil_return_rate[] = {
 #include "data_inc/D_L14_001DD83C.inc"
 };
 
-f32 beam_cannon_yaw_speed[] = {
-#include "data_inc/D_L14_001DD840.inc"
+f32 D_L14_001DD880_00360A28[] = {
+#include "data_inc/D_L14_001DD880_00360A28.inc"
 };
 
-f32 beam_cannon_yaw_accel[] = {
-#include "data_inc/D_L14_001DD844.inc"
+f32 D_L14_001DD884_00360A28[] = {
+#include "data_inc/D_L14_001DD884_00360A28.inc"
 };
 
-f32 beam_cannon_pitch_speed[] = {
-#include "data_inc/D_L14_001DD848.inc"
+f32 D_L14_001DD888_00360A28[] = {
+#include "data_inc/D_L14_001DD888_00360A28.inc"
 };
 
-f32 beam_cannon_pitch_accel[] = {
-#include "data_inc/D_L14_001DD84C.inc"
+f32 D_L14_001DD88C_00360A28[] = {
+#include "data_inc/D_L14_001DD88C_00360A28.inc"
 };
 
 f32 beam_cannon_recoil_distance_0[] = {
@@ -74,8 +166,8 @@ f32 beam_cannon_recoil_delay_degrees[] = {
 #include "data_inc/D_L14_001DD858.inc"
 };
 
-f32 beam_cannon_aim_tolerance[] = {
-#include "data_inc/D_L14_001DD85C.inc"
+f32 D_L14_001DD89C_00360A28[] = {
+#include "data_inc/D_L14_001DD89C_00360A28.inc"
 };
 
 s32 beam_cannon_glow0_idle_color[] = {
@@ -114,32 +206,16 @@ s32 beam_cannon_glow0_charge_color_end[] = {
 #include "data_inc/D_L14_001DD880.inc"
 };
 
-f32 D_L14_001DD880_00360A28[] = {
-#include "data_inc/D_L14_001DD880_00360A28.inc"
-};
-
 f32 beam_cannon_glow0_fire_size_end[] = {
 #include "data_inc/D_L14_001DD884.inc"
-};
-
-f32 D_L14_001DD884_00360A28[] = {
-#include "data_inc/D_L14_001DD884_00360A28.inc"
 };
 
 f32 beam_cannon_glow0_fire_size_start[] = {
 #include "data_inc/D_L14_001DD888.inc"
 };
 
-f32 D_L14_001DD888_00360A28[] = {
-#include "data_inc/D_L14_001DD888_00360A28.inc"
-};
-
 f32 beam_cannon_glow0_fire_flicker[] = {
 #include "data_inc/D_L14_001DD88C.inc"
-};
-
-f32 D_L14_001DD88C_00360A28[] = {
-#include "data_inc/D_L14_001DD88C_00360A28.inc"
 };
 
 s32 beam_cannon_glow0_fire_color_start[] = {
@@ -156,10 +232,6 @@ s32 beam_cannon_glow1_idle_color[] = {
 
 f32 beam_cannon_glow1_start_size[] = {
 #include "data_inc/D_L14_001DD89C.inc"
-};
-
-f32 D_L14_001DD89C_00360A28[] = {
-#include "data_inc/D_L14_001DD89C_00360A28.inc"
 };
 
 f32 D_L14_001DD8A0[] = {
@@ -206,38 +278,6 @@ s32 beam_cannon_glow1_fire_color_end[] = {
 #include "data_inc/D_L14_001DD8C8.inc"
 };
 
-s32 beam_cannon_cutscene_aim_frame[] = {
-#include "data_inc/D_L14_001DD8CC.inc"
-};
-
-s32 beam_cannon_cutscene_fire_frame[] = {
-#include "data_inc/D_L14_001DD8D0.inc"
-};
-
-f32 beam_cannon_cutscene_aim_offset_x[] = {
-#include "data_inc/D_L14_001DD8D4.inc"
-};
-
-f32 beam_cannon_cutscene_aim_offset_z[] = {
-#include "data_inc/D_L14_001DD8D8.inc"
-};
-
-f32 beam_cannon_beam_range[] = {
-#include "data_inc/D_L14_001DD8DC.inc"
-};
-
-s32 D_L14_001DD8E0[] = {
-#include "data_inc/D_L14_001DD8E0.inc"
-};
-
-u32 beam_cannon_mode_handlers[] = {
-#include "data_inc/D_L14_001DD8E8.inc"
-};
-
-u32 beam_cannon_state_handlers[] = {
-#include "data_inc/D_L14_001DD8F8.inc"
-};
-
 s32 beam_cannon_cutscene_aim_frame_us[] = {
 #include "data_inc/D_L14_001DD90C.inc"
 };
@@ -254,8 +294,20 @@ f32 beam_cannon_cutscene_aim_offset_z_us[] = {
 #include "data_inc/D_L14_001DD918.inc"
 };
 
-f32 D_L14_001DD938[] = {
-#include "data_inc/D_L14_001DD938.inc"
+u32 beam_cannon_beam_range[] = {
+#include "data_inc/D_L14_001DD8DC.inc"
+};
+
+s32 D_L14_001DD8E0[] = {
+#include "data_inc/D_L14_001DD8E0.inc"
+};
+
+u32 beam_cannon_mode_handlers[] = {
+#include "data_inc/D_L14_001DD8E8.inc"
+};
+
+u32 beam_cannon_state_handlers[] = {
+#include "data_inc/D_L14_001DD8F8.inc"
 };
 
 f32 D_L14_001DD958[] = {
@@ -266,56 +318,8 @@ f32 beam_cannon_body_width_scale[] = {
 #include "data_inc/D_L14_001DD978.inc"
 };
 
-f32 beam_cannon_tip_width_scale[] = {
-#include "data_inc/D_L14_001DD97C.inc"
-};
-
-f32 beam_cannon_tip_length[] = {
-#include "data_inc/D_L14_001DD984.inc"
-};
-
-f32 beam_cannon_uv_repeat_length[] = {
-#include "data_inc/D_L14_001DD988.inc"
-};
-
-f32 beam_cannon_segment_repeats[] = {
-#include "data_inc/D_L14_001DD98C.inc"
-};
-
-f32 beam_cannon_scroll_speed_0[] = {
-#include "data_inc/D_L14_001DD990.inc"
-};
-
-f32 beam_cannon_scroll_speed_1[] = {
-#include "data_inc/D_L14_001DD994.inc"
-};
-
 f32 beam_cannon_scroll_speed_scale[] = {
 #include "data_inc/D_L14_001DD998.inc"
-};
-
-s32 beam_cannon_color_0[] = {
-#include "data_inc/D_L14_001DD9A0.inc"
-};
-
-s32 beam_cannon_color_1[] = {
-#include "data_inc/D_L14_001DD9A4.inc"
-};
-
-f32 beam_cannon_grow_fraction[] = {
-#include "data_inc/D_L14_001DD9A8.inc"
-};
-
-f32 beam_cannon_grow_width_start[] = {
-#include "data_inc/D_L14_001DD9AC.inc"
-};
-
-f32 beam_cannon_grow_width_end[] = {
-#include "data_inc/D_L14_001DD9B0.inc"
-};
-
-f32 beam_cannon_sustain_width_start[] = {
-#include "data_inc/D_L14_001DD9B4.inc"
 };
 
 f32 beam_cannon_sustain_width_end[] = {
@@ -326,12 +330,12 @@ f32 beam_cannon_spark_start[] = {
 #include "data_inc/D_L14_001DD9BC.inc"
 };
 
-s32 beam_cannon_spark_count[] = {
-#include "data_inc/D_L14_001DD9C0.inc"
-};
-
 f32 beam_cannon_spark_span[] = {
 #include "data_inc/D_L14_001DD9C4.inc"
+};
+
+f32 beam_cannon_uv_repeat_length[] = {
+#include "data_inc/D_L14_001DD988.inc"
 };
 
 f32 beam_cannon_spark_jitter[] = {
@@ -352,10 +356,6 @@ s32 beam_cannon_scroll_speed_1_us[] = {
 
 s32 beam_cannon_scroll_speed_scale_us[] = {
 #include "data_inc/D_L14_001DD9D8.inc"
-};
-
-s32 beam_cannon_spark_life_min[] = {
-#include "data_inc/D_L14_001DD9DC.inc"
 };
 
 s32 beam_cannon_spark_life_max[] = {

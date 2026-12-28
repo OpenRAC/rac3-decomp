@@ -83,9 +83,9 @@ void bobbing_path_object_update_us(struct Moby *m) {
         }
     }
     if (m->state != 2) {
-        func_L01_0044EAE0(m, &v->unk_08, &v->offset_x, D_L14_001DEC10, D_L14_001DEC14 * 0.017453292f * 0.016666668f, v->pos_z);
+        func_L01_0044EAE0(m, &v->unk_08, &v->offset_x, D_L14_001DEC10, D_L14_001DEC14 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, v->pos_z);
     }
-    v->angle = angle_add_us(v->angle, 0.0290888231f);
+    v->angle = angle_add_us(v->angle, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
     s = fast_sin_us(v->angle);
     m->glow_color = colour_lerp_us(0x8000A0A0, 0x80005050, (s + 1.0f) * 0.5f);
     if (level_current_us == 0x10 && m->state == 1 && (D_00142C4C[0] & 0x4000) && D_001D6694 != 2) {

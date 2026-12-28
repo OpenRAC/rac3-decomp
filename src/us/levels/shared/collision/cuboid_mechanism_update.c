@@ -48,7 +48,7 @@ void cuboid_mechanism_update_us(struct Moby *o) {
     case 1:
         break;
     case 2:
-        approach_eased_us(&o->position.z, &t->unk_500, cuboid_mechanism_lowered_z_us, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_speed_us * 0.0166666675f);
+        approach_eased_us(&o->position.z, &t->unk_500, cuboid_mechanism_lowered_z_us, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_speed_us * NTSC_FRAME_TIME);
         if (o->position.z <= cuboid_mechanism_lowered_z_us) {
             moby_set_state(o, 3, -1);
         }
@@ -58,9 +58,9 @@ void cuboid_mechanism_update_us(struct Moby *o) {
         moby_set_state(o, 8, -1);
         return;
     case 3:
-        angle_approach(&t->extra_4B0, t->unk_504, 0, cuboid_mechanism_turn_angle_us * 0.017453292f, cuboid_mechanism_turn_accel_us * 0.017453292f * 0.000277777785f, cuboid_mechanism_turn_accel_us * 0.017453292f * 0.000277777785f, cuboid_mechanism_turn_speed_us * 0.017453292f * 0.0166666675f);
+        angle_approach(&t->extra_4B0, t->unk_504, 0, cuboid_mechanism_turn_angle_us * DEG_TO_RAD(1.0f), cuboid_mechanism_turn_accel_us * DEG_TO_RAD(1.0f) * 0.000277777785f, cuboid_mechanism_turn_accel_us * DEG_TO_RAD(1.0f) * 0.000277777785f, cuboid_mechanism_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         t->extra_4D0 = t->extra_4B0;
-        if (t->extra_4B0 == cuboid_mechanism_turn_angle_us * 0.017453292f) {
+        if (t->extra_4B0 == cuboid_mechanism_turn_angle_us * DEG_TO_RAD(1.0f)) {
             moby_set_state(o, 4, -1);
         }
         if (cuboid_mechanism_hero_inside(o) != 0) {
@@ -103,7 +103,7 @@ void cuboid_mechanism_update_us(struct Moby *o) {
         moby_set_state(o, 4, -1);
         return;
     case 7:
-        angle_approach(&t->extra_4B0, t->unk_504, 0, 0.0f, cuboid_mechanism_turn_accel_us * 0.017453292f * 0.000277777785f, cuboid_mechanism_turn_accel_us * 0.017453292f * 0.000277777785f, cuboid_mechanism_turn_speed_us * 0.017453292f * 0.0166666675f);
+        angle_approach(&t->extra_4B0, t->unk_504, 0, 0.0f, cuboid_mechanism_turn_accel_us * DEG_TO_RAD(1.0f) * 0.000277777785f, cuboid_mechanism_turn_accel_us * DEG_TO_RAD(1.0f) * 0.000277777785f, cuboid_mechanism_turn_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         t->extra_4D0 = t->extra_4B0;
         if (t->extra_4B0 == 0.0f) {
             moby_set_state(o, 8, -1);
@@ -114,7 +114,7 @@ void cuboid_mechanism_update_us(struct Moby *o) {
         moby_set_state(o, 3, -1);
         return;
     case 8:
-        approach_eased_us(&o->position.z, &t->unk_500, t->unk_4FC, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_speed_us * 0.0166666675f);
+        approach_eased_us(&o->position.z, &t->unk_500, t->unk_4FC, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_accel_us * 0.000277777785f, cuboid_mechanism_lower_speed_us * NTSC_FRAME_TIME);
         if (t->unk_4FC <= o->position.z) {
             moby_set_state(o, 1, -1);
         }

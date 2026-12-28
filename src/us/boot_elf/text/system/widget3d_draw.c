@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/boot_elf.h"
 #include "structs/boot_elf_records.h"
 #include "structs/globals_save.h"
@@ -65,6 +66,8 @@ extern void func_U_003A08E8_003AA630(void *, f32 *, s32, s32, s32);
 /* Draws a widget model: registers its textures, builds the screen transform from matrix
    `transform` and position (`x`, `y`), poses it at animation time `time`, transforms the vertices
    into the scratchpad and emits one textured quad per face. */
+extern u8 widget3d_wide_correction_on;
+__asm__(".extern widget3d_wide_correction_on, 1");
 void widget3d_draw_us(WidgetModelHeaderUs *oa, f32 x, f32 y, s32 flag, f32 z, struct Widget3dTransform *m) {
     WidgetModelMeshUs *o = (WidgetModelMeshUs *)oa;
     f32 s[16];
@@ -116,7 +119,7 @@ void widget3d_draw_us(WidgetModelHeaderUs *oa, f32 x, f32 y, s32 flag, f32 z, st
             b = -((f32)(screen_height_us >> 1) / D_U_00225980_003AA630.unk_B4);
             widget3d_projection_matrix_us = a;
             (&widget3d_projection_matrix_us)[9] = b;
-            if (D_00143950_b_003AA630.unk_AD != 0) (&widget3d_projection_matrix_us)[9] = b * 0.75000006f;
+            if (ASIA_OR(widget3d_wide_correction_on != 0 && D_00143950_b_003AA630.unk_AD != 0, D_00143950_b_003AA630.unk_AD != 0)) (&widget3d_projection_matrix_us)[9] = b * 0.75000006f;
             mat4_multiply(s, p, m);
         }
         s[12] += (f32)screen_offset_x + x * 16.0f;

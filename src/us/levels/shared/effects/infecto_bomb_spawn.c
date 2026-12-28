@@ -35,8 +35,8 @@ struct Moby *infecto_bomb_spawn_us(void *owner, vu0_q *position, vu0_q *velocity
         bomb->opacity = 0x28;
         bomb->scale = 0.0165f;
         /* 2 pi / 100 to 2 pi / 50 */
-        vars->spin_x = rand_range_us(0.0523598827f, 0.104719765f);
-        vars->spin_y = rand_range_us(0.0523598827f, 0.104719765f);
+        vars->spin_x = rand_range_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
+        vars->spin_y = rand_range_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         vars->owner = owner;
         vars->unk_18 = 0;
         vars->curve = projectile_curve_acquire(bomb, 0, 1.0f, 1.0f, 1.0f);

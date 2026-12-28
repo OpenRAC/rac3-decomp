@@ -4,6 +4,7 @@
 /* Records that the boot elf code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -1676,7 +1677,7 @@ struct GuiManagerRecord {
 
 /* Used by gui_memory_map_construct. */
 struct GuiMemoryMapConstructToc {
-    /* 0x0000 */ u8 unk_00[0x4954];
+    /* 0x0000 */ u8 unk_00[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 unk_4958[0x1870];
     /* 0x61C8 */ s32 unk_61C8;

@@ -54,9 +54,9 @@ void mine_throw_us(MineThrowPos *a0, struct Moby *m, u8 *a2) {
     r.x = rand_range_mp_us(-1.0f, 1.0f);
     r.y = rand_range_mp_us(-1.0f, 1.0f);
     r.z = rand_range_mp_us(-1.0f, 1.0f);
+    m->state = 1;
     m->scale /= 0.65f;
     d = r;
-    m->state = 1;
     vec_set_length_us(&d, &d, rand_range_mp_us(0.000166666665f, 0.00166666682f));
     vec_add_ba(v, &d, a2);
     if (obj->unk_2CC != 0 && moby_moving_collision_us(obj->unk_2CC) != 0) {

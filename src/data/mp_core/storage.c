@@ -34,6 +34,10 @@ s32 mp_file_wildcard_tag[] = {
 #include "data_inc/D_0019DDA8.inc"
 };
 
+s8 mp_devctl_sema_option[] = {
+#include "data_inc/D_001B4548.inc"
+};
+
 s8 mp_file_descriptor_option[] = {
 #include "data_inc/D_001B42E0_0012A070.inc"
 };
@@ -64,8 +68,4 @@ s8 mp_read_sema_option[] = {
 
 s8 mp_write_sema_option[] = {
 #include "data_inc/D_001B43E0.inc"
-};
-
-s8 mp_devctl_sema_option[] = {
-#include "data_inc/D_001B4548.inc"
 };

@@ -91,7 +91,7 @@ void shock_blaster_ray_update_us(struct Moby *obj) {
             t = rand_range_us(0.0f, 1.0f);
             vec3_lerp_us(&point, state, &head, t);
             spin = rand_below_us(255);
-            angle = -(state->unk_60 * 180.0f / 3.1415927410125732f);
+            angle = -(state->unk_60 * 180.0f / DEG_TO_RAD(180.0f));
             size = 1.8f - angle * 0.01f * 5.0f;
             count = (s32)(t * 20.0f - angle);
             if (count >= 10) count = 9;

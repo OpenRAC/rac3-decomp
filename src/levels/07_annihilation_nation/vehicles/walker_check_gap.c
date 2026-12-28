@@ -37,7 +37,7 @@ s32 walker_check_gap(struct Moby *moby)
         lowest_allowed = moby->position.z - 2.0f;
         slope = vec_length_xy(&ground_normal);
         slope = fast_atan2(ground_normal.z, slope);
-        if (lowest_allowed < height && slope < 0.1745329201221466f) {
+        if (lowest_allowed < height && slope < DEG_TO_RAD(10.0f)) {
             vars->height = height;
             return 1;
         }

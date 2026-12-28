@@ -40,10 +40,10 @@ void arena_blade_enemy_init_us(struct Moby *a0) {
     r->unk_28 = 0x14; r->unk_2A = 0xE; r->unk_10 = 1.0f; r->unk_0F = 0; r->unk_09 = 0;
     q = &p->reaction;
     q->unk_48 = 0xFF; q->unk_10 = 8; q->unk_3C = 0.15f; q->unk_58 = 0.35f; q->unk_30 = 1.0f; q->unk_34 = 0.5f; q->unk_B0 = 1.0f; q->unk_5C = 0.5f; q->unk_A8 = 0; q->unk_77 = 1;
-    p->walker_radius = 1.0f; p->clearance = 0.3f; p->max_slope = 1.5707964f; p->turn_limit = 0.2443461f; p->gravity = 0.0027222224f; p->unk_23C = 0; p->step_up = 0.5f; p->step_down = 0.5f; p->stop_distance = 0.5f; p->timer_4F6 = 0;
+    p->walker_radius = 1.0f; p->clearance = 0.3f; p->max_slope = DEG_TO_RAD(90.0f); p->turn_limit = DEG_TO_RAD(14.0f); p->gravity = 0.0027222224f; p->unk_23C = 0; p->step_up = 0.5f; p->step_down = 0.5f; p->stop_distance = 0.5f; p->timer_4F6 = 0;
     p->position = a0->position;
     p->rotation = a0->rotation;
-    walker_set_params(a0, 0.0013888889f, 0.083333336f, 0.0034906587f, 0.104719765f);
+    walker_set_params(a0, 0.0013888889f, 0.083333336f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     arena_blade_enemy_reset(a0);
 }
 /* localdecomp:end func_L07_003BC088 */

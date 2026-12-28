@@ -18,7 +18,7 @@ void hero_stick_move_tilt_scaled_us(void) {
     hero_stick_move(0, 1.0f);
     h = &hero_us;
     if (h->speed_target > 0.0f) {
-        h->speed_target = D_L04_001DBCD4_004F9C78.b * 0.01666666754f * h->stick_mag;
+        h->speed_target = D_L04_001DBCD4_004F9C78.b * NTSC_FRAME_TIME * h->stick_mag;
     }
     if (level_current_us == 0x15 && h->walk_slow_flag != 0) {
         h->speed_target *= 0.85f;

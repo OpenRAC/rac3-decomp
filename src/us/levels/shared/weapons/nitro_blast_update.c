@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -123,7 +124,7 @@ void nitro_blast_update_us(struct Moby *m) {
                 pos.x = v->x + rand_range_signed_us(0.0f, 0.15f);
                 pos.y = v->y + rand_range_signed_us(0.0f, 0.15f);
                 pos.z = v->z + 0.1f;
-                ang = angle_add_us(ang, rand_range_signed_us(0.0f, -6.2831855f));
+                ang = angle_add_us(ang, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
                 vel.x = fast_cos_us(ang) * 0.166666672f;
                 vel.y = fast_sin_us(ang) * 0.166666672f;
                 vel.z = 0.0f;

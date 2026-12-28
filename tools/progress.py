@@ -389,6 +389,61 @@ def report_us():
     return {"version": 2, "measures": top, "categories": cats, "units": units}, table
 
 
+def report_asian():
+    """The report of the Japanese or Korean disc: every function of config/<version>/map.tsv, done unless
+    config/<version>/assembly.tsv has it as not matched (tools/asian.py). One unit for each program,
+    one for the shared level code and one for each level's own."""
+    import asian
+    import level_catalogue as lc
+    import levels
+    import version
+    left = asian.read_assembly()
+    places = {row[0]: (row[1], row[5]) for row in lc.read_catalogue(version.cfg("levels", "functions.tsv"))}
+    kinds = {"asm": "INCLUDE_ASM", "hand": "ASM_FUNC", "remnant": "LINKER_REMNANT", None: "C"}
+    pairs = lc.read_pairs(version.cfg("frontend_pairs.tsv", v="us"))
+    rows = asian.read_map()
+    front = {us for _, program, _, us, _ in rows if program == "frontbin" and us}
+    groups = collections.defaultdict(list)
+    for name, program, size, us, _ in rows:
+        if program == "boot_elf" and pairs.get(us) in front:
+            continue              # the front end's copy: counted in frontbin
+        kind = kinds[left.get((program, name))]
+        f = {"name": name, "size": size, "kind": kind, "done": kind != "INCLUDE_ASM"}
+        if program == "levels":
+            shared, where = places[name]
+            if shared not in ("shared", "level"):
+                continue          # a copy of a front-end or boot_elf function: counted there
+            f["addr"] = where[0][1]
+            program = "shared" if shared == "shared" else where[0][0]
+        else:
+            f["addr"] = int(name[5:], 16)
+        groups[program].append(f)
+    units, cats, table = [], [], []
+    for program in levels.CORE_PROGRAMS:
+        t = targets.EXECUTABLES[program]
+        x = make_unit(program, groups[program], "src/" + program, ["core", program])
+        units.append(x)
+        cats.append({"id": program, "name": t.label, "measures": summed([x])})
+        found = [f["kind"] for f in groups[program]]
+        table.append((program, {k: found.count(k) for k in KINDS}))
+    cats.insert(0, {"id": "core", "name": "Core programs", "measures": summed(units)})
+    common = make_unit("Shared level code", groups["shared"], "src/levels/shared", ["level_code", "common"])
+    own = [make_unit(levels.title(n), groups[n], "src/levels/" + levels.dirname(n),
+                     ["level_code", "levels", "level_%02d" % n]) for n in sorted(k for k in groups if isinstance(k, int))]
+    for label, found in (("Shared level code", [common]), ("Level-specific code", own)):
+        found = [f["kind"] for x in found for f in x["_fns"]]
+        table.append((label, {k: found.count(k) for k in KINDS}))
+    cats += [{"id": "level_code", "name": "Level code", "measures": summed([common] + own)},
+             {"id": "common", "name": "Shared level code", "measures": summed([common])},
+             {"id": "levels", "name": "Level-specific code", "measures": summed(own)}]
+    cats += [{"id": x["metadata"]["progress_categories"][2], "name": x["name"], "measures": summed([x])} for x in own]
+    units += [common] + own
+    top = summed(units)
+    for u in units:
+        u.pop("_fns", None)
+    return {"version": 2, "measures": top, "categories": cats, "units": units}, table
+
+
 def read_data():
     """[(version, program, section, bytes, bytes that match)] of progress/data.tsv."""
     if not os.path.exists(DATA):
@@ -444,7 +499,8 @@ def main():
     a = ap.parse_args()
     import version
     us = version.is_us()
-    rep, rows = report_us() if us else report()
+    asia = version.V in version.ASIAN
+    rep, rows = report_asian() if asia else report_us() if us else report()
     data = add_data(rep, version.V)
     report_path = version.progress("report.json")
     m = rep["measures"]
@@ -468,6 +524,8 @@ def main():
             "the function with its code checks MATCH there (config/us/map.tsv, tools/version_map.py), and "
             "the fuzzy figure adds what the near misses and the C that does not check yet reach there "
             "(docs/build/versions.md). %d levels; each distinct function counts once." % len(__import__("levels").NAMES))
+    if asia:
+        text = text.rsplit("\n\n", 1)[0]
     body = json.dumps(rep, indent=1) + "\n"
     print(text)
     print("\nall programs: %d of %d functions final (%.2f%% of the code)"
@@ -475,11 +533,13 @@ def main():
     if data:
         print("data: %s of %s bytes match (%s%%)" % (format(data[1], ","), format(data[0], ","), m["matched_data_percent"]))
     rel = os.path.relpath(report_path, ROOT)
-    cmd = "python3 tools/progress.py%s --write" % (" --version us" if us else "")
+    cmd = "python3 tools/progress.py%s --write" % (" --version " + version.V if version.V != "pal" else "")
     if a.write:
         os.makedirs(os.path.dirname(report_path), exist_ok=True)
         open(report_path, "w", encoding="utf-8", newline="\n").write(body)
         print("wrote %s" % rel)
+        if asia:
+            return
         # ByteMatch's source names follow the reports' names (tools/gen_bytematch_names.py).
         import gen_bytematch_names
         open(gen_bytematch_names.OUT, "w", encoding="utf-8", newline="\n").write(gen_bytematch_names.header())
@@ -489,6 +549,10 @@ def main():
             problems.append("%s is out of date (%s)" % (rel, cmd))
         # the two versions stay in step: shared code is one source, matches carry across
         import version_map
+        if asia:                  # PAL's and NTSC-U's reports check the rest
+            for p in problems:
+                print("error:", p)
+            sys.exit(1 if problems else 0)
         problems += ["versions out of step (python3 tools/version_map.py --write): " + p
                      for p in version_map.check()]
         import gen_bytematch_names

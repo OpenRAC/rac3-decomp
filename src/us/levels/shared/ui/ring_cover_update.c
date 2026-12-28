@@ -71,7 +71,7 @@ void ring_cover_update_us(void *self) {
         } else if (st->p[0] != 0) {
             ring_cover_sync_segments(o);
             st->u.f.f10 = st->u.f.f10 + ring_cover_swing_step_us;
-            st->p[0]->angle = angle_add_us(o->rotation.x, st->u.f.f10 * 0.017453292f);
+            st->p[0]->angle = angle_add_us(o->rotation.x, st->u.f.f10 * DEG_TO_RAD(1.0f));
             mat3_from_euler_vu0_us((u8 *)st->p[0] + 0xC0, (u8 *)st->p[0] + 0xF0);
         }
         break;
@@ -82,7 +82,7 @@ void ring_cover_update_us(void *self) {
         } else if (st->p[1] != 0) {
             ring_cover_sync_segments(o);
             st->u.f.f14 = st->u.f.f14 + ring_cover_swing_step_us;
-            st->p[1]->angle = angle_add_us(o->rotation.x, st->u.f.f14 * 0.017453292f);
+            st->p[1]->angle = angle_add_us(o->rotation.x, st->u.f.f14 * DEG_TO_RAD(1.0f));
             mat3_from_euler_vu0_us((u8 *)st->p[1] + 0xC0, (u8 *)st->p[1] + 0xF0);
         }
         break;
@@ -94,7 +94,7 @@ void ring_cover_update_us(void *self) {
         } else if (st->p[2] != 0) {
             ring_cover_sync_segments(o);
             st->u.f.f18 = st->u.f.f18 + ring_cover_swing_step_us;
-            st->p[2]->angle = angle_add_us(o->rotation.x, st->u.f.f18 * 0.017453292f);
+            st->p[2]->angle = angle_add_us(o->rotation.x, st->u.f.f18 * DEG_TO_RAD(1.0f));
             mat3_from_euler_vu0_us((u8 *)st->p[2] + 0xC0, (u8 *)st->p[2] + 0xF0);
         }
         break;
@@ -102,7 +102,7 @@ void ring_cover_update_us(void *self) {
         if (ring_cover_slide_distance_us <= vec_distance_us((u8 *)st->p[3] + 0x10, &o->position)) {
             moby_set_state(o, 6, -1);
         } else if (st->p[3] != 0) {
-            st->u.f.f1C = st->u.f.f1C + ring_cover_slide_speed_us * 0.016666668f;
+            st->u.f.f1C = st->u.f.f1C + ring_cover_slide_speed_us * NTSC_FRAME_TIME;
             vec_set_length_us(&tmp, (u8 *)st->p[3] + 0xD0, st->u.f.f1C);
             vec_add_ba((u8 *)st->p[3] + 0x10, &o->position, &tmp);
         }

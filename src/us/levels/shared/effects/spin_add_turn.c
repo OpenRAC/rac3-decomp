@@ -25,8 +25,8 @@ void spin_add_turn_us(u8 *self, void *a, void *b)
 
     vec = *(vu0_q *)b;
     half = func_0038CEA8_003F6CD0((f32 *)&vec) * 0.5f;
-    lo = func_0038D0B0_003F6CD0(0.0130899707f);
-    hi = func_0038D0B0_003F6CD0(0.0261799414f);
+    lo = func_0038D0B0_003F6CD0(DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
+    hi = func_0038D0B0_003F6CD0(DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
     if (lo < half)
         half = lo;
     func_003C4CE8_003F6CD0((u8 *)&vec, &vec, half);

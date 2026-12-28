@@ -93,7 +93,7 @@ void arc_prop_update_us(struct Moby *self)
         }
         break;
     case 2:
-        ang = rand_range_us(-3.1415927f, 3.1415927f);
+        ang = rand_range_us(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
         t = (f32)self->state_time / (f32)shake_duration_holostar_us;
         d.x = (v->home.x - self->position.x) + t * 0.100000009f * fast_cos_us(ang);
         d.y = (v->home.y - self->position.y) + t * 0.100000009f * fast_sin_us(ang);
@@ -105,7 +105,7 @@ void arc_prop_update_us(struct Moby *self)
             f32 th;
             vec_scale_us(&a, &D_L23_001DE430_003B31C8, self->scale / ((ArcPropClass *)self->pclass)->unk_24);
             vec_add_ab(&a, &a, &self->position);
-            th = rand_range_us(-3.1415927f, 3.1415927f);
+            th = rand_range_us(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
             b.x = fast_cos_us(th) * 0.26666668f;
             b.y = fast_sin_us(th) * 0.26666668f;
             b.z = 0.033333335f;
@@ -122,7 +122,7 @@ void arc_prop_update_us(struct Moby *self)
         if (moby_state_entered((u8 *)self) != 0) {
             self->mode_flags |= 0x41;
             self->collision = 0;
-            self->rotation.z = rand_range_us(-3.1415927f, 3.1415927f);
+            self->rotation.z = rand_range_us(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f));
             self->position.z = raycast_down_height_us(&self->position, 0, 0, 0.5f);
             moby_play_sound_us(0, 0, self);
             p = scenery_groups_holostar[v->id];

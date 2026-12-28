@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -69,7 +70,7 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
     s32 handled;
 
     handled = mp_menu_input(screen, event);
-    if ((u32)(event - 3) < 2 || event == 7) {
+    if ((u32)(event - 3) < 2 || event == 7 ASIA_ONLY(|| event == 6)) {
         switch (screen->focus) {
         case 0: {
             u8 *editedName = screen->items[0]->vtable->get_text(screen->items[0]);
@@ -225,7 +226,7 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
         mp_menu_manager_l39->goto_id = 0x1F;
         return 1;
     }
-    if (event == 7) {
+    if (event == 7 ASIA_ONLY(|| event == 6)) {
         if (screen->focus == 10) {
             level_sound_play_now(4, 0, 0);
             mp_menu_run_popup_40(mp_menu_manager_l39, &screen->weapons);
@@ -273,7 +274,7 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
             }
             return 1;
         }
-    } else if (event == 6) {
+    } else if (event == ASIA_OR(8, 6)) {
         level_sound_play_now(4, 0, 0);
         if (mp_create_submit(screen)) {
             mp_menu_manager->goto_id = 0x21;

@@ -82,7 +82,7 @@ void hydra_spit_strike_us(struct Moby *self) {
             angle = fast_atan2_us(delta.x, delta.y);
             cam = (struct CollResult *)coll_result_us;
             for (j = 0; j < 20; j++) {
-                vec_scale_us(velocity, hero_gravity_down_us, -(rand_range_us(0.2f, 3.0f) * 0.016666668f));
+                vec_scale_us(velocity, hero_gravity_down_us, -(rand_range_us(0.2f, 3.0f) * NTSC_FRAME_TIME));
                 spin = rand_range_signed_us(1.0f, 2.0f);
                 size = rand_range_us(0.3f, 0.75f) * 210000.0f;
                 position[0] = cam->pos.x + rand_range_signed_us(0.0f, 0.2f);
@@ -100,9 +100,9 @@ void hydra_spit_strike_us(struct Moby *self) {
                     vars->unk_0B = particle->unk_0A;
                 }
                 speed = rand_range_us(1.0f, 2.0f);
-                elevation = rand_range_us(0.0f, 1.3962634f);
-                size = angle_add_us(angle, rand_range_signed_us(0.0f, 1.3962634f));
-                dir_from_angles_us(velocity, speed * 0.016666668f, size, elevation);
+                elevation = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+                size = angle_add_us(angle, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+                dir_from_angles_us(velocity, speed * NTSC_FRAME_TIME, size, elevation);
                 position[0] = cam->pos.x + rand_range_signed_us(0.0f, 0.1f);
                 position[1] = cam->pos.y + rand_range_signed_us(0.0f, 0.1f);
                 position[2] = cam->pos.z + rand_range_signed_us(0.0f, 0.1f);

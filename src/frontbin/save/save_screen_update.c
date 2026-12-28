@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_update.h"
 
@@ -35,6 +36,14 @@ __asm__(".extern D_001D8AB8, 1");
 __asm__(".extern D_001D4CE8, 4");
 __asm__(".extern D_001D5B74, 4");
 extern void save_screen_update_list(s32);
+extern u8 save_data_restore_pending;
+__asm__(".extern save_data_restore_pending, 1");
+extern s32 save_screen_restore_slot;
+extern s32 save_screen_restore_state;
+__asm__(".extern save_screen_restore_slot, 4");
+__asm__(".extern save_screen_restore_state, 4");
+extern void save_screen_restore(s32);
+extern void message_screen_preset_clear(void);
 /* Update callback of the save slot screen: runs the handler for its state (slot list, start card
    work, card dialog, return to list, close). Also leaves the screen when a close has been
    requested (`save_screen_close_requested`). */
@@ -56,6 +65,12 @@ void save_screen_update(s32 screen) {
     case 4:
     case 5:
         save_card_next_step = 0;
+#ifdef VERSION_ASIA
+        if (save_data_restore_pending != 0 && D_001D5BDD != 0 && save_screen_restore_state == 3) {
+            save_screen_restore(save_screen_restore_slot);
+            message_screen_preset_clear();
+        }
+#endif
         break;
     case 6:
         if (D_001D5BDD != 0) {

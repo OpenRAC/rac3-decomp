@@ -58,13 +58,13 @@ void laser_bot_init_us(void *object) {
     tune->unk_04 = 0.3f;
     tune->unk_EC = 0;
     tune->unk_0C = tune->unk_08 = half;
-    tune->unk_10 = 1.5707963705062866f;
-    tune->unk_30 = 0.24434609711170197f;
+    tune->unk_10 = DEG_TO_RAD(90.0f);
+    tune->unk_30 = DEG_TO_RAD(14.0f);
     tune->unk_2C = 0.163333341f;
     tune->unk_34 = 0.2f;
     state->start_position = obj->unk_10;
     state->unk_450 = obj->rotation;
-    walker_set_params(obj, 0.00166666671f, 0.100000009f, 0.00349065871f, 0.104719765f);
+    walker_set_params(obj, 0.00166666671f, 0.100000009f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     laser_bot_deactivate((char *)obj);
 }
 /* localdecomp:end func_L07_003C64C8 */

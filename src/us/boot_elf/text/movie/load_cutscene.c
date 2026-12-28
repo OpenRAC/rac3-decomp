@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/boot_elf.h"
 #include "structs/stream.h"
 
@@ -31,7 +32,7 @@ typedef struct {
     /* 0x010 */ u8 pad10[0x14C - 0x10];
 } CutsceneDiscRecord;
 typedef struct {
-    /* 0x0000 */ u8 pad[0x1284];
+    /* 0x0000 */ u8 pad[0x1284 + DISC_TOC_SHIFT];
     /* 0x1284 */ s32 unk_1284;
     /* 0x1288 */ u8 pad1288[0x1300 - 0x1288];
     /* 0x1300 */ CutsceneDiscRecord r[1];

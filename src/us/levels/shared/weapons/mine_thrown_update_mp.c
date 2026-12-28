@@ -510,7 +510,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                         vec_set_length_us(&c, &w, 1.0f);
                         vec3_dot_us(&c, &dir);
                         d = coll_result_mp_us.normal;
-                        k = 0.05235988f;
+                        k = DEG_TO_RAD(3.0f);
                         {
                             f32 cs;
                             f32 sn;
@@ -566,7 +566,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                             vec_add_ab(&v->vel, &v->vel, &b);
                             if (v->unk_6C == 0.0f) {
                                 v->unk_6C = f * 4.0f;
-                                v->angle = 0.0f < vz ? 0.7853982f : -2.3561945f;
+                                v->angle = 0.0f < vz ? DEG_TO_RAD(45.0f) : -DEG_TO_RAD(135.0f);
                                 v->frame_count = frame_count_mp_us;
                             }
                         }
@@ -576,9 +576,9 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                                 f32 a;
 
                                 v->unk_6C = fabs_asm(vel.z) + fabs_asm(vel.z);
-                                a = -2.3561945f;
+                                a = -DEG_TO_RAD(135.0f);
                                 if (0.0f < vel.z) {
-                                    a = 0.7853982f;
+                                    a = DEG_TO_RAD(45.0f);
                                 }
                                 v->angle = a;
                                 v->frame_count = frame_count_mp_us;
@@ -656,7 +656,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                             *(vu0_q *)&a0->pos = *(vu0_q *)&coll_result_mp_us.pos;
                         }
                         *(vu0_q *)&d = *(vu0_q *)&coll_result_mp_us.normal;
-                        k = 0.05235988f;
+                        k = DEG_TO_RAD(3.0f);
                         {
                             f32 cs;
                             f32 sn;
@@ -794,7 +794,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
             }
         }
 }
-        moby_wobble(a0, &v->unk_60, &v->unk_64, 0.5235988f, 0.0087266471f, 0.0049450998f);
+        moby_wobble(a0, &v->unk_60, &v->unk_64, DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(17.0f) * NTSC_FRAME_TIME);
         if (a0->state & 4) {
             vu0_v4 c;
             vu0_v4 dd;
@@ -832,7 +832,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
         } else if (f < 0.0f) {
             f = 0.0f;
         }
-        v->angle = angle_add_us(v->angle, 0.104719765f);
+        v->angle = angle_add_us(v->angle, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         if (v->unk_36 == -1) {
             vu0_v4 b;
 {
@@ -886,7 +886,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                         } else {
                             b = m->position;
                         }
-                        if (!(vec_distance_us(&a0->pos, &b) > range + 4.0f) &&
+                        if (((vec_distance_us(&a0->pos, &b) > range + 4.0f) == 0) &&
                             team_can_damage_moby(pl->team, (struct Moby *)m, 0) != 0) {
                             if (vec_distance_us(&a0->pos, &b) < 2.0f) {
                                 a0->unk_BC = 1;

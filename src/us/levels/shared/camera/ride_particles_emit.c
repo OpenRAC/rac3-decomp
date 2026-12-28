@@ -49,7 +49,7 @@ void ride_particles_emit_us(u8 *obj,struct RideParticlesRecord *state) {
     for(i=0;i<ride_particle_batch_count_us;) {
         r=rand_range_us(0.0f,1.0f);
         r=(1.0f-r*r*r)* state->unk_54*2.0f+5.0f;
-        angle=angle_add_us(((RideParticlesEmitObj *)obj)->angle,rand_range_us(-0.9599310756f,0.9599310756f));
+        angle=angle_add_us(((RideParticlesEmitObj *)obj)->angle,rand_range_us(-DEG_TO_RAD(55.0f),DEG_TO_RAD(55.0f)));
         point.x=fast_cos_us(angle)*r;
         point.y=fast_sin_us(angle)*r;
         point.z=0.0f;

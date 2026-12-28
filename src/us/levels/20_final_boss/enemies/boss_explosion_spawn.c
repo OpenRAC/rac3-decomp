@@ -105,7 +105,7 @@ void *boss_explosion_spawn_us(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28,
                 vec_set_length_us(&diff, &diff, 1.0f);
                 a = 1.5707964f - fast_asin_us(vec3_dot_us(&diff, &*(vu0_v4 *)&D_L20_001E2E80_003EC788[current_view_index_us].vector));
                 v->unk_18 = 0;
-                if (a < 0.45378560f) {
+                if (a < DEG_TO_RAD(26.0f)) {
                     v->unk_18 = 1;
                 }
             }

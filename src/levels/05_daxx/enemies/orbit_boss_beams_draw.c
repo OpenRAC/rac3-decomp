@@ -111,7 +111,7 @@ void orbit_boss_thrusters_emit(struct Moby *moby) {
         vec_scale(&point, &point, moby->scale);
         vec_rotate_by_matrix(&point, &point, moby->matrix);
         vec_add_ab(&point, &moby->position, &point);
-        thruster_l05_flames_spawn((u8 *)&point, angle_add(moby->rotation.z, 3.1415927f), orbit_boss_thruster_flame_sizes[mirrored]);
+        thruster_l05_flames_spawn((u8 *)&point, angle_add(moby->rotation.z, DEG_TO_RAD(180.0f)), orbit_boss_thruster_flame_sizes[mirrored]);
     }
 }
 /* localdecomp:end func_L05_003B2348 */

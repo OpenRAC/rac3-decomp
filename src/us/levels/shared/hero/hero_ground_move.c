@@ -52,7 +52,7 @@ void hero_ground_move_us(void) {
   hero_strafe_walk();
   hero_body_twist_us();
  } else {
-  hero_turn_towards(0,0.0199999996f,0.200000003f,0.061086528f);
+  hero_turn_towards(0,0.0199999996f,0.200000003f,DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
  }
  if(((struct Hero *)&hero_us)->state==19) {
   if(((struct Hero *)&hero_us)->stick_mag<0.2f)
@@ -104,7 +104,7 @@ void hero_ground_move_us(void) {
  delta.z=0;
  if(vec_length_us(&delta)>step) vec_set_length_us(&delta,&delta,step);
  vec_add_ab(((u8 *)&hero_us+0xf0),((u8 *)&hero_us+0x140),&delta);
- if(((struct Hero *)&hero_us)->ground_slope>0.0872664600610733f) {
+ if(((struct Hero *)&hero_us)->ground_slope>DEG_TO_RAD(5.0f)) {
   f32 slope_heading,slope_rate,slope_amount;
   slope_heading=fast_atan2_us(((struct Hero *)&hero_us)->ground_normal.x,((struct Hero *)&hero_us)->ground_normal.y);
   slope_amount=((struct Hero *)&hero_us)->ground_slope*0.13333334f/0.7853981852531433f;
@@ -123,8 +123,8 @@ void hero_ground_move_us(void) {
  { f32 length=vec_length_us(&desired);
  if(length>0) ((struct Hero *)&hero_us)->unk_3E0/=length*0.0983333364f; }
  func_L01_004EB5D0_004F09E8(0);
- if(((struct Hero *)&hero_us)->last_slope<0.01745329238474369f &&
-    ((struct Hero *)&hero_us)->ground_pitch>0.0872664600610733f) {
+ if(((struct Hero *)&hero_us)->last_slope<DEG_TO_RAD(1.0f) &&
+    ((struct Hero *)&hero_us)->ground_pitch>DEG_TO_RAD(5.0f)) {
   vec_scale_us((HeroGroundMoveVec4f *)((u8 *)&hero_us+0xf0),(HeroGroundMoveVec4f *)((u8 *)&hero_us+0xf0),
                 fast_cos_us(((struct Hero *)&hero_us)->ground_pitch));
  }

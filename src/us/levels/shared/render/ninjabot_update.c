@@ -97,79 +97,16 @@ void ninjabot_update_us(struct Moby *m) {
     WalkerThrowerUpdateView sp100;
     WalkerThrowerUpdateView sp110;
     f32 temp_f0;
-    f32 temp_f0_10;
-    f32 temp_f0_11;
-    f32 temp_f0_12;
-    f32 temp_f0_13;
-    f32 temp_f0_14;
-    f32 temp_f0_2;
-    f32 temp_f0_3;
-    f32 temp_f0_4;
     f32 temp_f0_5;
-    f32 temp_f0_6;
-    f32 temp_f0_7;
     f32 temp_f0_8;
-    f32 temp_f0_9;
-    f32 temp_f14;
-    f32 temp_f14_2;
-    f32 temp_f14_3;
     f32 angle;
     f32 distance;
-    f32 temp_f20_3;
     f32 temp_f21;
-    f32 var_f0;
     f32 var_f22;
     s32 *path;
-    s32 temp_a0_10;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a0_4;
-    s32 temp_a0_5;
-    s32 temp_a0_6;
-    s32 temp_a0_7;
-    s32 temp_a0_8;
-    s32 temp_a0_9;
-    s32 temp_a1;
-    s32 temp_a1_4;
-    s32 temp_a1_5;
-    s32 temp_a3;
     s32 temp_s0_2;
-    s32 temp_s0_6;
     s32 temp_s2;
     s32 damage;
-    s32 temp_v0;
-    s32 temp_v0_10;
-    s32 temp_v1_2;
-    s32 var_a0;
-    s32 var_a1;
-    s32 var_a1_10;
-    s32 var_a1_2;
-    s32 var_a1_3;
-    s32 var_a1_4;
-    s32 var_a1_5;
-    s32 var_a1_6;
-    s32 var_a1_7;
-    s32 var_a1_8;
-    s32 var_a2;
-    s32 var_a2_2;
-    s32 var_a2_3;
-    s32 var_condition_bit;
-    s32 var_condition_bit_2;
-    s32 var_condition_bit_3;
-    s32 var_condition_bit_4;
-    s32 var_condition_bit_5;
-    s32 var_condition_bit_6;
-    s32 var_condition_bit_7;
-    s32 var_condition_bit_8;
-    s32 var_condition_bit_9;
-    s32 var_s2;
-    u8 temp_a0;
-    u8 temp_v0_2;
-    u8 temp_v1;
-    u8 temp_v1_3;
-    u8 temp_v1_4;
-    u8 temp_v1_5;
-    u8 prev_seq;
     void *temp_a1_2;
     void *target;
     void *temp_s0;
@@ -399,7 +336,7 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 4:                     /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                walker_set_params(m, 0.0022222223f, 0.033333335f, 0.0069813174f, 0.20943953f);
+                                walker_set_params(m, 0.0022222223f, 0.033333335f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                                 angle = rand_angle_us();
                                 temp_f21 = rand_range_us(7.0f, 8.0f);
                                 qzero(&pv->wander_x);
@@ -421,7 +358,7 @@ void ninjabot_update_us(struct Moby *m) {
                         case 5:                     /* switch 2 */
                             if (moby_state_entered(m) != 0) {
                                 temp_s0 = &m->position;
-                                walker_set_params(m, 0.0022222223f, 0.033333335f, 0.0034906587f, 0.20943953f);
+                                walker_set_params(m, 0.0022222223f, 0.033333335f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                                 path = D_L06_0021CB00_00349B48[pv->patrol_path_index];
                                 distance = vec_distance_xy_us(temp_s0, ((SplinePath *) path)->points);
                                 if (vec_distance_xy_us(temp_s0, (u8 *)path + (*path * 0x10)) < distance) {
@@ -484,8 +421,7 @@ void ninjabot_update_us(struct Moby *m) {
                                 if (temp_f0 > 16.0f) {
                                     moby_point_position_us(m, 0, &spB0);
                                     moby_point_position_us(m, 1, &spC0);
-                                    temp_a1 = D_L06_001DD2D8_00349B48;
-                                    temp_s0_2 = ((pv->trail_index - 2 + temp_a1) % temp_a1) * 0x10;
+                                    temp_s0_2 = ((pv->trail_index - 2 + D_L06_001DD2D8_00349B48) % D_L06_001DD2D8_00349B48) * 0x10;
                                     vec_sub_ab(&spD0, ((u8 *)pv) + 0x2C0 + pv->trail_index * 0x10, ((u8 *)pv) + 0x2C0 + temp_s0_2);
                                     vec_set_length_us(&spD0, &spD0, 1.1f);
                                     spD0.f[2] = 1.0f;
@@ -504,7 +440,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     pv->z_speed = 0;
                                 }
                                 if ((temp_f0 > 16.0f) && (temp_f0 < 24.0f)) {
-                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, 0.5f), &pv->z_speed, 0.036458332f, 0.21875f, 0.65625f);
+                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, 0.5f), &pv->z_speed, (0.875f / 24.0f), 0.21875f, 0.65625f);
                                 }
                                 if ((temp_f0 > 8.0f) && (temp_f0 < 24.0f)) {
                                     vec_sub_ab(&spA0, &sp90, &m->position);
@@ -545,8 +481,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     pv->z_speed = 0;
                                 }
                                 if ((t > 16.0f) && (t < 24.0f)) {
-                                    f32 h = 0.5f;
-                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, h), &pv->z_speed, (D_L06_001DD2D0_00349B48 * 0.125f) / 12.0f, (D_L06_001DD2D0_00349B48 * 0.125f) * h, D_L06_001DD2D0_00349B48 * 0.125f);
+                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, 0.5f), &pv->z_speed, (D_L06_001DD2D0_00349B48 * 0.125f) / 12.0f, (D_L06_001DD2D0_00349B48 * 0.125f) * 0.5f, D_L06_001DD2D0_00349B48 * 0.125f);
                                 }
                                 if ((t > 8.0f) && (t < 24.0f)) {
                                     vec_sub_ab(&spA0, &sp90, &m->position);
@@ -575,7 +510,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     pv->z_speed = 0;
                                 }
                                 if ((t > 16.0f) && (t < 23.0f)) {
-                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, 0.5f), &pv->z_speed, 0.023809524f, 0.14285715f, 0.2857143f);
+                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, 0.5f), &pv->z_speed, (2.0f / 7.0f) / 12.0f, (2.0f / 7.0f) * 0.5f, 2.0f / 7.0f);
                                 }
                                 if ((t > 7.0f) && (t < 23.0f)) {
                                     vec_sub_ab(&spA0, &sp90, &m->position);
@@ -586,7 +521,7 @@ void ninjabot_update_us(struct Moby *m) {
                                         moby_anim_blend_us(m, 0x10, 0, 7);
                                     }
                                     moby_set_state(m, 0x17, -1);
-                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 4.2f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 4.2f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                         if (m->cur_seq != 0xF) {
                                             moby_anim_blend_us(m, 0xF, 0xA, 6);
                                         }
@@ -610,7 +545,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     pv->z_speed = 0;
                                 }
                                 if ((t > 16.0f) && (t < 23.0f)) {
-                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, 0.5f), &pv->z_speed, 0.023809524f, 0.14285715f, 0.2857143f);
+                                    approach_eased_us(&sp90.f[2], raycast_down_height_us(&m->position, 0, 0, 0.5f), &pv->z_speed, (2.0f / 7.0f) / 12.0f, (2.0f / 7.0f) * 0.5f, 2.0f / 7.0f);
                                 }
                                 if ((t > 7.0f) && (t < 23.0f)) {
                                     vec_sub_ab(&spA0, &sp90, &m->position);
@@ -621,7 +556,7 @@ void ninjabot_update_us(struct Moby *m) {
                                         moby_anim_blend_us(m, 0x10, 0, 7);
                                     }
                                     moby_set_state(m, 0x17, -1);
-                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 4.2f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 4.2f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                         if (m->cur_seq != 0xF) {
                                             moby_anim_blend_us(m, 0xF, 0xA, 6);
                                         }
@@ -648,20 +583,18 @@ void ninjabot_update_us(struct Moby *m) {
                                     spB0.q = *(vu0_q *)&m->position;
                                 }
                                 if ((temp_f0_5 > 8.0f) && (temp_f0_5 < 16.0f)) {
-                                    temp_f0_6 = D_L06_001DD2D0_00349B48 * 0.125f;
-                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, temp_f0_6 / 1.05f, temp_f0_6 / 2.1f, temp_f0_6 * 1.3f);
+                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, (D_L06_001DD2D0_00349B48 * 0.125f) / 1.05f, (D_L06_001DD2D0_00349B48 * 0.125f) / 2.1f, (D_L06_001DD2D0_00349B48 * 0.125f) * 1.3f);
                                 }
                                 if (temp_f0_5 == 16.0f) {
                                     pv->z_speed = 0;
-                                    m->rotation.z = angle_add_us(m->rotation.z, 3.1415927f);
+                                    m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(180.0f));
                                 }
                                 if ((temp_f0_5 > 16.0f) && (temp_f0_5 < 24.0f)) {
-                                    temp_f0_7 = D_L06_001DD2D0_00349B48 * 0.125f;
-                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, temp_f0_7 / 1.05f, temp_f0_7 / 2.1f, temp_f0_7 * 1.3f);
+                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, (D_L06_001DD2D0_00349B48 * 0.125f) / 1.05f, (D_L06_001DD2D0_00349B48 * 0.125f) / 2.1f, (D_L06_001DD2D0_00349B48 * 0.125f) * 1.3f);
                                 }
                                 if (temp_f0_5 > 8.0f) {
                                     if (temp_f0_5 < 24.0f) {
-                                        approach_float_us(&m->rotation.y, 3.1415927f, 0.13962635f);
+                                        approach_float_us(&m->rotation.y, DEG_TO_RAD(180.0f), DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
                                     }
                                 }
                                 if ((temp_f0_5 > 24.0f) && (pv->unk_930 == 0)) {
@@ -707,21 +640,19 @@ void ninjabot_update_us(struct Moby *m) {
                                     spB0.q = *(vu0_q *)&m->position;
                                 }
                                 if ((temp_f0_8 > 8.0f) && (temp_f0_8 < 16.0f)) {
-                                    temp_f0_9 = var_f22 * 0.125f;
-                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, temp_f0_9 / 1.05f, temp_f0_9 / 2.1f, temp_f0_9 * 1.4f);
+                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, (var_f22 * 0.125f) / 1.05f, (var_f22 * 0.125f) / 2.1f, (var_f22 * 0.125f) * 1.4f);
                                 }
                                 if (temp_f0_8 == 16.0f) {
                                     pv->z_speed = 0;
-                                    m->rotation.z = angle_add_us(m->rotation.z, 3.1415927f);
+                                    m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(180.0f));
                                 }
                                 if ((temp_f0_8 > 16.0f) && (temp_f0_8 < 24.0f)) {
                                     walker_turn_towards(m, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y));
-                                    temp_f0_10 = var_f22 * 0.125f;
-                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, temp_f0_10 / 1.05f, temp_f0_10 / 2.1f, temp_f0_10 * 1.4f);
+                                    approach_eased_us(&spB0.f[2], sp90.f[2], &pv->z_speed, (var_f22 * 0.125f) / 1.05f, (var_f22 * 0.125f) / 2.1f, (var_f22 * 0.125f) * 1.4f);
                                 }
                                 if (temp_f0_8 > 8.0f) {
                                     if (temp_f0_8 < 24.0f) {
-                                        approach_float_us(&m->rotation.y, 0.0f, 0.13962635f);
+                                        approach_float_us(&m->rotation.y, 0.0f, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
                                     }
                                 }
                                 if ((temp_f0_8 > 24.0f) && (pv->unk_930 == 0)) {
@@ -779,7 +710,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     approach_eased_us(&spA0.f[2], pv->jump_start_z + 2.0f + 2.0f, &pv->z_speed, 0.22222222f, 0.22222222f, 0.22222222f);
                                 }
                                 if ((t > 7.0f) && (t < 23.0f)) {
-                                    approach_float_us(&m->rotation, 1.5707964f, 0.06981318f);
+                                    approach_float_us(&m->rotation, DEG_TO_RAD(90.0f), DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
                                 }
                                 if ((t > 23.0f) && (pv->unk_930 == 0)) {
                                     pv->trail_count++;
@@ -824,7 +755,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     approach_eased_us(&sp90.f[2], pv->jump_start_z, &pv->z_speed, 0.22222222f, 0.22222222f, 0.22222222f);
                                 }
                                 if ((t > 7.0f) && (t < 23.0f)) {
-                                    approach_float_us(&m->rotation, 0.0f, 0.06981318f);
+                                    approach_float_us(&m->rotation, 0.0f, DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
                                 }
                                 if ((t > 23.0f) && (pv->unk_930 == 0)) {
                                     pv->trail_count++;
@@ -875,7 +806,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     approach_eased_us(&sp90.f[2], pv->jump_start_z + 2.0f + 2.0f, &pv->z_speed, 0.22222222f, 0.22222222f, 0.22222222f);
                                 }
                                 if ((t > 7.0f) && (t < 23.0f)) {
-                                    approach_float_us(&m->rotation, -1.5707964f, 0.06981318f);
+                                    approach_float_us(&m->rotation, -DEG_TO_RAD(90.0f), DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
                                 }
                                 if ((t > 23.0f) && (pv->unk_930 == 0)) {
                                     pv->trail_count++;
@@ -927,7 +858,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     approach_eased_us(&sp90.f[2], pv->jump_start_z, &pv->z_speed, 0.22222222f, 0.22222222f, 0.22222222f);
                                 }
                                 if ((t > 7.0f) && (t < 23.0f)) {
-                                    approach_float_us(&m->rotation, 0.0f, 0.06981318f);
+                                    approach_float_us(&m->rotation, 0.0f, DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
                                 }
                                 if ((t > 23.0f) && (pv->unk_930 == 0)) {
                                     pv->trail_count++;
@@ -961,12 +892,12 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 39:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                walker_set_params(m, 0.0033333334f, 0.06666667f, 0.0069813174f, 0.20943953f);
+                                walker_set_params(m, 0.0033333334f, 0.06666667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                                 pv->walker.flags = (s32) (pv->walker.flags | 4);
                                 pv->walker.step_up = 0.7f;
                                 pv->walker.step_down = 0.7f;
                                 m->mode_flags = (u16) (m->mode_flags | 0x100);
-                                pv->walker.max_slope = 12.566371f;
+                                pv->walker.max_slope = DEG_TO_RAD(720.0f);
                                 pv->walker.flags = (s32) (pv->walker.flags | 1);
                             }
                             vec_set_length_us(&sp90, m->matrix, 7.0f);
@@ -995,8 +926,8 @@ void ninjabot_update_us(struct Moby *m) {
                                 pv->walker.radius = 0.7f;
                                 pv->walker.step_up = 0.5f;
                                 pv->walker.step_down = 1.0f;
-                                pv->walker.max_slope = 0.7853982f;
-                                pv->walker.turn_limit = 0.34906584f;
+                                pv->walker.max_slope = DEG_TO_RAD(45.0f);
+                                pv->walker.turn_limit = DEG_TO_RAD(20.0f);
                                 pv->walker.gravity = 0.0027222224f;
                                 pv->walker.flags &= ~4;
                                 pv->walker.flags &= ~1;
@@ -1025,13 +956,12 @@ void ninjabot_update_us(struct Moby *m) {
                                         }
                                     }
                                 }
-                                temp_a0_4 = pv->dodge_side;
-                                if (temp_a0_4 == 1) {
+                                if ((pv->dodge_side) == 1) {
                                     moby_set_state(m, 0x21, -1);
                                     if (m->cur_seq != 4) {
                                         moby_anim_blend_us(m, 4, 0, 6);
                                     }
-                                } else if (temp_a0_4 == 2) {
+                                } else if ((pv->dodge_side) == 2) {
                                     moby_set_state(m, 0x22, -1);
                                     if (m->cur_seq != 3) {
                                         moby_anim_blend_us(m, 3, 0, 6);
@@ -1072,22 +1002,19 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 11:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                walker_set_params(m, 0.005f, 0.13333334f, 0.0069813174f, 0.20943953f);
+                                walker_set_params(m, 0.005f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                                 pv->walker.stop_distance = 2.5f;
                             }
                             if (m->anim_flags & 2) {
                                 moby_set_state(m, 0xC, -1);
                                 if (m->cur_seq != 0xC) {
-                                    temp_s0_6 = rand_below_us(3);
-                                    moby_anim_blend_us(m, 0xC, temp_s0_6, rand_below_us(4));
+                                    moby_anim_blend_us(m, 0xC, rand_below_us(3), rand_below_us(4));
                                 }
-                                temp_v1_2 = pv->start_path_index;
-                                if (temp_v1_2 != -1) {
+                                if ((pv->start_path_index) != -1) {
                                     moby_set_state(m, 0x10, -1);
                                     break;
                                 }
-                                temp_a0_5 = pv->area_index;
-                                if ((temp_a0_5 != temp_v1_2) && (D_L06_001DEA4C_00349B48->e[temp_a0_5].cnt != 0)) {
+                                if (((pv->area_index) != pv->start_path_index) && (D_L06_001DEA4C_00349B48->e[(pv->area_index)].cnt != 0)) {
                                     moby_set_state(m, 0x16, -1);
                                     break;
                                 }
@@ -1140,8 +1067,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     }
                                     moby_set_state(m, 9, -1);
                                 }
-                                temp_a0_6 = pv->area_index;
-                                if ((temp_a0_6 != -1) && (D_L06_001DEA4C_00349B48->e[temp_a0_6].cnt != 0)) {
+                                if (((pv->area_index) != -1) && (D_L06_001DEA4C_00349B48->e[(pv->area_index)].cnt != 0)) {
                                     moby_set_state(m, 0x15, -1);
                                     if (m->cur_seq != 0x14) {
                                         moby_anim_blend_us(m, 0x14, 0, 0xF);
@@ -1196,12 +1122,12 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 14:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                walker_set_params(m, 0.0022222223f, 0.033333335f, 0.0069813174f, 0.20943953f);
+                                walker_set_params(m, 0.0022222223f, 0.033333335f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                                 pv->walker.stop_distance = 2.5f;
                             }
                             walker_step_facing_point(m, &pv->unk_220);
                             if (vec_distance_xy_us((&m->position), (&pv->unk_220)) <= 2.5f) {
-                                if (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f) {
+                                if (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f)) {
                                     if (m->cur_seq != 0x1C) {
                                         moby_anim_blend_us(m, 0x1C, 4, 6);
                                     }
@@ -1227,7 +1153,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     if (m->cur_seq != 6) {
                                         moby_anim_blend_us(m, 6, 0, 8);
                                     }
-                                    walker_set_params(m, 0.0022222223f, 0.033333335f, 0.0069813174f, 0.20943953f);
+                                    walker_set_params(m, 0.0022222223f, 0.033333335f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                                     pv->walker.stop_distance = 2.5f;
                                 }
                                 if (walker_follow_path_by_index(m, pv->start_path_index) == 0) {
@@ -1257,8 +1183,8 @@ void ninjabot_update_us(struct Moby *m) {
                                     break;
                                 }
                                 {
-                                s32 n = pv->area_index;
-                                if ((n != -1) && (D_L06_001DEA4C_00349B48->e[n].cnt != 0)) {
+                                s32 n;
+                                if (((pv->area_index) != -1) && (D_L06_001DEA4C_00349B48->e[(pv->area_index)].cnt != 0)) {
                                     moby_set_state(m, 0x16, -1);
                                 }
                                 }
@@ -1294,7 +1220,7 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 15:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                walker_set_params(m, 0.0033333334f, 0.06666667f, 0.0069813174f, 0.20943953f);
+                                walker_set_params(m, 0.0033333334f, 0.06666667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                                 pv->walker.stop_distance = 2.5f;
                                 nav_goal_set_moby(m, pv->target_moby, (&pv->ninjabot_nav_goal.waypoint.x));
                             }
@@ -1305,7 +1231,7 @@ void ninjabot_update_us(struct Moby *m) {
                                 nav_goal_set_moby(m, target, (&pv->ninjabot_nav_goal.waypoint.x));
                             }
                             temp_s1_3 = &pv->unk_220;
-                            if ((vec_distance_xy_us((&m->position), temp_s1_3) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                            if ((vec_distance_xy_us((&m->position), temp_s1_3) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                 if (m->cur_seq != 0xF) {
                                     moby_anim_blend_us(m, 0xF, 0, 6);
                                 }
@@ -1326,12 +1252,12 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 17:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                walker_set_params(m, 0.0033333334f, 0.06666667f, 0.0069813174f, 0.20943953f);
+                                walker_set_params(m, 0.0033333334f, 0.06666667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
                             }
                             pos = (u8 *)&*(vu0_q *)&D_L06_001DEE80_00349B48[pv->jump_cuboid_index].position;
                             point = pos;
                             if (vec_distance_xy_us(&m->position, pos) <= 1.0f) {
-                                if (!(angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                if (((angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f)) == 0)) {
                                     ratchet = pv->target_moby;
                                     walker_turn_towards(m, fast_atan2_us(ratchet->position.x - m->position.x, ratchet->position.y - m->position.y));
                                 } else {
@@ -1347,11 +1273,10 @@ void ninjabot_update_us(struct Moby *m) {
                         case 22:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
                                 s32 n;
-                                walker_set_params(m, 0.005f, 0.13333334f, 0.0069813174f, 0.20943953f);
-                                n = pv->area_index;
-                                if ((n != -1) && (D_L06_001DEA4C_00349B48->e[n].cnt != 0)) {
+                                walker_set_params(m, 0.005f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
+                                if (((pv->area_index) != -1) && (D_L06_001DEA4C_00349B48->e[(pv->area_index)].cnt != 0)) {
                                     s32 k;
-                                    *(vu0_q *)&((NinjabotUpdateData *)((u8 *)pv))->unk_980 = *(vu0_q *)&((Cuboid *)((u8 *)D_L06_001DEE80_00349B48 + (*((NinjabotUpdateDataView *)((u8 *)D_L06_001DEA4C_00349B48 + n * 0x30))->unk_40 << 7)))->position;
+                                    *(vu0_q *)&((NinjabotUpdateData *)((u8 *)pv))->unk_980 = *(vu0_q *)&((Cuboid *)((u8 *)D_L06_001DEE80_00349B48 + (*((NinjabotUpdateDataView *)((u8 *)D_L06_001DEA4C_00349B48 + (pv->area_index) * 0x30))->unk_40 << 7)))->position;
                                     for (k = 0; k < D_L06_001DEA4C_00349B48->e[pv->area_index].cnt; k++) {
                                         Cuboid *e = &D_L06_001DEE80_00349B48[D_L06_001DEA4C_00349B48->e[pv->area_index].list[k]];
                                         f32 d = vec_distance_xy_us(&*(vu0_q *)&e->position, &pv->unk_220);
@@ -1364,7 +1289,7 @@ void ninjabot_update_us(struct Moby *m) {
                             }
                             if (vec_distance_xy_us(&m->position, &pv->area_point) < 1.0f) {
                                 walker_turn_towards(m, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y));
-                                if (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.27925268f) {
+                                if (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(16.0f)) {
                                     moby_set_state(m, 0xD, -1);
                                     if (m->cur_seq != 0xD) {
                                         moby_anim_blend_us(m, 0xD, 0, 5);
@@ -1377,8 +1302,7 @@ void ninjabot_update_us(struct Moby *m) {
                         case 18:                    /* switch 2 */
                             moby_point_position_us(m, 0, &sp90);
                             moby_point_position_us(m, 1, &spA0);
-                            temp_a1_5 = D_L06_001DD2D8_00349B48;
-                            temp_s2 = ((pv->trail_index - 2 + temp_a1_5) % temp_a1_5) * 0x10;
+                            temp_s2 = ((pv->trail_index - 2 + D_L06_001DD2D8_00349B48) % D_L06_001DD2D8_00349B48) * 0x10;
                             vec_sub_ab(&spB0, ((u8 *)pv) + 0x2C0 + pv->trail_index * 0x10, ((u8 *)pv) + 0x2C0 + temp_s2);
                             vec_set_length_us(&spB0, &spB0, 2.5f);
                             spB0.f[2] = 1.0f;
@@ -1423,7 +1347,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     }
                                     moby_set_state(m, 0x17, -1);
                                     if ((void *)hero_us.attacker == m) {
-                                        if (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.61086524f) {
+                                        if (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(35.0f)) {
                                             moby_set_state(m, 0x15, -1);
                                             if (m->cur_seq != 0x14) {
                                                 moby_anim_blend_us(m, 0x14, 0, 0xF);
@@ -1432,7 +1356,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     }
                                 }
                                 if ((void *)hero_us.attacker != m) {
-                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                         if (m->cur_seq != 0x13) {
                                             moby_anim_blend_us(m, 0x13, 0xA, 6);
                                         }
@@ -1441,7 +1365,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     }
                                 }
                             } else if (m->anim_flags & 2) {
-                                if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                     if (m->cur_seq != 0x13) {
                                         moby_anim_blend_us(m, 0x13, 8, 8);
                                     }
@@ -1458,7 +1382,7 @@ void ninjabot_update_us(struct Moby *m) {
                                     }
                                     moby_set_state(m, 0x24, -1);
                                 }
-                                if (((void *)hero_us.attacker == m) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.61086524f)) {
+                                if (((void *)hero_us.attacker == m) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(35.0f))) {
                                     moby_set_state(m, 0x15, -1);
                                     if (m->cur_seq != 0x14) {
                                         moby_anim_blend_us(m, 0x14, 0, 0xF);
@@ -1468,7 +1392,7 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 20:                    /* switch 2 */
                             if ((anim_frame_reached_us(m, 30.0f) != 0) && (m->prev_seq == 0x1C) && (hero_us.health > 0)) {
-                                if (((void *)hero_us.attacker != m) && (vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                if (((void *)hero_us.attacker != m) && (vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                     moby_set_state(m, 0x13, -1);
                                     if (m->cur_seq != 0x13) {
                                         moby_anim_blend_us(m, 0x13, 8, 6);
@@ -1545,8 +1469,7 @@ void ninjabot_update_us(struct Moby *m) {
                                             moby_anim_blend_us(m, 7, 0, 6);
                                         }
                                     }
-                                    temp_a0_10 = pv->area_index;
-                                    if ((temp_a0_10 != -1) && (D_L06_001DEA4C_00349B48->e[temp_a0_10].cnt != 0)) {
+                                    if (((pv->area_index) != -1) && (D_L06_001DEA4C_00349B48->e[(pv->area_index)].cnt != 0)) {
                                         moby_set_state(m, 0xB, 2);
                                         if (m->cur_seq != 0xB) {
                                             moby_anim_blend_us(m, 0xB, 0, (s32)rand_range_us(6.0f, 12.0f));
@@ -1556,14 +1479,13 @@ void ninjabot_update_us(struct Moby *m) {
                             }
                             break;
                         case 23:                    /* switch 2 */
-                            prev_seq = m->prev_seq;
-                            if (prev_seq == 0x10) {
+                            if ((m->prev_seq) == 0x10) {
                                 if (m->anim_flags & 2) {
                                     if (m->cur_seq != 6) {
                                         moby_anim_blend_us(m, 6, 0, 8);
                                     }
                                     moby_set_state(m, 0xE, -1);
-                                    if ((vec_distance_xy_us((&m->position), (&pv->unk_220)) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                    if ((vec_distance_xy_us((&m->position), (&pv->unk_220)) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                         if (m->cur_seq != 0x13) {
                                             moby_anim_blend_us(m, 0x13, 8, 8);
                                         }
@@ -1577,13 +1499,13 @@ void ninjabot_update_us(struct Moby *m) {
                                         break;
                                     }
                                 }
-                            } else if (prev_seq == 0x11) {
+                            } else if ((m->prev_seq) == 0x11) {
                                 if (anim_frame_reached_us(m, 38.0f) != 0) {
                                     if (m->cur_seq != 6) {
                                         moby_anim_blend_us(m, 6, 0, 8);
                                     }
                                     moby_set_state(m, 0xE, -1);
-                                    if ((vec_distance_xy_us((&m->position), (&pv->unk_220)) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                    if ((vec_distance_xy_us((&m->position), (&pv->unk_220)) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                         if (m->cur_seq != 0xF) {
                                             moby_anim_blend_us(m, 0xF, 0xA, 6);
                                         }
@@ -1603,7 +1525,7 @@ void ninjabot_update_us(struct Moby *m) {
                                         moby_anim_blend_us(m, 6, 0, 8);
                                     }
                                     moby_set_state(m, 0xE, -1);
-                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < 0.43633232f)) {
+                                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) <= 2.5f) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < DEG_TO_RAD(25.0f))) {
                                         if (m->cur_seq != 0xF) {
                                             moby_anim_blend_us(m, 0xF, 0xA, 6);
                                         }

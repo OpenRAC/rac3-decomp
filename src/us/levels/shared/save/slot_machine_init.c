@@ -28,7 +28,7 @@ void slot_machine_init_us(struct Moby *self) {
     for (i = 0; i < 5; i++) {
         slot_machine_prize_weights_us[i] = s[i];
     }
-    o->unk_25C = func_L13_00420D30(0.0523598827f, 0.139626354f);
+    o->unk_25C = func_L13_00420D30(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
     func_L13_00418DA8((s32)self, &r, &g, &b);
     o->unk_264 = *(u8 *)&r;
     o->unk_265 = *(u8 *)&g;

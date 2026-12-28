@@ -134,6 +134,14 @@ u32 mpeg_vertical_size_message[] = {
 #include "data_inc/D_00151E48.inc"
 };
 
+u8 quick_select_camera_orbit_on[] = {
+#include "data_inc/D_001D5474.inc"
+};
+
+u32 D_001D55C8_0038FD40[] = {
+#include "data_inc/D_001D55C8_0038FD40.inc"
+};
+
 u32 boot_elf_core_lit_start[] = {
 #include "data_inc/boot_elf_core_lit_start.inc"
 };
@@ -190,12 +198,8 @@ u32 save_card_slot_path_format[] = {
 #include "data_inc/D_001D5438.inc"
 };
 
-u32 cheat_option_values[] = {
+u8 cheat_option_values[] = {
 #include "data_inc/D_001D5468.inc"
-};
-
-u8 quick_select_camera_orbit_on[] = {
-#include "data_inc/D_001D5474.inc"
 };
 
 u8 mirror_mode_active[] = {
@@ -218,20 +222,16 @@ u8 level_1_visited[] = {
 #include "data_inc/D_001D5571.inc"
 };
 
-u32 D_001D55C8_0038FD40[] = {
-#include "data_inc/D_001D55C8_0038FD40.inc"
-};
-
 u32 font_headers[] = {
-#include "data_inc/D_001D55D0_0038E1F8.inc"
+#include "data_inc/D_001D55D0_0038E2B0.inc"
 };
 
 u32 font_glyph_tables[] = {
-#include "data_inc/D_001D55D8_0038E1F8.inc"
+#include "data_inc/D_001D55D8_0038E530.inc"
 };
 
 u32 font_kerning_tables[] = {
-#include "data_inc/D_001D55E0_0038E1F8.inc"
+#include "data_inc/D_001D55E0_0038E530.inc"
 };
 
 u32 font_current_index[] = {
@@ -282,6 +282,14 @@ u32 D_001D59BC_00388610[] = {
 #include "data_inc/D_001D59BC_00388610.inc"
 };
 
+u32 D_001D88F8_003B47F0[] = {
+#include "data_inc/D_001D88F8_003B47F0.inc"
+};
+
+u32 D_001D9030_003C1510[] = {
+#include "data_inc/D_001D9030_003C1510.inc"
+};
+
 u32 D_001D5B78[] = {
 #include "data_inc/D_001D5B78.inc"
 };
@@ -306,12 +314,32 @@ u32 D_001D81B0_003ABC48[] = {
 #include "data_inc/D_001D81B0_003ABC48.inc"
 };
 
-u32 D_001D88F8_003B47F0[] = {
-#include "data_inc/D_001D88F8_003B47F0.inc"
-};
-
 u32 D_001D8918_003B4678[] = {
 #include "data_inc/D_001D8918_003B4678.inc"
+};
+
+u32 gui_frame_x[] = {
+#include "data_inc/gui_frame_x.inc"
+};
+
+u32 gui_frame_y[] = {
+#include "data_inc/gui_frame_y.inc"
+};
+
+u32 gui_frame_width[] = {
+#include "data_inc/gui_frame_width.inc"
+};
+
+u32 gui_frame_height[] = {
+#include "data_inc/gui_frame_height.inc"
+};
+
+u32 gui_frame_border_width[] = {
+#include "data_inc/gui_frame_border_width.inc"
+};
+
+u32 gui_frame_border_height[] = {
+#include "data_inc/gui_frame_border_height.inc"
 };
 
 u32 D_001D8E00[] = {
@@ -342,16 +370,12 @@ u32 D_001D8F70[] = {
 #include "data_inc/D_001D8F70.inc"
 };
 
-u32 D_001D9030_003C1510[] = {
-#include "data_inc/D_001D9030_003C1510.inc"
+u32 D_U_0031CD50[] = {
+#include "data_inc/D_U_0031CD50.inc"
 };
 
 u32 boot_elf_data_start[] = {
 #include "data_inc/boot_elf_data_start.inc"
-};
-
-u32 D_U_0031CD50[] = {
-#include "data_inc/D_U_0031CD50.inc"
 };
 
 u32 D_00332230_00393A70[] = {
@@ -366,16 +390,16 @@ u32 D_00337480[] = {
 #include "data_inc/D_00337480.inc"
 };
 
+u32 D_0037FA58_003B7748[] = {
+#include "data_inc/D_0037FA58_003B7748.inc"
+};
+
 u32 D_U_0037F810[] = {
 #include "data_inc/D_U_0037F810.inc"
 };
 
 u32 D_U_0037F910[] = {
 #include "data_inc/D_U_0037F910.inc"
-};
-
-u32 D_0037FA58_003B7748[] = {
-#include "data_inc/D_0037FA58_003B7748.inc"
 };
 
 u32 boot_elf_lvl_vtbl_start[] = {

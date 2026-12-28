@@ -74,12 +74,12 @@ void green_orb_update_us(struct Moby *p) {
     s32 k;
     struct Particle *ray;
 
-    v->angle = angle_add_us(v->angle, 0.029088823f);
-    v->angle2 = angle_add_us(v->angle2, 0.08726647f);
+    v->angle = angle_add_us(v->angle, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
+    v->angle2 = angle_add_us(v->angle2, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME);
     switch (p->state) {
     case 0:
         for (i = 0; i < 12; i++) {
-            v->ang[i] = rand_range_us(0.014544412f, 0.043633234f);
+            v->ang[i] = rand_range_us(DEG_TO_RAD(50.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME);
             v->len = 2.0f;
             a.x = fast_cos_us(p->rotation.z);
             a.y = fast_sin_us(p->rotation.z);

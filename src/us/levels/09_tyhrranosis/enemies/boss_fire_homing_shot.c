@@ -40,8 +40,8 @@ void boss_fire_homing_shot_us(struct Moby *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
             moby_point_position_us(m, m->cur_seq == 3 ? 7 : 11, a);
             moby_point_position_us(m, m->cur_seq == 3 ? 8 : 12, b);
             if (a4 != 0 && a0->state == 7) {
-                c[0] = fast_cos_us(2.9670596f) * 0.4666667f;
-                c[1] = fast_sin_us(2.9670596f) * 0.4666667f;
+                c[0] = fast_cos_us(DEG_TO_RAD(170.0f)) * 0.4666667f;
+                c[1] = fast_sin_us(DEG_TO_RAD(170.0f)) * 0.4666667f;
                 c[2] = 0.0f;
             } else if (a4 != 0 && a0->state == 20) {
                 f32 *o = c;

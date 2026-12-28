@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
@@ -54,7 +55,7 @@ void spawn_falling_debris_us(struct Moby *a0) {
     pb = &b;
     qzero(pb);
     v.z = 345.0f;
-    b.z = rand_range_us(-3.0f, -0.5f) * 0.01666666754f;
+    b.z = rand_range_us(-3.0f, -0.5f) * NTSC_FRAME_TIME;
     if (rand_below_us(3) != 0) {
         col = 0xC3F24;
     }

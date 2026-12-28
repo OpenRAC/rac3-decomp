@@ -27,7 +27,7 @@ s32 tyhrranoid_three_eyed_step_out_positive_us(struct Moby *a0) {
     struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     f32 d;
     if (moby_state_entered(a0) != 0) {
-        walker_set_params(a0, tyhrranoid_three_eyed_lean_out_accel_us * 0.00027777778450399637f, tyhrranoid_three_eyed_lean_out_speed_us * 0.01666666753590107f, 0.0069813174195587635f, 0.20943953096866608f);
+        walker_set_params(a0, tyhrranoid_three_eyed_lean_out_accel_us * 0.00027777778450399637f, tyhrranoid_three_eyed_lean_out_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         if (a0->cur_seq != 7) {
             moby_anim_blend_us(a0, 7, 0, rand_int_us(6, 0xC));
         }

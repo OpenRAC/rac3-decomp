@@ -85,7 +85,7 @@ void green_orb_lightning_build_us(struct Moby *p) {
             qzero(&b[i]);
         } else {
             vec_random_direction_length(&a[i], 0.0f, D_L20_001DF218_003E6638);
-            vec_random_direction_length(&b[i], 0.0f, D_L20_001DF21C_003E6638 * 0.016666668f);
+            vec_random_direction_length(&b[i], 0.0f, D_L20_001DF21C_003E6638 * NTSC_FRAME_TIME);
         }
         a[i].w = 1.0f;
         a[i].y += f;
@@ -136,7 +136,7 @@ void green_orb_lightning_build_us(struct Moby *p) {
                 vcopy_003E84B0(&s->set[0].g[4][col0], &s->set[0].vel[k]);
                 for (row0 = 1; row0 < 4; row0++) {
                     vec_random_direction_length(&u, 0.1f, 0.1f);
-                    vec_random_direction_length(&s->set[0].g[row0 + 4][col0], 0.0f, D_L20_001DF21C_003E6638 * 0.016666668f);
+                    vec_random_direction_length(&s->set[0].g[row0 + 4][col0], 0.0f, D_L20_001DF21C_003E6638 * NTSC_FRAME_TIME);
                     vec_add_ab(&s->set[0].g[row0][col0], &s->set[0].g[row0 - 1][col0], &t);
                     vec_add_ab(&s->set[0].g[row0][col0], &s->set[0].g[row0][col0], &u);
                 }
@@ -151,7 +151,7 @@ void green_orb_lightning_build_us(struct Moby *p) {
                 vcopy_003E84B0(&s->set[1].g[4][col1], &s->set[1].vel[k]);
                 for (row1 = 1; row1 < 4; row1++) {
                     vec_random_direction_length(&u, 0.1f, 0.1f);
-                    vec_random_direction_length(&s->set[1].g[row1 + 4][col1], 0.0f, D_L20_001DF21C_003E6638 * 0.016666668f);
+                    vec_random_direction_length(&s->set[1].g[row1 + 4][col1], 0.0f, D_L20_001DF21C_003E6638 * NTSC_FRAME_TIME);
                     vec_add_ab(&s->set[1].g[row1][col1], &s->set[1].g[row1 - 1][col1], &t);
                     vec_add_ab(&s->set[1].g[row1][col1], &s->set[1].g[row1][col1], &u);
                 }
@@ -162,7 +162,7 @@ void green_orb_lightning_build_us(struct Moby *p) {
 
             s->set[0].rot.z = p->rotation.z;
             s->set[0].rot.y = p->rotation.y;
-            s->set[0].rot.y += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+            s->set[0].rot.y += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             s->set[0].rot.x = rand_angle_us();
             matrix_from_angles_us(m, &s->set[0].rot);
             m[3] = *(vu0_v4 *)&p->position;
@@ -195,7 +195,7 @@ void green_orb_lightning_build_us(struct Moby *p) {
 
         s->set[1].rot.z = p->rotation.z;
         s->set[1].rot.y = p->rotation.y;
-        s->set[1].rot.y += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+        s->set[1].rot.y += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
         s->set[1].rot.x = rand_angle_us();
         matrix_from_angles_us(m, &s->set[1].rot);
         m[3] = *(vu0_v4 *)&p->position;

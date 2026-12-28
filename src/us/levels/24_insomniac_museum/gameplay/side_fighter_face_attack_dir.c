@@ -16,10 +16,10 @@ extern void angle_approach(void *, void *, s32, f32, f32, f32, f32);
  */
 void side_fighter_face_attack_dir_us(u8 *a0, struct SideFighterVars *a1) {
     if (a1->dir > 0) {
-        a1->goal = 3.1415927f;
+        a1->goal = DEG_TO_RAD(180.0f);
     } else {
         a1->goal = 0.0f;
     }
-    angle_approach(a0 + 0xF8, a1->unk_8E8, 0, a1->goal, 0.261799395f, 0.261799395f, 0.29088822f);
+    angle_approach(a0 + 0xF8, a1->unk_8E8, 0, a1->goal, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L24_003550C8 */

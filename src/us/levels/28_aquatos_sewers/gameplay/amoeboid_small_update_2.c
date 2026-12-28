@@ -303,16 +303,16 @@ void amoeboid_small_update_us(struct Moby *self) {
             st->unk_1A0 = fast_cos_us(ang4) * r4;
             st->unk_1A4 = fast_sin_us(ang4) * r4;
             vec_add_ab(&st->unk_1A0, &st->unk_1A0, &st->unk_176[26]);
-            walker_set_params(self, D_L28_001DDE04_00399E28 * 0.5f * 0.00027777778f, D_L28_001DDE00_00399E28 * 0.5f * 0.016666668f,
-                              0.0069813174f, 0.20943953f);
+            walker_set_params(self, D_L28_001DDE04_00399E28 * 0.5f * 0.00027777778f, D_L28_001DDE00_00399E28 * 0.5f * NTSC_FRAME_TIME,
+                              DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         vec_set_length_us(&a, self->matrix, 3.0f);
         vec_add_ba(&v, &self->position, &a);
         walker_frame_move_to(self, &v);
         f = fast_atan2_us(st->unk_1A0 - self->position.x, st->unk_1A4 - self->position.y);
-        if (angle_between_us(self->rotation.z, f) > 0.17453292f) {
-            vec_rotate_axis_us(self->matrix, self->matrix, &self->matrix[2], 0.07563094f);
-            vec_rotate_axis_us(&self->matrix[1], &self->matrix[1], &self->matrix[2], 0.07563094f);
+        if (angle_between_us(self->rotation.z, f) > DEG_TO_RAD(10.0f)) {
+            vec_rotate_axis_us(self->matrix, self->matrix, &self->matrix[2], DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME);
+            vec_rotate_axis_us(&self->matrix[1], &self->matrix[1], &self->matrix[2], DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME);
             self->rotation.z = fast_atan2_us(self->matrix[0].x, self->matrix[0].y);
         }
         if (vec_distance_xy_us(&self->position, &st->unk_1A0) < 0.75f) {
@@ -343,8 +343,8 @@ void amoeboid_small_update_us(struct Moby *self) {
                 moby_anim_blend_us(self, 0, 0, 10);
             }
             self->class_byte = 0;
-            walker_set_params(self, D_L28_001DDE04_00399E28 * 0.00027777778f, D_L28_001DDE00_00399E28 * 0.016666668f, 0.0069813174f,
-                              0.20943953f);
+            walker_set_params(self, D_L28_001DDE04_00399E28 * 0.00027777778f, D_L28_001DDE00_00399E28 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,
+                              DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (self->class_byte == 0) {
             walker_frame_move_to(self, &st->unk_130[48]);
@@ -360,8 +360,8 @@ void amoeboid_small_update_us(struct Moby *self) {
                 if (self->cur_seq != 4) {
                     moby_anim_blend_us(self, 4, 0, 10);
                 }
-                walker_set_params(self, D_L28_001DDE14_00399E28 * 0.00027777778f, D_L28_001DDE10_00399E28 * 0.016666668f,
-                                  0.0069813174f, 0.20943953f);
+                walker_set_params(self, D_L28_001DDE14_00399E28 * 0.00027777778f, D_L28_001DDE10_00399E28 * NTSC_FRAME_TIME,
+                                  DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             }
         } else if (self->class_byte == 1) {
             if (moby_anim_frame_number(self) > 11.0f && moby_anim_frame_number(self) < 18.0f && self->prev_seq == 4 &&
@@ -408,8 +408,8 @@ void amoeboid_small_update_us(struct Moby *self) {
             if (self->cur_seq != 3) {
                 moby_anim_blend_us(self, 3, 6, 3);
             }
-            walker_set_params(self, D_L28_001DDE24_00399E28 * 0.00027777778f, D_L28_001DDE20_00399E28 * 0.016666668f, 0.0069813174f,
-                              0.20943953f);
+            walker_set_params(self, D_L28_001DDE24_00399E28 * 0.00027777778f, D_L28_001DDE20_00399E28 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,
+                              DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             st->walker_flags |= 0x10;
             self->anim_speed = D_L28_001DDE1C_00399E28;
             v = *(vu0_v4 *)&self->matrix[2];
@@ -420,9 +420,9 @@ void amoeboid_small_update_us(struct Moby *self) {
                 r = rand_range_us(D_L28_001DDE50_00399E28, D_L28_001DDE54_00399E28);
                 z = rand_range_us(D_L28_001DDE58_00399E28, D_L28_001DDE5C_00399E28);
                 qzero(&b);
-                b.x += fast_cos_us(ang) * (r * 0.016666668f);
-                b.y += fast_sin_us(ang) * (r * 0.016666668f);
-                vec_set_length_us(&n, &v, z * 0.016666668f);
+                b.x += fast_cos_us(ang) * (r * NTSC_FRAME_TIME);
+                b.y += fast_sin_us(ang) * (r * NTSC_FRAME_TIME);
+                vec_set_length_us(&n, &v, z * NTSC_FRAME_TIME);
                 vec_add_ba(&b, &b, &n);
                 c = b;
                 vec_set_length_us(&n, &v, -(D_L28_001DDE60_00399E28 * 0.00027777778f) * (f32)D_L28_001DDE80_00399E28);
@@ -433,7 +433,7 @@ void amoeboid_small_update_us(struct Moby *self) {
                 vec_set_length_us(&a, &v, D_L28_001DDE44_00399E28);
                 vec_add_ba(&a, &a, &self->position);
                 vec_jitter_us(&a, D_L28_001DDE48_00399E28);
-                vec_jitter_us(&c, D_L28_001DDE4C_00399E28 * 0.016666668f);
+                vec_jitter_us(&c, D_L28_001DDE4C_00399E28 * NTSC_FRAME_TIME);
                 c1 = colour_lerp_us(rand_range_us(0.0f, 1.0f), D_L28_001DDE6C_00399E28, D_L28_001DDE74_00399E28);
                 c2 = colour_lerp_us(rand_range_us(0.0f, 1.0f), D_L28_001DDE70_00399E28, D_L28_001DDE78_00399E28);
                 g = rand_range_us((f32)D_L28_001DDE84_00399E28, (f32)D_L28_001DDE88_00399E28);
@@ -460,8 +460,8 @@ void amoeboid_small_update_us(struct Moby *self) {
         splitter_small_die(self);
         v = *(vu0_v4 *)&self->matrix[2];
         for (i = 0; i < amoeboid_small_splash_count_us; i++) {
-            vec_set_length_us(&a, &v, rand_range_us(amoeboid_small_splash_speed_min_us, amoeboid_small_splash_speed_max_us) * 0.016666668f);
-            vec_jitter_us(&a, amoeboid_small_splash_velocity_jitter_us * 0.016666668f);
+            vec_set_length_us(&a, &v, rand_range_us(amoeboid_small_splash_speed_min_us, amoeboid_small_splash_speed_max_us) * NTSC_FRAME_TIME);
+            vec_jitter_us(&a, amoeboid_small_splash_velocity_jitter_us * NTSC_FRAME_TIME);
             vec_set_length_us(&b, &v, amoeboid_small_splash_height_us);
             vec_add_ab(&b, &b, &self->position);
             vec_jitter_us(&b, amoeboid_small_splash_position_jitter_us);
@@ -476,9 +476,9 @@ void amoeboid_small_update_us(struct Moby *self) {
             r = rand_range_us(D_L28_001DDEA0_00399E28, D_L28_001DDEA4_00399E28);
             z = rand_range_us(D_L28_001DDEA8_00399E28, D_L28_001DDEAC_00399E28);
             qzero(&b);
-            b.x += fast_cos_us(ang) * (r * 0.016666668f);
-            b.y += fast_sin_us(ang) * (r * 0.016666668f);
-            b.z += z * 0.016666668f;
+            b.x += fast_cos_us(ang) * (r * NTSC_FRAME_TIME);
+            b.y += fast_sin_us(ang) * (r * NTSC_FRAME_TIME);
+            b.z += z * NTSC_FRAME_TIME;
             c = b;
             c.z -= D_L28_001DDEB0_00399E28 * 0.00027777778f * (f32)D_L28_001DDED0;
             for (k = 0; k < D_L28_001DDE90_00399E28; k++) {
@@ -488,7 +488,7 @@ void amoeboid_small_update_us(struct Moby *self) {
                 b.w = s * D_L28_001DDEB4_00399E28;
                 c.w = s * D_L28_001DDEB8_00399E28;
                 vec_jitter_us(&a, D_L28_001DDE98_00399E28);
-                vec_jitter_us(&c, D_L28_001DDE9C_00399E28 * 0.016666668f);
+                vec_jitter_us(&c, D_L28_001DDE9C_00399E28 * NTSC_FRAME_TIME);
                 c1 = colour_lerp_us(rand_range_us(0.0f, 1.0f), D_L28_001DDEBC_00399E28, amoeboid_small_burst_start_color_b_us);
                 c2 = colour_lerp_us(rand_range_us(0.0f, 1.0f), amoeboid_small_burst_end_color_a_us, amoeboid_small_burst_end_color_b_us);
                 g = (f32)amoeboid_small_burst_fade_out_time_us;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/clamp_f32_in_place.h"
 #include "vu0.h"
@@ -8,6 +9,9 @@
 #include "structs/globals_ui.h"
 #include "structs/moby.h"
 #include "structs/ui_types.h"
+#include "structs/globals_render.h"
+#include "structs/network_types.h"
+#include "structs/system_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 *gui_context_construct(s32 *);
@@ -48,7 +52,7 @@ s32 *gui_context_construct(s32 *handle) {
 typedef struct {
     /* 0x0000 */ u8 unk_00[0x50];
     /* 0x0050 */ s32 *arr[35];
-    /* 0x00DC */ u8 pad[0x41DC - 0xDC];
+    /* 0x00DC */ u8 pad[GUI_CONTEXT_SIZE - 0xDC];
 } GuiStaticContext;
 extern GuiStaticContext gui_static_contexts_003E5928[];
 extern GuiStaticContext gui_static_contexts_end[];
@@ -81,6 +85,33 @@ void gui_pages_destruct(void) {
 /* localdecomp:end func_003E5928 */
 
 /* localdecomp:start func_003E59C8 */
+#ifdef VERSION_ASIA
+extern u8 gui_static_contexts[];
+extern s32 gui_contexts_constructed;
+extern void *gui_element_table_construct();
+extern s32 libc_atexit();
+extern void gui_pages_destruct();
+void *gui_page_get(s32 index) {
+    u8 *context;
+    s32 *slot;
+    s32 contexts_left, i;
+    if (gui_contexts_constructed == 0) {
+        context = gui_static_contexts;
+        contexts_left = 4;
+        do {
+            slot = (s32 *)(context + 0x50);
+            for (i = 0x22; i != -1; i--) *slot++ = 0;
+            gui_element_table_construct(context + 0x1C4);
+            gui_element_table_construct(context + 0x21CC);
+            context += GUI_CONTEXT_SIZE;
+            contexts_left--;
+        } while (contexts_left != -1);
+        gui_contexts_constructed = 1;
+        libc_atexit(gui_pages_destruct);
+    }
+    return gui_static_contexts + index * GUI_CONTEXT_SIZE;
+}
+#else
 extern u8 gui_static_contexts[];
 extern s32 gui_contexts_constructed;
 extern void *gui_element_table_construct();
@@ -108,6 +139,7 @@ void *gui_page_get(s32 index) {
     }
     return gui_static_contexts + index * 0x41DC;
 }
+#endif
 /* localdecomp:end func_003E59C8 */
 
 /* localdecomp:start func_003E5AA0 */
@@ -126,6 +158,9 @@ typedef struct {
     /* 0x01C4 */ u8 unk_1C4[0x41D4 - 0x1C4];
     /* 0x41D4 */ s32 unk_41D4;
     /* 0x41D8 */ s32 unk_41D8;
+#ifdef VERSION_ASIA
+    /* 0x41DC */ u8 wide_correction;
+#endif
 } GuiContextState;
 extern void gui_page_reset();
 /* Initializes GUI page number mode (below 5) and stores it in *o: clears its slots and screen
@@ -150,6 +185,9 @@ s32 gui_page_init(GuiContextState **page, u32 index) {
         (*page)->unk_41D4 = 0;
         (*page)->unk_1C0 = index;
         (*page)->unk_41D8 = 0;
+#ifdef VERSION_ASIA
+        (*page)->wide_correction = 1;
+#endif
         gui_page_reset(page);
         return 1;
     }

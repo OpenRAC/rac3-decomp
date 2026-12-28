@@ -128,7 +128,7 @@ u8 *weapon_find_aim_target(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
                     f = vec3_dot(&ray_from, hero.body_moby->matrix);
                     {
                         f32 d1 = vec_length(&ray_from);
-                        if (d1 != 0.0f && 1.5707964f - fast_asin(f / d1) < 1.0471976f) {
+                        if (d1 != 0.0f && 1.5707964f - fast_asin(f / d1) < DEG_TO_RAD(60.0f)) {
                             visible = 1;
                         }
                     }
@@ -137,7 +137,7 @@ u8 *weapon_find_aim_target(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
         } else if (dist < 2.5f) {
             struct Moby *c = (u8 *)hero.body_moby;
             angle = fast_atan2(target->position.x - hero.pos.x, target->position.y - hero.pos.y);
-            if (angle_between(c->rotation.z, angle) < 1.0471976f && __builtin_fabsf(pp->z - target_pos.z) < 2.0f) {
+            if (angle_between(c->rotation.z, angle) < DEG_TO_RAD(60.0f) && __builtin_fabsf(pp->z - target_pos.z) < 2.0f) {
                 visible = 1;
             }
         }
@@ -157,7 +157,7 @@ u8 *weapon_find_aim_target(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
         vec_add_ab(&o, &o, pp);
         angle = fast_asin(vec_distance(&o, &target_pos) / (dist + dist));
         angle = angle + angle;
-        if (aim_cone_search_angle * 0.017453292f < angle) {
+        if (aim_cone_search_angle * DEG_TO_RAD(1.0f) < angle) {
             record = moby_damage_record(target);
             if (record != 0) {
                 f = (f32)((struct DamageRecord *)record)->radius;
@@ -171,7 +171,7 @@ u8 *weapon_find_aim_target(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
                 }
             }
         }
-        if (angle < aim_cone_search_angle * 0.017453292f) {
+        if (angle < aim_cone_search_angle * DEG_TO_RAD(1.0f)) {
             visible = 1;
             ray_from = *pp;
             for (tries = 0; coll_line(&ray_from, &target_pos, 6, shooter, 0) != 0; ) {
@@ -199,7 +199,7 @@ u8 *weapon_find_aim_target(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
             if (visible != 0) {
                 *pitch = -target_pitch;
                 best_dist = dist;
-                if (yaw_off < 0.17453292f) {
+                if (yaw_off < DEG_TO_RAD(10.0f)) {
                     *yaw = target_yaw;
                 }
                 best = target;

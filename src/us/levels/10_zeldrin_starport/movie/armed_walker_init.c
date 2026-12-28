@@ -56,10 +56,10 @@ s32 armed_walker_init_us(struct Moby *m) {
     p->unk_70 = 0.7f;
     p->unk_78 = 0.5f;
     p->unk_7C = 1.0f;
-    p->unk_80 = 0.7853982f;
-    p->unk_A0 = 0.34906584f;
+    p->unk_80 = DEG_TO_RAD(45.0f);
+    p->unk_A0 = DEG_TO_RAD(20.0f);
     p->unk_9C = 0.00272222236f;
-    walker_set_params(m, 0.00444444455f, 0.100000009f, 0.00698131742f, 0.209439531f);
+    walker_set_params(m, 0.00444444455f, 0.100000009f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance = 0x14;
     p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {

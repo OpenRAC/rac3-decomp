@@ -67,7 +67,7 @@ void shock_bolt_update_us(Obj *o) {
  d=o->pos; vec_sub_ba(&e,&p->target,&o->pos);
  vec_set_length_us(&e,&e,1.0f);
  angle=fast_atan2_us(p->target.x-o->pos.x,p->target.y-o->pos.y);
- if(angle<1.57079637f) angle=rand_range_mp_us(0,-0.785398185f);else angle=rand_range_mp_us(0,0.785398185f);
+ if(angle<DEG_TO_RAD(90.0f)) angle=rand_range_mp_us(0,-DEG_TO_RAD(45.0f));else angle=rand_range_mp_us(0,DEG_TO_RAD(45.0f));
  *(vu0_q*)&p->control=*(vu0_q*)&o->pos;p->control.z-=D_001DC214_sda;
  vec_sub_ba(&p->control,&p->control,&o->pos);
  vec_rotate_axis_us(&p->control,&p->control,&e,angle);

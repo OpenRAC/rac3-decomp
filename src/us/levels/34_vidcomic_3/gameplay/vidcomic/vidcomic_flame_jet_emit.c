@@ -40,7 +40,7 @@ void vidcomic_flame_jet_emit_us(struct Moby *obj, f32 p1, f32 p2) {
 
     st = obj->pvar;
     sign = -1.0f;
-    if (1.5707964f < angle_between_us(obj->rotation.y, 0.0f)) {
+    if (DEG_TO_RAD(90.0f) < angle_between_us(obj->rotation.y, 0.0f)) {
         sign = 1.0f;
     }
     if (obj->in_view != 0) {
@@ -50,27 +50,26 @@ void vidcomic_flame_jet_emit_us(struct Moby *obj, f32 p1, f32 p2) {
             ball_damage_pushed(obj, pos, 0x30001, 0, 1, 0, (f32)i * 0.13f + 0.2f, 20.0f, 1.0f);
         }
     }
-    if (!(0.0f < p1)) {
-        return;
-    }
-    qzero(pos);
-    vec_add_ba(pos, pos, &obj->position);
-    pos[0] = pos[0] - sign * 0.2f;
-    vidcomic_flame_jet_spawn_particles_us(obj, pos);
-    st->unk_24 += vidcomic_flame_jet_stream_puffs_per_frame_us;
-    while (1.0f <= st->unk_24) {
-        big = p1 * 17.0f;
-        mag = (((vidcomic_flame_jet_stream_spread_full_us - vidcomic_flame_jet_stream_spread_base_us) * (big / 17.0f) + vidcomic_flame_jet_stream_spread_base_us) * 0.0166666675f) * p1;
-        st->unk_24 -= 1.0f;
-        *(vu0_q *)jit = 0;
-        jit[2] = big * 0.0166666675f * sign;
-        vec_random_direction_length(vel, 0.0f, mag);
-        vec_add_ab(vel, vel, jit);
-        fx = particle_spawn_tuned_puff_us(pos, vel, rand_int_us(0, 1) & 0xFF, big);
-        if (fx != 0) {
-            if (rand_below_us(3) == 0) {
-                fx->texture = vidcomic_particle_type_textures_l34_us.unk_16C[4];
-                fx->blend = (rand_below_us(2) != 0) ? 0x44 : 0x48;
+    if (0.0f < p1) {
+        qzero(pos);
+        vec_add_ba(pos, pos, &obj->position);
+        pos[0] = pos[0] - sign * 0.2f;
+        vidcomic_flame_jet_spawn_particles_us(obj, pos);
+        st->unk_24 += vidcomic_flame_jet_stream_puffs_per_frame_us;
+        while (1.0f <= st->unk_24) {
+            big = p1 * 17.0f;
+            mag = (((vidcomic_flame_jet_stream_spread_full_us - vidcomic_flame_jet_stream_spread_base_us) * (big / 17.0f) + vidcomic_flame_jet_stream_spread_base_us) * NTSC_FRAME_TIME) * p1;
+            st->unk_24 -= 1.0f;
+            *(vu0_q *)jit = 0;
+            jit[2] = big * NTSC_FRAME_TIME * sign;
+            vec_random_direction_length(vel, 0.0f, mag);
+            vec_add_ab(vel, vel, jit);
+            fx = particle_spawn_tuned_puff_us(pos, vel, rand_int_us(0, 1) & 0xFF, big);
+            if (fx != 0) {
+                if (rand_below_us(3) == 0) {
+                    fx->texture = vidcomic_particle_type_textures_l34_us.unk_16C[4];
+                    fx->blend = (rand_below_us(2) != 0) ? 0x44 : 0x48;
+                }
             }
         }
     }

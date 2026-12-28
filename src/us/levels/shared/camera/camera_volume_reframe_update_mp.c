@@ -136,7 +136,7 @@ void camera_volume_reframe_update_mp_us(struct Moby *o) {
             info->yaw=D_001E00C0_sda[*(s16 *)&o->bsphere_class.y].yaw;
         }
         angle=fast_atan2_us(cam->pos.x-level_cameras_mp_us[*(s16 *)&o->bsphere_class.y].pos.x,cam->pos.y-level_cameras_mp_us[*(s16 *)&o->bsphere_class.y].pos.y);
-        if(angle_between_us(info->yaw,angle)>0.034906585f) info->height[1]=angle_sub_us(info->yaw,angle);
+        if(angle_between_us(info->yaw,angle)>DEG_TO_RAD(2.0f)) info->height[1]=angle_sub_us(info->yaw,angle);
         pos.x=level_cameras_mp_us[*(s16 *)&o->bsphere_class.y].pos.x;
         pos.y=level_cameras_mp_us[*(s16 *)&o->bsphere_class.y].pos.y;
         pos.z=level_cameras_mp_us[*(s16 *)&o->bsphere_class.y].pos.z;
@@ -149,7 +149,7 @@ void camera_volume_reframe_update_mp_us(struct Moby *o) {
         info->dist=vec_length_us(&remainder);
         theta=info->angle;
         info->along=-dot;
-        if(fabs_asm(theta)==1.57079637f) info->height[0]=0;
+        if(fabs_asm(theta)==DEG_TO_RAD(90.0f)) info->height[0]=0;
         else {
             tanvalue=fast_sin_us(theta);
             tanvalue=tanvalue/fast_cos_us(theta);
@@ -189,7 +189,7 @@ void camera_volume_reframe_update_mp_us(struct Moby *o) {
     if(info->dist!=0) {camera_set_distance(*(s32 *)&o->prev_state,0,info->dist,0.003f);camera_no_push_back(*(s32 *)&o->prev_state);}
     if(info->along!=0)camera_set_height(*(s32 *)&o->prev_state,info->along,0.003f);
     if(info->height[0]!=0)camera_set_look_height(*(s32 *)&o->prev_state,0,info->height[0],0.005f);
-    if(info->was_asked!=0)camera_set_tilt(*(s32 *)&o->prev_state,info->was_asked*0.017453292f);
+    if(info->was_asked!=0)camera_set_tilt(*(s32 *)&o->prev_state,info->was_asked*DEG_TO_RAD(1.0f));
     if(info->flag24==0)camera_set_arm_drag(*(s32 *)&o->prev_state,0);
     if(info->height[1]!=0)camera_set_extra_yaw_us(*(s32 *)&o->prev_state,info->height[1],60,60);
 }

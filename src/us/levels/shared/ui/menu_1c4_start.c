@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -75,7 +76,7 @@ void menu_1c4_start_us(void) {
     if (width > high) width = high;
     else if (width < low) width = low;
     gui_frame_build_us(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005,
-        0xD0008, text_get_us(0x1C4), 0xD0006, 0x124, 0xD0007, 0xCD5, width);
+        0xD0008, text_get_us(0x1C4), 0xD0006, ASIA_OR(0x1FE1, 0x124), 0xD0007, 0xCD5, width);
     gui_element_set_text(0xD0006, menu_1c4_prompt_1b84_text_us);
     gui_element_set_text(0xD0007, menu_1c4_prompt_1b83_text_us);
     if (scale) gui_element_set_size(0xD0005, zoom, zoom);
@@ -86,8 +87,10 @@ void menu_1c4_start_us(void) {
     gui_container_add_us(0x500000, 0x500009);
     gui_slot_assign_us(0x11, 0x500000);
     gui_sprite_set_image_loader_by_id_us(0x500003, image_loader_get_us(0));
+#ifndef VERSION_ASIA
     gui_sprite_set_image_loader_by_id_us(0x500004, image_loader_get_us(1));
     gui_sprite_set_image_loader_by_id_us(0x500005, image_loader_get_us(2));
+#endif
     func_L01_0049A5B0_00499D88();
     gui_container_set_flags_l01(0x500008, 1, 1);
     gui_element_set_font_us(0x500008, 1);

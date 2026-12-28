@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -257,7 +258,7 @@ extern void gui_screen_set_stopped_004A0430(void *);
 void options_menu_input(void *screen) {
     s32 pressed = hero_pad->menu_pressed;
     options_menu_adjust_camera_speed(pressed);
-    if (pressed & 0xA040) {
+    if (pressed & (0xA000 | PAD_CONFIRM)) {
         options_menu_apply_004A0430(screen);
     } else if (pressed & 0x910) {
         level_sound_play_l01(4, 0, 0);

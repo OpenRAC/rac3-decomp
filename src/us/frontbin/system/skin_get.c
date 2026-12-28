@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 
 
@@ -21,6 +22,6 @@ void hud_gui_create_us(void)
 
     mem_set_us(D_U_00227600.buffer, 0xCD, 0x40000);
     object = operator_new_placement(0x24F10, D_U_00227600.buffer);
-    *(void **)0x001D5C78 = gui_memory_map_construct(object, 0x40000);
+    *(void **)LEVEL_ADDRESS(0x001D5C78) = gui_memory_map_construct(object, 0x40000);
 }
 /* localdecomp:end func_U_0037D1A8 */

@@ -216,7 +216,7 @@ void phoenix_flythrough_station_update_us(struct Moby *a0) {
         break;
     }
     if (a0->in_view != 0) {
-        moby_colour_pulse(a0, m->phase, 0x7FA0A0A0, 0x7F505050, 0.139626354f);
+        moby_colour_pulse(a0, m->phase, 0x7FA0A0A0, 0x7F505050, DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME);
     }
 }
 /* localdecomp:end func_L03_003C6338 */

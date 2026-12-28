@@ -65,8 +65,8 @@ void lightning_bolt_bent_update_us(struct Moby *self)
     vec_set_length_us(&scratch.axis,&scratch.axis,1.0f);
     angle=fast_atan2_us(vars->unk_30.x-hero_us.body_moby->position.x,
                        vars->unk_30.y-hero_us.body_moby->position.y);
-    if(angle<1.5707964f) angle=rand_range_us(0.0f,-0.7853982f);
-    else angle=rand_range_us(0.0f,0.7853982f);
+    if(angle<DEG_TO_RAD(90.0f)) angle=rand_range_us(0.0f,-DEG_TO_RAD(45.0f));
+    else angle=rand_range_us(0.0f,DEG_TO_RAD(45.0f));
     *(vu0_q *)&vars->unk_40=*(vu0_q *)&self->position;
     vars->unk_40.z-=lightning_bolt_control_drop_us;
     vec_sub_ba(&vars->unk_40,&vars->unk_40,&self->position);

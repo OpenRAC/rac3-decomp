@@ -51,12 +51,12 @@ s32 moby_bangles_break_by_health_us(struct Moby *obj, MobyBangleBreakState *stat
             if ((obj->bangles & bit) && threshold < state->thresholds[i]) {
                 f32 angle, speed;
                 struct Moby *piece;
-                angle = angle_add_us(rand_range_signed_us(90.0f, 120.0f) * 0.0174532924f, game_camera_us.yaw);
-                speed = rand_range_us(2.0f, 4.0f) * 0.01666666753590107f;
+                angle = angle_add_us(rand_range_signed_us(90.0f, 120.0f) * DEG_TO_RAD(1.0f), game_camera_us.yaw);
+                speed = rand_range_us(2.0f, 4.0f) * NTSC_FRAME_TIME;
                 velocity.x = fast_cos_us(angle) * speed;
                 velocity.y = fast_sin_us(angle) * speed;
                 velocity.z = 0.0f;
-                velocity.z = rand_range_us(5.0f, 8.0f) * 0.01666666753590107f;
+                velocity.z = rand_range_us(5.0f, 8.0f) * NTSC_FRAME_TIME;
                 piece = debris_moby_spawn_us(obj, 1, obj->oclass, i, &obj->position, &obj->rotation, &velocity, 255, D_L01_001D7CB0_00452B20, 15.0f, 180, 0, 128);
                 if (piece) piece->update = bangle_debris_update_us;
                 obj->bangles &= ~bit;

@@ -2,6 +2,14 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+f32 fight_hud_defeated_fade_target[] = {
+#include "data_inc/D_L23_001DE000.inc"
+};
+
+s8 fight_hud_number_format[] = {
+#include "data_inc/D_L23_001DE020.inc"
+};
+
 s32 holostar_fight_phase1_entries[] = {
 #include "data_inc/D_L23_001DDF9C.inc"
 };
@@ -78,10 +86,6 @@ f32 D_L23_001DDFFC[] = {
 #include "data_inc/D_L23_001DDFFC.inc"
 };
 
-f32 fight_hud_defeated_fade_target[] = {
-#include "data_inc/D_L23_001DE000.inc"
-};
-
 f32 fight_hud_bar_offset_x[] = {
 #include "data_inc/D_L23_001DE004.inc"
 };
@@ -100,10 +104,6 @@ f32 fight_hud_bar_scale_y[] = {
 
 s8 fight_hud_number_text[] = {
 #include "data_inc/D_L23_001DE018.inc"
-};
-
-s8 fight_hud_number_format[] = {
-#include "data_inc/D_L23_001DE020.inc"
 };
 
 s8 D_L23_001DE060_003A2850[] = {

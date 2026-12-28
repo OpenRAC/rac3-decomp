@@ -51,9 +51,9 @@ void arena_l07_hover_enemy_init_us(struct Moby *obj) {
     g->unk_04 = -0.3f;
     g->unk_34 = 0.3f;
     g->unk_2C = 0.00272222236f;
-    g->unk_B4 = 0.104719765f;
-    g->unk_14 = 0.00349065871f;
-    g->unk_18 = 0.00349065871f;
+    g->unk_B4 = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+    g->unk_14 = DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME;
+    g->unk_18 = DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME;
     g->unk_EC = 0;
     obj->lod_dist = 0;
     arena_l07_hover_enemy_reset(obj);

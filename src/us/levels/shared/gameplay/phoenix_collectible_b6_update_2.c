@@ -128,12 +128,12 @@ void phoenix_collectible_b6_update_us(u8 *self) {
             }
         }
         if (self[0x20] == 1) {
-            ((struct Moby *)self)->rotation.x = angle_add_us(((struct Moby *)self)->rotation.x, 0.0349065885f);
-            ((struct Moby *)self)->rotation.y = angle_add_us(((struct Moby *)self)->rotation.y, 0.0116355289f);
-            ((struct Moby *)self)->rotation.z = angle_add_us(((struct Moby *)self)->rotation.z, 0.00581776444f);
-            ((struct Moby *)self)->rotation.w = angle_add_us(((struct Moby *)self)->rotation.w, 0.0261799414f);
+            ((struct Moby *)self)->rotation.x = angle_add_us(((struct Moby *)self)->rotation.x, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
+            ((struct Moby *)self)->rotation.y = angle_add_us(((struct Moby *)self)->rotation.y, DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME);
+            ((struct Moby *)self)->rotation.z = angle_add_us(((struct Moby *)self)->rotation.z, DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME);
+            ((struct Moby *)self)->rotation.w = angle_add_us(((struct Moby *)self)->rotation.w, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
             phoenix_collectible_b6_glow_draw_us(self);
-            moby_bob(self, s3, s3 + 4, 0.25f, 0.0232710578f, ((struct PhoenixCollectibleB6Record7 *)s3)->position_z);
+            moby_bob(self, s3, s3 + 4, 0.25f, DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME, ((struct PhoenixCollectibleB6Record7 *)s3)->position_z);
             ((struct Moby *)self)->state_time = 0;
         } else if (self[0x20] == 2) {
             struct PhoenixCollectibleB6Record *a = (u8 *)&sound_stream_state_us;

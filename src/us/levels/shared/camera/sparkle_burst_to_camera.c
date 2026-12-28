@@ -31,13 +31,13 @@ void sparkle_burst_to_camera_us(void *arg0, s32 count) {
     axis.w = 1.0f;
     i = 0;
     if (count > 0) {
-        dt = 0.0166666675f;
+        dt = NTSC_FRAME_TIME;
         z = delta.z;
         while (i < count) {
             size = rand_range_us(0.5f, 2.0f);
             spin = rand_below_us(2);
             if (spin == 0) spin--;
-            angle = rand_range_us(-1.0471976f, 1.0471976f);
+            angle = rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f));
             vec_rotate_axis_us(&velocity, &delta, &axis, angle);
             vec_set_length_us(&velocity, &velocity, rand_range_us(0.05f, 3.0f) * dt);
             velocity.z = rand_range_us(1.0f, 5.0f) * dt;

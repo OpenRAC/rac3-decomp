@@ -33,7 +33,7 @@ void aquatos_pulsing_prop_update_us(struct Moby *o) {
 
     st = o->pvar;
     if (o->in_view != 0) {
-        moby_colour_pulse(o, st, 0x80909090, 0x80404040, 0.081448704f);
+        moby_colour_pulse(o, st, 0x80909090, 0x80404040, DEG_TO_RAD(280.0f) * NTSC_FRAME_TIME);
     }
     if (st->unk_04 != 0) {
         if (o->state == 0) {
@@ -43,7 +43,7 @@ void aquatos_pulsing_prop_update_us(struct Moby *o) {
                 vec_set_length_us(&v, o->matrix, -3.0f);
                 moby_follow_parent(m, o);
                 vec_add_ba(&m->position, &m->position, &v);
-                angle_add_us(m->rotation.z, 3.1415927f);
+                angle_add_us(m->rotation.z, DEG_TO_RAD(180.0f));
                 mat3_from_euler_vu0_us(&m->matrix[0], &m->rotation);
                 m->scale = ((ClassL08_003b1f50RecordUnk24 *)m->pclass)->unk_24 * 4.0f;
                 if (o->cur_seq != 3) {

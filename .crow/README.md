@@ -101,6 +101,8 @@ there is one, its functional C list. ByteMatch reads it the same way in every de
 |---|---|---|
 | `SCES_524.56` | `report.json` | the default; `progress/report.json`, with `functional.tsv` (`nonmatching/functional.tsv`) |
 | `SCUS_973.53` | `us/report.json` | `progress/us/` |
+| `SCPS_150.84` | `jp/report.json` | `progress/jp/` |
+| `SCKA_200.37` | `kr/report.json` | `progress/kr/` |
 
 The token is `FORGEJO_REPO_TOKEN`: the `openrac-ci` bot's Forgejo token, from the OpenRAC
 organization secret `forgejo_repo_token` in Crow (events push, tag, cron, manual; never pull

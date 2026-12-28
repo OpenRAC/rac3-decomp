@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_22.h"
@@ -187,7 +188,7 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
             }
             break;
         }
-        if (hp->oclass == 0x192F || hp->oclass == 0x1930) {
+        if (hp->oclass == 0x192F || hp->oclass == 0x1930 ASIA_ONLY(|| hp->oclass == 0x1A77)) {
             qcopy_00351D20(&v40, &h->pos);
             if (coll_ignore_list_add(D_L22_001E1810_00351208, &laser_ignore_count_mylon_us, hp) == 0) break;
             continue;

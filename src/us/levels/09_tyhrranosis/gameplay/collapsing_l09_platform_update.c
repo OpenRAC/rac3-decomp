@@ -96,8 +96,8 @@ void collapsing_l09_platform_update_us(struct Moby *a0) {
                 vec_add_ba(o + 0x10, o + 0x10, &tmp);
             }
             st->unk_66 = 1;
-            st->angle = rand_range_signed_us(0.1f, 0.5f) * 0.017453292f;
-            st->angle2 = rand_range_signed_us(0.1f, 0.5f) * 0.017453292f;
+            st->angle = rand_range_signed_us(0.1f, 0.5f) * DEG_TO_RAD(1.0f);
+            st->angle2 = rand_range_signed_us(0.1f, 0.5f) * DEG_TO_RAD(1.0f);
             st->timer = 240;
         }
         {

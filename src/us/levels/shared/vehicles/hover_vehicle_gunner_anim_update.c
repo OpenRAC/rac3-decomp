@@ -67,12 +67,12 @@ void hover_vehicle_gunner_anim_update_us(struct Moby *m) {
         active = 1;
         moby_set_state(a, 3, -1);
     }
-    if (!active && ((struct HoverVehicleGunnerAnimRecord *)*(u8 **)&v->unk_570[352])->unk_D8 > 0.02036217600107193f) {
+    if (!active && ((struct HoverVehicleGunnerAnimRecord *)*(u8 **)&v->unk_570[352])->unk_D8 > (DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME)) {
         moby_anim_blend_us(a, 4, 0, 6);
         active = 1;
         moby_set_state(a, 4, -1);
     }
-    if (!active && ((struct HoverVehicleGunnerAnimRecord *)*(u8 **)&v->unk_570[352])->unk_D8 < -0.02036217600107193f) {
+    if (!active && ((struct HoverVehicleGunnerAnimRecord *)*(u8 **)&v->unk_570[352])->unk_D8 < -(DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME)) {
         moby_anim_blend_us(a, 5, 0, 6);
         active = 1;
         moby_set_state(a, 5, -1);

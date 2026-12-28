@@ -2,12 +2,12 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
-u8 D_001D6AC0_sda_004210F0[] = {
-#include "data_inc/D_001D6AC0_sda_004210F0.inc"
-};
-
 u32 debris_chunk_tint[] = {
 #include "data_inc/D_001DF608.inc"
+};
+
+u8 D_001D6AC0_sda_004210F0[] = {
+#include "data_inc/D_001D6AC0_sda_004210F0.inc"
 };
 
 f32 D_001DF638_sda_003E1568[] = {

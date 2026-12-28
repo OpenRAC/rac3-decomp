@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/boot_elf.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -11,7 +12,7 @@
 #include "vu0.h"
 extern void wad_decompress(u8 *, u32);
 
-typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 unk_1288[0x30]; struct { s32 a; s32 b; } e[1]; } S_160C40;
+typedef struct { u8 unk_00[0x1284 + DISC_TOC_SHIFT]; s32 unk_1284; u8 unk_1288[0x30]; struct { s32 a; s32 b; } e[1]; } S_160C40;
 typedef struct {
     /* 0x00 */ u8 unk_00[0x18];
     /* 0x18 */ TransitionSceneHeader *unk_18;

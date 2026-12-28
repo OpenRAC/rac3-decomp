@@ -2,6 +2,226 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+u32 spark_spray_settings_zeldrin[] = {
+#include "data_inc/D_L10_001D6CE8.inc"
+};
+
+u32 bangle_debris_spin_degrees[] = {
+#include "data_inc/D_L01_001D7CB0.inc"
+};
+
+u32 checkpoint_message_moby_florana[] = {
+#include "data_inc/D_L02_001DC310.inc"
+};
+
+f32 vendor_joint_angle_a[] = {
+#include "data_inc/D_L01_001DCF80.inc"
+};
+
+f32 vendor_joint_angle_b[] = {
+#include "data_inc/D_L01_001DCF84.inc"
+};
+
+f32 vendor_pulse_phase[] = {
+#include "data_inc/D_L01_001DCF88.inc"
+};
+
+s32 triangle_glare_color[] = {
+#include "data_inc/D_L11_001DD1D0.inc"
+};
+
+s32 triangle_glare_tail_color[] = {
+#include "data_inc/D_L11_001DD1D4.inc"
+};
+
+s32 megabot_mortar_joints[] = {
+#include "data_inc/D_L06_001DD2E0.inc"
+};
+
+u8 megabot_jet_effect[] = {
+#include "data_inc/D_L06_001DD2F8.inc"
+};
+
+s32 megabot_burst_effect[] = {
+#include "data_inc/D_L06_001DD308.inc"
+};
+
+f32 tyhrranoid_leap_grow_rate[] = {
+#include "data_inc/D_L01_001DD4C4.inc"
+};
+
+f32 tyhrranoid_warp_fall_speed_limit[] = {
+#include "data_inc/D_L01_001DD4CC.inc"
+};
+
+f32 tyhrranoid_warp_fall_acceleration[] = {
+#include "data_inc/D_L01_001DD4D0.inc"
+};
+
+f32 D_L01_001DD4D4[] = {
+#include "data_inc/D_L01_001DD4D4.inc"
+};
+
+s32 D_L01_001DD4D8[] = {
+#include "data_inc/D_L01_001DD4D8.inc"
+};
+
+s32 D_L01_001DD5A4[] = {
+#include "data_inc/D_L01_001DD5A4.inc"
+};
+
+f32 flying_enemy_max_bank_degrees[] = {
+#include "data_inc/D_L02_001DDD18.inc"
+};
+
+f32 flying_enemy_turn_bank_scale[] = {
+#include "data_inc/D_L02_001DDD1C.inc"
+};
+
+f32 flying_enemy_bank_blend_rate[] = {
+#include "data_inc/D_L02_001DDD20.inc"
+};
+
+s32 thrown_explosive_fuse_frames[] = {
+#include "data_inc/D_L08_001DE2A8.inc"
+};
+
+f32 thrown_explosive_blast_radius[] = {
+#include "data_inc/D_L08_001DE2AC.inc"
+};
+
+s32 thrown_explosive_tint_frames[] = {
+#include "data_inc/D_L08_001DE2B0.inc"
+};
+
+s32 thrown_explosive_burst_streak_count[] = {
+#include "data_inc/D_L08_001DE2B4.inc"
+};
+
+s32 thrown_explosive_burst_particles_per_streak[] = {
+#include "data_inc/D_L08_001DE2B8.inc"
+};
+
+f32 thrown_explosive_burst_position_jitter[] = {
+#include "data_inc/D_L08_001DE2BC.inc"
+};
+
+f32 thrown_explosive_particle_position_jitter[] = {
+#include "data_inc/D_L08_001DE2C0.inc"
+};
+
+f32 thrown_explosive_particle_velocity_jitter[] = {
+#include "data_inc/D_L08_001DE2C4.inc"
+};
+
+f32 thrown_explosive_burst_speed_min[] = {
+#include "data_inc/D_L08_001DE2C8.inc"
+};
+
+f32 thrown_explosive_burst_speed_max[] = {
+#include "data_inc/D_L08_001DE2CC.inc"
+};
+
+f32 thrown_explosive_burst_rise_min[] = {
+#include "data_inc/D_L08_001DE2D0.inc"
+};
+
+f32 thrown_explosive_burst_rise_max[] = {
+#include "data_inc/D_L08_001DE2D4.inc"
+};
+
+f32 thrown_explosive_particle_start_size[] = {
+#include "data_inc/D_L08_001DE2DC.inc"
+};
+
+f32 thrown_explosive_particle_end_size[] = {
+#include "data_inc/D_L08_001DE2E0.inc"
+};
+
+s32 thrown_explosive_start_color_from[] = {
+#include "data_inc/D_L08_001DE2E4.inc"
+};
+
+s32 thrown_explosive_end_color_from[] = {
+#include "data_inc/D_L08_001DE2E8.inc"
+};
+
+s32 thrown_explosive_start_color_to[] = {
+#include "data_inc/D_L08_001DE2EC.inc"
+};
+
+s32 thrown_explosive_particle_fade_in_ticks[] = {
+#include "data_inc/D_L08_001DE2F4.inc"
+};
+
+s32 thrown_explosive_particle_blend_ticks[] = {
+#include "data_inc/D_L08_001DE2F8.inc"
+};
+
+s32 thrown_explosive_particle_fade_out_min[] = {
+#include "data_inc/D_L08_001DE2FC.inc"
+};
+
+s32 thrown_explosive_particle_fade_out_max[] = {
+#include "data_inc/D_L08_001DE300.inc"
+};
+
+f32 D_L08_001DE304[] = {
+#include "data_inc/D_L08_001DE304.inc"
+};
+
+s32 dissolve_emitter_registered[] = {
+#include "data_inc/D_L24_001DE43C.inc"
+};
+
+f32 dissolve_streak_min_spacing[] = {
+#include "data_inc/D_L24_001DE448.inc"
+};
+
+s32 jagged_beam_core_alpha[] = {
+#include "data_inc/D_L17_001DE58C.inc"
+};
+
+s32 jagged_beam_halo_alpha[] = {
+#include "data_inc/D_L17_001DE590.inc"
+};
+
+f32 jagged_beam_halo_width[] = {
+#include "data_inc/D_L17_001DE5B0.inc"
+};
+
+s32 jagged_beam_second_core_alpha[] = {
+#include "data_inc/D_L17_001DE5B4.inc"
+};
+
+s32 jagged_beam_second_halo_alpha[] = {
+#include "data_inc/D_L17_001DE5B8.inc"
+};
+
+f32 D_L17_001DE5BC[] = {
+#include "data_inc/D_L17_001DE5BC.inc"
+};
+
+f32 jagged_beam_second_halo_width[] = {
+#include "data_inc/D_L17_001DE5C0.inc"
+};
+
+f32 jagged_beam_end_extend[] = {
+#include "data_inc/D_L17_001DE5C8.inc"
+};
+
+f32 jagged_beam_second_end_extend[] = {
+#include "data_inc/D_L17_001DE5CC.inc"
+};
+
+f32 D_L03_001DE940[] = {
+#include "data_inc/D_L03_001DE940.inc"
+};
+
+u8 D_L03_001DE950[] = {
+#include "data_inc/D_L03_001DE950.inc"
+};
+
 s32 enemy_roster_signup_count[] = {
 #include "data_inc/D_L01_001D6778.inc"
 };
@@ -78,10 +298,6 @@ s32 joint_smoke_color_second[] = {
 #include "data_inc/D_L03_001D6CC8.inc"
 };
 
-u32 spark_spray_settings_zeldrin[] = {
-#include "data_inc/D_L10_001D6CE8.inc"
-};
-
 u32 D_L10_001D6CE8_00404488[] = {
 #include "data_inc/D_L10_001D6CE8_00404488.inc"
 };
@@ -90,20 +306,12 @@ s32 height_map_chunk[] = {
 #include "data_inc/D_L01_001D6D00.inc"
 };
 
-u32 bangle_debris_spin_degrees[] = {
-#include "data_inc/D_L01_001D7CB0.inc"
-};
-
 u32 D_L01_001D7CB0_00452B20[] = {
 #include "data_inc/D_L01_001D7CB0_00452B20.inc"
 };
 
 s8 gui_l01_element_vtable[] = {
 #include "data_inc/D_L01_001DC0C0.inc"
-};
-
-u32 checkpoint_message_moby_florana[] = {
-#include "data_inc/D_L02_001DC310.inc"
 };
 
 u32 checkpoint_message_moby_florana_us[] = {
@@ -138,16 +346,16 @@ f32 vendor_draw_square_phase[] = {
 #include "data_inc/D_L01_001DCF7C.inc"
 };
 
-f32 vendor_joint_angle_a[] = {
-#include "data_inc/D_L01_001DCF80.inc"
+f32 vendor_joint_angle_a_us[] = {
+#include "data_inc/D_L01_001DCFC0.inc"
 };
 
-f32 vendor_joint_angle_b[] = {
-#include "data_inc/D_L01_001DCF84.inc"
+f32 vendor_joint_angle_b_us[] = {
+#include "data_inc/D_L01_001DCFC4.inc"
 };
 
-f32 vendor_pulse_phase[] = {
-#include "data_inc/D_L01_001DCF88.inc"
+f32 vendor_pulse_phase_us[] = {
+#include "data_inc/D_L01_001DCFC8.inc"
 };
 
 s32 wrench_trail_texture[] = {
@@ -162,28 +370,8 @@ s32 wrench_trail_tint[] = {
 #include "data_inc/D_L01_001DCF9C.inc"
 };
 
-f32 vendor_joint_angle_a_us[] = {
-#include "data_inc/D_L01_001DCFC0.inc"
-};
-
-f32 vendor_joint_angle_b_us[] = {
-#include "data_inc/D_L01_001DCFC4.inc"
-};
-
-f32 vendor_pulse_phase_us[] = {
-#include "data_inc/D_L01_001DCFC8.inc"
-};
-
 f32 moby_jump_anim_speed_step[] = {
 #include "data_inc/D_L32_001DD000.inc"
-};
-
-s32 triangle_glare_color[] = {
-#include "data_inc/D_L11_001DD1D0.inc"
-};
-
-s32 triangle_glare_tail_color[] = {
-#include "data_inc/D_L11_001DD1D4.inc"
 };
 
 s32 triangle_glare_life_min[] = {
@@ -234,8 +422,8 @@ u32 triangle_glare_corners_us[] = {
 #include "data_inc/D_L11_001DD220.inc"
 };
 
-s32 megabot_mortar_joints[] = {
-#include "data_inc/D_L06_001DD2E0.inc"
+s32 megabot_mortar_joints_us[] = {
+#include "data_inc/D_L06_001DD320.inc"
 };
 
 s32 megabot_foot_joints[] = {
@@ -244,18 +432,6 @@ s32 megabot_foot_joints[] = {
 
 s32 megabot_mortar_jet_joints[] = {
 #include "data_inc/D_L06_001DD2F0.inc"
-};
-
-u8 megabot_jet_effect[] = {
-#include "data_inc/D_L06_001DD2F8.inc"
-};
-
-s32 megabot_burst_effect[] = {
-#include "data_inc/D_L06_001DD308.inc"
-};
-
-s32 megabot_mortar_joints_us[] = {
-#include "data_inc/D_L06_001DD320.inc"
 };
 
 u8 D_L06_001DD338[] = {
@@ -286,16 +462,20 @@ u32 D_L01_001DD490[] = {
 #include "data_inc/D_L01_001DD490.inc"
 };
 
-u32 teleport_active_pad[] = {
-#include "data_inc/D_L19_001DD8DC.inc"
-};
-
 u32 D_L01_001DD4A0[] = {
 #include "data_inc/D_L01_001DD4A0.inc"
 };
 
 s32 D_L01_001DD4A8[] = {
 #include "data_inc/D_L01_001DD4A8.inc"
+};
+
+u32 D_L01_001DD4B0_0034F5F0[] = {
+#include "data_inc/D_L01_001DD4B0_0034F5F0.inc"
+};
+
+u32 teleport_active_pad[] = {
+#include "data_inc/D_L19_001DD8DC.inc"
 };
 
 s32 teleport_phase_timer[] = {
@@ -308,10 +488,6 @@ f32 moby_target_size_hero[] = {
 
 f32 tyhrranoid_spawn_leap_speed[] = {
 #include "data_inc/D_L01_001DD4B0.inc"
-};
-
-u32 D_L01_001DD4B0_0034F5F0[] = {
-#include "data_inc/D_L01_001DD4B0_0034F5F0.inc"
 };
 
 f32 moby_target_size_hero_state_a3[] = {
@@ -334,32 +510,12 @@ f32 tyhrranoid_spawn_leap_start_scale[] = {
 #include "data_inc/D_L01_001DD4C0.inc"
 };
 
-f32 tyhrranoid_leap_grow_rate[] = {
-#include "data_inc/D_L01_001DD4C4.inc"
-};
-
-f32 tyhrranoid_leap_start_scale[] = {
-#include "data_inc/D_L01_001DD4C8.inc"
-};
-
-f32 tyhrranoid_warp_fall_speed_limit[] = {
-#include "data_inc/D_L01_001DD4CC.inc"
-};
-
-f32 tyhrranoid_warp_fall_acceleration[] = {
-#include "data_inc/D_L01_001DD4D0.inc"
-};
-
-f32 D_L01_001DD4D4[] = {
-#include "data_inc/D_L01_001DD4D4.inc"
-};
-
-s32 D_L01_001DD4D8[] = {
-#include "data_inc/D_L01_001DD4D8.inc"
-};
-
 f32 tyhrranoid_leap_grow_rate_us[] = {
 #include "data_inc/D_L01_001DD504.inc"
+};
+
+u32 tyhrranoid_leap_start_scale[] = {
+#include "data_inc/D_L01_001DD4C8.inc"
 };
 
 f32 tyhrranoid_warp_fall_speed_limit_us[] = {
@@ -390,10 +546,6 @@ s32 D_L01_001DD598[] = {
 #include "data_inc/D_L01_001DD598.inc"
 };
 
-s32 D_L01_001DD5A4[] = {
-#include "data_inc/D_L01_001DD5A4.inc"
-};
-
 s32 D_L01_001DD5E4_0034FC70[] = {
 #include "data_inc/D_L01_001DD5E4_0034FC70.inc"
 };
@@ -404,18 +556,6 @@ s32 D_L01_001DD5F0[] = {
 
 s32 D_L01_001DD610[] = {
 #include "data_inc/D_L01_001DD610.inc"
-};
-
-f32 flying_enemy_max_bank_degrees[] = {
-#include "data_inc/D_L02_001DDD18.inc"
-};
-
-f32 flying_enemy_turn_bank_scale[] = {
-#include "data_inc/D_L02_001DDD1C.inc"
-};
-
-f32 flying_enemy_bank_blend_rate[] = {
-#include "data_inc/D_L02_001DDD20.inc"
 };
 
 f32 flying_enemy_max_bank_degrees_us[] = {
@@ -430,80 +570,12 @@ f32 D_L02_001DDD60[] = {
 #include "data_inc/D_L02_001DDD60.inc"
 };
 
-s32 thrown_explosive_fuse_frames[] = {
-#include "data_inc/D_L08_001DE2A8.inc"
-};
-
-f32 thrown_explosive_blast_radius[] = {
-#include "data_inc/D_L08_001DE2AC.inc"
-};
-
-s32 thrown_explosive_tint_frames[] = {
-#include "data_inc/D_L08_001DE2B0.inc"
-};
-
-s32 thrown_explosive_burst_streak_count[] = {
-#include "data_inc/D_L08_001DE2B4.inc"
-};
-
-s32 thrown_explosive_burst_particles_per_streak[] = {
-#include "data_inc/D_L08_001DE2B8.inc"
-};
-
-f32 thrown_explosive_burst_position_jitter[] = {
-#include "data_inc/D_L08_001DE2BC.inc"
-};
-
-f32 thrown_explosive_particle_position_jitter[] = {
-#include "data_inc/D_L08_001DE2C0.inc"
-};
-
-f32 thrown_explosive_particle_velocity_jitter[] = {
-#include "data_inc/D_L08_001DE2C4.inc"
-};
-
-f32 thrown_explosive_burst_speed_min[] = {
-#include "data_inc/D_L08_001DE2C8.inc"
-};
-
-f32 thrown_explosive_burst_speed_max[] = {
-#include "data_inc/D_L08_001DE2CC.inc"
-};
-
-f32 thrown_explosive_burst_rise_min[] = {
-#include "data_inc/D_L08_001DE2D0.inc"
-};
-
-f32 thrown_explosive_burst_rise_max[] = {
-#include "data_inc/D_L08_001DE2D4.inc"
-};
-
 f32 thrown_explosive_burst_gravity[] = {
 #include "data_inc/D_L08_001DE2D8.inc"
 };
 
-f32 thrown_explosive_particle_start_size[] = {
-#include "data_inc/D_L08_001DE2DC.inc"
-};
-
-f32 thrown_explosive_particle_end_size[] = {
-#include "data_inc/D_L08_001DE2E0.inc"
-};
-
-s32 thrown_explosive_start_color_from[] = {
-#include "data_inc/D_L08_001DE2E4.inc"
-};
-
-s32 thrown_explosive_end_color_from[] = {
-#include "data_inc/D_L08_001DE2E8.inc"
-};
-
 s32 D_L08_001DE2E8_003A81D8[] = {
 #include "data_inc/D_L08_001DE2E8_003A81D8.inc"
-};
-
-s32 thrown_explosive_start_color_to[] = {
-#include "data_inc/D_L08_001DE2EC.inc"
 };
 
 f32 D_L08_001DE2EC_003A7CE8[] = {
@@ -514,40 +586,20 @@ s32 thrown_explosive_end_color_to[] = {
 #include "data_inc/D_L08_001DE2F0.inc"
 };
 
-s32 thrown_explosive_particle_fade_in_ticks[] = {
-#include "data_inc/D_L08_001DE2F4.inc"
-};
-
 s32 D_L08_001DE2F4_003A7CE8[] = {
 #include "data_inc/D_L08_001DE2F4_003A7CE8.inc"
-};
-
-s32 thrown_explosive_particle_blend_ticks[] = {
-#include "data_inc/D_L08_001DE2F8.inc"
 };
 
 s32 D_L08_001DE2F8_003A7CE8[] = {
 #include "data_inc/D_L08_001DE2F8_003A7CE8.inc"
 };
 
-s32 thrown_explosive_particle_fade_out_min[] = {
-#include "data_inc/D_L08_001DE2FC.inc"
-};
-
 f32 D_L08_001DE2FC_003A7CE8[] = {
 #include "data_inc/D_L08_001DE2FC_003A7CE8.inc"
 };
 
-s32 thrown_explosive_particle_fade_out_max[] = {
-#include "data_inc/D_L08_001DE300.inc"
-};
-
 f32 D_L08_001DE300_003A7CE8[] = {
 #include "data_inc/D_L08_001DE300_003A7CE8.inc"
-};
-
-f32 D_L08_001DE304[] = {
-#include "data_inc/D_L08_001DE304.inc"
 };
 
 f32 D_L08_001DE304_003A7CE8[] = {
@@ -630,8 +682,8 @@ s32 dissolve_ghost_lifetime[] = {
 #include "data_inc/D_L24_001DE438.inc"
 };
 
-s32 dissolve_emitter_registered[] = {
-#include "data_inc/D_L24_001DE43C.inc"
+s32 dissolve_emitter_registered_us[] = {
+#include "data_inc/D_L24_001DE47C.inc"
 };
 
 s32 dissolve_ghost_spawn_interval[] = {
@@ -642,8 +694,8 @@ f32 dissolve_opacity[] = {
 #include "data_inc/D_L24_001DE444.inc"
 };
 
-f32 dissolve_streak_min_spacing[] = {
-#include "data_inc/D_L24_001DE448.inc"
+f32 dissolve_streak_min_spacing_us[] = {
+#include "data_inc/D_L24_001DE488.inc"
 };
 
 f32 dissolve_streak_height_max[] = {
@@ -694,20 +746,12 @@ s32 dissolve_particle_color[] = {
 #include "data_inc/D_L24_001DE478.inc"
 };
 
-s32 dissolve_emitter_registered_us[] = {
-#include "data_inc/D_L24_001DE47C.inc"
-};
-
 f32 D_L24_001DE47C_003A9C10[] = {
 #include "data_inc/D_L24_001DE47C_003A9C10.inc"
 };
 
 f32 dissolve_particle_size_min[] = {
 #include "data_inc/D_L24_001DE480.inc"
-};
-
-f32 dissolve_streak_min_spacing_us[] = {
-#include "data_inc/D_L24_001DE488.inc"
 };
 
 s32 D_L01_001DE4E0[] = {
@@ -722,52 +766,8 @@ s32 D_L01_001DE4F4[] = {
 #include "data_inc/D_L01_001DE4F4.inc"
 };
 
-s32 jagged_beam_core_alpha[] = {
-#include "data_inc/D_L17_001DE58C.inc"
-};
-
-s32 jagged_beam_halo_alpha[] = {
-#include "data_inc/D_L17_001DE590.inc"
-};
-
-f32 jagged_beam_scroll[] = {
-#include "data_inc/D_L17_001DE59C.inc"
-};
-
 u32 jagged_beam_scroll_speed[] = {
 #include "data_inc/D_L17_001DE5A0.inc"
-};
-
-f32 jagged_beam_core_width[] = {
-#include "data_inc/D_L17_001DE5AC.inc"
-};
-
-f32 jagged_beam_halo_width[] = {
-#include "data_inc/D_L17_001DE5B0.inc"
-};
-
-s32 jagged_beam_second_core_alpha[] = {
-#include "data_inc/D_L17_001DE5B4.inc"
-};
-
-s32 jagged_beam_second_halo_alpha[] = {
-#include "data_inc/D_L17_001DE5B8.inc"
-};
-
-f32 D_L17_001DE5BC[] = {
-#include "data_inc/D_L17_001DE5BC.inc"
-};
-
-f32 jagged_beam_second_halo_width[] = {
-#include "data_inc/D_L17_001DE5C0.inc"
-};
-
-f32 jagged_beam_end_extend[] = {
-#include "data_inc/D_L17_001DE5C8.inc"
-};
-
-f32 jagged_beam_second_end_extend[] = {
-#include "data_inc/D_L17_001DE5CC.inc"
 };
 
 s32 D_L17_001DE5CC_003B6F58[] = {
@@ -778,8 +778,16 @@ s32 jagged_beam_halo_alpha_us[] = {
 #include "data_inc/D_L17_001DE5D0.inc"
 };
 
+f32 jagged_beam_scroll[] = {
+#include "data_inc/D_L17_001DE59C.inc"
+};
+
 f32 jagged_beam_scroll_speed_us[] = {
 #include "data_inc/D_L17_001DE5E0.inc"
+};
+
+f32 jagged_beam_core_width[] = {
+#include "data_inc/D_L17_001DE5AC.inc"
 };
 
 f32 jagged_beam_halo_width_us[] = {
@@ -806,7 +814,7 @@ f32 jagged_beam_end_extend_us[] = {
 #include "data_inc/D_L17_001DE608.inc"
 };
 
-f32 jagged_beam_second_end_extend_us[] = {
+u32 jagged_beam_second_end_extend_us[] = {
 #include "data_inc/D_L17_001DE60C.inc"
 };
 
@@ -822,12 +830,12 @@ s32 death_copy_default_frames[] = {
 #include "data_inc/D_L31_001DE930.inc"
 };
 
-f32 D_L03_001DE940[] = {
-#include "data_inc/D_L03_001DE940.inc"
+f32 D_L03_001DE980[] = {
+#include "data_inc/D_L03_001DE980.inc"
 };
 
-u8 D_L03_001DE950[] = {
-#include "data_inc/D_L03_001DE950.inc"
+u32 D_L03_001DE990[] = {
+#include "data_inc/D_L03_001DE990.inc"
 };
 
 f32 vidcomic_enemy_turn_accel[] = {
@@ -858,10 +866,6 @@ f32 target_arrow_length_scale[] = {
 #include "data_inc/D_L01_001DE980.inc"
 };
 
-f32 D_L03_001DE980[] = {
-#include "data_inc/D_L03_001DE980.inc"
-};
-
 f32 target_arrow_width_scale[] = {
 #include "data_inc/D_L01_001DE984.inc"
 };
@@ -872,10 +876,6 @@ f32 vidcomic_enemy_hit_braking[] = {
 
 u8 target_arrow_screen_offset[] = {
 #include "data_inc/D_L01_001DE990.inc"
-};
-
-u32 D_L03_001DE990[] = {
-#include "data_inc/D_L03_001DE990.inc"
 };
 
 f32 vidcomic_enemy_death_braking_l31[] = {
@@ -930,7 +930,7 @@ f32 vidcomic_enemy_walk_accel_l31[] = {
 #include "data_inc/D_L31_001DE9C4.inc"
 };
 
-f32 target_arrow_blend_min_step[] = {
+u32 target_arrow_blend_min_step[] = {
 #include "data_inc/D_L01_001DE9C8.inc"
 };
 
@@ -1014,7 +1014,7 @@ f32 vidcomic_enemy_joint1_gain[] = {
 #include "data_inc/D_L31_001DEA14.inc"
 };
 
-u32 D_001DEB40_sda[] = {
+u8 D_001DEB40_sda[] = {
 #include "data_inc/D_001DEB40_sda.inc"
 };
 
@@ -1028,6 +1028,10 @@ f32 D_L39_00242C34_0059E8D0[] = {
 
 u8 D_L39_00242C38_0059E8D0[] = {
 #include "data_inc/D_L39_00242C38_0059E8D0.inc"
+};
+
+u8 guber_unit_default_callbacks[] = {
+#include "data_inc/D_L40_00246250.inc"
 };
 
 f32 D_001D7500_sda[] = {
@@ -1048,46 +1052,6 @@ s32 D_001D7BC4_sda[] = {
 
 u8 D_001D8704_sda[] = {
 #include "data_inc/D_001D8704_sda.inc"
-};
-
-u8 guber_unit_default_callbacks[] = {
-#include "data_inc/D_L40_00246250.inc"
-};
-
-u32 guber_type7_channel[] = {
-#include "data_inc/D_L39_00246330.inc"
-};
-
-u8 guber_unit_default_callbacks_us[] = {
-#include "data_inc/D_L40_002463D0.inc"
-};
-
-s8 class_interface_data_key_4027571[] = {
-#include "data_inc/D_L40_00247648.inc"
-};
-
-s8 class_interface_data_key_4027572[] = {
-#include "data_inc/D_L40_00247650.inc"
-};
-
-s32 D_L40_00247718[] = {
-#include "data_inc/D_L40_00247718.inc"
-};
-
-s32 D_L40_00247720[] = {
-#include "data_inc/D_L40_00247720.inc"
-};
-
-f32 D_001DF0B8_sda[] = {
-#include "data_inc/D_001DF0B8_sda.inc"
-};
-
-s32 D_001DF0BC_sda[] = {
-#include "data_inc/D_001DF0BC_sda.inc"
-};
-
-f32 D_001DF610_sda[] = {
-#include "data_inc/D_001DF610_sda.inc"
 };
 
 s32 morphed_player_jump_frames[] = {
@@ -1146,6 +1110,42 @@ u32 morphed_player_step_height[] = {
 #include "data_inc/D_L39_0024B29C.inc"
 };
 
+u8 guber_unit_default_callbacks_us[] = {
+#include "data_inc/D_L40_002463D0.inc"
+};
+
+u32 guber_type7_channel[] = {
+#include "data_inc/D_L39_00246330.inc"
+};
+
+s8 class_interface_data_key_4027571[] = {
+#include "data_inc/D_L40_00247648.inc"
+};
+
+s8 class_interface_data_key_4027572[] = {
+#include "data_inc/D_L40_00247650.inc"
+};
+
+s32 D_L40_00247718[] = {
+#include "data_inc/D_L40_00247718.inc"
+};
+
+s32 D_L40_00247720[] = {
+#include "data_inc/D_L40_00247720.inc"
+};
+
+f32 D_001DF0B8_sda[] = {
+#include "data_inc/D_001DF0B8_sda.inc"
+};
+
+s32 D_001DF0BC_sda[] = {
+#include "data_inc/D_001DF0BC_sda.inc"
+};
+
+f32 D_001DF610_sda[] = {
+#include "data_inc/D_001DF610_sda.inc"
+};
+
 s32 morphed_player_jump_frames_us[] = {
 #include "data_inc/D_L39_0024B378.inc"
 };
@@ -1198,8 +1198,12 @@ u32 wrench_trail_styles[] = {
 #include "data_inc/D_L01_002B13E8.inc"
 };
 
-u8 D_L01_002BB070[] = {
-#include "data_inc/D_L01_002BB070.inc"
+u8 D_L09_002BB320[] = {
+#include "data_inc/D_L09_002BB320.inc"
+};
+
+u8 D_L09_002BB3AC[] = {
+#include "data_inc/D_L09_002BB3AC.inc"
 };
 
 u8 target_arrow_strip8_verts[] = {
@@ -1214,16 +1218,8 @@ u8 target_arrow_strip15_uvs[] = {
 #include "data_inc/D_L01_002BB260.inc"
 };
 
-u8 D_L09_002BB320[] = {
-#include "data_inc/D_L09_002BB320.inc"
-};
-
 u8 D_L09_002BB3A0[] = {
 #include "data_inc/D_L09_002BB3A0.inc"
-};
-
-u8 D_L09_002BB3AC[] = {
-#include "data_inc/D_L09_002BB3AC.inc"
 };
 
 u8 D_L09_002BB42C[] = {
@@ -1236,6 +1232,10 @@ s32 titanium_bolts_per_level[] = {
 
 u32 mp_ammo_pickup_table[] = {
 #include "data_inc/D_L40_003A0F60.inc"
+};
+
+u8 D_L01_002BB070[] = {
+#include "data_inc/D_L01_002BB070.inc"
 };
 
 u8 moby_anim_scratchpad_data_mp[] = {

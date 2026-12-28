@@ -76,7 +76,7 @@ void homing_rocket_turn(void *moby_ptr, void *velocity_ptr, void *point, f32 spe
     pitch_rate = speed * 1.3f;
     if (moby->state == 3) {
         pitch_rate *= 1.5f;
-        yaw = 1.5707964f;
+        yaw = DEG_TO_RAD(90.0f);
     } else {
         yaw = -fast_atan2(vec_length_xy(&delta), delta.z);
         if (moby->state == 2) {

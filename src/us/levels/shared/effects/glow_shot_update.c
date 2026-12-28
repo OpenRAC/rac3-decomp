@@ -142,7 +142,7 @@ void glow_shot_update_us(struct Moby *obj) {
     }
     obj->rotation.y = -fast_atan2_us(vec_length_xy_us(p), p->unk_08);
     obj->rotation.z = fast_atan2_us(p->unk_00, p->unk_04);
-    obj->rotation.x = angle_add_us(obj->rotation.x, 0.11635529f);
+    obj->rotation.x = angle_add_us(obj->rotation.x, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
     moby_point_position_us(obj, 0, &v10);
     r = rand_below_us(0x28);
     f = obj->scale / obj->pclass->scale * 0.6f * 210000.0f;

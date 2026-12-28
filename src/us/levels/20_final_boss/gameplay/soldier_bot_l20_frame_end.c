@@ -77,14 +77,14 @@ void soldier_bot_l20_frame_end_us(struct Moby *a0) {
         vec_set_length_us(&v, &v, 1.0f);
         f = fast_asin_us(v.y);
         angle_spring((s32)p->moby->angle, f, (s32)p->direction,
-                          soldier_bot_l20_aim_gain_us * 0.017453292f * 0.00027777778450399637f,
-                          D_L20_001DF634_003FC898 * 0.017453292f * 0.00027777778450399637f,
-                          D_L20_001DF638_003FC898 * 0.017453292f * 0.01666666753590107f, 0);
+                          soldier_bot_l20_aim_gain_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f,
+                          D_L20_001DF634_003FC898 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f,
+                          D_L20_001DF638_003FC898 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, 0);
     } else {
         angle_spring((s32)p->moby->angle, 0.0f, (s32)p->direction,
-                          soldier_bot_l20_aim_gain_us * 0.017453292f * 0.00027777778450399637f,
-                          D_L20_001DF634_003FC898 * 0.017453292f * 0.00027777778450399637f,
-                          D_L20_001DF638_003FC898 * 0.017453292f * 0.01666666753590107f, 0);
+                          soldier_bot_l20_aim_gain_us * DEG_TO_RAD(1.0f) * 0.00027777778450399637f,
+                          D_L20_001DF634_003FC898 * DEG_TO_RAD(1.0f) * 0.00027777778450399637f,
+                          D_L20_001DF638_003FC898 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, 0);
     }
     if (a0->in_view != 0) {
         if (soldier_bot_l20_in_thruster_anim(a0) != 0) {

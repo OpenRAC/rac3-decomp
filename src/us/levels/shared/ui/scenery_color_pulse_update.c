@@ -69,8 +69,8 @@ void scenery_color_pulse_update_us(struct Moby *obj) {
             moby_remove_us(obj);
             return;
         }
-        p->angle2 = angle_wrap_us(p->angle2 * 0.017453292f);
-        p->angle = p->angle * 0.017453292f * 0.0166666675f;
+        p->angle2 = angle_wrap_us(p->angle2 * DEG_TO_RAD(1.0f));
+        p->angle = p->angle * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         p->selected_14 = (p->blue << 16) | (p->green << 8) | p->red;
         p->selected_18 = (p->blue2 << 16) | (p->green2 << 8) | p->red2;
         if (p->update_dist) obj->update_dist = *(u8 *)&p->update_dist;

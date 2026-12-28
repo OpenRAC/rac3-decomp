@@ -66,7 +66,7 @@ struct Moby *energy_bolt_spawn_us(EnergyBoltSpawnData *a0, f32 f, f32 *v, vu0_q 
         h = vec_length_us(v) * 0.8f;
         r->phase_step = h;
         r->unk_38 = -h;
-        o->rotation.z = angle_add_us(fast_atan2_us(v[0], v[1]), 1.5707964f);
+        o->rotation.z = angle_add_us(fast_atan2_us(v[0], v[1]), DEG_TO_RAD(90.0f));
         o->rotation.x = -fast_atan2_us(vec_length_xy_us(v), v[2]);
         mat3_from_euler_vu0_us(o->matrix, &o->rotation);
         o->mode_flags |= 0x100;

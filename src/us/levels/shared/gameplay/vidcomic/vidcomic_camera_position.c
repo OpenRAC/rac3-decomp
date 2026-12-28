@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
@@ -105,21 +106,21 @@ void vidcomic_camera_position_us(struct Moby *m, vu0_v4 *out, vu0_v4 *input, str
         tmp = *out;
         if (hero->pos.x < a) {
             scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, hero->pos.x, e, a);
-            game_spring(&out->x, &v->vel[0], out->x - (a - hero->pos.x), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+            game_spring(&out->x, &v->vel[0], out->x - (a - hero->pos.x), scale * vidcomic_camera_spring_gain_us, ASIA_OR(vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_damping_us), scale * vidcomic_camera_spring_max_speed_us);
         }
         if (hero->pos.z < c && hero->ground_point.z > 2.0f && hero->state != 161) {
             scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(0, hero->pos.z, g, c);
-            game_spring(&out->z, &v->vel[2], out->z - (c - hero->pos.z), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+            game_spring(&out->z, &v->vel[2], out->z - (c - hero->pos.z), scale * vidcomic_camera_spring_gain_us, ASIA_OR(vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_damping_us), scale * vidcomic_camera_spring_max_speed_us);
         }
         {
         struct Hero *hero = hero_us;
         if (b < hero->pos.x) {
             scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, hero->pos.x, b, f);
-            game_spring(&out->x, &v->vel[0], out->x + (hero->pos.x - b), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+            game_spring(&out->x, &v->vel[0], out->x + (hero->pos.x - b), scale * vidcomic_camera_spring_gain_us, ASIA_OR(vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_damping_us), scale * vidcomic_camera_spring_max_speed_us);
         }
         if (hero->pos.z > d) {
             scale = 1.0f + (vidcomic_camera_edge_spring_boost_us - 1.0f) * range_fraction_clamped(1, hero->pos.z, d, h);
-            game_spring(&out->z, &v->vel[2], out->z + (hero->pos.z - d), scale * vidcomic_camera_spring_gain_us, scale * vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_max_speed_us);
+            game_spring(&out->z, &v->vel[2], out->z + (hero->pos.z - d), scale * vidcomic_camera_spring_gain_us, ASIA_OR(vidcomic_camera_spring_damping_us, scale * vidcomic_camera_spring_damping_us), scale * vidcomic_camera_spring_max_speed_us);
         }
         }
         vec_sub_ba(&delta, out, &tmp);

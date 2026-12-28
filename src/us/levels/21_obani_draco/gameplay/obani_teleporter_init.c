@@ -49,8 +49,8 @@ s32 obani_teleporter_init_us(struct Moby *a0) {
     s->reaction.ground_snap = 1.0f;
     s->walker.step_up = 2.0f;
     s->walker.step_down = 2.0f;
-    s->walker.max_slope = 1.3089969f;
-    s->walker.turn_limit = 3.1415927f;
+    s->walker.max_slope = DEG_TO_RAD(75.0f);
+    s->walker.turn_limit = DEG_TO_RAD(180.0f);
     s->walker.gravity = 0.0027222223579883575f;
     s->walker.stop_distance = 1.0f;
     s->damage.aim_height = 1.0f;

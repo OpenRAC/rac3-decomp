@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -130,7 +131,7 @@ void mp_game_info_open(GameInfoScreen *screen) {
     mp_menu_slot_push(0x310000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xFF0));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(screen, text_get(0xCD5));
     mp_menu_status_line_hide(screen);
     screen->level = -1;

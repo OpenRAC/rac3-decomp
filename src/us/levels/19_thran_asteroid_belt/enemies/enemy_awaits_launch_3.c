@@ -36,7 +36,7 @@ void launched_enemy_move_us(void *objp, void *a5, int state, float fv) {
         if (D_L19_001DE840_003C07A0 != 0)
             obj->anim_speed = 0.1f;
         s = obj->anim_speed;
-        walker_set_params(obj, launched_enemy_walk_accels_us[state] * s, launched_enemy_walk_speeds_us[state] * s, s * 0.0034906587f, s * 0.104719765f);
+        walker_set_params(obj, launched_enemy_walk_accels_us[state] * s, launched_enemy_walk_speeds_us[state] * s, s * (DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME), s * (DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME));
         if (state == 3)
             p->walker.flags = 0x514;
         else

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_12.h"
 #include "names/us/levels/shared.h"
@@ -177,7 +178,8 @@ void homing_rocket_update_us(struct Moby *obj) {
         timer_tick_us(&s->timer_24) != 0) {
         cnt = ball_damage_us(&v90, 0x11, D_L12_001DEFA0_003D2EB0, obj->parent, 0);
         for (k = 0; k < cnt; k++) {
-            if (!(homing_rocket_blast_height_us < fabs_asm(((struct Moby *)sphere_hit_mobys_rilgar_us[k])->position.z - v90.z + homing_rocket_blast_height_offset_us))) {
+            if (ASIA_ONLY((hero_us.vehicle_moby != 0 && hero_us.vehicle_moby->oclass == 0x107E) ||)
+                ((homing_rocket_blast_height_us < fabs_asm(((struct Moby *)sphere_hit_mobys_rilgar_us[k])->position.z - v90.z + homing_rocket_blast_height_offset_us)) == 0)) {
                 damage_queue(sphere_hit_mobys_rilgar_us[k], blk);
             }
         }

@@ -40,9 +40,9 @@ void arena_turret_update_us(struct Moby *obj) {
         }
         break;
     case 2:
-        vars->unk_D4 = vars->unk_D4 + 0.0069813174f;
-        if (vars->unk_D4 > 0.20943953f) {
-            vars->unk_D4 = 0.20943953f;
+        vars->unk_D4 = vars->unk_D4 + (DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME);
+        if (vars->unk_D4 > (DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME)) {
+            vars->unk_D4 = DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME;
             moby_set_state(obj, 3, -1);
         }
         turret_aim_at_target_us(obj);
@@ -68,7 +68,7 @@ void arena_turret_update_us(struct Moby *obj) {
         }
         break;
     case 4:
-        vars->unk_D4 = vars->unk_D4 - 0.0069813174f;
+        vars->unk_D4 = vars->unk_D4 - (DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME);
         if (vars->unk_D4 <= 0.0f) {
             vars->unk_D4 = 0.0f;
             if (arena_turret_should_fire(obj) != 0) {

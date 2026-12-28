@@ -153,7 +153,7 @@ void shield_l12_draw(struct Moby *moby) {
         qzero(&angles);
         phase = (f32)(level_frame_counter_rilgar % shield_l12_wobble_period) / (f32)shield_l12_wobble_period;
         phase = (phase + phase) * 3.1415927f - 3.1415927f;
-        angles.z = angle_wrap_front(fast_cos(phase) * (shield_l12_wobble_degrees * 0.017453292f));
+        angles.z = angle_wrap_front(fast_cos(phase) * (shield_l12_wobble_degrees * DEG_TO_RAD(1.0f)));
         matrix_from_angles(matrix, &angles);
         vec_scale(&matrix[0], &matrix[0], pvars->radius);
         vec_scale(&matrix[1], &matrix[1], pvars->radius);
@@ -168,7 +168,7 @@ void shield_l12_draw(struct Moby *moby) {
         color = colour_lerp(0x7F000000, shield_l12_ripple_colour, ripple_alpha);
         qzero(&angles);
         phase = (f32)((level_frame_counter_rilgar + shield_l12_wobble_period / 2) % shield_l12_wobble_period) / (f32)shield_l12_wobble_period * 2.0f * 3.1415927f - 3.1415927f;
-        angles.z = angle_wrap_front(fast_cos(phase) * (shield_l12_wobble_degrees * 0.017453292f));
+        angles.z = angle_wrap_front(fast_cos(phase) * (shield_l12_wobble_degrees * DEG_TO_RAD(1.0f)));
         matrix_from_angles(matrix, &angles);
         vec_scale(&matrix[0], &matrix[0], pvars->radius);
         vec_scale(&matrix[1], &matrix[1], pvars->radius);
@@ -177,7 +177,7 @@ void shield_l12_draw(struct Moby *moby) {
         matrix[3] = *(vu0_v4 *)&moby->position;
         fx_sphere_draw(matrix, shield_l12_ripple_texture, color, pvars->rings, 1, scroll, shield_l12_ripple_facing_threshold, shield_l12_ripple_facing_slope);
         qzero(&angles);
-        angles.z = angle_wrap_front(fast_sin(phase) * (shield_l12_wobble_degrees * 0.017453292f));
+        angles.z = angle_wrap_front(fast_sin(phase) * (shield_l12_wobble_degrees * DEG_TO_RAD(1.0f)));
         matrix_from_angles(matrix, &angles);
         vec_scale(&matrix[0], &matrix[0], pvars->radius);
         vec_scale(&matrix[1], &matrix[1], pvars->radius);

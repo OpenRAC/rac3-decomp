@@ -79,11 +79,11 @@ void shock_arc_sparks_us(void *pos, s32 count, s32 kind) {
         if (spin == 0) {
             spin--;
         }
-        angle = rand_range_us(-1.0471976f, 1.0471976f);
+        angle = rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f));
         vec_rotate_axis_us(&v.vector, &delta, &axis, angle);
-        speed = rand_range_us(lightning_spark_speed_min_us, lightning_spark_speed_max_us) * 0.0166666675f;
+        speed = rand_range_us(lightning_spark_speed_min_us, lightning_spark_speed_max_us) * NTSC_FRAME_TIME;
         vec_set_length_us(&v.vector, &v.vector, speed);
-        v.lane[2] = rand_range_us(lightning_spark_rise_speed_min_us, lightning_spark_rise_speed_max_us) * 0.0166666675f;
+        v.lane[2] = rand_range_us(lightning_spark_rise_speed_min_us, lightning_spark_rise_speed_max_us) * NTSC_FRAME_TIME;
         at.quad = *position;
         at.vector.x += rand_range_signed_us(0.0f, 0.15f);
         at.vector.y += rand_range_signed_us(0.0f, 0.15f);

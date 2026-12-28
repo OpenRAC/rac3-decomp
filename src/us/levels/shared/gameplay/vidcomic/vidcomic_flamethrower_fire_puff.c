@@ -35,11 +35,11 @@ void vidcomic_flamethrower_fire_puff_us(s32 a0, void *a1, void *a2) {
         return;
     }
     s = vidcomic_flame_fire_puff_size_us;
-    a = rand_range_us(0.261799395f, 1.04719758f);
+    a = rand_range_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(60.0f));
     b = rand_angle_us();
     vec_scale_us(&v, D_L30_001E2120_00351128, vidcomic_flame_fire_puff_offset_us);
     vec_add_ab(&pos, &v, &pos);
-    dir_from_angles_us(&pos, rand_range_us(7.0f, 10.5f) * 0.01666666753590107f * 0.7f, b, a);
+    dir_from_angles_us(&pos, rand_range_us(7.0f, 10.5f) * NTSC_FRAME_TIME * 0.7f, b, a);
     vec_scale_us(&v, D_L30_001E2120_00351128, vidcomic_flame_fire_puff_offset_us);
     vec_add_ba(&pos, &v, &pos);
     vec_add_ba(&pos, &pos, a2);

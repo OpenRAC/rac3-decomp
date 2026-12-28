@@ -96,8 +96,8 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
             if (mp_player_settings_us.time[pl->controller] != 2) {
                 vars->unk_150 = 9;
             }
-            pitch = vehicle_type0_turret_cam_max_pitch_us * 0.017453292f;
-            yaw = vehicle_type0_turret_cam_min_pitch_us * 0.017453292f;
+            pitch = vehicle_type0_turret_cam_max_pitch_us * DEG_TO_RAD(1.0f);
+            yaw = vehicle_type0_turret_cam_min_pitch_us * DEG_TO_RAD(1.0f);
             vars->unk_190 = 75.0f;
             vars->pitch = pitch;
             vars->yaw = yaw;
@@ -114,7 +114,7 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
             vars->passenger = pl;
             *(vu0_q *)&vars->unk_130 = D_L39_0024AD50_005307D0;
             *(vu0_q *)&vars->unk_140 = *(vu0_q *)&zero_vector_mp_us;
-            vars->unk_140.y = vehicle_type0_turret_cam_pitch_offset_us * 0.017453292f;
+            vars->unk_140.y = vehicle_type0_turret_cam_pitch_offset_us * DEG_TO_RAD(1.0f);
             return;
         }
         moby_joint14_position((int)a0, &q);
@@ -171,7 +171,7 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
                 s32 r = shot_event_send_us(pl, 7, m2, vars->target_moby, &v10);
                 ((struct VehicleType0PassengerTurretVars *)m2->pvar)->unk_44 = r;
                 ((struct VehicleType0PassengerTurretVars *)m2->pvar)->unk_24 = 60;
-                ((struct VehicleType0PassengerTurretVars *)m2->pvar)->unk_28 = 0.016666668f;
+                ((struct VehicleType0PassengerTurretVars *)m2->pvar)->unk_28 = NTSC_FRAME_TIME;
                 cam->unk_2FF ^= 1;
                 vars->timer = 10;
             }
@@ -204,10 +204,10 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
     if (a0->class_byte == 11 && vars->player != 99) {
         camera_end_current(vars->player, 0);
     }
-    angle_spring((s32)(&vars->rotation_z), cam->unk_220.z, (s32)(vars->unk_740), 0.0145444106311f,
-                      0.00242406851612f, 0.0872664675117f, 0);
-    angle_spring((s32)(&vars->last_yaw), cam->unk_220.y, (s32)(&vars->unk_740[4]), 0.0145444106311f,
-                      0.00242406851612f, 0.0581776462495f, 0);
+    angle_spring((s32)(&vars->rotation_z), cam->unk_220.z, (s32)(vars->unk_740), (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED),
+                      (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
+    angle_spring((s32)(&vars->last_yaw), cam->unk_220.y, (s32)(&vars->unk_740[4]), (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED),
+                      (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME, 0);
     r = angle_sub_us(vars->rotation_z, a0->rotation.z);
     quat_from_axis_rotation_us(vars->unk_570, 2, r);
     quat_from_axis_rotation_us(&vars->unk_5B0, 1, vars->last_yaw);

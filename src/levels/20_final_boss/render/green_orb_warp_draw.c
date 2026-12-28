@@ -388,7 +388,7 @@ void shockwave_ring_draw(void *moby_ptr) {
     s32 fix = 0x80;
 
     *(vu0_q *)&step_angles = 0;
-    step_angles.z = 0.2617994f;
+    step_angles.z = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
     mat4_from_mat3(matrix, moby->parent->matrix);
     matrix[3] = moby->position;
     matrix[3].w = 1.0f;
@@ -404,8 +404,8 @@ void shockwave_ring_draw(void *moby_ptr) {
         quads[i].unk_70 = 5;
         quads[i].gif = ((unsigned long)shockwave_ring_alpha_b << 2) | ((unsigned long)shockwave_ring_alpha_d << 6) | (0x8000UL << 24);
         radius = pvars->unk_1C - i * 0.05f;
-        angle = i * 0.08726646f;
-        nextAngle = angle_add(angle, 0.2617994f);
+        angle = i * DEG_TO_RAD(5.0f);
+        nextAngle = angle_add(angle, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
         edge_start.x = fast_cos(angle) * radius;
         edge_start.y = fast_sin(angle) * radius;
         edge_start.z = 0;
@@ -443,8 +443,8 @@ void shockwave_ring_draw(void *moby_ptr) {
         f32 angle, nextAngle, radius, off;
         fx_quad_setup(&quads[quad_index], D_L20_001DF24C_003EA488, blend, fix);
         radius = pvars->unk_1C - quad_index * 0.05f;
-        angle = quad_index * 0.08726646f;
-        nextAngle = angle_add(angle, 0.2617994f);
+        angle = quad_index * DEG_TO_RAD(5.0f);
+        nextAngle = angle_add(angle, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
         edge_start.x = fast_cos(angle) * radius;
         edge_start.y = fast_sin(angle) * radius;
         edge_start.z = 0;
@@ -876,7 +876,7 @@ s32 drop_missile_pick_target(void *moby_ptr, struct DropMissilePickTargetVars *p
 
             vec_set_length(&behind_hero, &ratchet_moby->matrix[0], -drop_target_behind_hero_distance);
             r = rand_range(0.0f, drop_target_max_radius);
-            spread = drop_target_spread_degrees * 0.017453292f;
+            spread = drop_target_spread_degrees * DEG_TO_RAD(1.0f);
             ang = angle_add(ratchet_moby->rotation.z, rand_range(-spread, spread));
             target.x = fast_cos(ang) * r;
             target.y = fast_sin(ang) * r;
@@ -893,7 +893,8 @@ s32 drop_missile_pick_target(void *moby_ptr, struct DropMissilePickTargetVars *p
             __asm__("lqc2 %0, %1" : "=j"(target_quad) : "m"(*(vu0_v4 *)&target));
             add_003EB4E0(&target, target_quad, &ratchet->body_center);
         }
-        if (!(dist2_xy(&moby->parent->position, &target) < drop_target_min_owner_distance * drop_target_min_owner_distance)) {
+        if (dist2_xy(&moby->parent->position, &target) < drop_target_min_owner_distance * drop_target_min_owner_distance) {
+        } else {
             if (coll_line(&hero_beam_target_block, &target, 2, 0, 0) != 0) {
                 vec_sub_ba(&to_target, &target, &hero_beam_target_block);
                 vec_set_length(&target, &to_target, -drop_marker_size);

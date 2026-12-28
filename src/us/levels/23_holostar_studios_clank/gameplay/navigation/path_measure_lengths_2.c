@@ -49,7 +49,7 @@ void bobbing_platform_twin_update_holostar_us(struct Moby *a0)
     }
     a = *(vu0_v4 *)&a0->position;
     b = *(vu0_v4 *)&v->new_pos;
-    b.z += fast_sin_us(angle_wrap_us((f32)((frame_counter_holostar + v->unk_78) % v->unk_74) / (f32)v->unk_74 * 6.2831855f)) * v->unk_70;
+    b.z += fast_sin_us(angle_wrap_us((f32)((frame_counter_holostar + v->unk_78) % v->unk_74) / (f32)v->unk_74 * DEG_TO_RAD(360.0f))) * v->unk_70;
     *(vu0_v4 *)&a0->position = b;
     vec_sub_ab(&d, &b, &a);
     moby_record_motion_us(&v->unk_00[48], &d, &a0->rotation, &a0->rotation);

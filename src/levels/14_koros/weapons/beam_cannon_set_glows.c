@@ -168,12 +168,12 @@ extern f32 angle_add(f32, f32);
 /* Picks a new random aim: a pitch and a yaw within the ranges in pvars, with the yaw then pushed
    15 degrees further from the current facing. */
 void beam_cannon_pick_random_aim(struct Moby *moby, struct BeamCannonModeVars *pvars) {
-    pvars->angle = rand_range(-(pvars->unk_0C * 0.017453292f), pvars->unk_10 * 0.1f * 0.017453292f);
-    pvars->yaw = angle_wrap_front(rand_range(pvars->unk_50 * 0.017453292f, pvars->unk_54 * 0.017453292f));
+    pvars->angle = rand_range(-(pvars->unk_0C * DEG_TO_RAD(1.0f)), pvars->unk_10 * 0.1f * DEG_TO_RAD(1.0f));
+    pvars->yaw = angle_wrap_front(rand_range(pvars->unk_50 * DEG_TO_RAD(1.0f), pvars->unk_54 * DEG_TO_RAD(1.0f)));
     if (angle_sub(pvars->yaw, moby->rotation.z) < 0.0f) {
-        pvars->yaw = angle_add(pvars->yaw, -0.2617994f);
+        pvars->yaw = angle_add(pvars->yaw, -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
     } else {
-        pvars->yaw = angle_add(pvars->yaw, 0.2617994f);
+        pvars->yaw = angle_add(pvars->yaw, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
     }
 }
 /* localdecomp:end func_L14_00361A50 */

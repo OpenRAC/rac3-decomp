@@ -85,11 +85,11 @@ void hero_stick_move_vidcomic(f32 max_speed, s32 mode) {
         (hero.look_cam_mode == 1 && pad_pressed_within(40, 2, 0, 0) != 0)) {
         strafe = 2;
         stick_angle = fast_atan2(stick.x, stick.y);
-        if (angle_between(stick_angle, 1.5707964f) < 0.78539819f) {
+        if (angle_between(stick_angle, DEG_TO_RAD(90.0f)) < DEG_TO_RAD(45.0f)) {
             strafe = 3;
-        } else if (angle_between(stick_angle, 0.0f) < 0.78539819f) {
+        } else if (angle_between(stick_angle, 0.0f) < DEG_TO_RAD(45.0f)) {
             strafe = 1;
-        } else if (angle_between(stick_angle, 3.1415927f) < 0.78539819f) {
+        } else if (angle_between(stick_angle, DEG_TO_RAD(180.0f)) < DEG_TO_RAD(45.0f)) {
             strafe = 0;
         }
         hero.lockon_strafe_dir = strafe;

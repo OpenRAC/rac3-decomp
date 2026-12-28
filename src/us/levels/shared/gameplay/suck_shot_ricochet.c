@@ -24,10 +24,10 @@ void suck_shot_ricochet_us(f32 *position) {
         f32 pitch, yaw;
         f32 scale=210000.0f;
         rand_range_us(0.1f,0.3f);
-        pitch=rand_range_us(0.0f,1.3962634f);
-        yaw=rand_range_signed_us(0.0f,1.3962634f);
+        pitch=rand_range_us(0.0f,DEG_TO_RAD(80.0f));
+        yaw=rand_range_signed_us(0.0f,DEG_TO_RAD(80.0f));
         yaw=angle_add_us(angle,yaw);
-        dir_from_angles_us(&velocity,speed*0.0166666675f,yaw,pitch);
+        dir_from_angles_us(&velocity,speed*NTSC_FRAME_TIME,yaw,pitch);
         spawn.x=position[0]+rand_range_signed_us(0.0f,0.2f);
         spawn.y=position[1]+rand_range_signed_us(0.0f,0.2f);
         spawn.z=position[2]+rand_range_signed_us(0.0f,0.2f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -31,7 +32,7 @@ void vendor_discount_messages_us(void) {
         Pads *p;
         if (((struct VendorScreen *)&vendor_screen_us)->unk_77C) { ((struct VendorScreen *)&vendor_screen_us)->state = 6; break; }
         p = &memory_card_state;
-        if (p->unk_15C < 3 && p->unk_164 < 0 && p->pad[0].type == 2 && p->pad[0].val && popup_close()) {
+        if (p->unk_15C < 3 && p->unk_164 < 0 && ASIA_OR(p->pad[0].type == 2, p->pad[0].type == 2 && p->pad[0].val) && popup_close()) {
             if (p->unk_164 < 0) {
                 p->unk_168 = 0;
                 p->unk_164 = 24;
@@ -82,7 +83,7 @@ void vendor_discount_messages_us(void) {
     case 4: {
         Pads *p = &memory_card_state;
         if (p->unk_15C >= 3 || p->unk_164 >= 0) return;
-        if (p->pad[1].type == 2 && p->pad[1].val) {
+        if (ASIA_OR(p->pad[1].type == 2, p->pad[1].type == 2 && p->pad[1].val)) {
             p->unk_164 = 24;
             p->unk_168 = 1;
             vendor_popup_show_us(0x1B90);
@@ -102,10 +103,20 @@ void vendor_discount_messages_us(void) {
             break;
         }
         v = (struct VendorScreen *)&vendor_screen_us;
+#ifdef VERSION_ASIA
+        if (v->unk_77C == 0) {
+            vendor_popup_show_us(0x17F8);
+            v->state = 7;
+        } else {
+            vendor_popup_show_us(0x17F7);
+            v->state = 7;
+        }
+#else
         if (v->unk_77C) {
             vendor_popup_show_us(0x17F7);
             v->state = 6;
         }
+#endif
         break;
     }
     case 6: break;
@@ -113,6 +124,9 @@ void vendor_discount_messages_us(void) {
         if (skin_available(5)) goto state_six;
         else if (D_L01_001E0FE0_004BE628 < 2 && vendor_popup_show_us(0x17F9)) {
             skin_unlock_forward(5);
+#ifdef VERSION_ASIA
+            vendor_weapon_list(0);
+#endif
             goto state_six;
         }
         break;

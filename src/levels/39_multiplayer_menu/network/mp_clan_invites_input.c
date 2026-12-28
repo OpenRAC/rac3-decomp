@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
@@ -68,7 +69,7 @@ s32 mp_clan_invites_input(ClanInvitesScreen *screen, s32 event)
     mp_menu_row_bars_set(screen, 0, screen->inviteCount < 5 ? screen->inviteCount : 4, 0.29100001f, 0.24349999f, 0.049000002f, 0.36200001f, 0x331465B7);
     mp_menu_row_bars_set(screen, 1, screen->buddyCount < 5 ? screen->buddyCount : 4, 0.29100001f, 0.56950003f, 0.049000002f, 0.36200001f, 0x331465B7);
     if (mp_clan_invites_check_access(screen) || mp_clan_invites_navigate(screen, event) || mp_menu_input(screen, event)) return 1;
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         level_sound_play_now(4, 0, 0);
         switch (screen->focus) {
         case 0: {

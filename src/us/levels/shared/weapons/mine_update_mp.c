@@ -327,7 +327,7 @@ void mine_update_mp_us(struct Moby *moby) {
                 } else {
                     moby->position = coll_result_mp_us.pos;
                     vec_set_length_us(&t70, &coll_result_mp_us.normal, 0.0026944445f);
-                    rate = 0.05235988f;
+                    rate = DEG_TO_RAD(3.0f);
                     vec_add_ba(&moby->position, &moby->position, &t70);
                     vec_reflect((f32 *)vars, (f32 *)vars, (f32 *)&coll_result_mp_us.normal);
                     vec_scale_us((f32 *)vars, vars, 0.4f);
@@ -359,9 +359,9 @@ void mine_update_mp_us(struct Moby *moby) {
                     if (vars->unk_6C == 0.0f) {
                         f32 a;
                         vars->unk_6C = fabs_asm(tA0.z) * 2.0f;
-                        a = -2.3561945f;
+                        a = -DEG_TO_RAD(135.0f);
                         if (0.0f < tA0.z) {
-                            a = 0.7853982f;
+                            a = DEG_TO_RAD(45.0f);
                         }
                         vars->unk_70 = a;
                         vars->frame_count = frame_count_mp_us;
@@ -386,7 +386,7 @@ void mine_update_mp_us(struct Moby *moby) {
                             }
                         }
                     }
-                    rate = 0.05235988f;
+                    rate = DEG_TO_RAD(3.0f);
                     face_00537B28(moby, &t80.v, &t90, &coll_result_mp_us.normal, rate);
                 }
             }
@@ -501,7 +501,7 @@ void mine_update_mp_us(struct Moby *moby) {
                 moby->class_byte = 1;
             }
         }
-        moby_wobble(moby, &vars->unk_60, &vars->unk_64, 0.5235988f, 0.008726647f, 0.0049451f);
+        moby_wobble(moby, &vars->unk_60, &vars->unk_64, DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(17.0f) * NTSC_FRAME_TIME);
         if (moby->state & 4) {
             vec_sub_ba(&t80, &moby->position, &saved);
             *(vu0_q *)&t70 = *(vu0_q *)&t80;
@@ -561,7 +561,7 @@ void mine_update_mp_us(struct Moby *moby) {
                 t90.z = 0.0f;
                 vec_add_ba(&t90, &t90, &moby->position);
                 t90.z = gz + 0.5f;
-                t80.v.z -= rr * 0.016666668f * 8.0f;
+                t80.v.z -= rr * NTSC_FRAME_TIME * 8.0f;
                 particle_type_64_spawn_mp(&t90, &t80, 0, rand_range_mp_us(0.35f, 1.25f), gz, 0.0055555557f, ((0x16 << 24) | (b << 16) | (g << 8) | r), ((b << 16) | (g << 8) | r), 1);
             }
             for (k = 0; k < 20; k++) {
@@ -574,8 +574,8 @@ void mine_update_mp_us(struct Moby *moby) {
                 t90.x = rand_range_mp_us(-3.0f, 3.0f);
                 t90.y = rand_range_mp_us(-3.0f, 3.0f);
                 t90.z = rand_range_mp_us(0.06666667f, 0.23333335f);
-                vec_set_length_us(&t90, &t90, rand_range_mp_us(1.5f, 3.0f) * 0.016666668f);
-                t90.z = rand_range_mp_us(3.0f, 6.0f) * 0.016666668f;
+                vec_set_length_us(&t90, &t90, rand_range_mp_us(1.5f, 3.0f) * NTSC_FRAME_TIME);
+                t90.z = rand_range_mp_us(3.0f, 6.0f) * NTSC_FRAME_TIME;
                 *(vu0_q *)&t80 = *(vu0_q *)&moby->position;
                 t80.v.z = gz;
                 ca = colour_swap_channels(ca, 0);

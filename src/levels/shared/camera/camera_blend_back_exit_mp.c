@@ -46,6 +46,6 @@ void camera_blend_back_exit_mp(CameraBlendObjectViewMp *camera_object) {
     camera->req_class = 0;
     ratchet->camera_request = 0;
     pvars->arr[player] = 0;
-    camera_fov_set(player, 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+    camera_fov_set(player, 30, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
 }
 /* localdecomp:end func_L39_00572FD0 */

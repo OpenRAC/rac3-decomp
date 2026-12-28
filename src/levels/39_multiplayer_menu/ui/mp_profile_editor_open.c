@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
@@ -40,7 +41,7 @@ void mp_profile_editor_open(ProfileEditorScreen *screen) {
     mp_menu_frame_reset(0);
     gui_slot_release(2);
     mp_menu_set_title(screen, text_get(0x10C7));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_status_line_hide(screen);
     mp_menu_enter(screen);
     mp_profile_editor_setup_skins(screen);

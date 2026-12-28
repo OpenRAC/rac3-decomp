@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -11,7 +12,7 @@ extern struct Moby *image_loader_get_us(s32);
 /* localdecomp:start func_L01_004832F8 */
 extern s32 D_L01_001D8708, D_L01_001D870C, D_L01_001D8710, D_L01_001D8714;
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x4954];
+    /* 0x0000 */ u8 pad0[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
 } GadgetPageDiscToc;
 extern GadgetPageDiscToc D_00160C40_004832F8;
@@ -91,12 +92,12 @@ void gadget_page_build_us(void) {
     D_L01_001D870C = D_L01_001D8708 + 0x9600;
     D_L01_001D8714 = D_L01_001D8710 + 0x9600;
     gui_title_fit_text_l01(0x103, &scale, &zero);
-    image_loader_configure_us(image_loader_get_us(0), D_L01_001D8708, D_L01_001D870C, D_00160C40_004832F8.unk_4954, (s32)&D_00160C40_004832F8 + 0x6478);
-    image_loader_configure_us(image_loader_get_us(1), D_L01_001D8710, D_L01_001D8714, D_00160C40_004832F8.unk_4954, (s32)&D_00160C40_004832F8 + 0x5800);
+    image_loader_configure_us(image_loader_get_us(0), D_L01_001D8708, D_L01_001D870C, D_00160C40_004832F8.unk_4954, (s32)&D_00160C40_004832F8 + DISC_TOC_SHIFT + 0x6478);
+    image_loader_configure_us(image_loader_get_us(1), D_L01_001D8710, D_L01_001D8714, D_00160C40_004832F8.unk_4954, (s32)&D_00160C40_004832F8 + DISC_TOC_SHIFT + 0x5800);
     gadget_page_name_text_us[0] = 0;
     gadget_page_description_text_us[0] = 0;
     gui_frame_build_us(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008,
-        text_get_us(0x103), 0xD0006, 0x124, 0xD0007, 0xCD5, zero);
+        text_get_us(0x103), 0xD0006, ASIA_OR(0x1FE1, 0x124), 0xD0007, 0xCD5, zero);
     gui_text_create_us(0xD0009, text_get_us(0x1B80), 0x8066CCFF, 0.035f, 0.5f, 1.0f, 1.0f);
     gui_element_set_font_us(0xD0009, 1);
     gui_text_create_us(0xD000A, text_get_us(0x1B81), 0x8066CCFF, 0.97f, 0.5f, 1.0f, 1.0f);

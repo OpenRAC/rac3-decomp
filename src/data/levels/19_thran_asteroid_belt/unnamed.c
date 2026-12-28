@@ -26,6 +26,18 @@ u32 hero_state_86_jump_gravity[] = {
 #include "data_inc/D_L19_001DBC6C.inc"
 };
 
+u32 D_L19_001DBD44[] = {
+#include "data_inc/D_L19_001DBD44.inc"
+};
+
+u32 D_L19_001DBD54[] = {
+#include "data_inc/D_L19_001DBD54.inc"
+};
+
+u32 D_L19_001DD880[] = {
+#include "data_inc/D_L19_001DD880.inc"
+};
+
 u32 hero_jump_height_level0_us[] = {
 #include "data_inc/D_L19_001DBC70.inc"
 };
@@ -44,18 +56,6 @@ u32 hero_state_86_jump_height_us[] = {
 
 u32 hero_state_86_jump_gravity_us[] = {
 #include "data_inc/D_L19_001DBCAC.inc"
-};
-
-u32 D_L19_001DBD44[] = {
-#include "data_inc/D_L19_001DBD44.inc"
-};
-
-u32 D_L19_001DBD54[] = {
-#include "data_inc/D_L19_001DBD54.inc"
-};
-
-u32 D_L19_001DD880[] = {
-#include "data_inc/D_L19_001DD880.inc"
 };
 
 u32 D_L19_001DDE10[] = {

@@ -33,7 +33,7 @@ void hinge_flap_update_us(struct Moby *o) {
             m->openness = 1.0f;
             moby_set_state(o, 2, -1);
         }
-        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->openness);
+        o->rotation.y = cosine_ease_us(0.0f, DEG_TO_RAD(50.0f), m->openness);
         if (hinge_flap_trigger_occupied(o) == 0) {
             class_sounds_stop(0, o);
             class_sound_play(1, 4, o, 0x1910);
@@ -54,7 +54,7 @@ void hinge_flap_update_us(struct Moby *o) {
             m->openness = 0.0f;
             moby_set_state(o, 4, -1);
         }
-        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->openness);
+        o->rotation.y = cosine_ease_us(0.0f, DEG_TO_RAD(50.0f), m->openness);
         if (hinge_flap_trigger_occupied(o) != 0) {
             class_sounds_stop(1, o);
             class_sound_play(0, 4, o, 0x1910);
@@ -73,7 +73,7 @@ void hinge_flap_update_us(struct Moby *o) {
             m->openness = 0.0f;
             moby_set_state(o, 6, -1);
         }
-        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->openness);
+        o->rotation.y = cosine_ease_us(0.0f, DEG_TO_RAD(50.0f), m->openness);
         break;
     case 6:
         break;

@@ -67,11 +67,11 @@ void qwack_duck_v4_explode_us(struct Moby *m) {
         v90.y = m->position.y + rand_range_signed_us(0.0f, 0.15f);
         v90.z = m->position.z + rand_range_signed_us(0.0f, 0.15f);
         speed = rand_range_us(3.0f, 7.0f);
-        angle = angle_add_us(dir, rand_range_signed_us(0.0f, 2.61799383f));
-        va0.x = fast_cos_us(angle) * (speed * 0.0166666675f);
-        va0.y = fast_sin_us(angle) * (speed * 0.0166666675f);
+        angle = angle_add_us(dir, rand_range_signed_us(0.0f, DEG_TO_RAD(150.0f)));
+        va0.x = fast_cos_us(angle) * (speed * NTSC_FRAME_TIME);
+        va0.y = fast_sin_us(angle) * (speed * NTSC_FRAME_TIME);
         va0.z = 0.0f;
-        va0.z = rand_range_us(5.0f, 10.0f) * 0.0166666675f;
+        va0.z = rand_range_us(5.0f, 10.0f) * NTSC_FRAME_TIME;
         particle_spawn_fluttering_scrap_us(&v90, &va0, 170);
     }
     flutter_pieces_spawn_from_moby_us(m, 78, 79, 10, 1, 1.5f, 1.2f);
@@ -81,8 +81,8 @@ void qwack_duck_v4_explode_us(struct Moby *m) {
         va0.z += 0.25f;
         vec_add_ba(&va0, &va0, &m->position);
         b = rand_range_us(0.0500000045f, 0.100000009f);
-        dir_from_angles_us(&v90, b, rand_angle_us(), 1.22173047f);
-        v90.z = rand_range_us(3.0f, 5.0f) * 0.0166666675f;
+        dir_from_angles_us(&v90, b, rand_angle_us(), DEG_TO_RAD(70.0f));
+        v90.z = rand_range_us(3.0f, 5.0f) * NTSC_FRAME_TIME;
         flutter_piece_spawn_us(m, &va0, &v90);
     }
     spawn = explosion_spawn_us(&m->position, 1, 25, 20, 20, 20, 45, 2, 0.8f, 0.0f, 0.0f, 0.0f,

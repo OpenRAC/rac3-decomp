@@ -475,7 +475,7 @@ s32 ship_sequence_update_us(void)
                     factor = fast_atan2_us(((ShipPath *)curve)->points[0].x - ((ShipPath *)last)->points[0].x, ((ShipPath *)curve)->points[0].y - ((ShipPath *)last)->points[0].y);
                 }
                 angle = angle_sub_us(factor, angle);
-                factor = 0.2268928f / maximum;
+                factor = DEG_TO_RAD(13.0f) / maximum;
                 {
                     u8 *last = curve + (((ShipPath *)curve)->count - 1) * 16;
                     ((ShipPath *)last)->points[0].w = angle;
@@ -523,7 +523,7 @@ s32 ship_sequence_update_us(void)
             s32 *table;
             if (sequence->frame < 120) {
                 f32 blend;
-                blend = (1.0f - fast_cos_us(sequence->frame * 0.034906585f)) * 0.5f;
+                blend = (1.0f - fast_cos_us(sequence->frame * DEG_TO_RAD(2.0f))) * 0.5f;
                 if (sequence->frame >= 90) blend = 1.0f;
                 vec3_lerp_us(&sequence->object->position, &sequence->startPosition, &sequence->endPosition, blend);
                 sequence->object->rotation.x = sequence->endRotation.x * blend;
@@ -545,7 +545,7 @@ s32 ship_sequence_update_us(void)
                 sequence->speed += 0.8f;
                 if (sequence->speed > 100.0f) sequence->speed = 100.0f;
                 if ((hero_pad_us->pressed & 0x50) && screen_fade_level_us < 0.1f) screen_fade_level_us = 0.1f;
-                step = sequence->speed * 0.016666668f / sequence->length;
+                step = sequence->speed * NTSC_FRAME_TIME / sequence->length;
                 if ((f32)curve->count - step * 12.0f < sequence->progress && screen_fade_level_us < 0.1f) screen_fade_level_us = 0.1f;
                 if (screen_fade_level_us > 0.0f) {
                     screen_fade_level_us += 0.1f;

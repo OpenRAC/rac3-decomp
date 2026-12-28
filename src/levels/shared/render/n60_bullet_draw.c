@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -52,7 +53,7 @@ void n60_bullet_draw(struct Moby *bullet)
     }
     pos = &bullet->position;
     /* 1 degree a frame */
-    vars->roll = angle_add(vars->roll, 0.017453292f);
+    vars->roll = angle_add(vars->roll, DEG_TO_RAD(1.0f));
     /* grey 0x7F at alpha 0x20 */
     fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-vars->roll * 1.5f, 0.0f));
     fx_billboard(pos, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->roll * 0.5f);
@@ -440,9 +441,12 @@ extern void landing_marker_draw(void *vars, f32 *pos, AgentsMarkerColours *colou
  */
 void agents_marker_draw(struct Moby *glove)
 {
-    AgentsGloveVars *vars = glove->pvar;
+    AgentsGloveVars *vars;
     f32 up[4];
     AgentsMarkerColours red;
+
+    RETURN_IF_REMOVED(glove);
+    vars = glove->pvar;
 
     gravity_up(&glove->position, up);
     /* under 8 agents out */

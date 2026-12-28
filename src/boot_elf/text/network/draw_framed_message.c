@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/network/draw_framed_message.h"
 #include "structs/ui_types.h"
@@ -51,7 +52,7 @@ void draw_framed_message(s32 gui, DrawFramedMessageTextPrintArea *layout, s32 a2
     case 2: text_box_draw_shadowed_2(layout, a2, message, a6); break;
     }
     if (center_vertically != 0) {
-        s32 c = (*(s32 *)0x1D4BC4 - layout->unk_0E) >> 1;
+        s32 c = (*(s32 *)CORE_ADDRESS(0x1D4BC4) - layout->unk_0E) >> 1;
         layout->unk_00 = c;
         layout->unk_02 = layout->unk_00 + layout->unk_0E;
         layout->unk_0A = c + (layout->unk_0E >> 1);

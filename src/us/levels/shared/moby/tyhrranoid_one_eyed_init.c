@@ -102,7 +102,7 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
     path_node_collect(obj, c1, 12, c2);
     p->position = obj->position;
     p->position2 = obj->position;
-    p->unk_308 = rand_range_signed_us(0.0f, 15.0f) * 0.01745329238474369f;
+    p->unk_308 = rand_range_signed_us(0.0f, 15.0f) * DEG_TO_RAD(1.0f);
     p->state = 0x10;
     p->behavior = 4;
     p->probe_range = 0.5f;
@@ -119,7 +119,7 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
         p->death_stop_frame = 0xA;
     }
     state->unk_17C = 0.25f;
-    state->unk_180 = 0.0166666675f;
+    state->unk_180 = NTSC_FRAME_TIME;
     state->unk_184 = 0.0069444445f;
     state->unk_188 = 0.00972222257f;
     state->unk_18C = 0.000555555569f;
@@ -138,10 +138,10 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
     p->step_down = a;
     p->walker_radius = 0.4f;
     p->clearance = 0.25f;
-    p->max_slope = 1.39626336f;
-    p->turn_limit = 0.34906584f;
+    p->max_slope = DEG_TO_RAD(80.0f);
+    p->turn_limit = DEG_TO_RAD(20.0f);
     p->gravity = 0.00138888892f;
-    walker_set_params(obj, 0.00333333341f, 0.0666666701f, 0.00349065871f, 0.104719765f);
+    walker_set_params(obj, 0.00333333341f, 0.0666666701f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance = 0x14;
     p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {

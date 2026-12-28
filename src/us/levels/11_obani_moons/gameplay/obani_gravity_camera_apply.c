@@ -168,9 +168,10 @@ void obani_gravity_camera_apply_us(ObaniGravityCameraObject *cam)
     }
     camera_look_blend_on(cam->player);
     camera_look_springs_h(cam->player, D_L11_001DE4E8_sda, 0.2f);
-    if (timer_tick_us(&m->timer) != 0 && !(0.005f < hero_us.speed_own_a)) {
+    if (timer_tick_us(&m->timer) == 0 || 0.005f < hero_us.speed_own_a) {
+    } else {
         camera_steer_at(cam->player, (f32 *)((u8 *)hero_us.body_moby + 0xC0),
-                          0.0052359877f, 0.0f);
+                          DEG_TO_RAD(0.3f), 0.0f);
     }
     if (__builtin_fabsf(hero_pad_us->rx) >= 0.3f ||
         __builtin_fabsf(hero_pad_us->ry) >= 0.3f)
@@ -196,7 +197,7 @@ void obani_gravity_camera_apply_us(ObaniGravityCameraObject *cam)
                 camera_set_distance(u2->player, 1, D_L11_001DE4FC_sda, 0.01f);
                 camera_set_height(u2->player, D_L11_001DE500_sda, 0.01f);
                 {
-                    f32 radians_per_degree = 0.017453292f;
+                    f32 radians_per_degree = DEG_TO_RAD(1.0f);
                     camera_set_tilt(u2->player, D_L11_001DE50C_sda * radians_per_degree);
                 }
             } else {

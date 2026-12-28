@@ -2328,7 +2328,7 @@ void camera_manual_input(struct CameraObj *camera_obj, f32 stick_x, f32 b)
         accel_limit = 0.02f;
     }
     stick->old_y = camera_spring((f32 *)stick->velocity, stick->old_y, b, 2.0f, 4.0f, accel_limit);
-    target_elevation = stick->old_y * 0.6981317f;
+    target_elevation = stick->old_y * DEG_TO_RAD(40.0f);
     if (stick_x == 0.0f) {
         vec_rotate_axis((f32 *)arm, (f32 *)arm, (f32 *)(view + 32), stick->unk_20);
         up = (f32 *)(view + 32);
@@ -2343,7 +2343,7 @@ void camera_manual_input(struct CameraObj *camera_obj, f32 stick_x, f32 b)
     vec_set_length(tilt_axis, tilt_axis, 1.0f);
     x = fast_atan2(x, b);
     if (fabs_asm(x) < fabs_asm(target_elevation) && accel_limit == 0.01f) {
-        stick->old_y = x / 0.6981317f;
+        stick->old_y = x / DEG_TO_RAD(40.0f);
     }
     if (x < target_elevation) {
         if (target_elevation < angle_add(x, camera_elevation_step_limits[D_001D52F4])) {
@@ -2491,23 +2491,23 @@ void camera_orient(struct CameraObj *cam)
             arm_height = vec3_dot((f32 *)arm, (f32 *)(view + 0x20));
             arm_length = vec_length((f32 *)arm);
             if (((CameraAim2SpringPlayer *)camera_transform)[cam->player].unk_26C != 0) {
-                x = fast_atan2(arm_length, arm_height) / 0.6981317f;
+                x = fast_atan2(arm_length, arm_height) / DEG_TO_RAD(40.0f);
                 if (x < -0.1f) {
                     x = -x;
                     if (0.5f < x) {
                         x = 1.0f - x;
                     }
                     x = x + x;
-                    slope_pitch += x * 0.2617994f;
+                    slope_pitch += x * (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
                 }
             }
             eased_pitch = camera_angle_spring((f32 *)lookup->velocity3, lookup->eased_pitch, slope_pitch, lookup->accel, lookup->damping, 0.0f);
             lookup->eased_pitch = eased_pitch;
             pitch = angle_sub(pitch, eased_pitch);
-            if (1.2217305f < pitch) {
-                pitch = 1.2217305f;
-            } else if (pitch < -1.2217305f) {
-                pitch = -1.2217305f;
+            if (DEG_TO_RAD(70.0f) < pitch) {
+                pitch = DEG_TO_RAD(70.0f);
+            } else if (pitch < -DEG_TO_RAD(70.0f)) {
+                pitch = -DEG_TO_RAD(70.0f);
             }
             vec_rotate_axis((f32 *)cam, (f32 *)cam, (f32 *)right, pitch);
             vec_set_length((f32 *)cam, (f32 *)cam, 1.0f);

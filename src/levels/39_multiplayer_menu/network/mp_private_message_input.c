@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/globals_ui.h"
@@ -47,7 +48,7 @@ s32 mp_private_message_input(PrivateMessageScreen *screen, s32 event) {
         }
         return 1;
     }
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         accepted = 0;
         if (screen->focus == 3) {
             screen->result = 1;

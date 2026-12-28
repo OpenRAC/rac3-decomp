@@ -95,12 +95,11 @@ void tracer_impact_debris_us(struct Moby *self) {
     {
         for (k = 0; k < n; k++) {
             struct Moby *o;
-            ang0 = rand_range_us(0.43633232f, 0.78539819f);
+            ang0 = rand_range_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(45.0f));
             s4 = 0;
             ang1 = rand_angle_us();
             spd = rand_range_us(10.0f, 20.0f);
-            spd = spd * 0.016666668f;
-            dir_from_angles_us(&a, spd * tracer_debris_chunk_speed_scale_us, ang1, ang0);
+            dir_from_angles_us(&a, spd * NTSC_FRAME_TIME * tracer_debris_chunk_speed_scale_us, ang1, ang0);
             *(TracerDebrisTints *)&b = (TracerDebrisTints){
                 ((s32)(f32)tracer_debris_tint_alpha_us << 24) | ((s32)(f32)tracer_debris_tint_blue_us << 16) | ((s32)(f32)tracer_debris_tint_green_us << 8) | (s32)(f32)tracer_debris_tint_red_us,
                 ((s32)((f32)tracer_debris_tint_alpha_us * 0.75f) << 24) | ((s32)((f32)tracer_debris_tint_blue_us * 0.75f) << 16) | ((s32)((f32)tracer_debris_tint_green_us * 0.75f) << 8) | (s32)((f32)tracer_debris_tint_red_us * 0.75f),
@@ -142,7 +141,7 @@ void tracer_impact_debris_us(struct Moby *self) {
             b.y = rand_range_us(tracer_debris_smoke_side_min_us, tracer_debris_smoke_side_max_us);
             b.z = rand_range_us(tracer_debris_smoke_up_min_us, tracer_debris_smoke_up_max_us);
             a = b;
-            vec_set_length_us(&a, &a, tracer_debris_smoke_speed_us * 0.016666668f);
+            vec_set_length_us(&a, &a, tracer_debris_smoke_speed_us * NTSC_FRAME_TIME);
             particle_spawn_smoke_puff(&st->position, &a,
                 (tracer_debris_smoke_alpha_us << 24) | (tracer_debris_smoke_blue_us << 16) | (tracer_debris_smoke_green_us << 8) | tracer_debris_smoke_red_us,
                 (tracer_debris_smoke_blue_us << 16) | (tracer_debris_smoke_green_us << 8) | tracer_debris_smoke_red_us,

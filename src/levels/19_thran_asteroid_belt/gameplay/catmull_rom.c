@@ -775,7 +775,7 @@ void rotating_laser_cast_beams(struct Moby *moby) {
     old_angles = *(vu0_v4 *)&moby->rotation;
     pvars = moby->pvar;
     for (i = 0; i < pvars->unk_08; i++) {
-        moby->rotation.y = angle_add(moby->rotation.y, pvars->unk_0C * 0.017453292f);
+        moby->rotation.y = angle_add(moby->rotation.y, pvars->unk_0C * DEG_TO_RAD(1.0f));
         mat3_from_euler_vu0(moby->matrix, &moby->rotation);
         end = *(vu0_v4 *)&moby->matrix[0];
         vec_set_length(&end, &end, 10.0f);

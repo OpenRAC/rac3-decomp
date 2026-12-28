@@ -310,7 +310,7 @@ void nanotech_holder_update_us(struct Moby *self) {
                 if (p != 0) {
                     f32 *d3, *d4, *s3;
                     sq = &p->s;
-                    vec_rotate_axis_us(&L.b, &L.a, &L.c, (f32)i4 * 0.448549628f);
+                    vec_rotate_axis_us(&L.b, &L.a, &L.c, (f32)i4 * DEG_TO_RAD(25.7f));
                     vec_add_ab(&L.g, &L.f, &L.b);
                     ca = nanotech_flight_frames_min_us;
                     cb = nanotech_flight_frames_max_us;
@@ -400,7 +400,7 @@ void nanotech_holder_update_us(struct Moby *self) {
             w3a = &hero_us.down;
             vec_scale_us(&self->position, w3a, -nanotech_target_height_us);
             vec_add_ab(&self->position, w3a - 0x260, &self->position);
-            self->rotation.w = 0.52359879f;
+            self->rotation.w = DEG_TO_RAD(30.0f);
             if (nanotech_collect_glows_us(self) != 0) {
                 if (rand_below_us(5) == 0) nanotech_sparkle_spawn_us(self);
             }

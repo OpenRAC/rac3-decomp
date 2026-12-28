@@ -2,6 +2,42 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+f32 koros_breakable_burst_height[] = {
+#include "data_inc/D_L14_001DD610.inc"
+};
+
+f32 koros_breakable_explosion_scale[] = {
+#include "data_inc/D_L14_001DD614.inc"
+};
+
+f32 koros_breakable_reference_scale[] = {
+#include "data_inc/D_L14_001DD618.inc"
+};
+
+f32 koros_cone_burst_offset_x[] = {
+#include "data_inc/D_L14_001DD61C.inc"
+};
+
+f32 koros_cone_burst_offset_y[] = {
+#include "data_inc/D_L14_001DD620.inc"
+};
+
+f32 koros_cone_burst_offset_z[] = {
+#include "data_inc/D_L14_001DD624.inc"
+};
+
+f32 koros_cone_explosion_scale[] = {
+#include "data_inc/D_L14_001DD628.inc"
+};
+
+f32 koros_cone_reference_scale[] = {
+#include "data_inc/D_L14_001DD62C.inc"
+};
+
+s32 koros_vent_duration_frames[] = {
+#include "data_inc/D_L14_001DD6E4.inc"
+};
+
 s32 koros_breakables_broken_count[] = {
 #include "data_inc/D_L14_001D67B8.inc"
 };
@@ -50,38 +86,6 @@ s32 koros_glow_sprite_sizes[] = {
 #include "data_inc/D_L14_001DD588.inc"
 };
 
-f32 koros_breakable_burst_height[] = {
-#include "data_inc/D_L14_001DD610.inc"
-};
-
-f32 koros_breakable_explosion_scale[] = {
-#include "data_inc/D_L14_001DD614.inc"
-};
-
-f32 koros_breakable_reference_scale[] = {
-#include "data_inc/D_L14_001DD618.inc"
-};
-
-f32 koros_cone_burst_offset_x[] = {
-#include "data_inc/D_L14_001DD61C.inc"
-};
-
-f32 koros_cone_burst_offset_y[] = {
-#include "data_inc/D_L14_001DD620.inc"
-};
-
-f32 koros_cone_burst_offset_z[] = {
-#include "data_inc/D_L14_001DD624.inc"
-};
-
-f32 koros_cone_explosion_scale[] = {
-#include "data_inc/D_L14_001DD628.inc"
-};
-
-f32 koros_cone_reference_scale[] = {
-#include "data_inc/D_L14_001DD62C.inc"
-};
-
 f32 koros_breakable_burst_height_us[] = {
 #include "data_inc/D_L14_001DD650.inc"
 };
@@ -112,10 +116,6 @@ f32 koros_cone_explosion_scale_us[] = {
 
 f32 koros_cone_reference_scale_us[] = {
 #include "data_inc/D_L14_001DD66C.inc"
-};
-
-s32 koros_vent_duration_frames[] = {
-#include "data_inc/D_L14_001DD6E4.inc"
 };
 
 u32 koros_vent_quadrant_angle_bounds[] = {

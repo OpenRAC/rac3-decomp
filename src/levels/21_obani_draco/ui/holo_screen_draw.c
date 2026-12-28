@@ -88,7 +88,7 @@ void holo_screen_draw(void *moby_ptr)
                     quad.uv[j][1] = (1.0f - (band_height + 0.05f) / 1.4f) * pvars->v_end;
                     vec_rotate_axis(&t, &w, &holo_screen_rot_y_axis, angle_add(moby->rotation.y, 0.0f));
                 }
-                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rotation.z, 1.5707964f));
+                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rotation.z, DEG_TO_RAD(90.0f)));
                 switch (moby->oclass) {
                 case 0x1BCC:
                     vec_scale(&t, &t, 1.0f);
@@ -146,7 +146,7 @@ void holo_screen_draw(void *moby_ptr)
                     quad.uv[j][1] = (1.0f - y / 1.4f) * (pvars->v_end - 0.05f);
                     vec_rotate_axis(&t, &w, &holo_screen_rot_y_axis, angle_add(moby->rotation.y, 0.0f));
                 }
-                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rotation.z, 1.5707964f));
+                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rotation.z, DEG_TO_RAD(90.0f)));
                 switch (moby->oclass) {
                 case 0x1BCC:
                     vec_scale(&t, &t, 1.0f);
@@ -191,7 +191,7 @@ void holo_screen_draw(void *moby_ptr)
                     quad.uv[j][1] = pvars->v_end;
                     vec_rotate_axis(&t, &holo_screen_corners[j], &holo_screen_rot_y_axis, angle_add(moby->rotation.y, 0.0f));
                 }
-                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rotation.z, 1.5707964f));
+                vec_rotate_axis(&t, &t, &holo_screen_rot_z_axis, angle_add(moby->rotation.z, DEG_TO_RAD(90.0f)));
                 switch (moby->oclass) {
                 case 0x1BCC:
                     vec_scale(&t, &t, 1.0f);

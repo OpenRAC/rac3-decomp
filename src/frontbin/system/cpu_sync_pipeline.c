@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/cpu_sync_pipeline.h"
 
@@ -51,12 +52,21 @@ extern void view_projection_setup();
 extern void queue_movie();
 extern void card_screen_open();
 /* localdecomp:start func_003A0D48 */
+extern s32 front_vram_next_free;
+extern s32 front_vram_free_start;
+extern u8 screen_change_empty_text[];
+extern void font_textures_invalidate(void);
+extern void font_draw_string(f32, f32, unsigned long, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
+extern void packet_buffer_kick(void);
+extern void packet_wait_flags(s32);
 /* Carries out a pending screen change once its delay has run out: runs the leave and enter work,
    sets the caller's completion byte and makes the pending screen current. */
 void screen_change_apply(void) {
     s32 current = game_mode;
     s32 delay;
+#ifndef VERSION_ASIA
     u8 *done_flag;
+#endif
     s32 next;
     front_game_mode_previous = current;
     if (game_mode_pending_003A0D48 == -2) return;
@@ -69,7 +79,7 @@ void screen_change_apply(void) {
     case 1:
         finish_movie_playback();
         render_view_fov_tangent[0] = 0.62f;
-        camera_fov_set(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set(0, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
         view_projection_setup();
         break;
     case 0:
@@ -80,8 +90,18 @@ void screen_change_apply(void) {
     }
     switch (game_mode_pending_003A0D48) {
     case 1:
+#ifdef VERSION_ASIA
+        /* Uploads the font again before the movie: drops its textures, then draws an empty text. */
+        front_vram_next_free = front_vram_free_start;
+        font_textures_invalidate();
+        font_draw_string(0.0f, 0.0f, 0x80808080UL, screen_change_empty_text, -1, 1.0f, 1.0f, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+        packet_buffer_kick();
+        packet_wait_flags(1);
+#endif
         queue_movie(game_mode_arg_second);
+#ifndef VERSION_ASIA
         done_flag = game_mode_done_flag;
+#endif
         break;
     case 18:
         card_screen_open(game_mode_arg);
@@ -103,10 +123,16 @@ void screen_change_apply(void) {
     case 16:
     case 17:
     default:
+#ifndef VERSION_ASIA
         done_flag = game_mode_done_flag;
+#endif
         break;
     }
+#ifdef VERSION_ASIA
+    if (game_mode_done_flag) *game_mode_done_flag = 1;
+#else
     if (done_flag) *done_flag = 1;
+#endif
     next = game_mode_pending_003A0D48;
     game_mode_pending_003A0D48 = -2;
     game_mode = next;

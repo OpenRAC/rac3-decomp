@@ -144,7 +144,7 @@ void linked_hidden_object_axis_rings_draw(struct Moby *moby) {
     }
     axis = moby->matrix[1];
     angles.x = 0.0f;
-    angles.y = -fast_atan2(vec_length_xy(&axis), axis.z) + -1.5707964f;
+    angles.y = -fast_atan2(vec_length_xy(&axis), axis.z) + -DEG_TO_RAD(90.0f);
     angles.z = fast_atan2(axis.x, axis.y);
     angles.w = 1.0f;
     matrix_from_angles(matrix, &angles);
@@ -182,7 +182,7 @@ void linked_hidden_object_ring_draw(struct Moby *moby) {
     }
     axis = moby->matrix[1];
     angles.x = 0.0f;
-    angles.y = -fast_atan2(vec_length_xy(&axis), axis.z) + -1.5707964f;
+    angles.y = -fast_atan2(vec_length_xy(&axis), axis.z) + -DEG_TO_RAD(90.0f);
     angles.z = fast_atan2(axis.x, axis.y);
     angles.w = 1.0f;
     matrix_from_angles(matrix, &angles);

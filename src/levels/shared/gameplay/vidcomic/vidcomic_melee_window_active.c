@@ -561,10 +561,13 @@ struct LevelRailsSpline *vidcomic_find_climb_path(void) {
         last = path->unk_00 - 1;
         last_base = (Vec4f *)path + last;
         if (1.0f < fabs_asm(path->x - last_base[1].x)) continue;
-        if (!(fabs_asm(path->x - hero.pos.x) < 0.8f)) continue;
-        if (!(hero.pos.z < last_base[1].z - 0.5f)) continue;
-        if (!(path->z - 0.5f < hero.pos.z)) continue;
-        if (angle_between(((VidcomicHeroPathView *)&(*(struct Hero *)&hero))->unk_2840, 1.5707964f) < 0.5235988f) return path;
+        if (fabs_asm(path->x - hero.pos.x) < 0.8f) {
+            if (hero.pos.z < last_base[1].z - 0.5f) {
+                if (path->z - 0.5f < hero.pos.z) {
+                    if (angle_between(((VidcomicHeroPathView *)&(*(struct Hero *)&hero))->unk_2840, DEG_TO_RAD(90.0f)) < DEG_TO_RAD(30.0f)) return path;
+                }
+            }
+        }
     }
     return 0;
 }

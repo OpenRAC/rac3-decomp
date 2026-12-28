@@ -115,7 +115,7 @@ void nanopak_pickup_update_us(void *m) {
     switch (s->state) {
     case 1:
         moby_emit_smoke_puff_us(s);
-        s->angle = angle_add_us(s->angle, nanopak_pickup_spin_degrees_us * 0.017453292f * 0.016666668f);
+        s->angle = angle_add_us(s->angle, nanopak_pickup_spin_degrees_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         if (vec_distance_squared((u8 *)s + 0x10, hero_position_us) < 9.0f) {
             moby_hero_scene_start_us(s);
         }

@@ -90,7 +90,7 @@ void teleporter_pad_update_us(struct Moby *moby) {
                     D_001A4BE0_003A0B78.body_moby->mode_flags |= 0x2000;
                     g = rand_angle_us();
                     p->angle = g;
-                    p->unk_14 = 0.0290888231248f;
+                    p->unk_14 = DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME;
                     p->unk_1C = 0.8f;
                     p->unk_20 = 0.8f;
                     p->full = one;

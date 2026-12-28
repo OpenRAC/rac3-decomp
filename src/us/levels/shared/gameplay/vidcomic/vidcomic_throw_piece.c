@@ -48,11 +48,11 @@ void vidcomic_throw_piece_us(struct Moby *m, vu0_v4 *base, s32 idx) {
     s32 type;
     void *r;
 
-    rand_direction_us(&vel, vidcomic_boss_piece_spread_speed_us * 0.6f * 0.0166666675f, vidcomic_boss_piece_spread_speed_us * 0.0166666675f);
-    vec_scale_us(&off, &m->matrix[0].x, -(vidcomic_boss_piece_back_speed_us * 0.0166666675f));
+    rand_direction_us(&vel, vidcomic_boss_piece_spread_speed_us * 0.6f * NTSC_FRAME_TIME, vidcomic_boss_piece_spread_speed_us * NTSC_FRAME_TIME);
+    vec_scale_us(&off, &m->matrix[0].x, -(vidcomic_boss_piece_back_speed_us * NTSC_FRAME_TIME));
     vec_add_ab(&vel, &vel, &off);
-    vel.z += rand_range_us(vidcomic_boss_piece_up_speed_us * 0.5f, vidcomic_boss_piece_up_speed_us) * 0.0166666675f;
-    vel.y = rand_range_us(-1.0f, 1.0f) * 0.0166666675f;
+    vel.z += rand_range_us(vidcomic_boss_piece_up_speed_us * 0.5f, vidcomic_boss_piece_up_speed_us) * NTSC_FRAME_TIME;
+    vel.y = rand_range_us(-1.0f, 1.0f) * NTSC_FRAME_TIME;
     qzero(&pos);
     type = 1;
     if (idx == 0) {

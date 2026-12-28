@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -272,7 +273,7 @@ void gadget_page_update(s32 screen) {
             gadget_page_cursor_column = (gadget_page_cursor_column + 1) % 5;
         }
         gui_element_set_colour(0xF0002, 0x402299DE);
-    } else if (pressed & 0x40) {
+    } else if (pressed & PAD_CONFIRM) {
         s32 item = gadget_page_item_at(gadget_page_cursor_column, gadget_page_cursor_row);
         s32 can_equip = item_owned[item] && !(item == 2 || item == 3);
         s32 can_equip_pack = (item == 2 || item == 3) && D_001A7464[0] == 0;

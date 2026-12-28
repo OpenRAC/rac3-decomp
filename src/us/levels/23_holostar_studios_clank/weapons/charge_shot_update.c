@@ -163,7 +163,7 @@ void charge_shot_update(struct Moby *self) {
                 vA0.lane[0] = v90.x + rand_range_us(-0.45f, 0.45f);
                 vA0.lane[1] = v90.y + rand_range_us(-0.45f, 0.45f);
                 vA0.lane[2] = v90.z + rand_range_us(-0.45f, 0.45f);
-                ang = angle_add_us(ang, rand_range_signed_us(0.0f, -6.2831855f));
+                ang = angle_add_us(ang, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
                 vB0[0] = fast_cos_us(ang) * 0.012500001f;
                 vB0[1] = fast_sin_us(ang) * 0.012500001f;
                 vB0[2] = 0.0f;
@@ -257,8 +257,8 @@ void charge_shot_update(struct Moby *self) {
         }
         if (v->flight_frames < 51 && hero_us.body_kind == 2) {
             vA0.q = vec_add_ba_q((&self->position), ((vu0_v4 *)&self->position), &((ChargeShotVars *)v)->vel);
-            if (!(self->position.x < 2.0f) && !(1021.0f < self->position.x) && !(self->position.y < 2.0f) && !(1021.0f < self->position.y) &&
-                !(self->position.z < 2.0f) && !(1021.0f < self->position.z)) {
+            if (((self->position.x < 2.0f) == 0) && ((1021.0f < self->position.x) == 0) && ((self->position.y < 2.0f) == 0) && ((1021.0f < self->position.y) == 0) &&
+                ((self->position.z < 2.0f) == 0) && ((1021.0f < self->position.z) == 0)) {
                 goto ok;
             }
         }
@@ -288,7 +288,7 @@ void charge_shot_update(struct Moby *self) {
                     cg = fe_func_00382498(47, 63);
                     cb = fe_func_00382498(15, 47);
                     particle_spawn_on_joint_holostar(self, 0x4F000000 | (cr << 16) | (cg << 8) | cb, n, -1, sz);
-                    rand_direction_us(&v90, f22 * 0.016666668f, f22 * 2 * 0.016666668f);
+                    rand_direction_us(&v90, f22 * NTSC_FRAME_TIME, f22 * 2 * NTSC_FRAME_TIME);
                     for (k = 0; k < 8; k++) {
                         s32 c;
                         fe_func_0038CE20(&vA0, v, -0.10000001f);
@@ -312,7 +312,7 @@ void charge_shot_update(struct Moby *self) {
                     explosion_spawn_us(&self->position, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                                       0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 }
-                rand_direction_us(&v90, f22 * 0.016666668f, f22 * 2 * 0.016666668f);
+                rand_direction_us(&v90, f22 * NTSC_FRAME_TIME, f22 * 2 * NTSC_FRAME_TIME);
                 }
                 goto clear;
     }

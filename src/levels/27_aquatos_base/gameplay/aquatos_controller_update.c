@@ -890,11 +890,11 @@ void aquatos_security_beam_draw(struct Moby *moby) {
     jagged_curve_draw(pvars->unk_130, &D_001DE060_sda);
     start_color = colour_lerp(pvars->unk_150, pvars->unk_158, rand_range(0.0f, 1.0f)) | 0x60000000;
     start_size = D_001DE0B0_sda * rand_range(0.75f, 1.25f);
-    fx_billboard(pvars->unk_130, 0x31, start_color, 1, start_size, D_001DE0B4_sda, rand_range(-3.1415927f, 3.1415927f));
+    fx_billboard(pvars->unk_130, 0x31, start_color, 1, start_size, D_001DE0B4_sda, rand_range(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f)));
     end = &pvars->unk_130[16];
     end_color = colour_lerp(pvars->unk_150, pvars->unk_158, rand_range(0.0f, 1.0f)) | 0x60000000;
     end_size = D_001DE0B0_sda * rand_range(0.75f, 1.25f);
-    fx_billboard(end, 0x31, end_color, 1, end_size, D_001DE0B4_sda, rand_range(-3.1415927f, 3.1415927f));
+    fx_billboard(end, 0x31, end_color, 1, end_size, D_001DE0B4_sda, rand_range(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f)));
 }
 /* localdecomp:end func_L27_003A3310 */
 

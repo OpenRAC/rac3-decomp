@@ -103,7 +103,7 @@ void enemy_streak_shot_draw(u8 *a0, s32 a1, f32 a2, s32 a3, f32 a4, f32 a5, s32 
         quad.uv[j].x += 0.5f;
         quad.uv[j].y += 0.5f;
     }
-    pvars->roll = angle_add(pvars->roll, 0.17453292f);
+    pvars->roll = angle_add(pvars->roll, DEG_TO_RAD(10.0f));
     fx_quad_setup(&quad, 8, 1, 0x80);
     quad.unk_70 = 5;
     quad.col[0] = quad.col[1] = 0x5A141480;

@@ -184,7 +184,7 @@ void squad_follow_moving_hero(struct Moby *controller) {
     turn_amount = angle_between(move_angle, squad->angle_b) * 180.0f / 3.14159274f;
     squad_order_rangers(controller);
     squad_reorder_when_ready(controller);
-    if (turn_amount > 1.0471976f) {
+    if (turn_amount > DEG_TO_RAD(60.0f)) {
         squad_formation_radius = squad_formation_base_radius * squad_formation_turn_scale;
     } else {
         squad_formation_radius = squad_formation_base_radius;

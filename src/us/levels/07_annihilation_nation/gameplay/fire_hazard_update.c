@@ -117,7 +117,7 @@ void fire_hazard_update_us(struct Moby *self) {
     default:
         break;
     }
-    if (self->in_view) moby_colour_pulse(self, s->phase, 0x80A0A0A0, 0x80202020, 0.122173056f);
+    if (self->in_view) moby_colour_pulse(self, s->phase, 0x80A0A0A0, 0x80202020, DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME);
     fire_hazard_glow_us(self, 0);
 }
 /* localdecomp:end func_L07_003A4F28 */

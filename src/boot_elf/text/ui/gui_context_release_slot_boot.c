@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "structs/ui_types.h"
 #include "structs/system_types.h"
@@ -173,6 +174,9 @@ typedef struct {
     /* 0x01BC */ s32 state_type_frames;
     /* 0x01C0 */ u8 p2[0x41D8 - 0x1C0];
     /* 0x41D8 */ s32 unk_41D8;
+#ifdef VERSION_ASIA
+    /* 0x41DC */ u8 wide_correction;
+#endif
 } O_3E0B78;
 extern void gui_screen_run_pre_draw();
 extern void gui_screen_run_post_draw();
@@ -189,6 +193,7 @@ typedef struct {
  * root slots (skipped while the hold-off count is positive, which counts down instead) and then
  * calls each screen's second draw callback. Flags: the file's own (no override).
  */
+extern void widget3d_set_wide_correction(s32);
 void gui_page_draw(O_3E0B78 **context_ref) {
     s32 i, slot, k;
     s32 hold_frames, slot_offset, offset, context;
@@ -201,6 +206,9 @@ void gui_page_draw(O_3E0B78 **context_ref) {
             }
         }
     }
+#ifdef VERSION_ASIA
+    widget3d_set_wide_correction((*context_ref)->wide_correction);
+#endif
     hold_frames = (*context_ref)->unk_41D8;
     if (hold_frames <= 0) {
         (*context_ref)->state_type_frames = -1;

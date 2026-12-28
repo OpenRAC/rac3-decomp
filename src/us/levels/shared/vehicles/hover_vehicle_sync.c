@@ -56,10 +56,10 @@ void hover_vehicle_sync_us(struct Moby *a0) {
             g->position_z=a0->position.z;
             ang = angle_between_us(a0->rotation.z, c->target);
             k = 10.0f;
-            if (0.7853982f < ang) {
+            if (DEG_TO_RAD(45.0f) < ang) {
                 k = 120.0f;
             }
-            StepAngleTowardTarget(&a0->rotation.z, 0, t->target, k * 0.017453292f * 0.0166666675f);
+            StepAngleTowardTarget(&a0->rotation.z, 0, t->target, k * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         } else {
             vec_sub_ba(&v, &c->unk_1F0, &a0->position);
             vec_scale_us(&v, &v, 0.1f);
@@ -67,10 +67,10 @@ void hover_vehicle_sync_us(struct Moby *a0) {
             g->position_z=a0->position.z;
             ang = angle_between_us(a0->rotation.z, c->target);
             k = 10.0f;
-            if (0.7853982f < ang) {
+            if (DEG_TO_RAD(45.0f) < ang) {
                 k = 120.0f;
             }
-            StepAngleTowardTarget(&a0->rotation.z, 0, c->target, k * 0.017453292f * 0.0166666675f);
+            StepAngleTowardTarget(&a0->rotation.z, 0, c->target, k * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         }
     }
     if (c->unk_2F8 & 2) {
@@ -80,9 +80,9 @@ void hover_vehicle_sync_us(struct Moby *a0) {
         if (c->length<0.0016666668234393f) c->length=0.0f;
         hover_vehicle_collide_move_us(a0);
         vehicle_check_fallen_us(c,50.0f);
-        angle_spring(&a0->rotation,c->rate_200,c->direction,0.002036217600107193f,0.009999999776482582f,0.1745329350233078f,0);
-        angle_spring(&a0->rotation.y,c->rate_204,c->direction2,0.002036217600107193f,0.009999999776482582f,0.1745329350233078f,0);
-        angle_spring(&a0->rotation.z,c->target,c->direction3,0.002036217600107193f,0.009999999776482582f,0.1745329350233078f,0);
+        angle_spring(&a0->rotation,c->rate_200,c->direction,(DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME_SQUARED),0.009999999776482582f,DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME,0);
+        angle_spring(&a0->rotation.y,c->rate_204,c->direction2,(DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME_SQUARED),0.009999999776482582f,DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME,0);
+        angle_spring(&a0->rotation.z,c->target,c->direction3,(DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME_SQUARED),0.009999999776482582f,DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME,0);
     } else {
         hover_vehicle_move(a0);
     }

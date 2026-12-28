@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/mp_input_poll_controller.h"
 #include "structs/globals_ui.h"
 
@@ -109,7 +110,18 @@ void mp_poll_controller(PadDevice *pad) {
         pad->phase = 0x63;
         break;
     default:
+#ifdef VERSION_ASIA
+        if (pad->padReady == 0) {
+            pad->multitap = multitap_port_status(pad->port);
+            /* A multitap in the second port is not used. */
+            if (pad->multitap != 0 && pad->port == 1) {
+                pad->multitap = 0;
+                break;
+            }
+        }
+#else
         if (pad->padReady == 0) pad->multitap = multitap_port_status(pad->port);
+#endif
         pad->padReady = 1;
         if (pad->connection == 6 || pad->connection == 2) {
             u8 *report = &pad->reportStatus;

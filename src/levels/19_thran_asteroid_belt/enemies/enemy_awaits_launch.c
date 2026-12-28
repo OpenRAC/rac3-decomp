@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_19.h"
 #include "names/levels/frontbin.h"
@@ -604,7 +605,9 @@ void launched_enemy_hits_and_target(void *arg) {
         break;
     default:
         if (p->damage.life_state == 2 || p->damage.swallowed != 0 || p->damage.sucked_in != 0) {
-            moby_killed((s32)obj, 0, 3);
+            if (ASIA_OR(obj->bolts > 0 && obj->xp != 0, 1)) {
+                moby_killed((s32)obj, 0, 3);
+            }
             if (p->unk_444 != 0) {
                 obj->unk_7F = 0;
                 obj->xp = (u16)((u16)(obj->xp) >> 1);
@@ -920,7 +923,10 @@ void launched_enemy_die(struct Moby *moby) {
     struct LaunchedEnemyVars *pvars;
 
     pvars = moby->pvar;
-    moby_killed((s32) moby, 0, 3);
+#ifdef VERSION_ASIA
+    if (moby->bolts > 0 && moby->xp != 0)
+#endif
+        moby_killed((s32) moby, 0, 3);
     if ((pvars->unk_444) != 0) {
         moby->unk_7F = 0;
         moby->xp = (u16) ((u16) (moby->xp) >> 1);
@@ -1309,7 +1315,7 @@ void launcher_next_aim(void *launcher) {
     }
     yaw = fast_atan2(point.x - obj->position.x, point.y - obj->position.y);
     pvars->angle = angle_wrap_front(yaw - obj->rotation.z);
-    pvars->unk_B8 = rand_range(0.5235988f, 1.0471976f);
+    pvars->unk_B8 = rand_range(DEG_TO_RAD(30.0f), DEG_TO_RAD(60.0f));
 }
 /* localdecomp:end func_L19_003C3898 */
 

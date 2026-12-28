@@ -36,7 +36,7 @@ s32 tyhrranoid_fly_to_point_us(struct Moby *o) {
     p = o->pvar;
     o->position.z = o->position.z - p->unk_3B4;
     r = walker_step_facing_point(o);
-    a = angle_add_us(p->angle, tyhrranoid_hover_bob_rate_us * 0.017453292f * 0.0166666675f);
+    a = angle_add_us(p->angle, tyhrranoid_hover_bob_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     p->angle = a;
     p->unk_3B4 = fast_sin_us(a) * tyhrranoid_hover_bob_height_us;
     o->position.z = o->position.z + p->unk_3B4;

@@ -28,9 +28,9 @@ void arena_beam_enemy_charge_sparks(struct Moby *moby) {
         f32 speed, angle, pitch;
         s32 life;
         speed = rand_range(3.0f, 5.0f);
-        angle = rand_range(-0.785398185f, 0.785398185f);
+        angle = rand_range(-DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         angle = angle_wrap_front(moby->rotation.z + pvars->layer_260.rotation.z + angle);
-        pitch = rand_range(-0.785398185f, 0.785398185f);
+        pitch = rand_range(-DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         dir_from_angles(&velocity, speed, angle, pitch);
         life = rand_int(20, 30);
         if (pvars->timer < life) life = pvars->timer;

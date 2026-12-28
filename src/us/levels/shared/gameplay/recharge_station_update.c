@@ -180,6 +180,6 @@ void recharge_station_update_us(struct Moby *a0) {
         s->layer.scale.x = 0.0f;
     }
     quat_from_axis_rotation_us(&s->layer.transform, 2, s->angle);
-    s->angle = angle_sub_us(s->angle, 0.0581776462f);
+    s->angle = angle_sub_us(s->angle, DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L40_00434240 */

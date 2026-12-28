@@ -95,7 +95,7 @@ void energy_orb_ribbons_reset_us(void *arg) {
                 qzero(&b[i]);
             } else {
                 vec_random_direction_length(&a[i], 0.0f, D_L20_001DF410_003F0878);
-                vec_random_direction_length(&b[i], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
+                vec_random_direction_length(&b[i], 0.0f, D_L20_001DF414_003F0878 * NTSC_FRAME_TIME);
             }
             a[i].w = 1.0f;
             a[i].y += f;
@@ -153,7 +153,7 @@ void energy_orb_ribbons_reset_us(void *arg) {
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
                 vec_random_direction_length(&t1, 0.1f, 0.1f);
-                vec_random_direction_length(&v->r[0].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
+                vec_random_direction_length(&v->r[0].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * NTSC_FRAME_TIME);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j][k], &t1);
             }
@@ -176,7 +176,7 @@ void energy_orb_ribbons_reset_us(void *arg) {
             for (j = 1; j < 4; j++) {
                 vu0_v4 t1;
                 vec_random_direction_length(&t1, 0.1f, 0.1f);
-                vec_random_direction_length(&v->r[1].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * 0.016666668f);
+                vec_random_direction_length(&v->r[1].gvel[j][k], 0.0f, D_L20_001DF414_003F0878 * NTSC_FRAME_TIME);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j - 1][k], &t0);
                 vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j][k], &t1);
             }
@@ -193,7 +193,7 @@ void energy_orb_ribbons_reset_us(void *arg) {
 
             v->r[0].ang[2] = obj->rotation.z;
             v->r[0].ang[1] = obj->rotation.y;
-            v->r[0].ang[1] += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+            v->r[0].ang[1] += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             v->r[0].ang[0] = rand_angle_us();
             matrix_from_angles_us(m, v->r[0].ang);
             copy_003F2918(&m[3], &obj->position);
@@ -237,7 +237,7 @@ void energy_orb_ribbons_reset_us(void *arg) {
 
             v->r[1].ang[2] = obj->rotation.z;
             v->r[1].ang[1] = obj->rotation.y;
-            v->r[1].ang[1] += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+            v->r[1].ang[1] += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             v->r[1].ang[0] = rand_angle_us();
             matrix_from_angles_us(m, v->r[1].ang);
             copy_003F2918(&m[3], &obj->position);

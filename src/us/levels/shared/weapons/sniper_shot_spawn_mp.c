@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -109,7 +110,7 @@ O_00550700 *sniper_shot_spawn_mp_us(vu0_q *a0, vu0_q *a1, G_00550700 *a2, s32 a3
             struct MpWeaponTable *tbl = mp_weapon_table_us;
             e = &tbl[3];
         }
-        k = 190.0f / (e->unk_24 * 0.016666668f);
+        k = 190.0f / (e->unk_24 * 0.016666668f) ASIA_ONLY(+ 0.5f);
         p->unk_32 = 0x28;
         p->unk_34 = 0.025f;
         p->unk_39 = a5;

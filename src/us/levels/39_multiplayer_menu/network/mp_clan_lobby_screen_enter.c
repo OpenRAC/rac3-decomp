@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -74,7 +75,7 @@ void mp_clan_lobby_screen_enter_us(S_00696AF0_O *o)
     mp_menu_slot_push(0x2A0000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(o, mp_lobby_context_us->clan->clan_name);
-    mp_menu_set_footer_left(o, text_get_us(0x124));
+    mp_menu_set_footer_left(o, text_get_us(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(o, text_get_us(0xCD5));
     mp_menu_scroll_arrow_set(o, 0, 0.274f, 0.5f, 0.365f, 0.72f, 0x332299DE);
     mp_menu_scroll_arrow_set(o, 1, 0.688f, 0.314f, 0.445f, 0.348f, 0x332299DE);
@@ -82,7 +83,7 @@ void mp_clan_lobby_screen_enter_us(S_00696AF0_O *o)
     mp_menu_row_bars_set(o, 0, 1, 0.274f, 0.24499997f, 0.048f, 0.32500002f, 0x331465B7);
     mp_menu_row_bars_set(o, 1, 6, 0.688f, 0.19685715f, 0.04685715f, 0.405f, 0x331465B7);
     mp_menu_row_bars_set(o, 2, 6, 0.688f, 0.55685717f, 0.048857093f, 0.405f, 0x331465B7);
-    mp_menu_row_text_set(o, 0, 0.274f, 0.19999999f, 0.6400001f, 0.34500003f, 0x332299DE);
+    mp_menu_row_text_set(o, 0, 0.274f, BY_VERSION(0.19999999f, 0.19999999f, 0.19999996f), 0.6400001f, 0.34500003f, 0x332299DE);
     mp_menu_enter(o);
     {
         u8 *e[2] = { mp_clan_lobby_empty_text_us, text_get_us(0x100E) };
@@ -127,6 +128,9 @@ void mp_clan_lobby_screen_enter_us(S_00696AF0_O *o)
     o->unk_4BC = -1;
     o->unk_4C0 = -1;
     o->unk_3B8 = 0;
+#ifdef VERSION_ASIA
+    o->items[8]->unk_60->unk_E4(o->items[8], 0.25f);
+#endif
     o->unk_2A8 = 1;
     }
 }

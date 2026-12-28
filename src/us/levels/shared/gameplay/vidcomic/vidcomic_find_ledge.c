@@ -112,7 +112,7 @@ s32 vidcomic_find_ledge_us(s8 *pos_, s8 *rot, s8 *out_) {
             vec_add_ab(&c, &c, &d);
             if (coll_line_us(&b, &c, 4, hero_us.body_moby, 0)) {
                 t2 = collision_hit_material_us();
-                if (t2 != 9 && t2 != 12 && t2 != 0 && hero_frame_angle_from_up(&D_L30_001E9000_004E2300.unk_40) < 0.34906584f) {
+                if (t2 != 9 && t2 != 12 && t2 != 0 && hero_frame_angle_from_up(&D_L30_001E9000_004E2300.unk_40) < DEG_TO_RAD(20.0f)) {
                     hit = 1;
                 }
             }
@@ -197,7 +197,8 @@ s32 vidcomic_find_ledge_us(s8 *pos_, s8 *rot, s8 *out_) {
                     return 0;
                 }
                 dot = vec3_dot_us((&hero_us), &o);
-                if (!(dot < fast_cos_us(1.3962634f))) {
+                if (dot < fast_cos_us(DEG_TO_RAD(80.0f))) {
+                } else {
                     return 0;
                 }
                 q = e;

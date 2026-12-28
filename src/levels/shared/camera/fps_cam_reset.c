@@ -533,7 +533,7 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
         count = 0;
         best_cost = 37000000.0f;
         tab = &camera_transform_00413F48[cam_state->camera_transform_index];
-        min_dot = fast_cos(cam_state->assist_angle * (tab->fov / 1.1100293f));
+        min_dot = fast_cos(cam_state->assist_angle * (tab->fov / DEG_TO_RAD(63.6f)));
         moby = target_mobys[0];
         if (moby != 0) {
             moby_index = 0;
@@ -552,10 +552,12 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
                         vec_add_ab(&point, &point, &moby->position);
                         vec_sub_ab(&offset, &point, &cam_state->pos);
                         distance = vec_length(&offset);
-                        if (!(cam_state->range < distance)) {
+                        if (cam_state->range < distance) {
+                        } else {
                             vec_scale(&offset, &offset, 1.0f / distance);
                             dot = vec3_dot(&offset, cam_state);
-                            if (!(dot < min_dot)) {
+                            if (dot < min_dot) {
+                            } else {
                                 weight = (dot - min_dot) / (1.0f - min_dot);
                                 cost = distance + distance * weight;
                                 if (moby_is_class_500_to_540(moby) != 0) {

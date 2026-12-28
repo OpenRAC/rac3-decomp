@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -46,7 +47,7 @@ void explosion_l01_burst_spawn_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
     f32 fa, f21, f20, t;
     s32 v;
 
-    rand_direction_us(loc, D_001DE80C_sda * 0.5f * 0.016666668f, D_001DE80C_sda * 0.016666668f);
+    rand_direction_us(loc, D_001DE80C_sda * 0.5f * NTSC_FRAME_TIME, D_001DE80C_sda * NTSC_FRAME_TIME);
     fire_burst_spawn_us(p, loc, -1e+05f, x * 3.5f, D_001DE814_sda, -5.0f, 7, 5, n, a, 0);
     if (cnt > 0) {
         if (rand_below_us(cnt) == 0) {
@@ -60,7 +61,7 @@ void explosion_l01_burst_spawn_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt, s32 w) {
         cnt = n;
         v = 0xF2;
         do {
-            rand_direction_us(loc, D_001DE818_sda * 0.5f * 0.016666668f, D_001DE818_sda * 0.016666668f);
+            rand_direction_us(loc, D_001DE818_sda * 0.5f * NTSC_FRAME_TIME, D_001DE818_sda * NTSC_FRAME_TIME);
             k = rand_int_us(-2, 2);
             fa = D_001DE820_sda_003B6CF0;
             fa = fa * x;

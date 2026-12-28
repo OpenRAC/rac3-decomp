@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/globals_ui.h"
@@ -41,7 +42,7 @@ s32 mp_announcements_screen_input(MpAnnouncementsScreen *menu, s32 event) {
     if (mp_menu_input(menu, event) != 0) {
         return 1;
     }
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         level_sound_play_now(4, 0, 0);
         mp_menu_manager->goto_id = 0x19;
         return 1;

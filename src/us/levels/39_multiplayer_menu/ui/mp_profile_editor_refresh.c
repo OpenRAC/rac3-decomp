@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -38,7 +39,7 @@ void mp_profile_editor_refresh_us(struct MpProfileEditorScreen *p) {
         mp_sprintf_us(buf, D_L39_00249450_006B5AE0, text_get_us(0x100));
         p->unk_2A8 = 1;
     }
-    s = text_get_us(0x1CAB);
+    s = text_get_us(ASIA_OR(0x1FE7, 0x1CAB));
     if (mp_first_card_type_us[0] != 2) {
         mp_menu_footer_centre_set(p, s, 0x80404040, 1.0f, 1.0f);
     } else {

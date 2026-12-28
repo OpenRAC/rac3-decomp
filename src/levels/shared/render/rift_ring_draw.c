@@ -305,13 +305,13 @@ void rift_flight_draw(M_3770A8 *obj) {
     f32 glow_size;
     f32 glow_roll;
 
-    pvars->unk_30 = angle_add(pvars->unk_30, rift_flight_spin_degrees * 0.017453292f);
-    rift_disc_a_roll = angle_add(rift_disc_a_roll, rand_range(-0.5f, -1.0f) * 0.017453292f);
-    rift_disc_a_uv_angle = angle_add(rift_disc_a_uv_angle, rand_range(-1.0f, -2.0f) * 0.017453292f);
-    rift_disc_b_roll = angle_add(rift_disc_b_roll, rand_range(-1.0f, -1.5f) * 0.017453292f);
-    rift_disc_b_uv_angle = angle_add(rift_disc_b_uv_angle, rand_range(-1.5f, -2.5f) * 0.017453292f);
-    rift_disc_c_roll = angle_add(rift_disc_c_roll, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    rift_disc_c_uv_angle = angle_add(rift_disc_c_uv_angle, rand_range(-0.5f, -1.5f) * 0.017453292f);
+    pvars->unk_30 = angle_add(pvars->unk_30, rift_flight_spin_degrees * DEG_TO_RAD(1.0f));
+    rift_disc_a_roll = angle_add(rift_disc_a_roll, rand_range(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+    rift_disc_a_uv_angle = angle_add(rift_disc_a_uv_angle, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    rift_disc_b_roll = angle_add(rift_disc_b_roll, rand_range(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+    rift_disc_b_uv_angle = angle_add(rift_disc_b_uv_angle, rand_range(-1.5f, -2.5f) * DEG_TO_RAD(1.0f));
+    rift_disc_c_roll = angle_add(rift_disc_c_roll, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+    rift_disc_c_uv_angle = angle_add(rift_disc_c_uv_angle, rand_range(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
     fx_billboard(position, 76, 0x6FFF4040, 1, rift_flight_size * 1.2f, 0.01f, rift_disc_b_uv_angle);
     fx_billboard(position, 76, 0x7FFF0032, 1, rift_flight_size * 0.7f, 0.01f, -rift_disc_a_uv_angle);
     fx_billboard(position, 76, 0x7F701010, 1, rift_flight_size * 0.2f, 0.01f, rift_disc_a_uv_angle);

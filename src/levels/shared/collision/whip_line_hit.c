@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -378,6 +379,8 @@ void whip_rope_draw(struct Moby *moby) {
     f32 jitter, lo;
     f32 scroll;
     s32 **links;
+
+    RETURN_IF_REMOVED(moby);
 
     whip_scorch_draw(moby);
     pvars = moby->pvar;

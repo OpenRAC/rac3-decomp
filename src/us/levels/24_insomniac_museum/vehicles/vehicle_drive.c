@@ -102,26 +102,26 @@ s32 vehicle_drive_us(struct Moby *o) {
         a = h->analog[0];
         c *= museum_hover_side_accel_us * 0.00027777778f;
         d *= D_L24_001DD438_0034E2D8 * 0.00027777778f;
-        a *= D_L24_001DD448_0034E2D8 * 0.017453292f * 0.00027777778f;
+        a *= D_L24_001DD448_0034E2D8 * DEG_TO_RAD(1.0f) * 0.00027777778f;
     }
     yaw = fast_atan2_us(s->dest.x, s->dest.y);
     s->yaw_speed = angle_add_us(s->yaw_speed, a);
     turn = 0.0f;
     if (b < 0.0f) {
-        turn = D_L24_001DD4FC_0034E2D8 * 0.017453292f * b;
+        turn = D_L24_001DD4FC_0034E2D8 * DEG_TO_RAD(1.0f) * b;
     } else if (0.0f < b) {
-        turn = D_L24_001DD500_0034E2D8 * 0.017453292f * b;
+        turn = D_L24_001DD500_0034E2D8 * DEG_TO_RAD(1.0f) * b;
     }
-    angle_approach(&s->angle_x, s->rate2, 0, turn, D_L24_001DD43C_0034E2D8 * 0.017453292f * 0.00027777778f, D_L24_001DD43C_0034E2D8 * 0.017453292f * 0.00027777778f, D_L24_001DD444_0034E2D8 * 0.017453292f * 0.016666668f);
+    angle_approach(&s->angle_x, s->rate2, 0, turn, D_L24_001DD43C_0034E2D8 * DEG_TO_RAD(1.0f) * 0.00027777778f, D_L24_001DD43C_0034E2D8 * DEG_TO_RAD(1.0f) * 0.00027777778f, D_L24_001DD444_0034E2D8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     {
-        f32 lim = museum_hover_turn_max_speed_us * 0.017453292f * 0.016666668f;
+        f32 lim = museum_hover_turn_max_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         if (lim < s->yaw_speed) {
             s->yaw_speed = lim;
         } else if (s->yaw_speed < -lim) {
             s->yaw_speed = -lim;
         }
     }
-    moby_yaw_turn_towards(obj, &s->rate, yaw, D_L24_001DD43C_0034E2D8 * 0.017453292f * 0.00027777778f, D_L24_001DD440_0034E2D8, D_L24_001DD444_0034E2D8 * 0.017453292f * 0.016666668f);
+    moby_yaw_turn_towards(obj, &s->rate, yaw, D_L24_001DD43C_0034E2D8 * DEG_TO_RAD(1.0f) * 0.00027777778f, D_L24_001DD440_0034E2D8, D_L24_001DD444_0034E2D8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     s->yaw = angle_add_us(s->yaw, s->yaw_speed);
     s->yaw = angle_sub_us(s->yaw, s->rate);
     v[0] = d;
@@ -130,7 +130,7 @@ s32 vehicle_drive_us(struct Moby *o) {
     vec_rotate_by_matrix_us(v, v, &D_L24_001E21A0_0034E2D8);
     v[2] = 0.0f;
     vadd2_34F1B8(&s->dest.x, t, &s->dest.x, v);
-    func_L01_0040C1F8(&s->dest.x, &s->dest.x, museum_hover_max_speed_us * 0.016666668f);
+    func_L01_0040C1F8(&s->dest.x, &s->dest.x, museum_hover_max_speed_us * NTSC_FRAME_TIME);
     vadd2_34F1B8(&obj->position, t, &obj->position, &s->dest.x);
     r = vehicle_hover_physics_us(obj);
     vehicle_camera_update_us(obj, 0);

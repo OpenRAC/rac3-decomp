@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
@@ -72,7 +73,7 @@ void mp_city_open(struct MpMenu *page) {
 
     mp_menu_slot_push(0x3F0000);
     mp_menu_frame_reset(0);
-    mp_menu_set_footer_left(page, text_get(0x124));
+    mp_menu_set_footer_left(page, text_get(MP_FOOTER_TEXT));
     mp_menu_footer_centre_set(page, text_get(0x1924), 0.7f, 1.0f, 0x706EC8FF);
     mp_menu_set_footer_right(page, text_get(0xCD5));
     mp_menu_scroll_arrow_set(page, 0, 0.311f, 0.404f, 0.443f, 0.53f, 0x332299DE);

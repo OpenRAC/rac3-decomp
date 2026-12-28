@@ -449,13 +449,13 @@ void n90_muzzle_draw(struct N90MuzzleGun *gun) {
         fx_billboard(muzzle,49,0x3F204090,1,0.75f,0.0f,rand_angle());
         fx_billboard(muzzle,49,0x3F204090,1,0.75f,0.0f,rand_angle());
         fx_billboard(muzzle,11,0x3F204090,1,0.75f,0.08f,0.0f);
-        fx_billboard(muzzle,65,0x3F909090,1,0.94f,0.0f,rand_range(30.0f,60.0f)*0.017453292f);
+        fx_billboard(muzzle,65,0x3F909090,1,0.94f,0.0f,rand_range(30.0f,60.0f)*DEG_TO_RAD(1.0f));
     } else {
         muzzle=vars+0x20;
         fx_billboard(muzzle,49,0x3F204090,1,0.75f,0.0f,rand_angle());
         fx_billboard(muzzle,49,0x3F204090,1,0.75f,0.0f,rand_angle());
         fx_billboard(muzzle,11,0x3F204090,1,0.75f,0.08f,0.0f);
-        fx_billboard(muzzle,65,0x3F909090,1,0.94f,0.0f,rand_range(30.0f,60.0f)*0.017453292f);
+        fx_billboard(muzzle,65,0x3F909090,1,0.94f,0.0f,rand_range(30.0f,60.0f)*DEG_TO_RAD(1.0f));
     }
 }
 /* localdecomp:end func_L01_00323F38 */

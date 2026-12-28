@@ -198,7 +198,7 @@ struct Moby *mp_aim_target_search(struct Moby *moby, vu0_v4 *origin, f32 *yawOut
                     a = vec3_dot(&v250, &player->body_moby->matrix[0]);
                     l = vec_length(&v250);
                     if (l != 0.0f) {
-                        if (1.5707964f - fast_asin(a / l) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(a / l) < DEG_TO_RAD(60.0f)) {
                             found = 1;
                         }
                     }
@@ -207,7 +207,7 @@ struct Moby *mp_aim_target_search(struct Moby *moby, vu0_v4 *origin, f32 *yawOut
         } else {
             if (dist < 2.5f) {
                 struct Moby *p = player->body_moby;
-                if (angle_between(p->rotation.z, fast_atan2(candidate->position.x - player->position.x, candidate->position.y - player->position.y)) < 1.0471976f) {
+                if (angle_between(p->rotation.z, fast_atan2(candidate->position.x - player->position.x, candidate->position.y - player->position.y)) < DEG_TO_RAD(60.0f)) {
                     if (fabs_asm(pp->z - mpos.z) < 2.0f) {
                         found = 1;
                     }
@@ -227,7 +227,7 @@ struct Moby *mp_aim_target_search(struct Moby *moby, vu0_v4 *origin, f32 *yawOut
         dir_from_angles(&off, dist, *yawOut, *pitchOut + player->ground_pitch * 0.5f);
         vec_add_ab(&off, &off, pp);
         ang = fast_asin(vec_distance(&off, &mpos) / (dist + dist)) * 2.0f;
-        if (0.2617994f < ang) {
+        if ((DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) < ang) {
             record = moby_damage_record(candidate);
             if (record != 0) {
                 rad = record->radius * 0.125f;
@@ -238,31 +238,32 @@ struct Moby *mp_aim_target_search(struct Moby *moby, vu0_v4 *origin, f32 *yawOut
                 }
             }
         }
-        if (!(ang < 0.2617994f)) continue;
-        found = 1;
-        v250 = *pp;
-        for (i = 0; coll_line(&v250, &mpos, 6, moby, 0) != 0 && ++i < 7; ) {
-            hit = (struct Moby *)coll_result.moby;
-            if (hit != 0) {
-                if (hit->oclass == 0x10AA || hit->oclass == 0x1080) {
-                    skipped[skipped_count] = hit;
-                    skipped_count++;
-                    *(void **)&hit->collision = 0;
-                    if (skipped_count >= 0x80) break;
-                    v250 = coll_result.pos;
-                    continue;
+        if (ang < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+            found = 1;
+            v250 = *pp;
+            for (i = 0; coll_line(&v250, &mpos, 6, moby, 0) != 0 && ++i < 7; ) {
+                hit = (struct Moby *)coll_result.moby;
+                if (hit != 0) {
+                    if (hit->oclass == 0x10AA || hit->oclass == 0x1080) {
+                        skipped[skipped_count] = hit;
+                        skipped_count++;
+                        *(void **)&hit->collision = 0;
+                        if (skipped_count >= 0x80) break;
+                        v250 = coll_result.pos;
+                        continue;
+                    }
+                    if (hit == candidate) break;
                 }
-                if (hit == candidate) break;
+                found = 0;
+                break;
             }
-            found = 0;
-            break;
-        }
-        if (found) {
-            *pitchOut = -pitch;
-            best_dist = dist;
-            if (dyaw < 0.17453292f) *yawOut = yaw;
-            result = candidate;
-            if (candidate == data->target) return result;
+            if (found) {
+                *pitchOut = -pitch;
+                best_dist = dist;
+                if (dyaw < DEG_TO_RAD(10.0f)) *yawOut = yaw;
+                result = candidate;
+                if (candidate == data->target) return result;
+            }
         }
     }
     for (j = 0; j < skipped_count; j++) {

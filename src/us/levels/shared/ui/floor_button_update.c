@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
@@ -75,11 +76,7 @@ void floor_button_update_us(struct Moby *m) {
         moby_set_triggered(m, 1);
         *(vu0_q *)&a = p->rest_pos;
         a.z = a.z - (m->scale * 0.04f) / ((FloorButtonClass *)m->pclass)->unk_24;
-        if (1.0f < (f32)m->state_time++ / 15.0f) {
-            f20 = 1.0f;
-        } else {
-            f20 = (f32)m->state_time++ / 15.0f;
-        }
+        f20 = 1.0f < (f32)m->state_time++ / 15.0f ? 1.0f : (f32)m->state_time++ / 15.0f;
         vec_sub_ba(&b, &a, &p->rest_pos);
         vec_scale_us(&b, &b, f20);
         vec_add_ab(&m->position, &p->rest_pos, &b);
@@ -90,11 +87,7 @@ void floor_button_update_us(struct Moby *m) {
     case 3:
         *(vu0_q *)&a = p->rest_pos;
         a.z = a.z - (m->scale * 0.04f) / ((FloorButtonClass *)m->pclass)->unk_24;
-        if (1.0f < (f32)m->state_time++ / 15.0f) {
-            f20 = 0.0f;
-        } else {
-            f20 = 1.0f - (f32)m->state_time++ / 15.0f;
-        }
+        f20 = 1.0f - (1.0f < (f32)m->state_time++ / 15.0f ? 1.0f : (f32)m->state_time++ / 15.0f);
         vec_sub_ba(&b, &a, &p->rest_pos);
         vec_scale_us(&b, &b, f20);
         vec_add_ab(&m->position, &p->rest_pos, &b);
@@ -172,7 +165,8 @@ void floor_button_update_us(struct Moby *m) {
     if (timer_tick_us(&p->pulse_timer) != 0) {
         p->pulse_timer = 0x3c;
     }
-    f20 = fast_sin_us((f32)p->pulse_timer * 6.2831855f / 60.0f) * 0.5f;
+    f20 = fast_sin_us(BY_VERSION((f32)p->pulse_timer * DEG_TO_RAD(360.0f) / 60.0f, (f32)p->pulse_timer * DEG_TO_RAD(360.0f) / 60.0f,
+                                  (f32)p->pulse_timer * DEG_TO_RAD(6.0f))) * 0.5f;
     f20 = f20 + 0.5f;
     {
         s32 x = color_modulate(c, 0x80B0B0B0);

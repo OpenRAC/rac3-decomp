@@ -54,10 +54,10 @@ s32 sharpshooter_init_us(struct Moby *m) {
  d->walker.step_up=0.75f;
 
  d->walker.step_down=1.0f;
- d->walker.max_slope=1.483529806137085f;
- d->walker.turn_limit=0.3490658402442932f;
+ d->walker.max_slope=DEG_TO_RAD(85.0f);
+ d->walker.turn_limit=DEG_TO_RAD(20.0f);
  d->walker.gravity=0.00272222236f;
- walker_set_params(m,0.00666666683f,0.125f,0.00698131742f,0.209439531f);
+ walker_set_params(m,0.00666666683f,0.125f,DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
  d->damage.look_distance=20; d->damage.look_height=14;
  d->position=m->position;
  if(d->damage.max_health==0) { d->damage.max_health=8; d->damage.health=8.0f; }

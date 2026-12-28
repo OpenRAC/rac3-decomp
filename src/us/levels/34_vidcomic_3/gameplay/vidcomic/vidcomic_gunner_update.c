@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_34.h"
 #include "names/us/levels/shared.h"
@@ -9,6 +10,11 @@
 #include "structs/particle.h"
 
 /* localdecomp:start func_L34_0034EA20 */
+__asm__(".extern vidcomic_gunner_view_margin, 4");
+#ifdef VERSION_ASIA
+extern f32 vidcomic_gunner_view_margin;
+extern s32 vidcomic_point_in_view(void *, f32);
+#endif
 
 extern struct Hero hero_us;
 extern f32 hero_position_us[];
@@ -127,9 +133,9 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
         }
         break;
     case 3:
-        walker_set_params(a0, vidcomic_gunner_acceleration_us * 0.0002777777845f, D_L34_001DD780_0034EA20 * 0.0166666675f,
-                          D_L34_001DD778_0034EA20 * 0.017453292f * 0.0002777777845f,
-                          D_L34_001DD77C_0034EA20 * 0.017453292f * 0.0166666675f);
+        walker_set_params(a0, vidcomic_gunner_acceleration_us * 0.0002777777845f, D_L34_001DD780_0034EA20 * NTSC_FRAME_TIME,
+                          D_L34_001DD778_0034EA20 * DEG_TO_RAD(1.0f) * 0.0002777777845f,
+                          D_L34_001DD77C_0034EA20 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         walker_follow_spline_index(a0, p->spline_index);
         if (a0->cur_seq != 0xC) {
             moby_anim_blend_us(a0, 0xC, 0, 8);
@@ -156,7 +162,7 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
             struct Hero *g = &hero_us;
             if (angle_between_us(a0->rotation.z,
                               fast_atan2_us(g->pos.x - a0->position.x,
-                                            g->pos.y - a0->position.y)) < 0.17453292f) {
+                                            g->pos.y - a0->position.y)) < DEG_TO_RAD(10.0f)) {
                 if (a0->cur_seq != 0xF) {
                     moby_anim_blend_us(a0, 0xF, 8, 11);
                 }
@@ -181,9 +187,9 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
         if (p->walk_speed != 0.0f) {
             t = p->walk_speed;
         }
-        walker_set_params(a0, vidcomic_gunner_acceleration_us * 0.0002777777845f, t * 0.0166666675f,
-                          D_L34_001DD778_0034EA20 * 0.017453292f * 0.0002777777845f,
-                          D_L34_001DD77C_0034EA20 * 0.017453292f * 0.0166666675f);
+        walker_set_params(a0, vidcomic_gunner_acceleration_us * 0.0002777777845f, t * NTSC_FRAME_TIME,
+                          D_L34_001DD778_0034EA20 * DEG_TO_RAD(1.0f) * 0.0002777777845f,
+                          D_L34_001DD77C_0034EA20 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         walker_step_facing_point(a0, hero_position_us);
         if (d < p->unk_268) {
             moby_set_state(a0, 5, -1);
@@ -194,7 +200,7 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
         break;
     case 6:
         vidcomic_gunner_turn_to_hero(a0);
-        if (moby_state_entered(a0)) {
+        if (moby_state_entered(a0) ASIA_ONLY(&& vidcomic_point_in_view(&a0->position, vidcomic_gunner_view_margin))) {
             moby_play_sound_us(6, 0, a0);
         }
         moby_point_position_us(a0, 0, &tmp);
@@ -225,7 +231,7 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
         for (i = 0; i < 2; i++) {
             c = rand_below_us(4) ? 0x504A5053 : 0x40111111;
             c2 = c & 0xFFFFFF;
-            vec_scale_us(&w, &a0->matrix[0], rand_range_us(0.6f, 3.0f) * 0.0166666675f);
+            vec_scale_us(&w, &a0->matrix[0], rand_range_us(0.6f, 3.0f) * NTSC_FRAME_TIME);
             s = rand_int_us(0x19, 0x23);
             e = particle_spawn_spinning_sprite(&v, &w, s, 1, c, c2, 105000.0f, 262500.0f, rand_range_us(-5.0f, -10.0f), 0);
             if (e != 0) {
@@ -237,7 +243,7 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
             struct Hero *g = &hero_us;
             if (angle_between_us(a0->rotation.z,
                               fast_atan2_us(g->pos.x - a0->position.x,
-                                            g->pos.y - a0->position.y)) < 0.17453292f) {
+                                            g->pos.y - a0->position.y)) < DEG_TO_RAD(10.0f)) {
                 if (p->unk_254 != 0) {
                     if (a0->cur_seq != 0xA) {
                         moby_anim_blend_us(a0, 0xA, 1, 4);
@@ -255,11 +261,14 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
         vidcomic_gunner_turn_to_hero(a0);
         a0->anim_speed = 0.57f;
         if (anim_frame_reached_us(a0, p->unk_254 != 0 ? vidcomic_gunner_stance_shot_frame_us : D_L34_001DD774_0034EA20)) {
+#ifdef VERSION_ASIA
+            if (vidcomic_point_in_view(&a0->position, vidcomic_gunner_view_margin))
+#endif
             vidcomic_gunner_fire(a0);
             g = &hero_us;
             if (angle_between_us(a0->rotation.z,
                               fast_atan2_us(g->pos.x - a0->position.x,
-                                            g->pos.y - a0->position.y)) > 1.5707964f
+                                            g->pos.y - a0->position.y)) > DEG_TO_RAD(90.0f)
                 || fabsf(g->pos.z - a0->position.z) > 2.0f) {
                 p->timer2 = 0x32;
                 if (p->unk_254 != 0) {

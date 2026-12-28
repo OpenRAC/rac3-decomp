@@ -389,16 +389,16 @@ void set_video_timing(s32 pal) {
         frame_time_scale = 1.0f;
         frame_time_scale_squared = 1.0f;
         frame_time_scale_inverse = 1.0f;
-        frame_seconds = 0.0166666675f;
+        frame_seconds = NTSC_FRAME_TIME;
         frame_seconds_squared = 0.000277777785f;
         frame_seconds_cubed = 4.62962953e-06f;
         D_001D5320 = 5;
-        frame_time_step = 0.0166666675f;
+        frame_time_step = NTSC_FRAME_TIME;
     } else {
         display_is_50hz[0] = 1;
         frame_time_scale = 1.20000005f;
         frame_time_scale_squared = 1.44000006f;
-        frame_time_scale_inverse = 0.833333313f;
+        frame_time_scale_inverse = (50.0f / 60.0f);
         frame_seconds = 0.0200000014f;
         frame_seconds_squared = 0.000400000019f;
         frame_seconds_cubed = 7.99999998e-06f;

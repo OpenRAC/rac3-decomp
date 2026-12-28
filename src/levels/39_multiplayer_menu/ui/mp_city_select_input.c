@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_ui.h"
@@ -50,7 +51,7 @@ s32 mp_city_select_input(CitySelectScreen *screen, s32 event) {
     if (mp_menu_input(screen, event) == 1) {
         return 1;
     }
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         if (screen->focus == 1) {
             list = screen->items[1];
             choice = list->vtable->get_cursor(list);

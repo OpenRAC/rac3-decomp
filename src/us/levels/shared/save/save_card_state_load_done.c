@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_save.h"
 
@@ -17,6 +18,6 @@ void save_card_state_load_done_us(void) {
     if (mp_memcard_block_us.error == 0) {
         mp_memcard_block_us.pending = 1;
     }
-    *(s32 *)0x00240578 = 1;
+    *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = 1;
 }
 /* localdecomp:end func_L39_005A3550 */

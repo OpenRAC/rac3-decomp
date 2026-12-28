@@ -244,7 +244,7 @@ void vidcomic_holo_shield_wall_animate(struct Moby *shield, s32 hit) {
     i = 0x1B;
     do {
         vec_sub_ab(&offset, point, &shield->position);
-        vec_rotate_axis(&turned, &offset, &up, 0.0872664626f);
+        vec_rotate_axis(&turned, &offset, &up, DEG_TO_RAD(5.0f));
         i--;
         vec_add_ab(point, &turned, &shield->position);
         /* The 28 floats just before the angles are each point's turn rate. */
@@ -271,7 +271,7 @@ void vidcomic_holo_shield_flight_draw(struct Moby *shield) {
     struct VidcomicHoloShieldVars *pvars = shield->pvar;
     f32 phase;
     u8 *position;
-    phase = angle_add(pvars->angle, 0.017453292f);
+    phase = angle_add(pvars->angle, DEG_TO_RAD(1.0f));
     pvars->angle = phase;
     position = &shield->position;
     fx_billboard(position, 0x39, 0x40505050, 1, 0.5f, 0.08f, angle_add(phase * 2.5f, 0.0f));

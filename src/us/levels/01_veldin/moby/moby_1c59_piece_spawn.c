@@ -38,7 +38,7 @@ struct Moby *moby_1c59_piece_spawn_us(vu0_q *pos, vu0_q *vel, s32 a2, s32 a3) {
         o->rotation.y = rand_angle_us();
         o->rotation.z = rand_angle_us();
         mat3_from_euler_vu0_us(o->matrix, &o->rotation);
-        f = rand_range_us(0.0436332338f, 0.0872664675f);
+        f = rand_range_us(DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME);
         quaternion_from_axis_angle_us(vars->unk_10, &o->matrix[1], f);
         vars->unk_22 = D_001DF464_sda + a2;
         vars->unk_24 = a3;

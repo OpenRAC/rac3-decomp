@@ -26,12 +26,12 @@ f32 heading_circle_turn_angle(void *from, void *to, f32 radius) {
     copy = d;
     dist = vec_distance_xy(from, to);
     if (radius * 3.0f < dist) {
-        return 0.523598790f;
+        return DEG_TO_RAD(30.0f);
     }
     if (radius * 1.5f < dist) {
-        return 1.04719758f;
+        return DEG_TO_RAD(60.0f);
     }
-    return 2.09439516f;
+    return DEG_TO_RAD(120.0f);
 }
 /* localdecomp:end func_L39_00558508 */
 
@@ -58,11 +58,11 @@ s32 heading_hits_circle(void *from, void *to, f32 radius, f32 heading) {
     dist = vec_distance_xy(a, b);
     if (radius * 3.0f < dist) {
         radius = radius * 1.5f;
-    } else if (!(radius * 1.5f < dist)) {
-        if (angle_between(fast_atan2(b->x - a->x, b->y - a->y), heading) >= 1.5707964f) return 0;
-        return 1;
-    } else {
+    } else if (radius * 1.5f < dist) {
         radius = radius + radius;
+    } else {
+        if (angle_between(fast_atan2(b->x - a->x, b->y - a->y), heading) >= DEG_TO_RAD(90.0f)) return 0;
+        return 1;
     }
     tmp.x = -diff.y;
     tmp.y = diff.x;

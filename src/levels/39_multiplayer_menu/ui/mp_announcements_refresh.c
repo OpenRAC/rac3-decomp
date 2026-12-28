@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -102,7 +103,7 @@ void mp_announcements_refresh(struct MpAnnouncementsRefreshMenu *menu) {
                 }
                 shown_count = 0;
                 for (i = 0; i < menu->entry_count_2B0; i++) {
-                    u8 *name = news_lines->items[i >> 1] + 0x20;
+                    u8 *name = news_lines->items[ASIA_OR(i, i >> 1)] + 0x20;
                     if (mp_strncmp(name, mp_announcements_tip_tag, 5) != 0) {
                         lines[line_count++] = name;
                         lines[line_count++] = separator;

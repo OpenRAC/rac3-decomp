@@ -103,9 +103,9 @@ void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nS
         s32 c0, c1, life;
         do {
             nSparks--;
-            a = rand_range_mp_us(0.2617994f, 1.3962634f);
+            a = rand_range_mp_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
             b = rand_angle_mp_us();
-            c = rand_range_mp_us(7.0f, 10.5f) * 0.016666668f;
+            c = rand_range_mp_us(7.0f, 10.5f) * NTSC_FRAME_TIME;
             dir_from_angles_us(&vel, scale * c, b, a);
             vel.v[2] += 0.050000004f;
             c0 = colour_swap_channels(0x4F007FFF, col);
@@ -130,17 +130,17 @@ void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nS
         *(vu0_q *)v.dir = *(vu0_q *)v.rnd;
         if (dist < 14.0f) {
             d.z += dist * 0.5f;
-            vec_set_length_us(v.dir, v.dir, dist / 5.0f * 0.016666668f);
-            vec_set_length_us(&d, &d, (dist + dist) * 0.016666668f);
+            vec_set_length_us(v.dir, v.dir, dist / 5.0f * NTSC_FRAME_TIME);
+            vec_set_length_us(&d, &d, (dist + dist) * NTSC_FRAME_TIME);
             vec_add_ab(v.dir, v.dir, &d);
             clamp_vector_length(v.dir, v.dir, 0.16666667f);
             debris_piece_spawn_us(pos, v.dir, rand_int_mp_us(60, 90), 0, 0, 0);
         }
         nExtra--;
         for (j = 0; j < nExtra; j++) {
-            a = rand_range_mp_us(0.2617994f, 1.3089969f);
+            a = rand_range_mp_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(75.0f));
             b = rand_angle_mp_us();
-            c = rand_range_mp_us(7.0f, 10.5f) * 0.016666668f;
+            c = rand_range_mp_us(7.0f, 10.5f) * NTSC_FRAME_TIME;
             dir_from_angles_us(v.rnd, scale * c, b, a);
             v.rnd[2] += 0.033333335f;
             k = 0;
@@ -166,10 +166,10 @@ void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nS
         ExplosionColourTable tabB;
         f32 a, b;
         s32 c0, c1, life, life2;
-            a = rand_range_mp_us(8.0f, 10.0f) * 0.016666668f;
+            a = rand_range_mp_us(8.0f, 10.0f) * NTSC_FRAME_TIME;
             tabA = D_L39_002433B8;
             tabB = D_L39_002433D0;
-            a -= fade * 0.016666668f;
+            a -= fade * NTSC_FRAME_TIME;
             c0 = colour_swap_channels(tabA.v[rand_below_mp_us(6)], col);
             a *= scale;
             c1 = colour_swap_channels(tabB.v[rand_below_mp_us(6)], col);
@@ -195,7 +195,7 @@ void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nS
             rnd.y = rand_range_mp_us(-1.0f, 1.0f);
             rnd.z = rand_range_mp_us(-1.0f, 1.0f);
             vel = rnd;
-            c = rand_range_mp_us(0.0f, 3.0f) * 0.016666668f;
+            c = rand_range_mp_us(0.0f, 3.0f) * NTSC_FRAME_TIME;
             vec_set_length_us(&vel, &vel, scale * c);
             c0 = colour_swap_channels(tabA.v[rand_below_mp_us(6)], col);
             c1 = colour_swap_channels(tabB.v[rand_below_mp_us(6)], col);

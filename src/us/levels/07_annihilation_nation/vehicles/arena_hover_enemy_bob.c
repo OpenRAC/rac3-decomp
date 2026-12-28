@@ -20,7 +20,7 @@ void arena_hover_enemy_bob_us(struct Moby *a0) {
     f32 v;
 
     a0->position.z -= s->offset;
-    t = angle_add_us(s->phase, 0.104719765f);
+    t = angle_add_us(s->phase, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     s->phase = t;
     v = fast_sin_us(t) * 0.2f;
     s->offset = v;

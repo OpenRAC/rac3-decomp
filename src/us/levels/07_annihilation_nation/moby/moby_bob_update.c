@@ -23,7 +23,7 @@ void moby_bob_update_us(struct Moby *object) {
     if (object->state == 0) {
         *(s32 *) &angle->delta = 0;
         angle->current = func_L07_00440EE8();
-        angle->target = func_L07_00440E30(0.0349065885f, 0.069813177f);
+        angle->target = func_L07_00440E30(DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
         object->state = 1;
     }
     object->position.z = object->position.z - angle->delta;

@@ -40,37 +40,38 @@ void squad_steer_apart(struct Moby *group_moby) {
         if (group->list[i]->oclass != 0x109F) return;
     }
     dist = vec_distance(&group->list[0]->position.x, &group->list[1]->position.x);
-    if (!(dist < squad_ranger_min_separation)) return;
+    if (dist < squad_ranger_min_separation) {
 
-    to_other = fast_atan2(group->list[1]->position.x - group->list[0]->position.x, group->list[1]->position.y - group->list[0]->position.y);
-    pvars = group->list[0]->pvar;
-    if (angle_between(to_other, pvars->angle_b) < 1.5707964f) {
-        if (squad_ranger_min_separation / 1.5f < dist) {
-            left = angle_add(to_other, 1.5707964f);
-            right = angle_add(to_other, -1.5707964f);
-            if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
-            else pvars->angle_b = left;
-        } else {
-            left = angle_add(to_other, 2.0943952f);
-            right = angle_add(to_other, -2.0943952f);
-            if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
-            else pvars->angle_b = left;
+        to_other = fast_atan2(group->list[1]->position.x - group->list[0]->position.x, group->list[1]->position.y - group->list[0]->position.y);
+        pvars = group->list[0]->pvar;
+        if (angle_between(to_other, pvars->angle_b) < DEG_TO_RAD(90.0f)) {
+            if (squad_ranger_min_separation / 1.5f < dist) {
+                left = angle_add(to_other, DEG_TO_RAD(90.0f));
+                right = angle_add(to_other, -DEG_TO_RAD(90.0f));
+                if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
+                else pvars->angle_b = left;
+            } else {
+                left = angle_add(to_other, DEG_TO_RAD(120.0f));
+                right = angle_add(to_other, -DEG_TO_RAD(120.0f));
+                if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
+                else pvars->angle_b = left;
+            }
         }
-    }
 
-    to_other = fast_atan2(group->list[0]->position.x - group->list[1]->position.x, group->list[0]->position.y - group->list[1]->position.y);
-    pvars = group->list[1]->pvar;
-    if (angle_between(to_other, pvars->angle_b) < 1.5707964f) {
-        if (squad_ranger_min_separation / 1.5f < dist) {
-            left = angle_add(to_other, 1.5707964f);
-            right = angle_add(to_other, -1.5707964f);
-            if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
-            else pvars->angle_b = left;
-        } else {
-            left = angle_add(to_other, 2.0943952f);
-            right = angle_add(to_other, -2.0943952f);
-            if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
-            else pvars->angle_b = left;
+        to_other = fast_atan2(group->list[0]->position.x - group->list[1]->position.x, group->list[0]->position.y - group->list[1]->position.y);
+        pvars = group->list[1]->pvar;
+        if (angle_between(to_other, pvars->angle_b) < DEG_TO_RAD(90.0f)) {
+            if (squad_ranger_min_separation / 1.5f < dist) {
+                left = angle_add(to_other, DEG_TO_RAD(90.0f));
+                right = angle_add(to_other, -DEG_TO_RAD(90.0f));
+                if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
+                else pvars->angle_b = left;
+            } else {
+                left = angle_add(to_other, DEG_TO_RAD(120.0f));
+                right = angle_add(to_other, -DEG_TO_RAD(120.0f));
+                if (angle_between(left, pvars->angle_b) > angle_between(right, pvars->angle_b)) pvars->angle_b = right;
+                else pvars->angle_b = left;
+            }
         }
     }
 }

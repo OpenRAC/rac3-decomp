@@ -66,10 +66,10 @@ void phoenix_collectible_b8_glow_draw_us(struct Moby *self) {
     vec_rotate_by_matrix_us(&pos, &D_001DEED0_sda, self->matrix);
     vec_add_ab(&pos, &pos, &self->position);
     if (rand_below_us(4) == 0) {
-        vec_random_direction_length(&vel, D_001DEE94_sda * 0.0166666675f, D_001DEE98_sda * 0.0166666675f);
+        vec_random_direction_length(&vel, D_001DEE94_sda * NTSC_FRAME_TIME, D_001DEE98_sda * NTSC_FRAME_TIME);
         particle_spawn_drift(&pos, &vel, D_001DEEA8_sda, D_001DEEB0_sda, D_001DEEA4_sda, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         for (i = 0; i < 3; i++) {
-            vec_random_direction_length(&w, D_001DEE9C_sda * 0.0166666675f, D_001DEEA0_sda * 0.0166666675f);
+            vec_random_direction_length(&w, D_001DEE9C_sda * NTSC_FRAME_TIME, D_001DEEA0_sda * NTSC_FRAME_TIME);
             vec_add_ab(&vel, &vel, &w);
             particle_spawn_drift(&pos, &vel, D_001DEEAC_sda, D_001DEEB4_sda, D_001DEEA4_sda, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         }

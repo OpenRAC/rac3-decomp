@@ -106,8 +106,8 @@ s32 machine_gun_enemy_init_us(struct Moby *o) {
     v->walker_radius = 0.7f;
     v->step_up = v->clearance = v->probe_offset = v->probe_range = 0.5f;
     v->step_down = 1.0f;
-    v->max_slope = 0.7853982f;
-    v->turn_limit = 0.34906584f;
+    v->max_slope = DEG_TO_RAD(45.0f);
+    v->turn_limit = DEG_TO_RAD(20.0f);
     v->unk_9C.f = 0.0027222224f;
     if (has_varying_gravity_us != 0) {
         v->unk_9C.i = 0;
@@ -116,7 +116,7 @@ s32 machine_gun_enemy_init_us(struct Moby *o) {
     if (has_varying_gravity_us == 0) {
         v->walker_flags |= 0x14;
     }
-    walker_set_params(o, 0.008333334f, 0.16666667f, 0.0069813174f, 0.20943953f);
+    walker_set_params(o, 0.008333334f, 0.16666667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     v->look_distance = 0x14;
     v->look_height = 0xE;
     if (v->max_health == 0) {
@@ -141,7 +141,7 @@ s32 machine_gun_enemy_init_us(struct Moby *o) {
     if (v->holds_position != 0) {
         v->walker_flags |= 4;
         o->mode_flags |= 0x100;
-        v->max_slope = 12.566371f;
+        v->max_slope = DEG_TO_RAD(720.0f);
         v->walker_flags |= 1;
     }
     if (frame_counter_daxx_us == 0) {

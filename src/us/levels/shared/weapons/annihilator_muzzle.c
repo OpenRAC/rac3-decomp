@@ -79,10 +79,10 @@ void annihilator_muzzle_us(struct Moby *a0) {
     ang = 0.0f;
     vec_add_ab(&v30, &a0->position, &v20);
     a0->class_byte = 6;
-    vec_rotate_axis_us(&v20, hero_us.aim_matrix, &hero_us.aim_matrix[1], 0.34906584f);
+    vec_rotate_axis_us(&v20, hero_us.aim_matrix, &hero_us.aim_matrix[1], DEG_TO_RAD(20.0f));
     v10 = v20;
     for (i = 19; i >= 0; i--) {
-        ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
+        ang = angle_add_us(ang, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
         vec_scale_us(&v40, &v10, rand_range_us(0.100000009f, 0.300000012f));
         p = particle_spawn_fire_streak(&v30, &v40);
         if (p != 0) {
@@ -101,7 +101,7 @@ void annihilator_muzzle_us(struct Moby *a0) {
             quat_rotate_vec_us(&v10, &v20, &q);
         }
     }
-    vec_rotate_axis_us(&v20, hero_us.aim_matrix, &hero_us.aim_matrix[1], annihilator_ember_cone_degrees_us * 0.017453292f);
+    vec_rotate_axis_us(&v20, hero_us.aim_matrix, &hero_us.aim_matrix[1], annihilator_ember_cone_degrees_us * DEG_TO_RAD(1.0f));
     ang = 0.0f;
     v10 = v20;
     qzero(&v60);
@@ -109,8 +109,8 @@ void annihilator_muzzle_us(struct Moby *a0) {
         vec_scale_us(&v60, &hero_us.vel, 1.7f);
     }
     for (i = 0; i < 20; i++) {
-        ang = angle_add_us(ang, rand_range_us(0.0f, 0.62831855f));
-        vec_scale_us(&v40, &v10, rand_range_us(annihilator_ember_speed_min_us * 0.0166666675f, annihilator_ember_speed_max_us * 0.0166666675f));
+        ang = angle_add_us(ang, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
+        vec_scale_us(&v40, &v10, rand_range_us(annihilator_ember_speed_min_us * NTSC_FRAME_TIME, annihilator_ember_speed_max_us * NTSC_FRAME_TIME));
         vec_add_ab(&v40, &v40, &v60);
         life = (annihilator_ember_life_us * 6 + 2) / 6;
         spin = rand_range_signed_us(1.0f, 2.0f);

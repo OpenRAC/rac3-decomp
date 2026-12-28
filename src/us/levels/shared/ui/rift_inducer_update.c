@@ -92,7 +92,7 @@ void rift_inducer_update_us(struct Moby *obj)
     vec_set_length_us(&p->aim,&obj->matrix[1],-20.0f);
     vec_set_length_us(&p->aim,&p->aim,1.0f);
     if(hero_us.lockon_target)target=hero_us.aimed_target;
-    else target=gun_target(&p->from,&p->aim,0.034906585f,0.034906585f,35.0f,0.05235988f,0.05235988f,1);
+    else target=gun_target(&p->from,&p->aim,DEG_TO_RAD(2.0f),DEG_TO_RAD(2.0f),35.0f,DEG_TO_RAD(3.0f),DEG_TO_RAD(3.0f),1);
     if(target) {
         *(vu0_q *)&delta=*(vu0_q *)&((struct Moby *)target)->position;
         data=moby_damage_record_us(target);
@@ -120,10 +120,10 @@ void rift_inducer_update_us(struct Moby *obj)
                 D_L01_001E1DD0_00372990=1;
                 hero_fire_anim_us(-1);
                 p->unk_58=rumble_start(D_L01_002B3AC0_00372990,0);
-                vec_set_length_us(&delta,&p->aim,rand_range_us(60.0f,80.0f)*0.0166666675f);
+                vec_set_length_us(&delta,&p->aim,rand_range_us(60.0f,80.0f)*NTSC_FRAME_TIME);
                 moby_play_sound_us(1,0,obj);
                 if(hero_us.look_cam_mode)
-                    vec_set_length_us(&delta,&camera_forward_us,rand_range_us(60.0f,80.0f)*0.0166666675f);
+                    vec_set_length_us(&delta,&camera_forward_us,rand_range_us(60.0f,80.0f)*NTSC_FRAME_TIME);
                 rift_spawn(obj,&p->from,&delta,0.5f);
                 rift_inducer_cooldown_us=30;
                 draw_callback_add(rift_fire_flash_draw,obj);

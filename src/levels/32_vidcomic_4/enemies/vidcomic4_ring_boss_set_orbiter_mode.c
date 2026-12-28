@@ -256,7 +256,7 @@ void vidcomic4_ring_boss_cone_glow_draw(void *pos, void *dir, f32 length, f32 ra
     s32 col;
 
     angles.x = 0.0f;
-    angles.y = -fast_atan2(vec_length_xy(dir), ((vu0_v4 *)dir)->z) + -1.5707964f;
+    angles.y = -fast_atan2(vec_length_xy(dir), ((vu0_v4 *)dir)->z) + -DEG_TO_RAD(90.0f);
     angles.z = fast_atan2(((vu0_v4 *)dir)->x, ((vu0_v4 *)dir)->y);
     angles.w = 1.0f;
     matrix_from_angles(&matrix, &angles);

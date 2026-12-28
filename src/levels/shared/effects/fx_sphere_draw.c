@@ -48,7 +48,7 @@ void fx_sphere_draw(void *matrix, s32 texture, s32 rgba, s32 rings, s32 mode, f3
     matrix_cofactor(normal_matrix, matrix);
     matrix_invert_rotation(normal_matrix, normal_matrix);
     packet_set_gs_register(8, 0);
-    ring_angle_step = 0.31415927f;
+    ring_angle_step = DEG_TO_RAD(18.0f);
     packet_set_gs_register(0x14, 0xFF9000000260UL);
     packet_set_gs_register(6, fx_tex0(texture));
     if (mode != 0) {

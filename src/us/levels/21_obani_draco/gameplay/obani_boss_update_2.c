@@ -36,7 +36,7 @@ s32 obani_boss_init_us(struct Moby *moby) {
     v->repel = 0.15f;
     v->no_flinch = 1;
     v->hit_speed = 0.25f;
-    v->hit_up_speed = 0.0166666675359f;
+    v->hit_up_speed = NTSC_FRAME_TIME;
     v->hit_acceleration = 0.00694444449618f;
     v->hit_fall_acceleration = 0.00972222257406f;
     v->damping = 0.000555555569008f;
@@ -57,8 +57,8 @@ s32 obani_boss_init_us(struct Moby *moby) {
     v->special_scale = 0.5f;
     v->step_up = 2.0f;
     v->step_down = 2.0f;
-    v->max_slope = 1.30899692f;
-    v->turn_limit = 3.14159274f;
+    v->max_slope = DEG_TO_RAD(75.0f);
+    v->turn_limit = DEG_TO_RAD(180.0f);
     v->gravity = 0.00272222235799f;
     v->stop_distance = 0.5f;
     v->damage.aim_height = 1.2f;

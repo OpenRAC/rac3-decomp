@@ -49,12 +49,12 @@ int small_carrier_init_us(void *arg) {
     p->walker.radius = 0.9f;
     p->walker.clearance = 0.05f;
     p->walker.step_up = 0.5f;
-    p->walker.max_slope = 0.7853982f;
-    p->walker.turn_limit = 0.34906584f;
+    p->walker.max_slope = DEG_TO_RAD(45.0f);
+    p->walker.turn_limit = DEG_TO_RAD(20.0f);
     p->walker.flags |= 4;
     p->walker.gravity = 0.00272222236f;
-    walker_set_params(m, p->unk_338 * 0.000277777785f, p->unk_334 * 0.0166666675f,
-                      p->unk_338 * 0.017453292f * 0.000277777785f, p->unk_334 * 0.017453292f * 0.0166666675f);
+    walker_set_params(m, p->unk_338 * 0.000277777785f, p->unk_334 * NTSC_FRAME_TIME,
+                      p->unk_338 * DEG_TO_RAD(1.0f) * 0.000277777785f, p->unk_334 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance = 0x14;
     p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {

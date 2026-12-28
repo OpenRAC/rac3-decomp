@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/render_types.h"
 
@@ -59,6 +60,9 @@ extern long fx_tex0(s32);
 extern void text_box_draw_shadowed(OverlayBoxLayout *, s32, void *, s32, long, void *);
 extern void font_set_window_forward(OverlayBoxLayout *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void dma_close_draw_section(void);
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags;
+#endif
 
 /* Draws the game-mode overlay for the current overlay state: message boxes with their button
    prompts, the yes/no prompt, the percentage progress boxes and the video mode messages. Draws
@@ -103,7 +107,7 @@ void overlay_draw_us(void) {
         for (k = 4; k >= 0; k--) s[n + k] = 1;
         s[n + 5] = 0;
         if (D_U_00302D80_003DBEC8.unk_5C >= 0x79) {
-            str = text_get_alternate(0x8DE);
+            str = text_get_alternate(ASIA_OR(0x8DD, 0x8DE));
         } else {
             str = D_U_001D9530;
         }
@@ -113,7 +117,7 @@ void overlay_draw_us(void) {
         packet_set_gs_register(0x47, 0x3004B);
         y = x + 8;
         hud_draw_sprite(hud_get_texture(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
-        a = (f32)(frame_counter_us % 0x37) * -6.2831855f / 55.0f;
+        a = (f32)(frame_counter_us % 0x37) * -DEG_TO_RAD(360.0f) / 55.0f;
         fx = (x + 0x28) << 4;
         r = hud_texture_tex0(hud_get_texture(0x755D, 1));
         draw_rotated_quad(4096.0f, fx, w, w, a, 0x40, 0x40, r);
@@ -129,7 +133,7 @@ void overlay_draw_us(void) {
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
-        id = D_U_00302D80_003DBEC8.unk_44 ? 0 : 0x8DE;
+        id = D_U_00302D80_003DBEC8.unk_44 ? 0 : ASIA_OR(0x8DD, 0x8DE);
         mem_set_us(&s230, 0, 0x1C);
         s230.unk_02 = screen_height_us;
         s230.unk_04 = 0x4C;
@@ -150,7 +154,7 @@ void overlay_draw_us(void) {
         char *str;
         if (D_U_00302D80_003DBEC8.unk_5C <= 0) break;
         t = text_get_alternate(D_U_00302D80_003DBEC8.unk_80 ? 0x1B3 : 0x1B2);
-        id = D_U_00302D80_003DBEC8.unk_44 ? 0 : 0x8DE;
+        id = D_U_00302D80_003DBEC8.unk_44 ? 0 : ASIA_OR(0x8DD, 0x8DE);
         mem_set_us(&s250, 0, 0x1C);
         s250.unk_02 = screen_height_us;
         s250.unk_04 = 0x4C;
@@ -197,13 +201,16 @@ void overlay_draw_us(void) {
             id3 = 0x8DF;
             text = text_get_alternate(a);
             break;
-        case 33:
+        case ASIA_OR(31, 33):
             a = 0x1A8;
             id2 = 0x8E3;
             id3 = 0x8DF;
             text = text_get_alternate(a);
             break;
-        case 12: case 13: case 31: case 32:
+        case 12: case 13:
+#ifndef VERSION_ASIA
+        case 31: case 32:
+#endif
             text = text_get_alternate(0x1AF);
             break;
         case 9: case 10:
@@ -212,23 +219,34 @@ void overlay_draw_us(void) {
         case 16: case 17:
             text = text_get_alternate(0x1AE);
             break;
-        case 25: case 29:
+        case 25:
+#ifndef VERSION_ASIA
+        case 29:
+#endif
             text = text_get_alternate(0x1AB);
             break;
         case 23: case 30:
             text = text_get_alternate(0x1AC);
             break;
         case 19:
-            id2 = 0x8DE;
+            id2 = ASIA_OR(0x8DD, 0x8DE);
             text = text_get_alternate(0x1B0);
             break;
         case 20:
-            id2 = 0x8DE;
+            id2 = ASIA_OR(0x8DD, 0x8DE);
             text = text_get_alternate(0x1B2);
             break;
         case 3:
+#ifdef VERSION_ASIA
+            if (overlay_message_flags & 0x400) {
+                text = text_get_alternate(0x1B3);
+            } else {
+                text = text_get_alternate(0x194);
+            }
+#else
             text = text_get_alternate(0x194);
-            id2 = D_U_00302D80_003DBEC8.unk_44 ? 0 : 0x8DE;
+#endif
+            id2 = D_U_00302D80_003DBEC8.unk_44 ? 0 : ASIA_OR(0x8DD, 0x8DE);
             break;
         case 21:
             if (save_card_is_load_us) {
@@ -239,7 +257,7 @@ void overlay_draw_us(void) {
             if (front_end_active_us) {
                 char *fmt = overlay_card_message_format_frontbin_us;
                 text = text_get_alternate(0x198);
-                id2 = 0x8E2;
+                id2 = ASIA_OR(0x8E3, 0x8E2);
                 id3 = 0x8DF;
                 libc_sprintf(buf, fmt, text, 1, 1, text_get_alternate(0x19A));
                 text = buf;
@@ -247,42 +265,51 @@ void overlay_draw_us(void) {
             } else {
                 char *fmt = overlay_card_message_format_frontbin_us;
                 text = text_get_alternate(0x198);
-                id2 = 0x8E2;
+                id2 = ASIA_OR(0x8E3, 0x8E2);
                 libc_sprintf(buf, fmt, text, 1, 1, text_get_alternate(0x19A));
                 text = buf;
                 break;
             }
         case 24:
+#ifdef VERSION_ASIA
+            if (overlay_message_flags & 0x400) {
+                text = text_get_alternate(0x1B3);
+            } else {
+                text = text_get_alternate(0x1B2);
+            }
+            id2 = 0x8DD;
+#else
             id2 = 0x8DE;
             text = text_get_alternate(0x1B3);
+#endif
             break;
         case 22:
-            id2 = 0x8DE;
+            id2 = ASIA_OR(0x8DD, 0x8DE);
             text = text_get_alternate(0x1B1);
             break;
         case 27: {
             char *fmt = overlay_card_message_format_frontbin_us;
             text = text_get_alternate(0x1A1);
-            id2 = 0x8E2;
+            id2 = ASIA_OR(0x8E3, 0x8E2);
             id3 = 0x8DF;
             libc_sprintf(buf, fmt, text, 1, 1, text_get_alternate(0x11E8));
             text = buf;
             break;
         }
         case 26:
-            id2 = 0x8E2;
+            id2 = ASIA_OR(0x8E3, 0x8E2);
             id3 = 0x8DF;
             text = text_get_alternate(0x1A5);
             break;
         case 4: case 5: case 6:
             if (front_end_active_us && !save_card_is_load_us) {
-                id2 = 0x8E2;
+                id2 = ASIA_OR(0x8E3, 0x8E2);
                 id3 = 0x8DF;
                 text = text_get_alternate(0x19B);
                 break;
             }
             if (D_U_001D5BDD) {
-                id2 = 0x8E2;
+                id2 = ASIA_OR(0x8E3, 0x8E2);
                 text = text_get_alternate(0x19B);
                 break;
             }
@@ -330,19 +357,19 @@ void overlay_draw_us(void) {
         case 0:
         case 1:
             col = id;
-            font_draw_centered(0xCA, 0x118, col, text_get_alternate(0x8E2), -1);
+            font_draw_centered(0xCA, 0x118, col, text_get_alternate(ASIA_OR(0x8E3, 0x8E2)), -1);
             font_draw_centered(0x135, 0x118, col, text_get_alternate(0x8DF), -1);
             id = 0x24C;
             break;
         case 2:
             col = id;
-            font_draw_centered(0xCA, 0x118, col, text_get_alternate(0x8E2), -1);
+            font_draw_centered(0xCA, 0x118, col, text_get_alternate(ASIA_OR(0x8E3, 0x8E2)), -1);
             font_draw_centered(0x135, 0x118, col, text_get_alternate(0x8DF), -1);
             id = 0x24D;
             break;
         case 3:
             col = id;
-            font_draw_centered(0x100, 0x118, col, text_get_alternate(0x8DE), -1);
+            font_draw_centered(0x100, 0x118, col, text_get_alternate(ASIA_OR(0x8DD, 0x8DE)), -1);
             id = 0x24E;
             break;
         default:
@@ -361,12 +388,12 @@ void overlay_draw_us(void) {
         char *a, *b, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(gui_y_scale_frontbin_us * 100.0f + 0.5f + (gui_aspect_mode_frontbin_us == 1 ? z0 : z1)); }
         tmp = (s32)&s210;
-        font_set_window_forward((OverlayBoxLayout *)tmp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
-        if ((a = progress_box_confirm_text_frontbin_us) == 0) a = text_get_alternate(0x8E2);
+        font_set_window_forward((OverlayBoxLayout *)tmp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, BY_VERSION(0x10, 0x10, 0x15), 3);
+        if ((a = progress_box_confirm_text_frontbin_us) == 0) a = text_get_alternate(ASIA_OR(0x8E3, 0x8E2));
         if ((b = progress_box_cancel_text_frontbin_us) == 0) b = text_get_alternate(0x8DF);
         if ((c = progress_box_message_frontbin_us) == 0) c = text_get_alternate(0x17C);
         font_select(1);
-        gui_draw_framed_message((OverlayBoxLayout *)tmp, 0x80F0F0F0, c, 1, 1, -1, 0, a, b, progress_box_icon_spacers_frontbin_us);
+        gui_draw_framed_message((OverlayBoxLayout *)tmp, ASIA_OR(0x8066CCFF, 0x80F0F0F0), c, 1, 1, -1, 0, a, b, progress_box_icon_spacers_frontbin_us);
         break;
     }
     case 10: {
@@ -374,23 +401,23 @@ void overlay_draw_us(void) {
         char *a, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(gui_y_scale_frontbin_us * 100.0f + 0.5f + (gui_aspect_mode_frontbin_us == 1 ? z0 : z1)); }
         ps = &s210;
-        font_set_window_forward(ps, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
-        if ((a = progress_box_confirm_text_frontbin_us) == 0) a = text_get_alternate(0x8E2);
+        font_set_window_forward(ps, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, BY_VERSION(0x10, 0x10, 0x15), 3);
+        if ((a = progress_box_confirm_text_frontbin_us) == 0) a = text_get_alternate(ASIA_OR(0x8E3, 0x8E2));
         if ((c = progress_box_message_frontbin_us) == 0) c = text_get_alternate(0x17C);
         font_select(1);
-        gui_draw_framed_message(ps, 0x80F0F0F0, c, 1, 1, -1, 0, a, 0, progress_box_icon_spacers_frontbin_us);
+        gui_draw_framed_message(ps, ASIA_OR(0x8066CCFF, 0x80F0F0F0), c, 1, 1, -1, 0, a, 0, progress_box_icon_spacers_frontbin_us);
         break;
     }
     case 11: {
         s32 v;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(gui_y_scale_frontbin_us * 100.0f + 0.5f + (gui_aspect_mode_frontbin_us == 1 ? z0 : z1)); }
-        font_set_window_forward(&s210, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        font_set_window_forward(&s210, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, BY_VERSION(0x10, 0x10, 0x15), 3);
         switch (D_U_00302D80_003DBEC8.state2) {
         case 0:
             break;
         case 1: {
             char *t1, *t2;
-            t1 = text_get_alternate(0x8DE);
+            t1 = text_get_alternate(ASIA_OR(0x8DD, 0x8DE));
             t2 = text_get_alternate(0x8C1);
             libc_sprintf(buf2, text_get_alternate(0x50A), 0xF);
             font_select(1);

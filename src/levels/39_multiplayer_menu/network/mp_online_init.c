@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
+#include "version.h"
 
 /* localdecomp:start func_L39_006B1080 */
 typedef struct OnlineItem {
@@ -93,7 +94,7 @@ void *mp_online_init(struct MpStatsScreen *screen) {
 
     name = text_get(0x10DA);
     quickPlayPtr = &quickPlay;
-    item_006B1080(quickPlayPtr, name, 0.272f, 0.17500001f, 0.33200002f, 0.05f);
+    item_006B1080(quickPlayPtr, name, 0.272f, BY_VERSION(0.17500001f, 0.17500001f, 0.175f), 0.33200002f, 0.05f);
     quickPlay.base.type = 1;
     name = text_get(0xF82);
     createPtr = &create;

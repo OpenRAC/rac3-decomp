@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_save.h"
@@ -29,7 +30,7 @@ void mp_card_dialog_input_us(void) {
     u32 p;
     switch (D_L39_00240578) {
     case 3:
-        if (mp_active_pad_us->pressed & 0x40) {
+        if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
             card_dialog_flags_mp_us.unk_00 = 0;
             D_001D8294_sda++;
         }
@@ -59,7 +60,7 @@ void mp_card_dialog_input_us(void) {
         }
         break;
     case 22:
-        if (mp_active_pad_us->pressed & 0x40) {
+        if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
             card_dialog_flags_mp_us.b6 = 0;
             card_dialog_flags_mp_us.b10 = 0;
             card_dialog_flags_mp_us.b1 = 0;
@@ -88,16 +89,23 @@ void mp_card_dialog_input_us(void) {
         break;
     case 21:
         if (D_L39_00242B2C != 0 && memcard_load_requested_mp_us == 0) {
-            if (mp_active_pad_us->pressed & 0x40) {
+            if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                 func_L01_003EFA70_005E10A8();
                 card_dialog_flags_mp_us.b1 = 0;
                 card_dialog_flags_mp_us.b2 = 0;
                 card_dialog_flags_mp_us.b5 = 1;
                 mp_l39_request_first_level_us();
             }
+#ifdef VERSION_ASIA
+            else if (mp_active_pad_us->pressed & 0x40) {
+                card_dialog_flags_mp_us.b1 = 0;
+                card_dialog_flags_mp_us.b2 = 0;
+                D_001D8294_sda++;
+            }
+#endif
         } else if (D_L39_00242B2D) {
-            if (mp_active_pad_us->pressed & 0x40) mp_l39_request_first_level_us();
-        } else if (mp_active_pad_us->pressed & 0x40) {
+            if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) mp_l39_request_first_level_us();
+        } else if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
             card_dialog_flags_mp_us.b1 = 0;
             card_dialog_flags_mp_us.b2 = 0;
             D_001D8294_sda++;
@@ -105,7 +113,7 @@ void mp_card_dialog_input_us(void) {
         break;
     case 26: case 27:
         p = mp_active_pad_us->pressed;
-        if (p & 0x40) {
+        if (p & ASIA_OR(0x20, 0x40)) {
             func_L01_003EFA70_005E10A8();
             card_dialog_flags_mp_us.b1 = 0;
             card_dialog_flags_mp_us.b2 = 0;
@@ -119,7 +127,7 @@ void mp_card_dialog_input_us(void) {
     case 6:
         if (D_L39_00242B2C != 0) {
             if (memcard_load_requested_mp_us == 0) {
-                if (mp_active_pad_us->pressed & 0x40) {
+                if (mp_active_pad_us->pressed & ASIA_OR(0x20, 0x40)) {
                     func_L01_003EFA70_005E10A8();
                     card_dialog_flags_mp_us.b1 = 0;
                     card_dialog_flags_mp_us.b2 = 0;
@@ -150,7 +158,10 @@ void mp_card_dialog_input_us(void) {
         if (!card_dialog_flags_mp_us.b1 && !card_dialog_flags_mp_us.b2) D_001D8294_sda++;
         break;
     case 2: case 9: case 10: case 12: case 13: case 16: case 17: case 23: case 25:
-    case 28: case 29: case 30: case 31: case 32:
+    case 28: case 29: case 30:
+#ifndef VERSION_ASIA
+    case 31: case 32:
+#endif
         break;
     }
 }

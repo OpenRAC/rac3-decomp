@@ -353,7 +353,7 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
             state->step_up = 0.7f;
             state->step_down = 0.7f;
             moby->mode_flags &= ~0x100;
-            state->max_slope = 12.566371f;
+            state->max_slope = DEG_TO_RAD(720.0f);
             state->flags |= 3;
             if (idx != -1) {
                 path = map_path_table_aquatos_sewers_us[idx];
@@ -436,7 +436,7 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
             sp = ambush_enemy_shot_speed_per_unit_us * d;
             func_U_00401FD8(self, 2, &muz);
             vec_sub_ab(&dir, &tgt, &muz);
-            sp = sp * 0.0166666675f;
+            sp = sp * NTSC_FRAME_TIME;
             func_U_003D7D78(&dir, &dir, sp);
             dir.z = func_U_0040E9F8(&muz, pv, 0, sp, -(ambush_enemy_shot_gravity_us * 0.000277777785f));
             func_U_00393930(&muz, &dir, self, 5.0f, ambush_enemy_shot_gravity_us);

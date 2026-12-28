@@ -60,7 +60,7 @@ void ryno_missile_v1_puffs_us(struct Moby *m, vu0_q *input) {
     vec_set_length_us(&v[3], &v[3], distance / count);
     for (i = 0; i < count; i++) {
         spin = rand_range_signed_us(1.0f, 3.0f);
-        speed = rand_range_us(0.2f, 1.0f) * 0.0166666675f;
+        speed = rand_range_us(0.2f, 1.0f) * NTSC_FRAME_TIME;
         vec_scale_us(&v[1], (vu0_q *)hero_gravity_down_us, -speed);
         life = rand_int_us(30, 50);
         size = rand_range_us(200.0f, 1000.0f);

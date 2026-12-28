@@ -23,13 +23,13 @@ void vidcomic_gunship_strafe_us(struct Moby *a0) {
     approach_eased_us(&d->pos_x, d->vel, (f32)d->unk_144 * d->unk_178, 0.013888889f, 0.013888889f, 0.0019444445f);
     c = 0.0f;
     if ((f32)d->unk_144 < 0.0f) {
-        c = 3.1415927f;
+        c = DEG_TO_RAD(180.0f);
     }
-    angle_approach(&a0->rotation.z, &d->rate, 0, c, 0.004848137f, 0.0024240685f, 0.14544411f);
+    angle_approach(&a0->rotation.z, &d->rate, 0, c, (DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
     a0->position.x = a0->position.x + d->pos_x;
-    moby_bob(a0, &d->phase, d->offset, 0.25f, 0.058177646f, d->position_z);
-    d->layer_0.target.y = fabs_asm(d->pos_x) * 0.47123888f / d->unk_178;
-    d->layer_0.target.x = -(d->rate * 0.5235988f) / 0.14544411f;
+    moby_bob(a0, &d->phase, d->offset, 0.25f, DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME, d->position_z);
+    d->layer_0.target.y = fabs_asm(d->pos_x) * DEG_TO_RAD(27.0f) / d->unk_178;
+    d->layer_0.target.x = -(d->rate * DEG_TO_RAD(30.0f)) / (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
     vidcomic_gunship_spin_joints_us(a0);
 }
 /* localdecomp:end func_L34_00351028 */

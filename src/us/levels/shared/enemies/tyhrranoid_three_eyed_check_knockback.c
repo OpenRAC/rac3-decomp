@@ -36,9 +36,9 @@ s32 tyhrranoid_three_eyed_check_knockback_us(struct TyhrranoidThreeEyedRecord *a
     if (pv->damage.health <= 0.0f) {
         pv->probe_offset = pv->probe_range = 1.25f;
     }
-    pv->walker.max_slope = 0.785398185f;
+    pv->walker.max_slope = DEG_TO_RAD(45.0f);
     hit = enemy_knockback_update(a0, pv->unk_160);
-    pv->walker.max_slope = 1.48352981f;
+    pv->walker.max_slope = DEG_TO_RAD(85.0f);
     if ((hit & 1) || (a0->prev_seq == 0x15 && anim_frame_reached_us(a0, 23.0f) != 0)
         || (pv->damage.health <= 0.0f && a0->state_time > 120)) {
         tyhrranoid_three_eyed_die(a0);

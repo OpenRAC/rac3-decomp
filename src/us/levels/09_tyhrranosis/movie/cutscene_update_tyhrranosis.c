@@ -91,14 +91,14 @@ void cutscene_update_tyhrranosis_us(void) {
             }
             if (m->oclass == 0xFA0) {
                 if (m->pvar != 0) {
-                    moby_colour_pulse(m, m->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                    moby_colour_pulse(m, m->pvar + 0xC, 0x80AAAAD2, 0x80396464, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
                 }
             } else if (m->oclass == 0x1DEE || m->oclass == 0x19BC) {
-                moby_colour_pulse(m, &tyhrranosis_pulse_phase_class_1dee_us, 0x80505080, 0x80404038, 0.031997703f);
+                moby_colour_pulse(m, &tyhrranosis_pulse_phase_class_1dee_us, 0x80505080, 0x80404038, DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
             } else if (m->oclass == 0x1977) {
-                moby_colour_pulse(m, tyhrranosis_pulse_phase_class_1977_us, 0x8080AAAA, 0x80464646, 0.03781547f);
+                moby_colour_pulse(m, tyhrranosis_pulse_phase_class_1977_us, 0x8080AAAA, 0x80464646, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
             } else if (m->oclass == 0x1766) {
-                moby_colour_pulse(m, tyhrranosis_pulse_phase_class_1766_us, 0x80AAAAFF, 0x80646496, 0.11053753f);
+                moby_colour_pulse(m, tyhrranosis_pulse_phase_class_1766_us, 0x80AAAAFF, 0x80646496, DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
             } else if (m->oclass == 0x195B || m->oclass == 0x1B58 || m->oclass == 0x195C || m->oclass == 0x175A) {
                 draw_callback2_add(moby_joint2_glow_draw, m);
             }
@@ -252,7 +252,7 @@ void cutscene_update_tyhrranosis_us(void) {
                     s32 dir;
                     u8 *p;
                     qzero(&v0);
-                    vec_jitter_us(&v0, tyhrranosis_puff_spread_us * 0.016666668f);
+                    vec_jitter_us(&v0, tyhrranosis_puff_spread_us * NTSC_FRAME_TIME);
                     n = rand_range_us((f32)tyhrranosis_puff_life_range_us[1], (f32)tyhrranosis_puff_life_range_us[0]);
                     dir = rand_int_us(-1, 1);
                     p = particle_spawn_spinning_sprite(&tyhrranosis_puff_positions_us[ie], &v0, n, dir, 0x7F407FFF, 0x407FFF,

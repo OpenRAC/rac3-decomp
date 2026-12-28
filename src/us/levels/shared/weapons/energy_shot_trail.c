@@ -72,7 +72,7 @@ void energy_shot_trail_us(void *o, vu0_v4 *pa, vu0_v4 *pb) {
         s32 size;
         s32 color;
         struct Particle *q;
-        vec_scale_us(&v30, &hero_gravity_down_us, -(sc * 0.016666668f));
+        vec_scale_us(&v30, &hero_gravity_down_us, -(sc * NTSC_FRAME_TIME));
         r = rand_int_us(3, 6);
         if (random_next_us() & 2) {
             size = 0x40;
@@ -103,9 +103,9 @@ void energy_shot_trail_us(void *o, vu0_v4 *pa, vu0_v4 *pb) {
             q->texture = *D_L07_0021EC98_0035D738[0xD4 / 4];
         }
     }
-    D_L07_001E0FB0_0035D738[0] = angle_add_us(D_L07_001E0FB0_0035D738[0], energy_shot_trail_spin_rate_x_us * 0.017453292f * 0.016666668f);
-    D_L07_001E0FB0_0035D738[1] = angle_add_us(D_L07_001E0FB0_0035D738[1], energy_shot_trail_spin_rate_y_us * 0.017453292f * 0.016666668f);
-    D_L07_001E0FB0_0035D738[2] = angle_add_us(D_L07_001E0FB0_0035D738[2], energy_shot_trail_spin_rate_z_us * 0.017453292f * 0.016666668f);
+    D_L07_001E0FB0_0035D738[0] = angle_add_us(D_L07_001E0FB0_0035D738[0], energy_shot_trail_spin_rate_x_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    D_L07_001E0FB0_0035D738[1] = angle_add_us(D_L07_001E0FB0_0035D738[1], energy_shot_trail_spin_rate_y_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    D_L07_001E0FB0_0035D738[2] = angle_add_us(D_L07_001E0FB0_0035D738[2], energy_shot_trail_spin_rate_z_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     mat3_from_euler_vu0_us(m70, D_L07_001E0FB0_0035D738);
     for (j = 0; j < 3; j++) {
         struct Particle *q;
@@ -125,7 +125,7 @@ void energy_shot_trail_us(void *o, vu0_v4 *pa, vu0_v4 *pb) {
         __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(m->position));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(q1) : "j"(q1), "j"(q2));
         __asm__("sqc2 %1, %0" : "=m"(v60) : "j"(q1));
-        vec_set_length_us(&v60, &v60, D_L07_001DD764_0035D738 * 0.016666668f);
+        vec_set_length_us(&v60, &v60, D_L07_001DD764_0035D738 * NTSC_FRAME_TIME);
         life = (s32)rand_range_signed_us(2.0f, 5.0f);
         q = particle_spawn_sprite_us(&vA0, &v60, 0xF, 0x802020, life, 0x6F, 0, 126000.01f, rand_range_us(0.12f, 0.18f) * 210000.0f,
                               0.0f, 6);

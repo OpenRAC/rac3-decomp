@@ -103,7 +103,7 @@ D_00141830	s16	src/data/boot_elf/kernel.c
 D_00141832	u8	src/data/boot_elf/kernel.c	
 D_00141834	u8	src/data/boot_elf/kernel.c	
 D_00141836	u8	src/data/boot_elf/kernel.c	
-D_00141838	u8	src/data/boot_elf/mpeg.c	D_00141838_0013A7D0
+D_00141838	s8	src/data/boot_elf/mpeg.c	D_00141838_0013A7D0
 D_00141850	u8	src/data/boot_elf/render.c	D_00141850_00391A58
 D_00141990	u8	src/data/boot_elf/render.c	D_00141990_00391A58
 D_00142120	u8	src/data/boot_elf/network.c	D_00142120_00387EF8
@@ -112,13 +112,13 @@ D_001422F0	u32	src/data/boot_elf/camera.c
 D_00142350	u8	src/data/boot_elf/render.c	
 D_00142360	u32	src/data/boot_elf/camera.c	
 D_001423C0	u8	src/data/boot_elf/render.c	
-D_00142430	s32	src/data/boot_elf/gameplay.c	D_00142430_00381250,D_00142430_00381280,D_00142430_00381C98,D_00142430_00381CC0,D_00142430_003931D0,D_00142430_0039B1C0,D_00142430_0039B418,D_00142430_0039B4E0,D_00142430_0039B598,D_00142430_0039B658,D_00142430_0039B708,D_00142430_0039B760,D_00142430_0039B7F8,D_00142430_0039BA00,D_00142430_0039BAC8,D_00142430_0039BB88,D_00142430_0039BE18,D_00142430_0039BF98,D_00142430_0039C050,D_00142430_0039C0E8,D_00142430_0039C1A0,D_00142430_0039C2D0,D_00142430_0039ECC0,D_00142430_003A7B40,D_00142430_003A8EC8,D_00142430_003B6940,D_00142430_003B7670,D_00142430_003B7748,D_00142430_003B8DF0,D_00142430_003E2258,D_142430,D_142430_0039B2F0,D_142430_0039B850,D_142430_0039BA60,D_142430_0039BBF8,D_142430_0039BD90,D_142430_0039BEB8,D_142430_0039C6E0,D_142430_0039C7F0,D_142430_0039F008,D_142430_003BCC10,D_142430_003BD748,D_142430_003E2258
+D_00142430	s32	src/data/boot_elf/gameplay.c	D_00142430_00381250,D_00142430_00381280,D_00142430_00381C98,D_00142430_00381CC0,D_00142430_003931D0,D_00142430_0039B1C0,D_00142430_0039B418,D_00142430_0039B4E0,D_00142430_0039B598,D_00142430_0039B658,D_00142430_0039B708,D_00142430_0039B760,D_00142430_0039B7F8,D_00142430_0039BA00,D_00142430_0039BAC8,D_00142430_0039BB88,D_00142430_0039BE18,D_00142430_0039BF98,D_00142430_0039C050,D_00142430_0039C0E8,D_00142430_0039C1A0,D_00142430_0039C2D0,D_00142430_0039ECC0,D_00142430_003A7B40,D_00142430_003A8EC8,D_00142430_003B6940,D_00142430_003B7670,D_00142430_003B7748,D_00142430_003B8DF0,D_00142430_003BCB38,D_00142430_003E2258,D_001A43E0,D_001A43E0_0027B410,D_001A43E0_00287D00,D_001A43E0_00287DC8,D_001A43E0_00287E80,D_001A43E0_00287F40,D_001A43E0_00287FE0,D_001A43E0_00288038,D_001A43E0_002880D0,D_001A43E0_00288128,D_001A43E0_002882D8,D_001A43E0_00288338,D_001A43E0_002883A0,D_001A43E0_00288460,D_001A43E0_00288650,D_001A43E0_002887D0,D_001A43E0_00288888,D_001A43E0_00288920,D_001A43E0_002889D8,D_001A43E0_0028B380,D_001A43E0_0028B438,D_001A43E0_00295378,D_142430,D_142430_0039B2F0,D_142430_0039B850,D_142430_0039BA60,D_142430_0039BBF8,D_142430_0039BD90,D_142430_0039BEB8,D_142430_0039C6E0,D_142430_0039C7F0,D_142430_0039F008,D_142430_003BCC10,D_142430_003BD748,D_142430_003E2258,D_1A43E0,D_U_001A4560,D_U_001A4560_0027B410,D_U_001A4560_00295378,memory_card_state_00287E80,memory_card_state_00288038,memory_card_state_00288338,memory_card_state_check,memory_card_state_no_room,memory_card_state_no_save,memory_card_state_overwrite,memory_card_state_unformatted,mp_first_card,mp_memcard_block_us
 D_00142438	s32	src/data/boot_elf/save.c	
 D_00142448	u32	src/data/boot_elf/unnamed.c	
 D_00142578	s32	src/data/boot_elf/save.c	
 D_001425AC	s32	src/data/boot_elf/render.c	
 D_001425C0	u8	src/data/boot_elf/audio.c	D_1425C0
-D_00142660	u32	src/data/boot_elf/unnamed.c	D_00142660_003B6940,D_00142660_003BBDC0,D_142660,D_142660_0039F008
+D_00142660	u32	src/data/boot_elf/unnamed.c	D_00142660_003B6940,D_00142660_003BBDC0,D_142660,D_142660_0039F008,old_save_bonus_record
 D_00142668	u32	src/data/boot_elf/unnamed.c	
 D_00142674	s32	src/data/boot_elf/hero.c	
 D_00142690	s32	src/data/boot_elf/movie.c	D_00142690_003A6C90
@@ -130,7 +130,7 @@ D_001427B2	u8	src/data/boot_elf/gameplay.c
 D_001427F0	s32	src/data/boot_elf/gameplay.c	D_1427F0
 D_00142A60	u8	src/data/boot_elf/effects.c	
 D_00142B00	u8	src/data/boot_elf/gameplay.c	
-D_00142BA0	u32	src/data/boot_elf/effects.c	D_142BA0
+D_00142BA0	u32	src/data/boot_elf/effects.c	D_142BA0,movie_seen_flags
 D_00142BA4	s32	src/data/boot_elf/ui.c	
 D_00142C34	s32	src/data/boot_elf/moby.c	
 D_00142C4C	s32	src/data/boot_elf/gameplay.c	
@@ -142,7 +142,7 @@ D_00143140	s32	src/data/boot_elf/ui.c
 D_00143958	u8	src/data/boot_elf/save.c	
 D_001439FD	u8	src/data/boot_elf/unnamed.c	
 D_00143A06	u8	src/data/boot_elf/gameplay.c	
-D_00143A07	u8	src/data/boot_elf/gameplay.c	
+D_00143A07	u8	src/data/boot_elf/gameplay.c	current_language
 D_00143E40	u8	src/data/boot_elf/general.c	
 D_00144440	u8	src/data/boot_elf/general.c	
 D_0014A240	u8	src/data/boot_elf/general.c	
@@ -503,7 +503,7 @@ D_001A2ABC	s32	src/data/mp_core/rt.c	D_1A2ABC
 D_001A2AC0	u8	src/data/mp_core/rt.c	D_1A2AC0
 D_001A2B00	u8	src/data/mp_core/rt.c	D_1A2B00
 D_001A30B5	u8	src/data/mp_core/rt.c	D_1A30B5
-D_001A30B8	u32	src/data/mp_core/dme.c	D_001A30B8_001741A8,D_1A30B8
+D_001A30B8	s32	src/data/mp_core/dme.c	D_001A30B8_001741A8,D_1A30B8
 D_001A30BC	s32	src/data/mp_core/dme.c	D_1A30BC
 D_001A30C0	s32	src/data/mp_core/dme.c	D_1A30C0
 D_001A30C4	u32	src/data/mp_core/peer.c	D_1A30C4
@@ -548,7 +548,7 @@ D_001A37C8	s16	src/data/mp_core/kernel.c	D_1A37C8
 D_001A37CA	u8	src/data/mp_core/kernel.c	D_1A37CA
 D_001A37CC	u8	src/data/mp_core/kernel.c	D_1A37CC
 D_001A37CE	u8	src/data/mp_core/kernel.c	D_1A37CE
-D_001A37D0	u8	src/data/mp_core/kernel.c	D_001A37D0_00191E90,D_1A37D0
+D_001A37D0	s8	src/data/mp_core/kernel.c	D_001A37D0_00191E90,D_1A37D0
 D_001A37F0	s32	src/data/mp_core/sif.c	D_1A37F0
 D_001A3800	u8	src/data/mp_core/ui.c	D_001A3800_002836A8,D_1A3800
 D_001A3940	u8	src/data/mp_core/gameplay.c	D_001A3940_002836A8,D_1A3940
@@ -562,7 +562,6 @@ D_001A42A0	u32	src/data/mp_core/camera.c	D_1A42A0
 D_001A4300	u8	src/data/mp_core/sky.c	D_1A4300
 D_001A4310	u32	src/data/mp_core/camera.c	D_1A4310
 D_001A4370	u8	src/data/mp_core/sky.c	D_1A4370
-D_001A43E0	s32	src/data/mp_core/gameplay.c	D_001A43E0_0027B410,D_001A43E0_00287D00,D_001A43E0_00287DC8,D_001A43E0_00287E80,D_001A43E0_00287F40,D_001A43E0_00287FE0,D_001A43E0_00288038,D_001A43E0_002880D0,D_001A43E0_00288128,D_001A43E0_002882D8,D_001A43E0_00288338,D_001A43E0_002883A0,D_001A43E0_00288460,D_001A43E0_00288650,D_001A43E0_002887D0,D_001A43E0_00288888,D_001A43E0_00288920,D_001A43E0_002889D8,D_001A43E0_0028B380,D_001A43E0_0028B438,D_001A43E0_00295378,D_1A43E0,D_U_001A4560,D_U_001A4560_0027B410,D_U_001A4560_00295378
 D_001A43E8	s32	src/data/mp_core/save.c	D_1A43E8
 D_001A43F0	s32	src/data/mp_core/save.c	D_1A43F0
 D_001A4528	s32	src/data/mp_core/save.c	D_1A4528
@@ -570,11 +569,11 @@ D_001A455C	s32	src/data/mp_core/gameplay.c	D_1A455C
 D_001A4B50	u32	src/data/mp_core/movie.c	D_1A4B50
 D_001A5810	u8	src/data/mp_core/hero.c	D_001A5810_00193038,D_001A5810_00293CC0,D_001A5810_00293DB0,D_1A5810,D_U_001A5990
 D_001A58BD	u8	src/data/mp_core/gameplay.c	D_1A58BD
-D_001A58C7	u8	src/data/mp_core/gameplay.c	D_1A58C7
+D_001A58C7	u8	src/data/mp_core/gameplay.c	D_1A58C7,mp_menu_language_index_us
 D_001A58D0	u32	src/data/mp_core/unnamed.c	D_1A58D0
 D_001A5930	u32	src/data/mp_core/unnamed.c	D_1A5930
 D_001A5990	u32	src/data/mp_core/unnamed.c	D_1A5990
-D_001A5CD0	u32	src/data/mp_core/net.c	D_001A5CD0_00195810,D_001A5CD0_00196038,D_001A5CD0_00196218,D_001A5CD0_00196468,D_001A5CD0_00196700,D_001A5CD0_00196CF0,D_001A5CD0_00196D08,D_001A5CD0_00197460,D_001A5CD0_00197638,D_001A5CD0_00198560,D_001A5CD0_00198578,D_001A5CD0_00199C80,D_001A5CD0_0019CA28,D_U_001A5E50
+D_001A5CD0	u32	src/data/mp_core/net.c	D_001A5CD0_00195810,D_001A5CD0_00196038,D_001A5CD0_00196218,D_001A5CD0_00196468,D_001A5CD0_00196700,D_001A5CD0_00196CF0,D_001A5CD0_00196D08,D_001A5CD0_00197460,D_001A5CD0_00197638,D_001A5CD0_00198560,D_001A5CD0_00198578,D_001A5CD0_00199C80,D_001A5CD0_0019CA28,D_U_001A5E50,mp_network_state_us
 D_001A5CE4	s32	src/data/mp_core/net.c	D_1A5CE4
 D_001A5D78	u8	src/data/mp_core/net.c	D_1A5D78
 D_001A5E50	u8	src/data/mp_core/gameplay.c	D_1A5E50
@@ -1005,7 +1004,7 @@ D_001D52C8	s8	src/data/boot_elf/sound.c
 D_001D52E0	u32	src/data/boot_elf/unnamed.c	D_001D52E0_0013D290,D_001D52E0_003A2A80
 D_001D52E4	s32	src/data/boot_elf/system.c	
 D_001D52F0	s32	src/data/boot_elf/camera.c	
-D_001D52FC	u32	src/data/boot_elf/gameplay.c	D_001D52FC_00381250,D_001D52FC_00381280,D_001D52FC_00381CC0,D_001D52FC_00395370,D_001D52FC_003A3B40,D_001D52FC_003A6C90,D_001D52FC_003AFE10,D_001D52FC_003B5088,D_001D52FC_003B5890,D_001D52FC_003B7C90,D_001D52FC_003B87E8,D_001D52FC_003B9B68,D_001D52FC_003E2258,D_001D52FC_003E58D8,D_001D52FC_003E5970,D_001D52FC_g_003AFF20,D_001D52FC_g_003B5890
+D_001D52FC	u32	src/data/boot_elf/gameplay.c	D_001D52FC_00381250,D_001D52FC_00381280,D_001D52FC_00381CC0,D_001D52FC_00395370,D_001D52FC_003A3B40,D_001D52FC_003A6C90,D_001D52FC_003AFE10,D_001D52FC_003B5088,D_001D52FC_003B5890,D_001D52FC_003B7C90,D_001D52FC_003B87E8,D_001D52FC_003B9B68,D_001D52FC_003E2258,D_001D52FC_003E58D8,D_001D52FC_003E5970,D_001D52FC_g_003AFF20,D_001D52FC_g_003B5890,pad_player
 D_001D5300	u32	src/data/boot_elf/system.c	
 D_001D5304	u32	src/data/boot_elf/system.c	
 D_001D5330	u8	src/data/boot_elf/camera.c	D_001D5330_00388348
@@ -1022,8 +1021,8 @@ D_001D5418	u8	src/data/boot_elf/unnamed.c
 D_001D542D	u8	src/data/boot_elf/unnamed.c	
 D_001D5438	u32	src/data/boot_elf/unnamed.c	
 D_001D5458	s32	src/data/boot_elf/sound.c	
-D_001D545C	s32	src/data/boot_elf/save.c	D_001D545C_00384CB8,D_001D545C_0039C2D0,D_001D545C_0039C6E0,D_001D545C_003A6C90,D_001D545C_003B6940,D_001D545C_003B6AA8,D_001D545C_003B6B60,D_001D545C_003E2258,D_001D545C_003E5970,D_001D545C_gp_003AE098,D_001D545C_gp_003AE120,D_001D545C_gp_003B1210
-D_001D5468	u32	src/data/boot_elf/unnamed.c	
+D_001D545C	s32	src/data/boot_elf/save.c	D_001D545C_00384CB8,D_001D545C_0039C2D0,D_001D545C_0039C6E0,D_001D545C_003A6C90,D_001D545C_003B6940,D_001D545C_003B6AA8,D_001D545C_003B6B60,D_001D545C_003E2258,D_001D545C_003E5970,D_001D545C_gp_003AE098,D_001D545C_gp_003AE120,D_001D545C_gp_003B1210,level_current_003B6940
+D_001D5468	u8	src/data/boot_elf/unnamed.c	
 D_001D5470	u8	src/data/boot_elf/system.c	
 D_001D5471	u8	src/data/boot_elf/render.c	
 D_001D5474	u8	src/data/boot_elf/unnamed.c	
@@ -1045,12 +1044,12 @@ D_001D558C_003BE478	u8	src/data/boot_elf/movie.c
 D_001D55A0	u16	src/data/boot_elf/gameplay.c	
 D_001D55B0	u8	src/data/boot_elf/gameplay.c	
 D_001D55C0	u32	src/data/boot_elf/general.c	
-D_001D55C4	u32	src/data/boot_elf/ui.c	D_001D55C4_0038E530,D_001D55C4_0038E5C8,D_001D55C4_0038FD40,D_001D55C4_0038FDF8
+D_001D55C4	u32	src/data/boot_elf/ui.c	D_001D55C4_0038E530,D_001D55C4_0038E5C8,D_001D55C4_0038FD40,D_001D55C4_0038FDF8,font_current_glyphs_us
 D_001D55C8	s32	src/data/boot_elf/general.c	
 D_001D55C8_0038FD40	u32	src/data/boot_elf/unnamed.c	
-D_001D55D0_0038E1F8	u32	src/data/boot_elf/unnamed.c	D_001D55D0_0038E2B0,D_001D55D0_0038E530
-D_001D55D8_0038E1F8	u32	src/data/boot_elf/unnamed.c	D_001D55D8_0038E530
-D_001D55E0_0038E1F8	u32	src/data/boot_elf/unnamed.c	D_001D55E0_0038E530
+D_001D55D0_0038E2B0	u32	src/data/boot_elf/unnamed.c	D_001D55D0_0038E1F8,D_001D55D0_0038E530
+D_001D55D8_0038E530	u32	src/data/boot_elf/unnamed.c	D_001D55D8_0038E1F8
+D_001D55E0_0038E530	u32	src/data/boot_elf/unnamed.c	D_001D55E0_0038E1F8
 D_001D55E8	u32	src/data/boot_elf/unnamed.c	D_001D55E8_0038A798
 D_001D55EC	s32	src/data/boot_elf/network.c	
 D_001D55F0	s32	src/data/boot_elf/system.c	
@@ -1069,7 +1068,7 @@ D_001D5624	u32	src/data/boot_elf/unnamed.c
 D_001D5628	s32	src/data/boot_elf/network.c	D_001D5628_003D9378,D_001D5628_003D94B8
 D_001D5630	s32	src/data/boot_elf/network.c	D_001D5630_003D9378
 D_001D5634	s32	src/data/boot_elf/network.c	D_001D5634_003D9378
-D_001D5638	u8	src/data/boot_elf/vehicles.c	D_001D5638_003B6B60
+D_001D5638	u8	src/data/boot_elf/vehicles.c	D_001D5638_003B6B60,save_load_just_completed_003B6B60_lui
 D_001D5688	s32	src/data/frontbin/general.c	D_U_001D5688
 D_001D56C4_sda	s32	src/data/levels/shared/camera.c	
 D_001D5758_00381250	u32	src/data/frontbin/ui.c	
@@ -1137,7 +1136,7 @@ D_001D5B41	u8	src/data/frontbin/general.c	D_U_001D5B41
 D_001D5B42	u8	src/data/frontbin/general.c	D_U_001D5B42
 D_001D5B48	s32	src/data/frontbin/general.c	D_U_001D5B48
 D_001D5B5C	s32	src/data/frontbin/general.c	
-D_001D5B74	s32	src/data/frontbin/gameplay.c	D_U_001D5B74
+D_001D5B74	s32	src/data/frontbin/gameplay.c	D_U_001D5B74,front_end_exit_requested
 D_001D5B78	u32	src/data/boot_elf/unnamed.c	
 D_001D5B78_003A0EC0	u8	src/data/frontbin/gameplay.c	
 D_001D5B8C	s32	src/data/frontbin/system.c	D_U_001D5B8C
@@ -1161,8 +1160,7 @@ D_001D5BD4	u32	src/data/boot_elf/unnamed.c
 D_001D5BD4_003A8A58	u32	src/data/frontbin/unnamed.c	D_001D5BD4_003A9050,D_001D5BD4_003A9C70
 D_001D5BD8	s32	src/data/boot_elf/movie.c	
 D_001D5BD8_003A8A58	s32	src/data/frontbin/movie.c	D_001D5BD8_003A9050,D_001D5BD8_003A9C70
-D_001D5BDC	u8	src/data/frontbin/render.c	D_001D5BDC_0039B1B8,D_001D5BDC_0039B5B0,D_001D5BDC_003AE438,D_001D5BDC_003B39E0,D_001D5BDC_003B3BF8,D_001D5BDC_003B6910,D_001D5BDC_003B69F8,D_001D5BDC_003B6DB0,D_001D5BDC_003B7288,D_001D5BDC_003B77A0,D_001D5BDC_003B78D8,D_001D5BDC_003B7B58,D_001D5BDC_003B7C88,D_001D5BDC_003B7C90,D_001D5BDC_003B7FD8,D_001D5BDC_003B8040,D_001D5BDC_003B8390,D_001D5BDC_003B8430,D_001D5BDC_003B87E8,D_001D5BDC_003BB1F0,D_001D5BDC_003BD4B8,D_001D5BDC_003E2258,D_U_001D5BDC,D_U_001D5BDC_003AE438,D_U_001D5BDC_003E2258
-D_001D5BDD	u8	src/data/frontbin/render.c	D_U_001D5BDD,D_U_001D5BDD_003E2258
+D_001D5BDC	u8	src/data/frontbin/render.c	D_001D5BDC_0039B1B8,D_001D5BDC_0039B5B0,D_001D5BDC_003AE438,D_001D5BDC_003B39E0,D_001D5BDC_003B3BF8,D_001D5BDC_003B6910,D_001D5BDC_003B69F8,D_001D5BDC_003B6DB0,D_001D5BDC_003B7288,D_001D5BDC_003B77A0,D_001D5BDC_003B78D8,D_001D5BDC_003B7B58,D_001D5BDC_003B7C88,D_001D5BDC_003B7C90,D_001D5BDC_003B7FD8,D_001D5BDC_003B8040,D_001D5BDC_003B8390,D_001D5BDC_003B8430,D_001D5BDC_003B87E8,D_001D5BDC_003BB1F0,D_001D5BDC_003BD4B8,D_001D5BDC_003E2258,D_U_001D5BDC,D_U_001D5BDC_003AE438,D_U_001D5BDC_003E2258,front_end_active_0039B598
 D_001D5BDD_003E2258	u8	src/data/frontbin/render.c	D_001D5BDD_003AE438,D_001D5BDD_003B3BF8
 D_001D5BEC	s32	src/data/frontbin/moby.c	D_001D5BEC_003C5180,D_001D5BEC_003C5538,D_001D5BEC_003C56E0,D_001D5BEC_003C5A98,D_U_001D5BEC
 D_001D5BF0	s32	src/data/frontbin/system.c	
@@ -1231,12 +1229,11 @@ D_001D6004_0039AC98	u8	src/data/boot_elf/hero.c
 D_001D6008_0039A8B8	u32	src/data/frontbin/unnamed.c	
 D_001D6008_0039AC98	u8	src/data/boot_elf/hero.c	
 D_001D600C	s32	src/data/frontbin/hero.c	
-D_001D62F0	s32	src/data/frontbin/save.c	D_001D62F0_0039B470,D_001D62F0_0039B850
+D_001D62F0	s32	src/data/levels/shared/save.c	D_001D62F0_0039B470,D_001D62F0_0039B850,D_00242360,save_card_slot_to_keep
 D_001D62F4	s32	src/data/frontbin/save.c	D_001D62F4_0039B6E8,D_001D62F4_0039BAC8
 D_001D62F8	s32	src/data/frontbin/save.c	D_001D62F8_0039BC70,D_001D62F8_0039BD08,D_001D62F8_0039BDC0,D_001D62F8_0039C050,D_001D62F8_0039C0E8,D_001D62F8_0039C1A0
 D_001D62FC	s32	src/data/frontbin/save.c	D_001D62FC_0039BC70,D_001D62FC_0039BD08,D_001D62FC_0039BDC0,D_001D62FC_0039C050,D_001D62FC_0039C0E8,D_001D62FC_0039C1A0
 D_001D6300	s32	src/data/frontbin/save.c	D_001D6300_0039B038,D_001D6300_0039B418,D_001D6300_0039BC70,D_001D6300_0039BD08,D_001D6300_0039BDC0,D_001D6300_0039C050,D_001D6300_0039C0E8,D_001D6300_0039C1A0
-D_001D6304	s32	src/data/frontbin/save.c	D_001D6304_0039B470,D_001D6304_0039B850,D_001D6304_0039BC70,D_001D6304_0039BD08,D_001D6304_0039BDC0,D_001D6304_0039C050,D_001D6304_0039C0E8,D_001D6304_0039C1A0
 D_001D6308	s32	src/data/frontbin/save.c	D_001D6308_0039BD08,D_001D6308_0039BDC0,D_001D6308_0039C0E8,D_001D6308_0039C1A0
 D_001D6310	s32	src/data/frontbin/save.c	
 D_001D6318	s32	src/data/frontbin/save.c	
@@ -1318,11 +1315,11 @@ D_001D6D80_sda_00584120	s32	src/data/levels/shared/gameplay.c
 D_001D6D84_sda_005836F0	u8	src/data/levels/shared/gameplay.c	
 D_001D6D98	s32	src/data/frontbin/system.c	
 D_001D6D98_003A0EC0	u32	src/data/frontbin/unnamed.c	
-D_001D6D9C_003A1148	s32	src/data/frontbin/gameplay.c	D_001D6D9C_003A0D48,D_001D6D9C_003A0EC0,D_001D6D9C_003A0EC0_003A0EC0,D_001D6D9C_003A0EC0b,D_001D6D9C_003A0F98,D_001D6D9C_003A0F98_003A0F98,D_001D6D9C_003A12C0,D_001D6D9C_003A1398
-D_001D6DA0_003A1148	s32	src/data/frontbin/gameplay.c	D_001D6DA0_003A0D48,D_001D6DA0_003A0EC0,D_001D6DA0_003A0EC0_003A0EC0,D_001D6DA0_003A0EC0b,D_001D6DA0_003A0F98,D_001D6DA0_003A0F98_003A0F98,D_001D6DA0_003A12C0,D_001D6DA0_003A1398
+D_001D6D9C_003A0EC0_003A0EC0	s32	src/data/frontbin/gameplay.c	D_001D6D9C_003A0D48,D_001D6D9C_003A0EC0,D_001D6D9C_003A0EC0b,D_001D6D9C_003A0F98,D_001D6D9C_003A0F98_003A0F98,D_001D6D9C_003A1148,D_001D6D9C_003A12C0,D_001D6D9C_003A1398
+D_001D6DA0_003A0EC0_003A0EC0	s32	src/data/frontbin/gameplay.c	D_001D6DA0_003A0D48,D_001D6DA0_003A0EC0,D_001D6DA0_003A0EC0b,D_001D6DA0_003A0F98,D_001D6DA0_003A0F98_003A0F98,D_001D6DA0_003A1148,D_001D6DA0_003A12C0,D_001D6DA0_003A1398
 D_001D6DA4_003A0EC0_003A0EC0	s32	src/data/frontbin/gameplay.c	D_001D6DA4_003A0EC0,D_001D6DA4_003A0EC0b,D_001D6DA4_003A0F98,D_001D6DA4_003A0F98_003A0F98
 D_001D6DA4_003A12C0	s32	src/data/boot_elf/gameplay.c	D_001D6DA4_003A1398
-D_001D6DA8_003A1148	s32	src/data/frontbin/gameplay.c	D_001D6DA8_003A0D48,D_001D6DA8_003A0EC0,D_001D6DA8_003A0EC0_003A0EC0,D_001D6DA8_003A0EC0b,D_001D6DA8_003A0F98,D_001D6DA8_003A0F98_003A0F98,D_001D6DA8_003A12C0,D_001D6DA8_003A1398
+D_001D6DA8_003A0EC0_003A0EC0	s32	src/data/frontbin/gameplay.c	D_001D6DA8_003A0D48,D_001D6DA8_003A0EC0,D_001D6DA8_003A0EC0b,D_001D6DA8_003A0F98,D_001D6DA8_003A0F98_003A0F98,D_001D6DA8_003A1148,D_001D6DA8_003A12C0,D_001D6DA8_003A1398
 D_001D6DB8	s32	src/data/frontbin/system.c	D_001D6DB8_003A1C28,D_001D6DB8_003A2028
 D_001D6DC0	u32	src/data/frontbin/audio.c	
 D_001D6DC0_003A19D0	u32	src/data/boot_elf/system.c	
@@ -1351,16 +1348,17 @@ D_001D7090	s32	src/data/frontbin/movie.c
 D_001D7118_sda_005921C0	u8	src/data/levels/shared/general.c	
 D_001D7119_sda	u8	src/data/levels/shared/general.c	D_001D7119_sda_005921C0
 D_001D7120_sda	s32	src/data/levels/shared/general.c	D_001D7120_sda_005921C0
-D_001D7148_sda	s32	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_001D714C_sda	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_001D714D_sda	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_001D7150_sda	u32	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_001D7154_sda	s32	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_001D7158_sda	s32	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_001D715C_sda	s32	src/data/levels/39_multiplayer_menu/gameplay.c	
+D_001D7140_sda_002824B0	s32	src/data/mp_core/ui.c	
+D_001D7148_sda	s32	src/data/levels/shared/gameplay.c	
+D_001D714C_sda	u8	src/data/levels/shared/gameplay.c	
+D_001D714D_sda	u8	src/data/levels/shared/gameplay.c	
+D_001D7150_sda	u32	src/data/levels/shared/gameplay.c	
+D_001D7154_sda	s32	src/data/levels/shared/gameplay.c	
+D_001D7158_sda	s32	src/data/levels/shared/gameplay.c	
+D_001D715C_sda	s32	src/data/levels/shared/gameplay.c	
 D_001D7160_sda_00594968	f32	src/data/levels/shared/camera.c	
 D_001D7164_sda_00594968	f32	src/data/levels/shared/camera.c	
-D_001D716C_sda_00595380	f32	src/data/levels/shared/camera.c	
+D_001D716C_sda_00595380	u32	src/data/levels/shared/camera.c	
 D_001D7170_sda_00597BB0	s32	src/data/levels/shared/gameplay.c	
 D_001D7174_sda_00597BB0	s32	src/data/levels/shared/gameplay.c	
 D_001D7178_sda_00597BB0	s32	src/data/levels/shared/gameplay.c	
@@ -1453,7 +1451,7 @@ D_001D8054_sda	f32	src/data/levels/shared/ui.c
 D_001D8058_sda	f32	src/data/levels/shared/ui.c	
 D_001D805C_sda	f32	src/data/levels/shared/ui.c	
 D_001D8060_sda	f32	src/data/levels/shared/ui.c	
-D_001D8064	u8	src/data/frontbin/system.c	D_U_001D8060
+D_001D8064	u8	src/data/levels/shared/asia.c	widget3d_wide_correction_on
 D_001D8064_sda	f32	src/data/levels/shared/ui.c	
 D_001D8068_sda	f32	src/data/levels/shared/ui.c	
 D_001D806C_sda	f32	src/data/levels/shared/ui.c	
@@ -1732,7 +1730,7 @@ D_001D89FC	s32	src/data/frontbin/ui.c
 D_001D8A00	s32	src/data/frontbin/ui.c	
 D_001D8A00_003B6280	u32	src/data/frontbin/unnamed.c	
 D_001D8A08_003B6280	u32	src/data/frontbin/unnamed.c	
-D_001D8A18	s32	src/data/frontbin/save.c	D_001D8A18_003B6AC0,D_001D8A18_003B6E78,D_001D8A18_003B7288,D_001D8A18_003B7288_003B7288,D_001D8A18_003B7640
+D_001D8A18	s32	src/data/levels/shared/save.c	D_001D8A18_003B6AC0,D_001D8A18_003B6E78,D_001D8A18_003B7288,D_001D8A18_003B7288_003B7288,D_001D8A18_003B7640,save_screen_restore_state
 D_001D8A20	s32	src/data/frontbin/save.c	
 D_001D8A30	s32	src/data/frontbin/save.c	
 D_001D8A40	s32	src/data/frontbin/save.c	D_001D8A40_003B6578,D_001D8A40_003B66F0,D_001D8A40_003B67A8,D_001D8A40_003B6930,D_001D8A40_003B6AA8,D_001D8A40_003B6B60,D_001D8A40_g
@@ -1770,7 +1768,7 @@ D_001D8AA0	s32	src/data/frontbin/save.c
 D_001D8AA0_003B7288	u32	src/data/frontbin/unnamed.c	
 D_001D8AA4	s32	src/data/frontbin/save.c	
 D_001D8AA4_003B7288	u32	src/data/frontbin/unnamed.c	
-D_001D8AA8	s32	src/data/frontbin/save.c	
+D_001D8AA8	s32	src/data/frontbin/save.c	save_screen_restore_slot
 D_001D8AA8_003B7288	u32	src/data/frontbin/unnamed.c	
 D_001D8AAC	s32	src/data/frontbin/save.c	
 D_001D8AAC_003B7288	u32	src/data/frontbin/unnamed.c	
@@ -1809,15 +1807,15 @@ D_001D8BC4	s32	src/data/frontbin/system.c
 D_001D8BC8	s32	src/data/frontbin/system.c	
 D_001D8BCC	s32	src/data/frontbin/system.c	
 D_001D8BD0	s8	src/data/frontbin/system.c	
-D_001D8BD4	s32	src/data/frontbin/system.c	
-D_001D8BD8	s32	src/data/frontbin/system.c	
+D_001D8BD4	s32	src/data/frontbin/system.c	popup_confirm_buttons
+D_001D8BD8	s32	src/data/frontbin/system.c	popup_cancel_buttons
 D_001D8BDC	s32	src/data/frontbin/system.c	
 D_001D8BE0	s32	src/data/frontbin/system.c	
 D_001D8BE8_003BB0B0	u8	src/data/frontbin/ui.c	D_001D8BE8_003BB0C0,D_001D8BE8_003BB0C8
 D_001D8BE8_003BB468	u8	src/data/boot_elf/ui.c	D_001D8BE8_003BB478,D_001D8BE8_003BB480
 D_001D8BF0	s8	src/data/frontbin/save.c	
 D_001D8BF0_003BB1F0	u32	src/data/frontbin/unnamed.c	
-D_001D8C2C	f32	src/data/frontbin/system.c	
+D_001D8C2C	u32	src/data/frontbin/system.c	
 D_001D8C30	u32	src/data/frontbin/system.c	
 D_001D8C40	s8	src/data/frontbin/gameplay.c	
 D_001D8C48	s8	src/data/frontbin/gameplay.c	
@@ -1842,10 +1840,8 @@ D_001D8CF8	s32	src/data/frontbin/math.c
 D_001D8CFC	s32	src/data/frontbin/math.c	
 D_001D8D00	s32	src/data/frontbin/movie.c	
 D_001D8D20	u8	src/data/frontbin/ui.c	
-D_001D8D28_003BE448	s32	src/data/frontbin/ui.c	D_001D8D28_003BE800,D_U_001D8D58
 D_001D8D2C_003BE448	u8	src/data/frontbin/ui.c	
 D_001D8D2C_003BE800	u8	src/data/boot_elf/ui.c	
-D_001D8D40_003BE448	s32	src/data/frontbin/ui.c	D_001D8D40_003BE800,D_U_001D8D70
 D_001D8D44_003BE448	u8	src/data/frontbin/ui.c	
 D_001D8D44_003BE800	u8	src/data/boot_elf/ui.c	
 D_001D8D60	u32	src/data/frontbin/moby.c	
@@ -1966,7 +1962,7 @@ D_001D968C	f32	src/data/frontbin/ui.c	D_U_001D96CC
 D_001D9690	s32	src/data/frontbin/ui.c	D_001D9690_003F1DA0,D_001D9690_003F2158,D_U_001D96D0
 D_001D9694	s32	src/data/frontbin/ui.c	D_001D9694_003F1DA0,D_001D9694_003F2158,D_U_001D96D4
 D_001D9698	f32	src/data/frontbin/general.c	D_001D9698_003B5220,D_001D9698_003B55D8,D_001D9698_003F0210,D_001D9698_003F1DA0,D_001D9698_003F2158,D_U_001D96D8,D_U_001D96D8_003B5428
-D_001D969C	f32	src/data/frontbin/ui.c	D_001D969C_003F1DA0,D_001D969C_003F2158,D_U_001D96DC
+D_001D969C	f32	src/data/frontbin/ui.c	D_001D969C_003F1DA0,D_001D969C_003F2158,D_U_001D96DC,gui_screen_height_us
 D_001D96A0	f32	src/data/frontbin/ui.c	D_U_001D96E0
 D_001D96A4	f32	src/data/frontbin/ui.c	D_U_001D96E4
 D_001D96A8	f32	src/data/frontbin/ui.c	
@@ -2043,7 +2039,7 @@ D_001DA130_sda_00608730	s32	src/data/levels/shared/gameplay.c
 D_001DA140_sda	f32	src/data/levels/shared/gameplay.c	D_001DA140_sda_00609700
 D_001DA144_sda_00609700	u8	src/data/levels/shared/gameplay.c	
 D_001DA540	u32	src/data/levels/27_aquatos_base/hero.c	
-D_001DA700_sda	u8	src/data/levels/shared/hero.c	D_001DA700_sda_0061A4F8
+D_001DA700_sda	s8	src/data/levels/shared/hero.c	D_001DA700_sda_0061A4F8
 D_001DA8E0_sda_00624560	s32	src/data/levels/shared/hero.c	
 D_001DA8E8_sda_0062B258	f32	src/data/levels/shared/hero.c	
 D_001DA928_sda	s32	src/data/levels/shared/hero.c	
@@ -2061,7 +2057,7 @@ D_001DAA80_sda_00654650	u8	src/data/levels/shared/hero.c
 D_001DAA90_sda_00654650	u8	src/data/levels/shared/hero.c	
 D_001DAAA0_sda	u8	src/data/levels/shared/hero.c	D_L39_00246330_00663C40
 D_001DAAEC_sda_00666488	f32	src/data/levels/shared/vehicles.c	
-D_001DAAF0_sda_00666488	f32	src/data/levels/shared/vehicles.c	
+D_001DAAF0_sda_00666488	u32	src/data/levels/shared/vehicles.c	
 D_001DAAF4_sda_00665290	s32	src/data/levels/shared/vehicles.c	
 D_001DAAF8_sda	f32	src/data/levels/shared/vehicles.c	
 D_001DAAFC_sda	f32	src/data/levels/shared/vehicles.c	
@@ -2220,20 +2216,20 @@ D_001DC780_sda	u8	src/data/levels/01_veldin/gameplay.c
 D_001DC7C4	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_001DC8BC_sda	f32	src/data/levels/shared/weapons.c	
 D_001DC8C8_sda	f32	src/data/levels/shared/weapons.c	
-D_001DC984_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DC9AC_sda
-D_001DC988_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DC9B0_sda
 D_001DC9A4_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DC9A8_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
+D_001DC9AC_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DC984_sda
+D_001DC9B0_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DC988_sda
 D_001DCA08_sda	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCB74_sda	s32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCC24_sda	s32	src/data/levels/39_multiplayer_menu/ui.c	
-D_001DCC88_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DCCB8_sda
 D_001DCCA4_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCA8_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCAC_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCAC_sda_0069C140	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCB0_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCB4_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
+D_001DCCB8_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DCC88_sda
 D_001DCCBC_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCC0_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCC4_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
@@ -2241,7 +2237,7 @@ D_001DCCC8_sda	f32	src/data/levels/39_multiplayer_menu/ui.c
 D_001DCCCC_sda	u32	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_001DCCD0_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCCD4_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
-D_001DCCD8_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
+D_001DCCD8_sda	u32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCD40_sda	s32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCD60_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCD64_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
@@ -2255,9 +2251,9 @@ D_001DCD80_sda	f32	src/data/levels/39_multiplayer_menu/ui.c
 D_001DCD84_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCD88_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCD8C_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
-D_001DCD90_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
+D_001DCD90_sda	u32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DCDD8_sda	f32	src/data/levels/06_starship_phoenix_under_attack/gameplay.c	
-D_001DCDDC_sda	f32	src/data/levels/06_starship_phoenix_under_attack/gameplay.c	
+D_001DCDDC_sda	u32	src/data/levels/06_starship_phoenix_under_attack/gameplay.c	
 D_001DCE48	s32	src/data/levels/08_aquatos/gameplay.c	
 D_001DCE58	f32	src/data/levels/08_aquatos/gameplay.c	
 D_001DCE84_sda	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
@@ -2316,7 +2312,7 @@ D_001DD2BC_sda	u32	src/data/levels/39_multiplayer_menu/unnamed.c
 D_001DD2C0_sda	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
 D_001DD2E8_sda	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
 D_001DD2F8_sda	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
-D_001DD300_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
+D_001DD300_sda	u32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DD308_sda	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
 D_001DD310_sda	s32	src/data/levels/24_insomniac_museum/gameplay.c	
 D_001DD310_sda_00349C10	u32	src/data/levels/24_insomniac_museum/gameplay.c	
@@ -2333,7 +2329,6 @@ D_001DD3CC_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD404_sda
 D_001DD3D0_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD408_sda
 D_001DD3D4_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DD3D8_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD410_sda
-D_001DD3E4_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD41C_sda
 D_001DD3E8_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD420_sda
 D_001DD3EC_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD424_sda
 D_001DD3F0_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD428_sda
@@ -2344,10 +2339,11 @@ D_001DD400_sda	s32	src/data/levels/shared/ui.c	D_001DD3C8_sda
 D_001DD400_sda_006AB050	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD438_sda
 D_001DD404_sda_006AB050	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DD408_sda_006AB050	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD440_sda
-D_001DD40C_sda_006AB050	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD444_sda
 D_001DD414_sda_006AB050	f32	src/data/levels/39_multiplayer_menu/ui.c	
+D_001DD41C_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD3E4_sda
 D_001DD428_sda_006AB050	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD460_sda
 D_001DD434	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	D_L30_001DD474
+D_001DD444_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	D_001DD40C_sda_006AB050
 D_001DD450_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DD46C_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_001DD470_sda	f32	src/data/levels/39_multiplayer_menu/ui.c	
@@ -2533,12 +2529,9 @@ D_001DDF1C_sda	f32	src/data/levels/39_multiplayer_menu/save.c
 D_001DDF20_sda	f32	src/data/levels/39_multiplayer_menu/save.c	
 D_001DDF24_sda	f32	src/data/levels/39_multiplayer_menu/save.c	
 D_001DDF28_sda	f32	src/data/levels/39_multiplayer_menu/save.c	
-D_001DDF28_sda_006C31B8	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DDF58_sda
 D_001DDF2C_sda	f32	src/data/levels/39_multiplayer_menu/save.c	
 D_001DDF30_sda	f32	src/data/levels/39_multiplayer_menu/save.c	
-D_001DDF30_sda_006C31B8	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DDF60_sda
 D_001DDF34_sda	f32	src/data/levels/39_multiplayer_menu/save.c	
-D_001DDF38_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DDF68_sda
 D_001DDF3C_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF44_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF48_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
@@ -2547,10 +2540,13 @@ D_001DDF4C_sda_006C31B8	f32	src/data/levels/39_multiplayer_menu/network.c
 D_001DDF50_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF54_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF54_sda_006C31B8	f32	src/data/levels/39_multiplayer_menu/network.c	
+D_001DDF58_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DDF28_sda_006C31B8
 D_001DDF58_sda_006C31B8	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF5C_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF5C_sda_006C31B8	f32	src/data/levels/39_multiplayer_menu/network.c	
+D_001DDF60_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DDF30_sda_006C31B8
 D_001DDF64_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
+D_001DDF68_sda	f32	src/data/levels/39_multiplayer_menu/network.c	D_001DDF38_sda
 D_001DDF6C_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF70_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_001DDF74_sda	f32	src/data/levels/39_multiplayer_menu/network.c	
@@ -2650,7 +2646,7 @@ D_001DE5D0_sda	u8	src/data/levels/01_veldin/enemies.c
 D_001DE600_sda	u8	src/data/levels/01_veldin/enemies.c	
 D_001DE608_sda	u32	src/data/levels/shared/ui.c	
 D_001DE7B4_sda	f32	src/data/levels/01_veldin/gameplay.c	
-D_001DE7B8_sda	f32	src/data/levels/01_veldin/gameplay.c	
+D_001DE7B8_sda	u32	src/data/levels/01_veldin/gameplay.c	
 D_001DE80C_sda	u32	src/data/levels/shared/effects.c	
 D_001DE814_sda	s32	src/data/levels/shared/effects.c	
 D_001DE818_sda	f32	src/data/levels/shared/effects.c	
@@ -2722,7 +2718,7 @@ D_001DEB14_sda	s32	src/data/levels/01_veldin/moby.c
 D_001DEB18_sda	s32	src/data/levels/01_veldin/moby.c	
 D_001DEB20_sda	u8	src/data/levels/01_veldin/moby.c	
 D_001DEB30_sda	u8	src/data/levels/01_veldin/moby.c	
-D_001DEB40_sda	u32	src/data/levels/shared/moby.c	D_001DEB80_sda
+D_001DEB40_sda	u8	src/data/levels/shared/moby.c	D_001DEB80_sda
 D_001DEB70_sda	u8	src/data/levels/01_veldin/moby.c	
 D_001DEB78_sda	u32	src/data/levels/24_insomniac_museum/gameplay.c	
 D_001DEB88_sda	s32	src/data/levels/24_insomniac_museum/gameplay.c	
@@ -2903,7 +2899,7 @@ D_001DF570_sda	f32	src/data/levels/09_tyhrranosis/gameplay.c
 D_001DF574_sda	f32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_001DF608	u32	src/data/levels/01_veldin/effects.c	
 D_001DF610_sda	f32	src/data/levels/shared/moby.c	
-D_001DF618	f32	src/data/levels/16_kerwan/enemies.c	
+D_001DF618	u32	src/data/levels/16_kerwan/enemies.c	
 D_001DF61C_sda	f32	src/data/levels/01_veldin/effects.c	
 D_001DF624_sda	s32	src/data/levels/01_veldin/effects.c	
 D_001DF638_sda_003E1568	f32	src/data/levels/01_veldin/effects.c	
@@ -2924,7 +2920,7 @@ D_001DF67C_sda	s32	src/data/levels/01_veldin/effects.c
 D_001DFC50_sda	f32	src/data/levels/shared/gameplay.c	
 D_001DFC54_sda	f32	src/data/levels/shared/gameplay.c	
 D_001DFC58_sda	f32	src/data/levels/shared/gameplay.c	
-D_001DFC5C_sda	f32	src/data/levels/shared/gameplay.c	
+D_001DFC5C_sda	u32	src/data/levels/shared/gameplay.c	
 D_001DFCAC_sda	f32	src/data/levels/shared/gameplay.c	
 D_001DFCB0_sda	f32	src/data/levels/shared/gameplay.c	
 D_001DFCB4_sda	s32	src/data/levels/shared/gameplay.c	
@@ -3013,9 +3009,9 @@ D_002410C0	u8	src/data/mp_core/net.c	D_002410C0_0028D160,D_2410C0,D_U_00241240,D
 D_002410C1	u8	src/data/mp_core/stream.c	
 D_002410E4	u8	src/data/mp_core/menu.c	D_002410E4_00194ED8,D_002410E4_0028DA18,D_2410E4
 D_002410E8	s32	src/data/mp_core/sound.c	D_2410E8
-D_00241128	s32	src/data/mp_core/input.c	D_241128,D_U_002412A8
+D_00241128	s32	src/data/mp_core/audio.c	D_241128,D_L39_002412A8,D_U_002412A8
 D_0024112C	s32	src/data/mp_core/net.c	D_24112C
-D_00241164	u32	src/data/mp_core/card.c	D_00241164_0027B410,D_241164,D_U_002412E4_0027B410
+D_00241164	u32	src/data/mp_core/card.c	D_00241164_0027B410,D_241164,D_U_002412E4_0027B410,mp_active_pad_us
 D_00241168	u32	src/data/mp_core/input.c	D_241168
 D_0024116C	u32	src/data/mp_core/input.c	D_24116C
 D_002411B0	u8	src/data/mp_core/ui.c	D_2411B0
@@ -3034,11 +3030,11 @@ D_0024139D	u8	src/data/mp_core/gfx.c	D_0024139D_001932A0,D_24139D,D_U_0024151D
 D_002413A0	s32	src/data/mp_core/movie.c	D_002413A0_00193178,D_2413A0,D_U_00241520
 D_0024140C_00295D68	u8	src/data/mp_core/transition.c	D_24140C
 D_00241448	s32	src/data/mp_core/font.c	D_241448
-D_0024144C	s32	src/data/mp_core/font.c	D_0024144C_00280D98,D_24144C,D_U_002415CC
-D_00241450	u32	src/data/mp_core/font.c	D_241450,D_U_002415D0
-D_00241458_00280A60	u32	src/data/mp_core/font.c	D_00241458_00280B18,D_00241458_00280D98,D_241458
-D_00241460_00280A60	u32	src/data/mp_core/font.c	D_00241460_00280D98,D_241460
-D_00241468_00280A60	s32	src/data/mp_core/font.c	D_00241468_00280D98,D_241468
+D_0024144C	s32	src/data/mp_core/font.c	D_0024144C_00280D98,D_24144C,D_U_002415CC,font_current_glyphs_mp_us
+D_00241450	u32	src/data/mp_core/font.c	D_241450,D_U_002415D0,font_current_kerning_mp_us
+D_00241458_00280B18	u32	src/data/mp_core/font.c	D_00241458_00280A60,D_00241458_00280D98,D_241458
+D_00241460_00280D98	u32	src/data/mp_core/font.c	D_00241460_00280A60,D_241460
+D_00241468_00280D98	u32	src/data/mp_core/font.c	D_00241468_00280A60,D_241468
 D_00241470	s32	src/data/mp_core/font.c	
 D_00241474	s32	src/data/mp_core/gfx.c	D_241474
 D_00241478	s32	src/data/mp_core/gfx.c	D_241478
@@ -3077,7 +3073,7 @@ D_002415A8	s8	src/data/mp_core/net.c	D_2415A8
 D_002415B8	s8	src/data/mp_core/net.c	D_2415B8
 D_002415E8	s8	src/data/mp_core/net.c	D_2415E8
 D_00241604	s32	src/data/mp_core/net.c	
-D_00241640	u32	src/data/mp_core/gameplay.c	D_00241640_00199C80,D_00241640_0019CA28,D_00241640_00296AF8,D_00241640_00297E28,D_241640,D_U_002417C0,D_U_002417C0_00296AF8
+D_00241640	u32	src/data/mp_core/gameplay.c	D_001D5F30_sda_00296310,D_00241640_00199C80,D_00241640_0019CA28,D_00241640_00296AF8,D_00241640_00297E28,D_241640,D_U_002417C0,D_U_002417C0_00296AF8
 D_00241644	s32	src/data/mp_core/net.c	D_241644,D_U_002417C4
 D_00241648	s8	src/data/mp_core/ui.c	
 D_0024164C	s8	src/data/mp_core/net.c	D_24164C
@@ -3157,10 +3153,10 @@ D_00241CE0	s32	src/data/mp_core/font.c
 D_00241CE4	s32	src/data/mp_core/font.c	
 D_00241CE8	u32	src/data/mp_core/font.c	
 D_00241CEC	u32	src/data/mp_core/font.c	
-D_00241CF0	u8	src/data/mp_core/font.c	D_U_00241E70
-D_00241CF1	u8	src/data/mp_core/font.c	D_U_00241E71
-D_00241CF2	u8	src/data/mp_core/font.c	D_U_00241E72
-D_00241CF8	s32	src/data/mp_core/font.c	D_U_00241E78
+D_00241CF0	u8	src/data/mp_core/font.c	D_001D7118_sda_002824B0,D_U_00241E70
+D_00241CF1	u8	src/data/mp_core/font.c	D_001D7119_sda_002824B0,D_U_00241E71
+D_00241CF2	u8	src/data/mp_core/font.c	D_001D711A_sda_002824B0,D_U_00241E72
+D_00241CF8	s32	src/data/mp_core/font.c	D_001D7120_sda_002824B0,D_U_00241E78
 D_00241D18	s32	src/data/mp_core/ui.c	
 D_00241D1C	u8	src/data/mp_core/loading.c	D_241D1C
 D_00241D44	s32	src/data/mp_core/mp.c	D_241D44,D_U_00241EC4
@@ -3173,7 +3169,7 @@ D_00241D70	s32	src/data/mp_core/gfx.c	D_241D70
 D_00241D74	s32	src/data/mp_core/gfx.c	D_241D74
 D_00241DA4	u32	src/data/mp_core/unnamed.c	D_241DA4
 D_00241DA8	s32	src/data/mp_core/movie.c	D_241DA8
-D_00241DAC	u8	src/data/mp_core/card.c	D_241DAC,D_U_00241F2C
+D_00241DAC	u8	src/data/levels/shared/audio.c	D_002429AC,D_241DAC,D_L39_002429AC,D_L39_00242B2C,D_U_00241F2C,front_end_active_00287E80,front_end_active_005A36D0
 D_00241DAD	u8	src/data/mp_core/card.c	D_241DAD,D_U_00241F2D
 D_00241DF0	s32	src/data/mp_core/input.c	D_241DF0
 D_00241EC8	u32	src/data/mp_core/hud.c	
@@ -3185,12 +3181,10 @@ D_00241F88	u32	src/data/mp_core/mp.c	D_241F88
 D_00242010	u8	src/data/mp_core/transition.c	D_242010
 D_00242020	s8	src/data/mp_core/level.c	D_242020
 D_00242030	s8	src/data/mp_core/level.c	D_242030
-D_00242360	s32	src/data/mp_core/card.c	
 D_00242364	s32	src/data/mp_core/card.c	D_00242364_002883A0
 D_00242368	s32	src/data/mp_core/system.c	D_00242368_00288888,D_00242368_00288920,D_00242368_002889D8
 D_0024236C	s32	src/data/mp_core/card.c	D_0024236C_00288888,D_0024236C_00288920,D_0024236C_002889D8
 D_00242370	s32	src/data/mp_core/card.c	D_00242370_00287D00,D_00242370_00288888,D_00242370_00288920,D_00242370_002889D8
-D_00242374	s32	src/data/mp_core/card.c	D_00242374_00288888,D_00242374_00288920,D_00242374_002889D8
 D_00242378	s32	src/data/mp_core/card.c	D_00242378_00288920,D_00242378_002889D8
 D_00242380	s32	src/data/mp_core/card.c	
 D_00242388	s32	src/data/mp_core/camera.c	
@@ -3264,7 +3258,7 @@ D_0024367C	s32	src/data/mp_core/transition.c
 D_00243680	f32	src/data/mp_core/transition.c	
 D_00243684	u8	src/data/mp_core/transition.c	
 D_00243690	s32	src/data/mp_core/transition.c	
-D_00243A28	s32	src/data/mp_core/ui.c	D_243A28,D_U_00243BA8
+D_00243A28	s32	src/data/mp_core/ui.c	D_243A28,D_L39_00246780_00296270,D_L39_00246780_00297E28,D_U_00243BA8
 D_00243A40	s32	src/data/mp_core/ui.c	
 D_00243A44	s32	src/data/mp_core/ui.c	
 D_00243A48	f32	src/data/mp_core/ui.c	
@@ -3300,8 +3294,8 @@ D_00243AD0	f32	src/data/mp_core/loading.c
 D_00243AD4	f32	src/data/mp_core/loading.c	
 D_00243AD8	f32	src/data/mp_core/loading.c	
 D_00243ADC	f32	src/data/mp_core/loading.c	
-D_00243AE0	f32	src/data/mp_core/loading.c	D_U_00243C60
-D_00243AE4	f32	src/data/mp_core/loading.c	D_U_00243C64
+D_00243AE0	f32	src/data/mp_core/loading.c	D_U_00243C60,mp_preview_row_spacing_us
+D_00243AE4	f32	src/data/mp_core/loading.c	D_U_00243C64,mp_preview_left_x_us
 D_00243AE8	f32	src/data/mp_core/loading.c	
 D_00243AEC	f32	src/data/mp_core/loading.c	
 D_00243AF0	f32	src/data/mp_core/loading.c	
@@ -3315,7 +3309,6 @@ D_00243B0C	f32	src/data/mp_core/loading.c
 D_00243B10	s32	src/data/mp_core/loading.c	
 D_00243B18	s32	src/data/mp_core/gfx.c	D_00243B18_002990F0
 D_00243BD8	s32	src/data/mp_core/card.c	
-D_00243BDC	s32	src/data/mp_core/card.c	
 D_00243BE4	s32	src/data/mp_core/card.c	
 D_00243BE8	s32	src/data/mp_core/card.c	
 D_00243BF0	s8	src/data/mp_core/card.c	D_243BF0
@@ -3346,7 +3339,6 @@ D_00247DD0	s8	src/data/levels/39_multiplayer_menu/ui.c
 D_00247FC0	u8	src/data/levels/39_multiplayer_menu/movie.c	D_L39_00248140
 D_00248268	s8	src/data/levels/39_multiplayer_menu/ui.c	D_L39_00248268
 D_002484A8	u8	src/data/levels/39_multiplayer_menu/ui.c	
-D_00248508	u8	src/data/levels/39_multiplayer_menu/network.c	D_L39_00248508
 D_00248568	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_00248B64	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_00248B68	f32	src/data/levels/39_multiplayer_menu/ui.c	
@@ -3358,11 +3350,7 @@ D_00248F18	s8	src/data/levels/39_multiplayer_menu/network.c
 D_00249170	u8	src/data/levels/39_multiplayer_menu/network.c	D_L39_00249170,D_L39_002492B0
 D_00249300	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_00249558	u8	src/data/levels/39_multiplayer_menu/ui.c	
-D_002495A0	f32	src/data/levels/39_multiplayer_menu/ui.c	D_L39_002495A0_006BE7E0,D_L39_002496F0
 D_002495A4	f32	src/data/levels/39_multiplayer_menu/ui.c	
-D_002495B8	f32	src/data/levels/39_multiplayer_menu/ui.c	D_L39_002495B8_006BE7E0,D_L39_00249708
-D_002495BC	f32	src/data/levels/39_multiplayer_menu/ui.c	D_L39_002495BC_006BE7E0,D_L39_0024970C
-D_002495C0	u32	src/data/levels/39_multiplayer_menu/ui.c	D_L39_002495C0_006BE7E0,D_L39_00249710
 D_00249758	u8	src/data/levels/39_multiplayer_menu/network.c	D_L39_00249758,D_L39_002498A8
 D_00249778	u8	src/data/levels/39_multiplayer_menu/network.c	D_L39_00249778
 D_00249780	s8	src/data/levels/39_multiplayer_menu/network.c	D_L39_00249780,D_L39_002498D0_006C4638
@@ -3373,11 +3361,10 @@ D_002497E0	s8	src/data/levels/39_multiplayer_menu/network.c
 D_002497E8	s8	src/data/levels/39_multiplayer_menu/network.c	D_L39_00249930
 D_002497F0	s8	src/data/levels/39_multiplayer_menu/network.c	
 D_002497F8	s8	src/data/levels/39_multiplayer_menu/network.c	
-D_002498D0	u8	src/data/levels/39_multiplayer_menu/network.c	D_L39_002498D0,D_L39_00249A18_006C7570
 D_00278E80	u32	src/data/mp_core/mp.c	
 D_00278ED0	u8	src/data/mp_core/mp.c	
 D_00279D60	s32	src/data/mp_core/font.c	D_00279D60_00280B18
-D_00279DE0	s32	src/data/mp_core/font.c	D_00279DE0_00280B18
+D_00279DE0	u8	src/data/mp_core/font.c	D_00279DE0_00280B18
 D_00279F48	u32	src/data/mp_core/unnamed.c	
 D_00279FD8	u8	src/data/mp_core/card.c	
 D_0027A268	u32	src/data/mp_core/unnamed.c	
@@ -3439,7 +3426,7 @@ D_00337480_f	u32	src/data/frontbin/system.c	D_00337480_ff,D_00337480_fff
 D_003374F0	s32	src/data/frontbin/ui.c	
 D_00337640	u32	src/data/frontbin/ui.c	D_00337640_003B4878,D_00337640_003B4C30
 D_00337690	u8	src/data/frontbin/ui.c	
-D_0037F690	u8	src/data/frontbin/ui.c	D_0037F690_003B5BC0,D_0037F690_003B5F78,D_U_0037B6D0,D_U_0037F710
+D_0037F690	u8	src/data/frontbin/ui.c	D_0037F690_003B5BC0,D_0037F690_003B5F78,D_U_0037B6D0,D_U_0037F710,options_message_buffer
 D_0037F810	u32	src/data/frontbin/unnamed.c	
 D_0037F830	u8	src/data/frontbin/ui.c	D_0037F830_003B0A60,D_0037F830_003B5BC0,D_0037F830_003B5F78,D_0037F830_003B6220,D_0037F830_003B6280,D_0037F830_xr003B63D0,D_U_0037B870,D_U_0037F8B0
 D_0037F9D0	u32	src/data/frontbin/save.c	D_0037F9D0_003BB180,D_0037F9D0_003BB1F0,D_0037F9D0_003BB538
@@ -3449,7 +3436,7 @@ D_0037FA58	u32	src/data/frontbin/save.c	D_U_0037BAA8_003B7390,D_U_0037FAE8
 D_0037FA58_003B7390	u32	src/data/frontbin/gameplay.c	
 D_0037FA58_003B7748	u32	src/data/boot_elf/unnamed.c	
 D_0037FA60	s32	src/data/frontbin/ui.c	
-D_0037FA64	s32	src/data/frontbin/gameplay.c	
+D_0037FA64	s32	src/data/frontbin/gameplay.c	message_screen_fallback_text_id_alt
 D_0037FBE0	u32	src/data/frontbin/render.c	
 D_0037FCB8	u32	src/data/frontbin/render.c	
 D_0037FFE8	s32	src/data/frontbin/audio.c	
@@ -3485,7 +3472,7 @@ D_1420B0	u8	src/data/boot_elf/render.c	D_001420B0,D_001420B0_00391A58
 D_1422E0	u8	src/data/boot_elf/render.c	D_001422E0
 D_142D40	u8	src/data/boot_elf/system.c	D_00142D40
 D_143230	u32	src/data/boot_elf/unnamed.c	D_00143230,D_143230_0039F728
-D_143950	s32	src/data/boot_elf/kernel.c	D_00143950,D_00143950_0013B0C8,D_00143950_003811E8,D_00143950_00381250,D_00143950_00381280,D_00143950_00381C98,D_00143950_00381CC0,D_00143950_003877A0,D_00143950_0038A8A0,D_00143950_0038A8F8,D_00143950_003982E0,D_00143950_0039C6E0,D_00143950_003A1770,D_00143950_003A44D0,D_00143950_003A6C90,D_00143950_003A71B0,D_00143950_003A7328,D_00143950_003A8EC8,D_00143950_b,D_00143950_b_003AA630,D_00143950_b_003AA780,D_00143950_xr003B63D0
+D_143950	s32	src/data/boot_elf/kernel.c	D_00143950,D_00143950_0013B0C8,D_00143950_003811E8,D_00143950_00381250,D_00143950_00381280,D_00143950_00381C98,D_00143950_00381CC0,D_00143950_003877A0,D_00143950_0038A8A0,D_00143950_0038A8F8,D_00143950_003982E0,D_00143950_0039C6E0,D_00143950_003A1770,D_00143950_003A44D0,D_00143950_003A6C90,D_00143950_003A71B0,D_00143950_003A7328,D_00143950_003A8EC8,D_00143950_003B6220,D_00143950_b,D_00143950_b_003AA630,D_00143950_b_003AA780,D_00143950_xr003B63D0,game_settings
 D_143B30_0039F3B8	u32	src/data/boot_elf/unnamed.c	
 D_143BF0_0039F3B8	u32	src/data/boot_elf/unnamed.c	
 D_143CB0_0039F3B8	u8	src/data/boot_elf/gameplay.c	
@@ -3547,7 +3534,7 @@ D_L01_001D5FC8_003F26E0	s32	src/data/levels/shared/camera.c
 D_L01_001D5FE8	f32	src/data/levels/shared/camera.c	D_001D5FE8_sda,D_001D6C78_sda,D_L01_001D5FE8_003E6120,D_L39_00242388,D_L39_00242508_0056A3A8
 D_L01_001D5FF0	u32	src/data/levels/shared/camera.c	D_L39_00242398,D_L39_00242398_0056F368,D_L39_00242518,D_L39_00242518_0056F368
 D_L01_001D6078	s32	src/data/levels/shared/gameplay.c	
-D_L01_001D60B8	s32	src/data/levels/shared/general.c	D_L01_001D60B8_003FF570
+D_L01_001D60B8	u32	src/data/levels/shared/general.c	D_L01_001D60B8_003FF570
 D_L01_001D60BC_003FF570	u32	src/data/levels/shared/general.c	
 D_L01_001D60C0	s32	src/data/levels/shared/general.c	
 D_L01_001D60C0_003FD2F0	s32	src/data/levels/shared/general.c	
@@ -3578,8 +3565,8 @@ D_L01_001D6528	f32	src/data/levels/shared/camera.c
 D_L01_001D652C	f32	src/data/levels/shared/camera.c	
 D_L01_001D6530	u32	src/data/levels/shared/camera.c	D_001D7168_sda_00594968,D_001D7168_sda_00595380,D_L01_001D6530_00410840
 D_L01_001D6534	u32	src/data/levels/shared/camera.c	
-D_L01_001D654C	s32	src/data/levels/shared/render.c	D_001D717C_sda_005975E0
-D_L01_001D6550	u32	src/data/levels/shared/render.c	D_001D7180_sda_005975E0
+D_L01_001D654C	u32	src/data/levels/shared/render.c	D_001D717C_sda_005975E0
+D_L01_001D6550	s32	src/data/levels/shared/render.c	D_001D7180_sda_005975E0
 D_L01_001D6554	u32	src/data/levels/shared/render.c	D_001D7184_sda_005975E0
 D_L01_001D6558	u8	src/data/levels/shared/render.c	D_001D7188_sda_005975E0
 D_L01_001D655C	s32	src/data/levels/shared/render.c	D_L02_001D655C
@@ -3611,7 +3598,7 @@ D_L01_001D6724_004B9D20	u32	src/data/levels/shared/gameplay.c
 D_L01_001D6728_004B6188	u32	src/data/levels/shared/gameplay.c	
 D_L01_001D6728_sda	u32	src/data/levels/shared/gameplay.c	
 D_L01_001D672C	u8	src/data/levels/shared/camera.c	D_L01_001D672C_00489D20,D_L01_001D672C_0048A8F8,D_L01_001D672C_0048D588,D_L01_001D672C_0048EB90,D_L01_001D672C_00493BC8,D_L01_001D672C_0049F798
-D_L01_001D672D	u8	src/data/levels/shared/ui.c	D_L01_001D672D_004B5368,D_L01_001D672D_004B8ED0,D_L07_001D672D
+D_L01_001D672D	s8	src/data/levels/shared/ui.c	D_L01_001D672D_004B5368,D_L01_001D672D_004B8ED0,D_L07_001D672D
 D_L01_001D672D_00480060	u8	src/data/levels/shared/gameplay.c	
 D_L01_001D672E	u8	src/data/levels/shared/camera.c	D_L01_001D672E_0047AED8,D_L01_001D672E_0047AED8b,D_L01_001D672E_0047E738
 D_L01_001D673C	s32	src/data/levels/shared/camera.c	D_001D673C,D_001D72AC_sda,D_001D72AC_sda_0053CB28,D_001D72AC_sda_00556370,D_L01_001D673C_00301558,D_L01_001D673C_0030E388,D_L01_001D673C_0030E630,D_L01_001D673C_0032DE00,D_L01_001D673C_0032E2D0,D_L01_001D673C_00357778,D_L01_001D673C_00358338,D_L01_001D673C_0036F330,D_L01_001D673C_00389F58,D_L01_001D673C_0038A708,D_L01_001D673C_0038B280,D_L01_001D673C_0039DB60,D_L01_001D673C_0039DB60_b,D_L01_001D673C_0039F0F8,D_L01_001D673C_0039F0F8_b,D_L01_001D673C_0039FBD0,D_L01_001D673C_003D2480,D_L01_001D673C_003D3EE0,D_L01_001D673C_003D8840,D_L01_001D673C_003E6120,D_L01_001D673C_003EA6E8,D_L01_001D673C_004252F0,D_L01_001D673C_004512B0,D_L01_001D673C_004513A8,D_L01_001D673C_004566F8,D_L01_001D673C_0045D158,D_L01_001D673C_004622D0,D_L01_001D673C_00471530,D_L01_001D673C_004A8C28,D_L01_001D673C_004A93C0,D_L01_001D673C_004A93C0_b,D_L01_001D673C_004AC618,D_L01_001D673C_004ACDB0,D_L01_001D673C_004B5368,D_L01_001D673C_004B8ED0,D_L01_001D673C_004C7A18,D_L01_001D673C_004C7D98,D_L01_001D673C_004F1C88,D_L01_001D673C_004F2090,D_L01_001D673C_00503B68,D_L01_001D673C_0050CE68,D_L02_001D673C,D_L02_001D673C_00317890,D_L02_001D673C_00379220,D_L02_001D673C_003E0520,D_L02_001D673C_004B3DE0,D_L02_001D673C_004C2E90,D_L02_001D673C_004C6CD0,D_L03_001D673C,D_L04_001D673C,D_L04_001D673C_004EE108,D_L04_001D673C_004FA8C0,D_L04_001D673C_004FE9E0,D_L04_001D673C_005003D0,D_L05_001D673C,D_L06_001D673C,D_L08_001D673C,D_L08_001D673C_004CEAF0,D_L08_001D673C_004D22A8,D_L09_001D673C,D_L09_001D673C_005041C8,D_L09_001D673C_0050A150,D_L10_001D673C,D_L10_001D673C_00381840,D_L10_001D673C_003B74A0,D_L11_001D673C,D_L12_001D678C,D_L13_001D673C,D_L13_001D673C_00377AF0,D_L14_001D673C,D_L17_001D673C,D_L18_001D678C,D_L19_001D677C,D_L19_001D677C_003FC550,D_L19_001D677C_004E0548,D_L19_001D677C_004E5D40,D_L19_001D677C_004F5708,D_L20_001D673C,D_L22_001D673C,D_L23_001D673C,D_L23_001D673C_004D43B8,D_L23_001D673C_004E6F00,D_L24_001D673C,D_L24_001D673C_00356F38,D_L26_001D678C,D_L26_001D678C_003863A8,D_L27_001D673C,D_L27_001D673C_004C6E30,D_L27_001D673C_004D3FE8,D_L28_001D673C,D_L29_001D678C,D_L30_001D673C,D_L30_001D673C_004BAC90,D_L30_001D673C_004BC308,D_L30_001D673C_004C05F8,D_L30_001D673C_004D34B0,D_L31_001D673C,D_L32_001D673C,D_L33_001D673C,D_L35_001D673C,D_L35_001D673C_0037B7C8,D_L36_001D673C,D_L39_002429BC,D_L39_002429BC_0056F368,D_L39_00242B3C,D_L39_00242B3C_0056F368
@@ -3650,7 +3637,7 @@ D_L01_001D6A18	s32	src/data/levels/shared/ui.c
 D_L01_001D6A3C	u8	src/data/levels/shared/ui.c	
 D_L01_001D6A3D	u8	src/data/levels/shared/ui.c	
 D_L01_001D6A40	s32	src/data/levels/shared/ui.c	
-D_L01_001D6A44	s32	src/data/levels/shared/ui.c	
+D_L01_001D6A44	u8	src/data/levels/shared/ui.c	
 D_L01_001D6AE4	f32	src/data/levels/01_veldin/gameplay.c	
 D_L01_001D6AE4_004214C0	f32	src/data/levels/01_veldin/gameplay.c	
 D_L01_001D6AE8	f32	src/data/levels/01_veldin/gameplay.c	
@@ -3662,7 +3649,7 @@ D_L01_001D6B40	u8	src/data/levels/shared/movie.c
 D_L01_001D6B80	u8	src/data/levels/shared/movie.c	
 D_L01_001D6B90	s32	src/data/levels/shared/movie.c	
 D_L01_001D6B90_00420978	s32	src/data/levels/shared/movie.c	
-D_L01_001D6B94	f32	src/data/levels/shared/movie.c	D_001D6B44_sda,D_001D6B44_sda_003FC5C8,D_001D6B44_sda_00439F90,D_001D6B94,D_001D6B94_sda,D_L03_001D6B64,D_L03_001D6B64_0040E258,D_L05_001D6B44,D_L07_001D6B44,D_L09_001D6B44,D_L12_001D6B94,D_L13_001D6B44,D_L14_001D6B44,D_L16_001D6B94,D_L17_001D6B44,D_L19_001D6B84,D_L22_001D6B44,D_L23_001D6B64
+D_L01_001D6B94	u32	src/data/levels/shared/movie.c	D_001D6B44_sda,D_001D6B44_sda_003FC5C8,D_001D6B44_sda_00439F90,D_001D6B94,D_001D6B94_sda,D_L03_001D6B64,D_L03_001D6B64_0040E258,D_L05_001D6B44,D_L07_001D6B44,D_L09_001D6B44,D_L12_001D6B94,D_L13_001D6B44,D_L14_001D6B44,D_L16_001D6B94,D_L17_001D6B44,D_L19_001D6B84,D_L22_001D6B44,D_L23_001D6B64
 D_L01_001D6C14	s32	src/data/levels/shared/movie.c	
 D_L01_001D6C14_00420978	s32	src/data/levels/shared/movie.c	
 D_L01_001D6C18	s32	src/data/levels/shared/movie.c	
@@ -3732,7 +3719,7 @@ D_L01_001D72A0	u8	src/data/levels/shared/ui.c
 D_L01_001D72A8	s32	src/data/levels/shared/ui.c	
 D_L01_001D72B8	s32	src/data/levels/shared/ui.c	
 D_L01_001D7598	s32	src/data/levels/shared/save.c	D_001D7960_sda,D_L39_002430B0,D_L39_002431F0_005A40D8,D_L39_002431F0_005A4170
-D_L01_001D759C	s32	src/data/levels/shared/save.c	D_001D7964_sda,D_L39_002430B4,D_L39_002431F4
+D_L01_001D759C	s32	src/data/levels/shared/save.c	D_001D6304,D_001D6304_0039B470,D_001D6304_0039B850,D_001D6304_0039BC70,D_001D6304_0039BD08,D_001D6304_0039BDC0,D_001D6304_0039C050,D_001D6304_0039C0E8,D_001D6304_0039C1A0,D_001D7964_sda,D_00242374,D_00242374_00288888,D_00242374_00288920,D_00242374_002889D8,D_L39_002430B4,D_L39_002431F4
 D_L01_001D76D8	s32	src/data/levels/shared/ui.c	
 D_L01_001D76E0	f32	src/data/levels/shared/ui.c	
 D_L01_001D76E4	f32	src/data/levels/shared/ui.c	
@@ -3810,7 +3797,7 @@ D_L01_001D7810	f32	src/data/levels/shared/ui.c
 D_L01_001D7814	f32	src/data/levels/shared/ui.c	
 D_L01_001D7818	f32	src/data/levels/shared/ui.c	
 D_L01_001D781C	f32	src/data/levels/shared/ui.c	
-D_L01_001D7820	u8	src/data/levels/shared/general.c	D_L39_002450C4,D_L39_00245240
+D_L01_001D7820	u8	src/data/levels/shared/general.c	D_L39_002450C4,D_L39_00245240,widget3d_aspect_correction_on_us
 D_L01_001D7B48	u32	src/data/levels/shared/gameplay.c	
 D_L01_001D7B6C	u8	src/data/levels/shared/ui.c	
 D_L01_001D7B70	f32	src/data/levels/shared/ui.c	
@@ -3826,7 +3813,7 @@ D_L01_001D7B94	s32	src/data/levels/shared/collision.c
 D_L01_001D7B94_004252F0	s32	src/data/levels/shared/collision.c	
 D_L01_001D7BE0	s32	src/data/levels/shared/camera.c	D_001D7C20,D_L01_001D7BE0_003E64E0,D_L01_001D7BE0_003E8360,D_L03_001D7C20,D_L07_001D7B20,D_L07_001D7B20_0032F698
 D_L01_001D7BF8	u32	src/data/levels/shared/effects.c	D_L01_001D7BF8_004488B8,D_L13_001D7AB8,D_L13_001D7AB8_00429058,D_L39_00243278,D_L39_002433B8
-D_L01_001D7C10	u32	src/data/levels/shared/effects.c	D_L13_001D7AD0,D_L13_001D7AD0_00429058,D_L39_00243290
+D_L01_001D7C10	u32	src/data/levels/shared/weapons.c	D_L01_001D7C10_004488B8,D_L13_001D7AD0,D_L13_001D7AD0_00429058,D_L39_002433D0
 D_L01_001D7C30	u32	src/data/levels/shared/weapons.c	
 D_L01_001D7C50	u8	src/data/levels/shared/effects.c	D_001D7AD0,D_L03_001D7C90,D_L04_001D7AD0,D_L11_001D7AD0,D_L12_001D7B50,D_L20_001D7C50,D_L36_001D7AD0,D_L39_002432B0
 D_L01_001D7CB0	u32	src/data/levels/shared/moby.c	
@@ -3842,7 +3829,7 @@ D_L01_001D7DD0_45AAD8	f32	src/data/levels/shared/vehicles.c
 D_L01_001D7DD4	f32	src/data/levels/shared/vehicles.c	D_L01_001D7DD4_0045C1D0
 D_L01_001D7DD8_0045C1D0	s32	src/data/levels/shared/vehicles.c	
 D_L01_001D7DDC	s32	src/data/levels/shared/vehicles.c	D_L01_001D7DDC_0045C1D0
-D_L01_001D7DE0_0045C1D0	f32	src/data/levels/shared/vehicles.c	
+D_L01_001D7DE0_0045C1D0	u32	src/data/levels/shared/vehicles.c	
 D_L01_001D7DEC	u32	src/data/levels/shared/general.c	
 D_L01_001D7E20	s32	src/data/levels/shared/general.c	
 D_L01_001D7E38	u32	src/data/levels/shared/gameplay.c	D_L03_001D7E78
@@ -3954,7 +3941,7 @@ D_L01_001D81CC	f32	src/data/levels/shared/ui.c
 D_L01_001D81D0	f32	src/data/levels/shared/ui.c	
 D_L01_001D81D4	u32	src/data/levels/shared/ui.c	
 D_L01_001D81F0	s32	src/data/levels/shared/general.c	
-D_L01_001D81F4	s32	src/data/levels/shared/save.c	D_001D8294_sda,D_001D82DC_sda
+D_L01_001D81F4	s32	src/data/levels/shared/save.c	D_001D8294_sda,D_001D82DC_sda,D_00243BDC
 D_L01_001D81F8	s32	src/data/levels/shared/general.c	
 D_L01_001D8220	s32	src/data/levels/shared/ui.c	
 D_L01_001D8224	u8	src/data/levels/shared/ui.c	D_L01_001D8224_0047DDC8
@@ -3981,7 +3968,7 @@ D_L01_001D8300	f32	src/data/levels/shared/ui.c
 D_L01_001D8304	f32	src/data/levels/shared/ui.c	
 D_L01_001D8308	f32	src/data/levels/shared/ui.c	
 D_L01_001D830C	f32	src/data/levels/shared/ui.c	
-D_L01_001D8310	u8	src/data/levels/shared/ui.c	D_L01_001D8310_0047FF08
+D_L01_001D8310	s8	src/data/levels/shared/ui.c	D_L01_001D8310_0047FF08
 D_L01_001D8318	s32	src/data/levels/shared/ui.c	
 D_L01_001D831C	f32	src/data/levels/shared/ui.c	
 D_L01_001D8320	f32	src/data/levels/shared/ui.c	
@@ -4012,7 +3999,7 @@ D_L01_001D84F4	f32	src/data/levels/shared/ui.c
 D_L01_001D84F8	f32	src/data/levels/shared/ui.c	
 D_L01_001D84FC	f32	src/data/levels/shared/ui.c	
 D_L01_001D8500	f32	src/data/levels/shared/ui.c	
-D_L01_001D8504	f32	src/data/levels/shared/ui.c	
+D_L01_001D8504	u32	src/data/levels/shared/ui.c	
 D_L01_001D8508	u32	src/data/levels/shared/ui.c	D_L01_001D8508_004845E8
 D_L01_001D8510	f32	src/data/levels/shared/ui.c	
 D_L01_001D8514	f32	src/data/levels/shared/ui.c	
@@ -4052,7 +4039,7 @@ D_L01_001D85A0	f32	src/data/levels/shared/weapons.c
 D_L01_001D85A0_00481298	f32	src/data/levels/shared/weapons.c	
 D_L01_001D85A4	f32	src/data/levels/shared/weapons.c	D_L01_001D85A4_00486248,D_L01_001D85D4_00481298
 D_L01_001D85A4_00481298	f32	src/data/levels/shared/weapons.c	
-D_L01_001D85A8	f32	src/data/levels/shared/weapons.c	D_L01_001D85A8_00486248,D_L01_001D85D8_00481298
+D_L01_001D85A8	u32	src/data/levels/shared/weapons.c	D_L01_001D85A8_00486248,D_L01_001D85D8_00481298
 D_L01_001D85A8_00481298	f32	src/data/levels/shared/weapons.c	
 D_L01_001D85AC	f32	src/data/levels/shared/weapons.c	D_L01_001D85DC_00481298
 D_L01_001D85B0	f32	src/data/levels/shared/weapons.c	D_L01_001D85E0_00481298
@@ -4241,15 +4228,11 @@ D_L01_001D88BC	f32	src/data/levels/shared/ui.c
 D_L01_001D88BC_00489060	f32	src/data/levels/shared/ui.c	
 D_L01_001D88C0	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D88C4	u32	src/data/levels/shared/unnamed.c	
-D_L01_001D88C8	f32	src/data/levels/shared/ui.c	D_L01_001D88C8_00489410,D_L01_001D88F8
-D_L01_001D88CC	f32	src/data/levels/shared/ui.c	D_L01_001D88CC_00489410,D_L01_001D88FC
 D_L01_001D88D0	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D88D0_004849E8	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D88D4	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D88D4_004849E8	u32	src/data/levels/shared/unnamed.c	
-D_L01_001D88D8	s32	src/data/levels/shared/ui.c	D_L01_001D88D8_00489F00,D_L01_001D8908
 D_L01_001D88D8_004849E8	u32	src/data/levels/shared/unnamed.c	
-D_L01_001D88DC	s32	src/data/levels/shared/ui.c	D_L01_001D88DC_00489F00,D_L01_001D890C
 D_L01_001D88DC_004849E8	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D88E0	s32	src/data/levels/shared/ui.c	D_L01_001D88E0_00489D20,D_L01_001D8910_004849E8
 D_L01_001D88E4	s32	src/data/levels/shared/ui.c	D_L01_001D88E4_00489D20,D_L01_001D8914_004849E8
@@ -4257,8 +4240,12 @@ D_L01_001D88E8	s32	src/data/levels/shared/ui.c	D_L01_001D88E8_00489D20,D_L01_001
 D_L01_001D88F0	s32	src/data/levels/shared/hero.c	
 D_L01_001D88F0_004849E8	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D88F4	u32	src/data/levels/shared/unnamed.c	
+D_L01_001D88F8	f32	src/data/levels/shared/ui.c	D_L01_001D88C8,D_L01_001D88C8_00489410
+D_L01_001D88FC	f32	src/data/levels/shared/ui.c	D_L01_001D88CC,D_L01_001D88CC_00489410
 D_L01_001D8900	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D8904	u32	src/data/levels/shared/unnamed.c	
+D_L01_001D8908	s32	src/data/levels/shared/ui.c	D_L01_001D88D8,D_L01_001D88D8_00489F00
+D_L01_001D890C	s32	src/data/levels/shared/ui.c	D_L01_001D88DC,D_L01_001D88DC_00489F00
 D_L01_001D8910	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D8914	u32	src/data/levels/shared/unnamed.c	
 D_L01_001D8918	u32	src/data/levels/shared/unnamed.c	
@@ -4519,7 +4506,7 @@ D_L01_001D8BB4	f32	src/data/levels/shared/ui.c
 D_L01_001D8BB8	s32	src/data/levels/shared/gameplay.c	D_L01_001D8BE8_00488C28
 D_L01_001D8BB8_00486828	f32	src/data/levels/shared/ui.c	
 D_L01_001D8BBC	s32	src/data/levels/shared/ui.c	
-D_L01_001D8BC0	s32	src/data/levels/shared/ui.c	D_L01_001D8BC0_0048C0F0,D_L01_001D8BF0_00488C28
+D_L01_001D8BC0	u32	src/data/levels/shared/ui.c	D_L01_001D8BC0_0048C0F0,D_L01_001D8BF0_00488C28
 D_L01_001D8BC0_00486828	f32	src/data/levels/shared/ui.c	
 D_L01_001D8BC4	s32	src/data/levels/shared/ui.c	
 D_L01_001D8BC8	s32	src/data/levels/shared/ui.c	
@@ -4562,7 +4549,7 @@ D_L01_001D8CC0	f32	src/data/levels/shared/gameplay.c
 D_L01_001D8CC4	f32	src/data/levels/shared/gameplay.c	
 D_L01_001D8CC4_0048A848	s32	src/data/levels/shared/gameplay.c	
 D_L01_001D8CC8	f32	src/data/levels/shared/gameplay.c	
-D_L01_001D8CCC	f32	src/data/levels/shared/gameplay.c	
+D_L01_001D8CCC	u32	src/data/levels/shared/gameplay.c	
 D_L01_001D8CD0	s8	src/data/levels/shared/gameplay.c	
 D_L01_001D8CD8	s8	src/data/levels/shared/gameplay.c	
 D_L01_001D8CE0	f32	src/data/levels/shared/gameplay.c	
@@ -4589,7 +4576,6 @@ D_L01_001D8D50	u32	src/data/levels/shared/ui.c
 D_L01_001D8D58	s8	src/data/levels/shared/ui.c	
 D_L01_001D8D60	s32	src/data/levels/shared/ui.c	D_L01_001D8D60_00490A50,D_L01_001D8D90_0048CE58
 D_L01_001D8D64	s32	src/data/levels/shared/ui.c	D_L01_001D8D64_00490A50
-D_L01_001D8D68	s32	src/data/levels/shared/ui.c	D_L01_001D8D68_00490A50,D_L01_001D8D98
 D_L01_001D8D6C	s32	src/data/levels/shared/ui.c	D_L01_001D8D9C
 D_L01_001D8D70	s32	src/data/levels/shared/ui.c	
 D_L01_001D8D74	u32	src/data/levels/shared/ui.c	
@@ -4601,6 +4587,7 @@ D_L01_001D8D88	f32	src/data/levels/shared/ui.c	D_L01_001D8DB8
 D_L01_001D8D8C	f32	src/data/levels/shared/ui.c	D_L01_001D8DBC
 D_L01_001D8D90	f32	src/data/levels/shared/ui.c	D_L01_001D8DC0
 D_L01_001D8D94	f32	src/data/levels/shared/ui.c	
+D_L01_001D8D98	s32	src/data/levels/shared/ui.c	D_L01_001D8D68,D_L01_001D8D68_00490A50
 D_L01_001D8D9C_00490050	s32	src/data/levels/shared/ui.c	
 D_L01_001D8DA0	s32	src/data/levels/shared/ui.c	
 D_L01_001D8DA8	s8	src/data/levels/shared/ui.c	
@@ -4633,7 +4620,7 @@ D_L01_001D8E50	s8	src/data/levels/shared/ui.c
 D_L01_001D8E58	s8	src/data/levels/shared/ui.c	
 D_L01_001D8E68	s32	src/data/levels/shared/ui.c	
 D_L01_001D8E6C	s32	src/data/levels/shared/ui.c	D_L01_001D8E9C
-D_L01_001D8E70	s32	src/data/levels/shared/ui.c	D_L01_001D8E70_00493038
+D_L01_001D8E70	u32	src/data/levels/shared/ui.c	D_L01_001D8E70_00493038
 D_L01_001D8E74	u32	src/data/levels/shared/ui.c	D_L01_001D8E74_00493038
 D_L01_001D8E78	s32	src/data/levels/shared/ui.c	D_L01_001D8EA8_0048F0D0
 D_L01_001D8E7C	s32	src/data/levels/shared/ui.c	
@@ -4745,7 +4732,6 @@ D_L01_001D9168	s8	src/data/levels/shared/gameplay.c
 D_L01_001D9170	s8	src/data/levels/shared/gameplay.c	
 D_L01_001D9178	u8	src/data/levels/shared/gameplay.c	
 D_L01_001D9180	s8	src/data/levels/shared/gameplay.c	
-D_L01_001D9190	u8	src/data/levels/shared/ui.c	D_001D91C0_sda,D_L01_001D9190_004963D0,D_L01_001D91C0
 D_L01_001D9192	s16	src/data/levels/shared/ui.c	
 D_L01_001D9194	f32	src/data/levels/shared/ui.c	
 D_L01_001D9198	s32	src/data/levels/shared/ui.c	D_L01_001D9198_004963D0
@@ -4758,6 +4744,7 @@ D_L01_001D91B0	f32	src/data/levels/shared/ui.c
 D_L01_001D91B0_004922A0	s8	src/data/levels/shared/gameplay.c	
 D_L01_001D91B4	f32	src/data/levels/shared/ui.c	
 D_L01_001D91B8	u32	src/data/levels/shared/ui.c	
+D_L01_001D91C0	u8	src/data/levels/shared/ui.c	D_001D91C0_sda,D_L01_001D9190,D_L01_001D9190_004963D0
 D_L01_001D91C2	s16	src/data/levels/shared/ui.c	D_001D91C2_sda
 D_L01_001D91C4	f32	src/data/levels/shared/ui.c	D_001D91C4_sda
 D_L01_001D91C8	f32	src/data/levels/shared/ui.c	
@@ -4905,7 +4892,7 @@ D_L01_001D96C4	s32	src/data/levels/shared/ui.c
 D_L01_001D96C8	s32	src/data/levels/shared/ui.c	
 D_L01_001D96CC	s32	src/data/levels/shared/ui.c	
 D_L01_001D96D0	s32	src/data/levels/shared/ui.c	
-D_L01_001D96D8	s8	src/data/levels/shared/ui.c	D_L01_001D96D8_004A2FC0
+D_L01_001D96D8	u8	src/data/levels/shared/ui.c	D_L01_001D96D8_004A2FC0
 D_L01_001D96E8	s32	src/data/levels/shared/ui.c	
 D_L01_001D96EC	s32	src/data/levels/shared/ui.c	
 D_L01_001D96F0	s32	src/data/levels/shared/ui.c	
@@ -4917,7 +4904,6 @@ D_L01_001D9714	f32	src/data/levels/shared/ui.c
 D_L01_001D9718	f32	src/data/levels/shared/ui.c	
 D_L01_001D9720	s8	src/data/levels/shared/ui.c	
 D_L01_001D9728	u8	src/data/levels/shared/ui.c	
-D_L01_001D9730	s32	src/data/levels/shared/gameplay.c	D_L01_001D9730_004A34A8,D_L01_001D9730_004B96E8,D_L01_001D9760,D_L39_00243D80
 D_L01_001D9734_004A34A8	u16	src/data/levels/shared/general.c	
 D_L01_001D98B0	u8	src/data/levels/shared/camera.c	D_001D9870,D_L09_001D9870,D_U_001D98A0
 D_L01_001D98D0	u8	src/data/levels/shared/camera.c	D_001D9890,D_L09_001D9890,D_U_001D98C0
@@ -4935,7 +4921,7 @@ D_L01_001D9990_004A8C28	f32	src/data/levels/shared/vehicles.c
 D_L01_001D99A0	f32	src/data/levels/shared/vehicles.c	
 D_L01_001D99A4	f32	src/data/levels/shared/vehicles.c	
 D_L01_001D99C0	s32	src/data/levels/shared/vehicles.c	
-D_L01_001D99D0	f32	src/data/levels/shared/vehicles.c	
+D_L01_001D99D0	u32	src/data/levels/shared/vehicles.c	
 D_L01_001D9A50	f32	src/data/levels/shared/vehicles.c	
 D_L01_001D9A60	f32	src/data/levels/shared/vehicles.c	
 D_L01_001D9A70	u32	src/data/levels/shared/unnamed.c	
@@ -4985,7 +4971,7 @@ D_L01_001DABD4	s32	src/data/levels/shared/gameplay.c
 D_L01_001DABD8	s32	src/data/levels/shared/gameplay.c	D_L01_001DAC18
 D_L01_001DABDC	u8	src/data/levels/shared/gameplay.c	D_L01_001DAC1C
 D_L01_001DABE0	s32	src/data/levels/shared/gameplay.c	
-D_L01_001DABE0_004B9A80	s32	src/data/levels/shared/gameplay.c	D_L01_001DABE0_004BA3E0
+D_L01_001DABE0_004BA3E0	s32	src/data/levels/shared/gameplay.c	D_L01_001DABE0_004B9A80
 D_L01_001DABF0	u8	src/data/levels/shared/gameplay.c	
 D_L01_001DAC00	u8	src/data/levels/shared/gameplay.c	
 D_L01_001DAC10	u8	src/data/levels/shared/gameplay.c	
@@ -5060,7 +5046,7 @@ D_L01_001DB06C	u32	src/data/levels/shared/unnamed.c
 D_L01_001DB070	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DB074	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DB078	u32	src/data/levels/shared/unnamed.c	
-D_L01_001DB084_004CB540	u8	src/data/levels/shared/gameplay.c	D_L01_001DB084_004CB548
+D_L01_001DB084_004CB548	u8	src/data/levels/shared/gameplay.c	D_L01_001DB084_004CB540
 D_L01_001DB120	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DB138	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DB198	u8	src/data/levels/shared/ui.c	
@@ -5209,12 +5195,21 @@ D_L01_001DC108_00516458	s32	src/data/levels/shared/ui.c	D_L01_001DC108_00516460
 D_L01_001DC110	u32	src/data/levels/shared/ui.c	
 D_L01_001DC120	s32	src/data/levels/shared/ui.c	
 D_L01_001DC144	f32	src/data/levels/shared/gameplay.c	
-D_L01_001DC150	s32	src/data/levels/shared/ui.c	D_L01_001DC150_0051D050,D_L01_001DC150_0051D0B8,D_L01_001DC150_0051D190
-D_L01_001DC180_0051C118	s32	src/data/levels/shared/ui.c	D_L01_001DC180_0051C180,D_L01_001DC180_0051C1E8,D_L01_001DC180_0051C2A0,D_L01_001DC180_0051C308,D_L01_001DC180_0051C370,D_L01_001DC180_0051C3D8,D_L01_001DC180_0051C440,D_L01_001DC180_0051C4A8,D_L01_001DC180_0051E0D0,D_L01_001DC180_0051E100
+D_L01_001DC150	s32	src/data/levels/shared/ui.c	D_L01_001DC150_0051D050,D_L01_001DC150_0051D0B8
+D_L01_001DC150_0051D190	s32	src/data/levels/shared/ui.c	
+D_L01_001DC180_0051C118	s32	src/data/levels/shared/ui.c	D_L01_001DC180_0051C180,D_L01_001DC180_0051C1E8,D_L01_001DC180_0051C2A0,D_L01_001DC180_0051C308,D_L01_001DC180_0051C370,D_L01_001DC180_0051C3D8,D_L01_001DC180_0051C440,D_L01_001DC180_0051C4A8,D_L01_001DC180_0051E100
+D_L01_001DC180_0051E0D0	s32	src/data/levels/shared/ui.c	
 D_L01_001DC1B0	s32	src/data/levels/shared/gameplay.c	D_001DA5F0_sda,D_001DA5F0_sda_005D7398,D_001DA5F0_sda_005DB268,D_L01_001DC1B0_00478BD0,D_L01_001DC1B0_004948E8,D_L01_001DC1B0_004963D0,D_L01_001DC1B0_004C3910,D_L01_001DC1B0_0051B9B8,D_L01_001DC1B0_0051BA88,D_L01_001DC1B0_0051BC20,D_L01_001DC1B0_0051BC88,D_L01_001DC1B0_0051BCF0,D_L01_001DC1B0_0051BD58,D_L01_001DC1F0_004910F0,D_L39_00245D00
-D_L01_001DC1B0_0051EB58	s32	src/data/levels/shared/ui.c	D_L01_001DC1B0_0051EB88
-D_L01_001DC1E0	s32	src/data/levels/shared/gameplay.c	D_001DA620_sda,D_L01_001DC1E0_00478BD0,D_L01_001DC1E0_0051A1E8,D_L01_001DC1E0_0051A320,D_L01_001DC1E0_0051A578,D_L01_001DC1E0_0051A700,D_L01_001DC1E0_0051A838,D_L01_001DC1E0_0051A970,D_L01_001DC1E0_0051A9D8,D_L01_001DC1E0_0051AB10,D_L01_001DC1E0_0051AB78
-D_L01_001DC210	s32	src/data/levels/shared/ui.c	D_L01_001DC210_00518670,D_L01_001DC210_0051AE48,D_L01_001DC210_0051B0D8,D_L01_001DC210_0051B148,D_L01_001DC210_0051B1A0,D_L01_001DC210_0051B208,D_L01_001DC210_0051B2D8,D_L01_001DC210_0051B340,D_L01_001DC210_0051B3A8,D_L01_001DC210_0051B480,D_L01_001DC210_0051B5C8,D_L01_001DC210_0051B700,D_L01_001DC210_0051B760,D_L01_001DC210_0051B7D0,D_L01_001DC210_0051B8F8,D_L01_001DC210_0051B960
+D_L01_001DC1B0_0051EB58	s32	src/data/levels/shared/ui.c	
+D_L01_001DC1B0_0051EB88	s32	src/data/levels/shared/ui.c	
+D_L01_001DC1E0	s32	src/data/levels/shared/gameplay.c	D_001DA620_sda,D_L01_001DC1E0_00478BD0,D_L01_001DC1E0_0051A1E8,D_L01_001DC1E0_0051A578,D_L01_001DC1E0_0051A970,D_L01_001DC1E0_0051A9D8
+D_L01_001DC1E0_0051A320	s32	src/data/levels/shared/ui.c	
+D_L01_001DC1E0_0051A700	s32	src/data/levels/shared/ui.c	
+D_L01_001DC1E0_0051A838	s32	src/data/levels/shared/ui.c	
+D_L01_001DC1E0_0051AB10	u32	src/data/levels/shared/unnamed.c	
+D_L01_001DC1E0_0051AB78	u32	src/data/levels/shared/unnamed.c	
+D_L01_001DC210	s32	src/data/levels/shared/ui.c	D_L01_001DC210_00518670,D_L01_001DC210_0051B0D8,D_L01_001DC210_0051B148,D_L01_001DC210_0051B1A0,D_L01_001DC210_0051B208,D_L01_001DC210_0051B2D8,D_L01_001DC210_0051B340,D_L01_001DC210_0051B3A8,D_L01_001DC210_0051B480,D_L01_001DC210_0051B5C8,D_L01_001DC210_0051B700,D_L01_001DC210_0051B760,D_L01_001DC210_0051B7D0,D_L01_001DC210_0051B8F8,D_L01_001DC210_0051B960
+D_L01_001DC210_0051AE48	s32	src/data/levels/shared/ui.c	
 D_L01_001DC240	s32	src/data/levels/shared/ui.c	D_L01_001DC240_00521630
 D_L01_001DC240_0051C5E8	s32	src/data/levels/shared/ui.c	
 D_L01_001DC240_0051C650	s32	src/data/levels/shared/ui.c	
@@ -5275,7 +5270,7 @@ D_L01_001DC450	s32	src/data/levels/shared/gameplay.c
 D_L01_001DC454	f32	src/data/levels/shared/gameplay.c	
 D_L01_001DC458	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC45C	u32	src/data/levels/shared/gameplay.c	
-D_L01_001DC460	f32	src/data/levels/shared/save.c	
+D_L01_001DC460	u32	src/data/levels/shared/save.c	
 D_L01_001DC460_002FCD98	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DC464	u8	src/data/levels/shared/gameplay.c	
 D_L01_001DC468	f32	src/data/levels/shared/gameplay.c	
@@ -5345,7 +5340,7 @@ D_L01_001DC584	s32	src/data/levels/shared/gameplay.c
 D_L01_001DC588	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC58C	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC590	s32	src/data/levels/shared/gameplay.c	
-D_L01_001DC590_00301A90	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DC590_00301A90	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DC594	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC598	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC59C	s32	src/data/levels/shared/gameplay.c	
@@ -5401,7 +5396,6 @@ D_L01_001DC67C	f32	src/data/levels/shared/gameplay.c
 D_L01_001DC68C	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC694	f32	src/data/levels/shared/gameplay.c	
 D_L01_001DC698	u32	src/data/levels/shared/weapons.c	
-D_L01_001DC6A0	f32	src/data/levels/shared/effects.c	D_L01_001DC6A0_00312270,D_L01_001DC6E0
 D_L01_001DC6A4	f32	src/data/levels/shared/effects.c	
 D_L01_001DC6A8	s32	src/data/levels/shared/effects.c	D_L01_001DC6A8_003119D8
 D_L01_001DC6A8_0030E388	f32	src/data/levels/shared/gameplay.c	
@@ -5425,6 +5419,7 @@ D_L01_001DC6D4_00312270	u32	src/data/levels/shared/unnamed.c
 D_L01_001DC6D8	u32	src/data/levels/shared/weapons.c	
 D_L01_001DC6D8_00312270	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DC6DC_00312270	u32	src/data/levels/shared/unnamed.c	
+D_L01_001DC6E0	f32	src/data/levels/shared/effects.c	D_L01_001DC6A0,D_L01_001DC6A0_00312270
 D_L01_001DC6E0_00312270	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DC6E4	f32	src/data/levels/shared/effects.c	D_L01_001DC6A4_00312270,D_L01_001DC6A4_003126C8
 D_L01_001DC6E4_00312270	u32	src/data/levels/shared/unnamed.c	
@@ -5541,14 +5536,14 @@ D_L01_001DC908	u32	src/data/levels/shared/gameplay.c
 D_L01_001DC93C	s32	src/data/levels/shared/effects.c	D_L01_001DC97C_0031FB90
 D_L01_001DC940	s32	src/data/levels/shared/gameplay.c	D_L01_001DC940_003218A8,D_L01_001DC980
 D_L01_001DC944	f32	src/data/levels/shared/gameplay.c	
-D_L01_001DC948	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DC948	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DC94C	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC950	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DC954	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DC95C	f32	src/data/levels/shared/render.c	
 D_L01_001DC970	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DC974	s32	src/data/levels/shared/gameplay.c	D_L01_001DC9B4
-D_L01_001DC978	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DC978	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DC97C	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DC984	s32	src/data/levels/shared/gameplay.c	D_L01_001DC9C4
 D_L01_001DC984_0031FB90	f32	src/data/levels/shared/gameplay.c	
@@ -5585,7 +5580,7 @@ D_L01_001DCA58	f32	src/data/levels/shared/ui.c
 D_L01_001DCA5C	f32	src/data/levels/shared/ui.c	D_L01_001DCA9C
 D_L01_001DCA60	f32	src/data/levels/shared/ui.c	
 D_L01_001DCA64	f32	src/data/levels/shared/ui.c	
-D_L01_001DCA68	f32	src/data/levels/shared/ui.c	
+D_L01_001DCA68	u32	src/data/levels/shared/ui.c	
 D_L01_001DCA6C	f32	src/data/levels/shared/ui.c	
 D_L01_001DCA70	f32	src/data/levels/shared/ui.c	
 D_L01_001DCA74	f32	src/data/levels/shared/ui.c	
@@ -5801,7 +5796,7 @@ D_L01_001DD280	u32	src/data/levels/shared/unnamed.c
 D_L01_001DD284	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DD288	s32	src/data/levels/shared/effects.c	
 D_L01_001DD28C	u32	src/data/levels/shared/unnamed.c	
-D_L01_001DD290	f32	src/data/levels/shared/render.c	
+D_L01_001DD290	u32	src/data/levels/shared/render.c	
 D_L01_001DD294	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DD298	s32	src/data/levels/shared/effects.c	D_L01_001DD2D8_00340DD0,D_L01_001DD2D8_003410E8
 D_L01_001DD298_003410E8	f32	src/data/levels/shared/effects.c	
@@ -5900,7 +5895,7 @@ D_L01_001DD3C4	s32	src/data/levels/shared/effects.c
 D_L01_001DD3C8	u32	src/data/levels/shared/effects.c	
 D_L01_001DD3CC	u32	src/data/levels/shared/effects.c	
 D_L01_001DD3D0	f32	src/data/levels/shared/effects.c	
-D_L01_001DD3D4	f32	src/data/levels/shared/effects.c	
+D_L01_001DD3D4	u32	src/data/levels/shared/effects.c	
 D_L01_001DD3D8	s32	src/data/levels/shared/effects.c	
 D_L01_001DD3D8_00348A38	s32	src/data/levels/shared/effects.c	
 D_L01_001DD3DC	f32	src/data/levels/shared/gameplay.c	
@@ -5964,7 +5959,7 @@ D_L01_001DD4B8	f32	src/data/levels/shared/moby.c
 D_L01_001DD4BC	f32	src/data/levels/shared/moby.c	
 D_L01_001DD4C0	f32	src/data/levels/shared/moby.c	
 D_L01_001DD4C4	f32	src/data/levels/shared/moby.c	
-D_L01_001DD4C8	f32	src/data/levels/shared/moby.c	
+D_L01_001DD4C8	u32	src/data/levels/shared/moby.c	
 D_L01_001DD4CC	f32	src/data/levels/shared/moby.c	
 D_L01_001DD4D0	f32	src/data/levels/shared/moby.c	
 D_L01_001DD4D4	f32	src/data/levels/shared/moby.c	
@@ -6009,7 +6004,7 @@ D_L01_001DD670_sda	f32	src/data/levels/shared/gameplay.c
 D_L01_001DD674_sda	f32	src/data/levels/shared/gameplay.c	
 D_L01_001DD678_sda	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DD680	s32	src/data/levels/shared/gameplay.c	D_L01_001DD680_sda
-D_L01_001DD684	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DD684	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DD688	s32	src/data/levels/shared/collision.c	
 D_L01_001DD68C	s32	src/data/levels/shared/collision.c	
 D_L01_001DD690	s32	src/data/levels/shared/collision.c	
@@ -6050,7 +6045,7 @@ D_L01_001DD718	f32	src/data/levels/shared/weapons.c	D_L01_001DD758
 D_L01_001DD71C	f32	src/data/levels/shared/weapons.c	D_L01_001DD75C
 D_L01_001DD720	f32	src/data/levels/shared/weapons.c	D_L01_001DD760
 D_L01_001DD724	f32	src/data/levels/shared/weapons.c	D_L01_001DD764
-D_L01_001DD728	f32	src/data/levels/shared/weapons.c	
+D_L01_001DD728	u32	src/data/levels/shared/weapons.c	
 D_L01_001DD728_00361690	f32	src/data/levels/shared/weapons.c	D_L01_001DD768
 D_L01_001DD72C	f32	src/data/levels/shared/weapons.c	D_L01_001DD76C
 D_L01_001DD730	u32	src/data/levels/shared/unnamed.c	
@@ -6252,7 +6247,7 @@ D_L01_001DDB6C	s32	src/data/levels/shared/weapons.c
 D_L01_001DDB70	s32	src/data/levels/shared/weapons.c	
 D_L01_001DDB74	f32	src/data/levels/shared/weapons.c	
 D_L01_001DDB80	f32	src/data/levels/01_veldin/weapons.c	
-D_L01_001DDB84	f32	src/data/levels/shared/gameplay.c	D_001DD8C4_sda,D_L01_001DDBC4_0037E830,D_L02_001DD534,D_L02_001DD574,D_L03_001DDBA4,D_L04_001DDD24,D_L05_001DDFD4,D_L06_001DD944,D_L07_001DDBF4,D_L08_001DD874,D_L09_001DDD24,D_L10_001DDDA4,D_L10_001DDDD4,D_L12_001DDAA4,D_L12_001DDAE4,D_L13_001DDA84,D_L13_001DDAB4,D_L14_001DDF54,D_L17_001DD9B4,D_L18_001DDD54,D_L18_001DDD94,D_L19_001DDE14,D_L20_001DDAC4,D_L22_001DDAB4,D_L23_001DD794,D_L24_001DDBA4,D_L26_001DDC04,D_L26_001DDC44,D_L27_001DD7D4,D_L28_001DD4F4,D_L29_001DD884,D_L30_001DE144,D_L31_001DDFA4,D_L32_001DDD44,D_L33_001DE3C4,D_L35_001DE084,D_L35_001DE0C4,D_L36_001DE284
+D_L01_001DDB84	s32	src/data/levels/shared/gameplay.c	D_001DD8C4_sda,D_L01_001DDBC4_0037E830,D_L02_001DD534,D_L02_001DD574,D_L03_001DDBA4,D_L04_001DDD24,D_L05_001DDFD4,D_L06_001DD944,D_L07_001DDBF4,D_L08_001DD874,D_L09_001DDD24,D_L10_001DDDA4,D_L10_001DDDD4,D_L12_001DDAA4,D_L12_001DDAE4,D_L13_001DDA84,D_L13_001DDAB4,D_L14_001DDF54,D_L17_001DD9B4,D_L18_001DDD54,D_L18_001DDD94,D_L19_001DDE14,D_L20_001DDAC4,D_L22_001DDAB4,D_L23_001DD794,D_L24_001DDBA4,D_L26_001DDC04,D_L26_001DDC44,D_L27_001DD7D4,D_L28_001DD4F4,D_L29_001DD884,D_L30_001DE144,D_L31_001DDFA4,D_L32_001DDD44,D_L33_001DE3C4,D_L35_001DE084,D_L35_001DE0C4,D_L36_001DE284
 D_L01_001DDB88	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDB8C	s32	src/data/levels/shared/camera.c	
 D_L01_001DDB90	u32	src/data/levels/shared/unnamed.c	
@@ -6260,7 +6255,7 @@ D_L01_001DDB94	u32	src/data/levels/shared/unnamed.c
 D_L01_001DDB98	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDB9C	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDBA0	u32	src/data/levels/shared/gameplay.c	
-D_L01_001DDBA4	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DDBA4	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DDBB0	s32	src/data/levels/shared/gameplay.c	D_L01_001DDBB0_003DABC8,D_L01_001DDBF0_0037DEB0,D_L01_001DDBF0_003D8840,D_L01_001DDBF0_003D9008
 D_L01_001DDBBC	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDBC0	u32	src/data/levels/shared/unnamed.c	
@@ -6336,7 +6331,7 @@ D_L01_001DDC7C	s32	src/data/levels/shared/gameplay.c
 D_L01_001DDC80	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DDC80_0037F738	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DDC88	f32	src/data/levels/shared/gameplay.c	
-D_L01_001DDC8C	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DDC8C	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DDC98	f32	src/data/levels/shared/gameplay.c	
 D_L01_001DDC9C	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DDCA0	s32	src/data/levels/shared/gameplay.c	
@@ -6390,7 +6385,7 @@ D_L01_001DDDC4	u32	src/data/levels/shared/unnamed.c
 D_L01_001DDDC8	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDDCC	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDDD0	u32	src/data/levels/shared/unnamed.c	
-D_L01_001DDDD4	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DDDD4	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DDDD8	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDDDC	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DDDE0	u32	src/data/levels/shared/unnamed.c	
@@ -6575,7 +6570,7 @@ D_L01_001DE0F0_00395480	s32	src/data/levels/shared/weapons.c
 D_L01_001DE0F4	s32	src/data/levels/shared/effects.c	D_L01_001DE0F4_0039BD08
 D_L01_001DE0F8	f32	src/data/levels/shared/weapons.c	
 D_L01_001DE0FC	u32	src/data/levels/shared/unnamed.c	
-D_L01_001DE100	f32	src/data/levels/shared/effects.c	
+D_L01_001DE100	u32	src/data/levels/shared/effects.c	
 D_L01_001DE104	u8	src/data/levels/shared/gameplay.c	
 D_L01_001DE108	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DE10C	f32	src/data/levels/shared/gameplay.c	
@@ -6729,7 +6724,7 @@ D_L01_001DE418	f32	src/data/levels/shared/enemies.c
 D_L01_001DE418_003AA878	f32	src/data/levels/shared/enemies.c	
 D_L01_001DE41C	f32	src/data/levels/shared/enemies.c	
 D_L01_001DE41C_003AA878	f32	src/data/levels/shared/enemies.c	
-D_L01_001DE420	f32	src/data/levels/shared/enemies.c	
+D_L01_001DE420	u32	src/data/levels/shared/enemies.c	
 D_L01_001DE420_003AA878	f32	src/data/levels/shared/enemies.c	
 D_L01_001DE424	f32	src/data/levels/shared/enemies.c	
 D_L01_001DE428	f32	src/data/levels/shared/enemies.c	
@@ -6888,7 +6883,7 @@ D_L01_001DE9B8	f32	src/data/levels/shared/moby.c
 D_L01_001DE9BC	f32	src/data/levels/shared/moby.c	
 D_L01_001DE9C0	f32	src/data/levels/shared/moby.c	
 D_L01_001DE9C4	f32	src/data/levels/shared/moby.c	
-D_L01_001DE9C8	f32	src/data/levels/shared/moby.c	
+D_L01_001DE9C8	u32	src/data/levels/shared/moby.c	
 D_L01_001DE9CC	f32	src/data/levels/shared/moby.c	
 D_L01_001DE9D0	f32	src/data/levels/shared/moby.c	
 D_L01_001DE9D4	s32	src/data/levels/shared/moby.c	
@@ -6981,7 +6976,7 @@ D_L01_001DECC8	f32	src/data/levels/shared/vehicles.c
 D_L01_001DECC8_003C64B8	f32	src/data/levels/shared/vehicles.c	
 D_L01_001DECCC	f32	src/data/levels/shared/vehicles.c	
 D_L01_001DECCC_003C5330	f32	src/data/levels/shared/save.c	
-D_L01_001DECD0	f32	src/data/levels/shared/vehicles.c	
+D_L01_001DECD0	u32	src/data/levels/shared/vehicles.c	
 D_L01_001DECD0_003C64B8	f32	src/data/levels/shared/vehicles.c	
 D_L01_001DECD4_003C64B8	f32	src/data/levels/shared/vehicles.c	
 D_L01_001DECD4_003C7D38	s32	src/data/levels/shared/vehicles.c	
@@ -6999,7 +6994,7 @@ D_L01_001DECEC	f32	src/data/levels/shared/collision.c
 D_L01_001DECEC_003C64B8	f32	src/data/levels/shared/vehicles.c	
 D_L01_001DECF0	f32	src/data/levels/shared/collision.c	
 D_L01_001DECF0_003C64B8	f32	src/data/levels/shared/vehicles.c	
-D_L01_001DECF4	f32	src/data/levels/shared/collision.c	
+D_L01_001DECF4	u32	src/data/levels/shared/collision.c	
 D_L01_001DECF4_003C64B8	f32	src/data/levels/shared/vehicles.c	
 D_L01_001DECF8	s32	src/data/levels/shared/collision.c	
 D_L01_001DECF8_003C64B8	f32	src/data/levels/shared/vehicles.c	
@@ -7084,7 +7079,7 @@ D_L01_001DEF9C	f32	src/data/levels/shared/gameplay.c
 D_L01_001DEFA0	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DEFA4	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DEFA8	f32	src/data/levels/shared/vehicles.c	
-D_L01_001DEFAC	f32	src/data/levels/shared/vehicles.c	
+D_L01_001DEFAC	u32	src/data/levels/shared/vehicles.c	
 D_L01_001DEFC0	f32	src/data/levels/shared/gameplay.c	
 D_L01_001DEFE0	f32	src/data/levels/shared/gameplay.c	
 D_L01_001DF000	s32	src/data/levels/shared/gameplay.c	
@@ -7217,7 +7212,7 @@ D_L01_001DF2B8	u32	src/data/levels/shared/unnamed.c
 D_L01_001DF2BC	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DF2C0	f32	src/data/levels/shared/camera.c	
 D_L01_001DF2C4	u32	src/data/levels/shared/unnamed.c	
-D_L01_001DF2C8	f32	src/data/levels/shared/camera.c	
+D_L01_001DF2C8	u32	src/data/levels/shared/camera.c	
 D_L01_001DF2C8_003CF438	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DF2CC	u32	src/data/levels/shared/unnamed.c	
 D_L01_001DF2D0	u32	src/data/levels/shared/unnamed.c	
@@ -7388,7 +7383,7 @@ D_L01_001DF534	s32	src/data/levels/shared/gameplay.c
 D_L01_001DF538	u8	src/data/levels/shared/gameplay.c	
 D_L01_001DF540	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DF544	u32	src/data/levels/shared/gameplay.c	
-D_L01_001DF548	f32	src/data/levels/shared/gameplay.c	
+D_L01_001DF548	u32	src/data/levels/shared/gameplay.c	
 D_L01_001DF548_003DA0B0	f32	src/data/levels/shared/gameplay.c	
 D_L01_001DF54C	s32	src/data/levels/shared/gameplay.c	
 D_L01_001DF550	s32	src/data/levels/shared/gameplay.c	D_L01_001DF590
@@ -7616,7 +7611,7 @@ D_L01_002B8400_00393390	s16	src/data/levels/shared/weapons.c
 D_L01_002B9180_00393390	f32	src/data/levels/shared/weapons.c	
 D_L01_002B9880_003937E8	u32	src/data/levels/shared/weapons.c	
 D_L01_002BA0E0_003937E8	s16	src/data/levels/shared/weapons.c	
-D_L01_002BA9E0_003937E8	f32	src/data/levels/shared/weapons.c	
+D_L01_002BA9E0_003937E8	u32	src/data/levels/shared/weapons.c	
 D_L01_002BAE80	u8	src/data/levels/shared/enemies.c	
 D_L01_002BAF00	u8	src/data/levels/shared/enemies.c	
 D_L01_002BB070	u8	src/data/levels/shared/moby.c	D_L14_002B4E60
@@ -7674,7 +7669,7 @@ D_L01_002E9D20	u32	src/data/levels/shared/effects.c	D_L13_002E8600
 D_L01_002E9D30	s32	src/data/levels/shared/moby.c	
 D_L01_002E9DC0	u32	src/data/levels/shared/gameplay.c	D_L01_002E9DC0_0048AAE8,D_L01_002E9DC0_0048B080,D_L01_002E9DC0_0048F4E0,D_L01_002E9DC0_00493BC8,D_L01_002E9E00
 D_L01_002E9F38	u32	src/data/levels/shared/weapons.c	
-D_L01_002E9F98	s8	src/data/levels/shared/ui.c	D_L01_002E9F98_0047DB60,D_L01_002E9F98_0047DBB0,D_L01_002E9F98_0047DDC8,D_L01_002E9F98_0047DF40,D_L01_002E9F98_0047E330,D_L01_002E9F98_0047E7D0,D_L01_002E9F98_0047E908,D_L01_002E9F98_0047EC38
+D_L01_002E9F98	s32	src/data/levels/shared/ui.c	D_L01_002E9F98_0047DB60,D_L01_002E9F98_0047DBB0,D_L01_002E9F98_0047DDC8,D_L01_002E9F98_0047DF40,D_L01_002E9F98_0047E330,D_L01_002E9F98_0047E7D0,D_L01_002E9F98_0047E908,D_L01_002E9F98_0047EC38
 D_L01_002E9FB8	u32	src/data/levels/shared/ui.c	
 D_L01_002E9FC4	u8	src/data/levels/shared/ui.c	
 D_L01_002E9FE8	u8	src/data/levels/shared/ui.c	
@@ -7685,8 +7680,8 @@ D_L01_002EA0C0	u32	src/data/levels/shared/ui.c
 D_L01_002EA178	u32	src/data/levels/shared/ui.c	
 D_L01_002EA230	u32	src/data/levels/shared/ui.c	
 D_L01_002EA2D8	u32	src/data/levels/shared/weapons.c	D_L01_002EA2D8_00485D00,D_L01_002EA2D8_004863D8
-D_L01_002EA828	s8	src/data/levels/shared/hero.c	D_L01_002EA828_00487670,D_L01_002EA868
-D_L01_002EA8A8	s8	src/data/levels/shared/hero.c	D_L01_002EA8A8_00487670,D_L01_002EA8E8
+D_L01_002EA868	s8	src/data/levels/shared/hero.c	D_L01_002EA828,D_L01_002EA828_00487670
+D_L01_002EA8E8	s8	src/data/levels/shared/hero.c	D_L01_002EA8A8,D_L01_002EA8A8_00487670
 D_L01_002EAAA8	s8	src/data/levels/shared/ui.c	D_L01_002EAAE8
 D_L01_002EAB28	s32	src/data/levels/shared/hero.c	
 D_L01_002EAB80	u32	src/data/levels/shared/ui.c	
@@ -7915,7 +7910,7 @@ D_L02_001DCF78	s32	src/data/levels/02_florana/gameplay.c
 D_L02_001DCF80	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DCF84	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DCF88	f32	src/data/levels/shared/gameplay.c	
-D_L02_001DCF8C	f32	src/data/levels/shared/gameplay.c	
+D_L02_001DCF8C	u32	src/data/levels/shared/gameplay.c	
 D_L02_001DCF90	s32	src/data/levels/shared/gameplay.c	
 D_L02_001DCF94	s32	src/data/levels/shared/gameplay.c	
 D_L02_001DCF98	f32	src/data/levels/shared/gameplay.c	
@@ -7926,7 +7921,7 @@ D_L02_001DCFA8	f32	src/data/levels/shared/gameplay.c
 D_L02_001DCFAC	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DCFB0	f32	src/data/levels/shared/gameplay.c	D_L02_001DCFB0_0034B348
 D_L02_001DCFB4	s32	src/data/levels/shared/gameplay.c	
-D_L02_001DCFB8	f32	src/data/levels/shared/gameplay.c	D_L35_001DD920
+D_L02_001DCFB8	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DCFBC	s32	src/data/levels/shared/gameplay.c	
 D_L02_001DCFC0	s32	src/data/levels/shared/gameplay.c	
 D_L02_001DCFC0_00351CE0	f32	src/data/levels/shared/gameplay.c	
@@ -7944,7 +7939,7 @@ D_L02_001DCFE8	f32	src/data/levels/shared/gameplay.c
 D_L02_001DCFEC	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DCFF0	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DCFF4	s32	src/data/levels/shared/gameplay.c	
-D_L02_001DCFF8	f32	src/data/levels/shared/gameplay.c	
+D_L02_001DCFF8	f32	src/data/levels/shared/gameplay.c	D_L35_001DD920
 D_L02_001DCFFC	s32	src/data/levels/shared/gameplay.c	
 D_L02_001DD000	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DD000_00352398	s32	src/data/levels/shared/gameplay.c	
@@ -7971,7 +7966,7 @@ D_L02_001DDCC0	f32	src/data/levels/shared/gameplay.c
 D_L02_001DDCC4	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DDCC8	f32	src/data/levels/shared/gameplay.c	
 D_L02_001DDCCC	f32	src/data/levels/shared/gameplay.c	
-D_L02_001DDCD0	f32	src/data/levels/shared/gameplay.c	
+D_L02_001DDCD0	u8	src/data/levels/shared/gameplay.c	
 D_L02_001DDCD4	s32	src/data/levels/shared/gameplay.c	
 D_L02_001DDCD8	s32	src/data/levels/shared/gameplay.c	
 D_L02_001DDCDC	s32	src/data/levels/shared/gameplay.c	
@@ -8064,7 +8059,7 @@ D_L02_001DDF90	s32	src/data/levels/shared/gameplay.c
 D_L02_001DDFB0	f32	src/data/levels/02_florana/audio.c	
 D_L02_001DDFB4	f32	src/data/levels/02_florana/audio.c	
 D_L02_001DDFF0	f32	src/data/levels/02_florana/audio.c	
-D_L02_001DDFF4	f32	src/data/levels/02_florana/audio.c	
+D_L02_001DDFF4	u32	src/data/levels/02_florana/audio.c	
 D_L02_002B0E50	u32	src/data/levels/shared/gameplay.c	
 D_L02_002E44F0	u8	src/data/levels/02_florana/gameplay.c	
 D_L02_002F1DD0	u32	src/data/levels/shared/hero.c	
@@ -8225,7 +8220,7 @@ D_L03_001DE5E0	u8	src/data/levels/shared/ui.c
 D_L03_001DE5F0	u8	src/data/levels/shared/ui.c	
 D_L03_001DE600	u32	src/data/levels/shared/ui.c	
 D_L03_001DE608_003ACB68	f32	src/data/levels/shared/ui.c	
-D_L03_001DE60C_003ACB68	f32	src/data/levels/shared/ui.c	
+D_L03_001DE60C_003ACB68	u32	src/data/levels/shared/ui.c	
 D_L03_001DE610	u32	src/data/levels/shared/ui.c	
 D_L03_001DE614	s32	src/data/levels/shared/ui.c	
 D_L03_001DE61C	f32	src/data/levels/shared/ui.c	
@@ -8305,7 +8300,7 @@ D_L03_001DE900	s32	src/data/levels/03_starship_phoenix/gameplay.c
 D_L03_001DE904	s32	src/data/levels/03_starship_phoenix/gameplay.c	
 D_L03_001DE930	f32	src/data/levels/shared/gameplay.c	
 D_L03_001DE934	f32	src/data/levels/shared/gameplay.c	
-D_L03_001DE938	f32	src/data/levels/shared/gameplay.c	
+D_L03_001DE938	u32	src/data/levels/shared/gameplay.c	
 D_L03_001DE940	f32	src/data/levels/shared/moby.c	
 D_L03_001DE950	u8	src/data/levels/shared/moby.c	
 D_L03_001DE960	f32	src/data/levels/shared/gameplay.c	
@@ -8344,7 +8339,7 @@ D_L03_001DEA44	s32	src/data/levels/shared/ui.c
 D_L03_001DEA48	f32	src/data/levels/shared/ui.c	
 D_L03_001DEA48_003B4310	f32	src/data/levels/shared/ui.c	
 D_L03_001DEA4C	f32	src/data/levels/shared/ui.c	
-D_L03_001DEA4C_003B4310	f32	src/data/levels/shared/ui.c	
+D_L03_001DEA4C_003B4310	u32	src/data/levels/shared/ui.c	
 D_L03_001DEA50	f32	src/data/levels/shared/ui.c	
 D_L03_001DEA54	f32	src/data/levels/shared/ui.c	
 D_L03_001DEA58	s32	src/data/levels/shared/ui.c	
@@ -8353,7 +8348,7 @@ D_L03_001DEA60	f32	src/data/levels/shared/ui.c
 D_L03_001DEA64	f32	src/data/levels/shared/ui.c	D_L03_001DEA64_003B6CB8
 D_L03_001DEA68	f32	src/data/levels/shared/ui.c	D_L03_001DEA68_003B6CB8
 D_L03_001DEA6C	f32	src/data/levels/shared/ui.c	
-D_L03_001DEA70	f32	src/data/levels/shared/ui.c	
+D_L03_001DEA70	u32	src/data/levels/shared/ui.c	
 D_L03_001DEA70_003B4788	f32	src/data/levels/shared/ui.c	
 D_L03_001DEA74	u32	src/data/levels/shared/ui.c	
 D_L03_001DEA74_003B4788	u32	src/data/levels/shared/ui.c	
@@ -8781,7 +8776,7 @@ D_L04_001DEBA0	f32	src/data/levels/shared/effects.c
 D_L04_001DEBA0_003CF6C8	f32	src/data/levels/shared/effects.c	
 D_L04_001DEBA4	f32	src/data/levels/shared/weapons.c	
 D_L04_001DEBA4_003CF6C8	f32	src/data/levels/shared/effects.c	
-D_L04_001DEBA8	f32	src/data/levels/shared/weapons.c	
+D_L04_001DEBA8	u32	src/data/levels/shared/weapons.c	
 D_L04_001DEBA8_003CF6C8	f32	src/data/levels/shared/effects.c	
 D_L04_001DEBAC	f32	src/data/levels/shared/effects.c	
 D_L04_001DEBB0	f32	src/data/levels/shared/effects.c	
@@ -9111,7 +9106,7 @@ D_L05_001DE7B0	f32	src/data/levels/05_daxx/enemies.c
 D_L05_001DE7C0	s32	src/data/levels/05_daxx/enemies.c	
 D_L05_001DE7D8	f32	src/data/levels/05_daxx/enemies.c	
 D_L05_001DE7E8	f32	src/data/levels/05_daxx/enemies.c	
-D_L05_001DE7F0	f32	src/data/levels/05_daxx/enemies.c	D_001DE7B0_sda
+D_L05_001DE7F0	u32	src/data/levels/05_daxx/enemies.c	D_001DE7B0_sda
 D_L05_001DE7F8	f32	src/data/levels/05_daxx/enemies.c	
 D_L05_001DE808	f32	src/data/levels/05_daxx/enemies.c	
 D_L05_001DEAE0	s32	src/data/levels/shared/gameplay.c	
@@ -9165,7 +9160,7 @@ D_L05_001DEDCC	f32	src/data/levels/shared/weapons.c
 D_L05_001DEDD0	f32	src/data/levels/shared/weapons.c	
 D_L05_001DEDD4	f32	src/data/levels/shared/weapons.c	
 D_L05_001DEDD8	f32	src/data/levels/shared/weapons.c	
-D_L05_001DEDDC	f32	src/data/levels/shared/weapons.c	
+D_L05_001DEDDC	u32	src/data/levels/shared/weapons.c	
 D_L05_001DEDF8	s32	src/data/levels/shared/weapons.c	
 D_L05_001DEDFC	s32	src/data/levels/shared/weapons.c	
 D_L05_001DEE00	s32	src/data/levels/shared/weapons.c	
@@ -9249,7 +9244,7 @@ D_L05_001DF208	s32	src/data/levels/05_daxx/movie.c
 D_L05_001DF210	f32	src/data/levels/shared/gameplay.c	
 D_L05_001DF214	f32	src/data/levels/shared/gameplay.c	
 D_L05_001DF218	f32	src/data/levels/shared/effects.c	
-D_L05_001DF21C	f32	src/data/levels/shared/effects.c	
+D_L05_001DF21C	u32	src/data/levels/shared/effects.c	
 D_L05_002B2090	u32	src/data/levels/shared/vehicles.c	
 D_L05_002B2100	u8	src/data/levels/shared/vehicles.c	
 D_L05_002E92F0	u8	src/data/levels/05_daxx/movie.c	
@@ -9333,7 +9328,7 @@ D_L07_001D6B88	u8	src/data/levels/07_annihilation_nation/movie.c
 D_L07_001D6BA0	s32	src/data/levels/07_annihilation_nation/movie.c	
 D_L07_001D9418	s32	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001D9AE0	u8	src/data/levels/07_annihilation_nation/render.c	D_001D9AE0,D_L07_001D9B20
-D_L07_001DA9F0	u32	src/data/levels/shared/gameplay.c	D_L01_001DAAB0,D_L07_001DAA30
+D_L07_001DAA30	u32	src/data/levels/shared/gameplay.c	D_L01_001DAAB0,D_L07_001DA9F0
 D_L07_001DCA08	f32	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001DCA0C	f32	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001DCA10	f32	src/data/levels/07_annihilation_nation/gameplay.c	
@@ -9348,7 +9343,7 @@ D_L07_001DCE78	s32	src/data/levels/07_annihilation_nation/gameplay.c
 D_L07_001DCE98	s32	src/data/levels/07_annihilation_nation/camera.c	
 D_L07_001DCEB8	u8	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001DCEF8	u8	src/data/levels/07_annihilation_nation/gameplay.c	
-D_L07_001DD104	u8	src/data/levels/shared/gameplay.c	D_001DD104_sda,D_001DD144_sda
+D_L07_001DD104	u32	src/data/levels/shared/gameplay.c	D_001DD104_sda,D_001DD144_sda
 D_L07_001DD108	u32	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001DD118	u32	src/data/levels/07_annihilation_nation/camera.c	
 D_L07_001DD128	u8	src/data/levels/07_annihilation_nation/gameplay.c	
@@ -9402,7 +9397,7 @@ D_L07_001DE438	u32	src/data/levels/07_annihilation_nation/unnamed.c
 D_L07_001DE43C	u32	src/data/levels/07_annihilation_nation/unnamed.c	
 D_L07_001DE440	u32	src/data/levels/07_annihilation_nation/unnamed.c	
 D_L07_001DE448	u32	src/data/levels/07_annihilation_nation/weapons.c	
-D_L07_001DE468	f32	src/data/levels/07_annihilation_nation/enemies.c	
+D_L07_001DE468	u32	src/data/levels/07_annihilation_nation/enemies.c	
 D_L07_001DE478	u8	src/data/levels/07_annihilation_nation/enemies.c	
 D_L07_001DE47C	u32	src/data/levels/07_annihilation_nation/unnamed.c	
 D_L07_001DE480	u32	src/data/levels/07_annihilation_nation/enemies.c	
@@ -9475,7 +9470,7 @@ D_L07_001DE71C	f32	src/data/levels/shared/effects.c
 D_L07_001DE720	u32	src/data/levels/shared/unnamed.c	
 D_L07_001DE720_sda	f32	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001DE724	f32	src/data/levels/shared/effects.c	
-D_L07_001DE728	f32	src/data/levels/shared/effects.c	
+D_L07_001DE728	u32	src/data/levels/shared/effects.c	
 D_L07_001DE7B8	u32	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001DE7C0	s16	src/data/levels/07_annihilation_nation/gameplay.c	
 D_L07_001DE7C2	s16	src/data/levels/07_annihilation_nation/gameplay.c	
@@ -9832,7 +9827,7 @@ D_L08_001DE278_003A0288	f32	src/data/levels/shared/enemies.c
 D_L08_001DE27C	s32	src/data/levels/shared/enemies.c	
 D_L08_001DE27C_003A0288	f32	src/data/levels/shared/enemies.c	
 D_L08_001DE280	s32	src/data/levels/shared/enemies.c	
-D_L08_001DE280_0039FF30	f32	src/data/levels/shared/enemies.c	D_L08_001DE280_003A0288
+D_L08_001DE280_0039FF30	u32	src/data/levels/shared/enemies.c	D_L08_001DE280_003A0288
 D_L08_001DE284	f32	src/data/levels/shared/enemies.c	
 D_L08_001DE284_003A0288	f32	src/data/levels/shared/enemies.c	
 D_L08_001DE288	f32	src/data/levels/shared/enemies.c	
@@ -9868,7 +9863,7 @@ D_L08_001DE2C8_0039FF30	f32	src/data/levels/shared/enemies.c
 D_L08_001DE2CC	f32	src/data/levels/shared/moby.c	
 D_L08_001DE2CC_0039FF30	f32	src/data/levels/shared/enemies.c	
 D_L08_001DE2D0	f32	src/data/levels/shared/moby.c	
-D_L08_001DE2D0_0039FF30	f32	src/data/levels/shared/enemies.c	
+D_L08_001DE2D0_0039FF30	u32	src/data/levels/shared/enemies.c	
 D_L08_001DE2D4	f32	src/data/levels/shared/moby.c	
 D_L08_001DE2D8	f32	src/data/levels/shared/moby.c	
 D_L08_001DE2DC	f32	src/data/levels/shared/moby.c	
@@ -9939,7 +9934,7 @@ D_L08_001DE8D0	f32	src/data/levels/shared/render.c
 D_L08_001DE8D4	f32	src/data/levels/shared/render.c	
 D_L08_001DE8D8	f32	src/data/levels/shared/render.c	
 D_L08_001DE8DC	f32	src/data/levels/shared/render.c	
-D_L08_001DE8E0	f32	src/data/levels/shared/render.c	
+D_L08_001DE8E0	u32	src/data/levels/shared/render.c	
 D_L08_002EF340	u32	src/data/levels/08_aquatos/hero.c	
 D_L08_002EF380	u32	src/data/levels/08_aquatos/hero.c	
 D_L08_002F5D30	u8	src/data/levels/08_aquatos/hero.c	
@@ -9959,7 +9954,7 @@ D_L09_001D6C34	s32	src/data/levels/09_tyhrranosis/gameplay.c
 D_L09_001D6C38	s32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_L09_001D6C3C	f32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_L09_001D94C8	s32	src/data/levels/09_tyhrranosis/ui.c	
-D_L09_001D9B60	u8	src/data/levels/shared/vehicles.c	D_001D9A20,D_001D9B60,D_L09_001D9BA0,D_L18_001D9A60,D_L18_001D9AA0,D_L20_001D9BA0,D_L20_001D9BE0,D_L24_001D9A20,D_L24_001D9A60
+D_L09_001D9BA0	u8	src/data/levels/shared/vehicles.c	D_001D9A20,D_001D9B60,D_L09_001D9B60,D_L18_001D9A60,D_L18_001D9AA0,D_L20_001D9BA0,D_L20_001D9BE0,D_L24_001D9A20,D_L24_001D9A60
 D_L09_001DA580	u32	src/data/levels/09_tyhrranosis/unnamed.c	
 D_L09_001DA5C0	u32	src/data/levels/09_tyhrranosis/hero.c	
 D_L09_001DBC90	u32	src/data/levels/09_tyhrranosis/unnamed.c	
@@ -10055,10 +10050,8 @@ D_L09_001DE9A4	f32	src/data/levels/shared/vehicles.c
 D_L09_001DE9A8	f32	src/data/levels/shared/vehicles.c	
 D_L09_001DE9B0	f32	src/data/levels/shared/vehicles.c	
 D_L09_001DE9B4	f32	src/data/levels/shared/vehicles.c	
-D_L09_001DE9B8	f32	src/data/levels/shared/vehicles.c	D_L09_001DE9B8_003C7B78,D_L09_001DE9F8
 D_L09_001DE9BC	s16	src/data/levels/shared/vehicles.c	
 D_L09_001DE9C0	u32	src/data/levels/shared/vehicles.c	
-D_L09_001DE9C8	f32	src/data/levels/shared/vehicles.c	D_L09_001DE9C8_003C7B78,D_L09_001DEA08
 D_L09_001DE9D4	f32	src/data/levels/shared/vehicles.c	
 D_L09_001DE9D8	f32	src/data/levels/shared/vehicles.c	
 D_L09_001DE9E0	u32	src/data/levels/shared/vehicles.c	
@@ -10066,6 +10059,8 @@ D_L09_001DE9E4	f32	src/data/levels/shared/vehicles.c
 D_L09_001DE9E8	f32	src/data/levels/shared/vehicles.c	
 D_L09_001DE9F0	f32	src/data/levels/shared/vehicles.c	
 D_L09_001DE9F4	f32	src/data/levels/shared/vehicles.c	
+D_L09_001DE9F8	f32	src/data/levels/shared/vehicles.c	D_L09_001DE9B8,D_L09_001DE9B8_003C7B78
+D_L09_001DEA08	u32	src/data/levels/shared/vehicles.c	D_L09_001DE9C8,D_L09_001DE9C8_003C7B78
 D_L09_001DEA20	u32	src/data/levels/shared/vehicles.c	
 D_L09_001DF074	f32	src/data/levels/shared/vehicles.c	
 D_L09_001DF0B4	f32	src/data/levels/shared/vehicles.c	
@@ -10081,7 +10076,7 @@ D_L09_001DF340	s32	src/data/levels/09_tyhrranosis/gameplay.c
 D_L09_001DF348	f32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_L09_001DF350	s32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_L09_001DF360	s32	src/data/levels/09_tyhrranosis/gameplay.c	
-D_L09_001DF368	f32	src/data/levels/09_tyhrranosis/gameplay.c	
+D_L09_001DF368	u32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_L09_001DF528	f32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_L09_001DF52C	f32	src/data/levels/09_tyhrranosis/gameplay.c	
 D_L09_001DF530	f32	src/data/levels/09_tyhrranosis/gameplay.c	
@@ -10169,7 +10164,7 @@ D_L10_001DE768	f32	src/data/levels/10_zeldrin_starport/movie.c
 D_L10_001DE76C	f32	src/data/levels/10_zeldrin_starport/movie.c	
 D_L10_001DE770	s32	src/data/levels/10_zeldrin_starport/ui.c	
 D_L10_001DE774	f32	src/data/levels/10_zeldrin_starport/movie.c	
-D_L10_001DE778	s32	src/data/levels/10_zeldrin_starport/movie.c	D_L10_001DE778_003B3798
+D_L10_001DE778	f32	src/data/levels/10_zeldrin_starport/movie.c	D_L10_001DE778_003B3798
 D_L10_001DE77C	s32	src/data/levels/10_zeldrin_starport/ui.c	
 D_L10_001DE780	f32	src/data/levels/10_zeldrin_starport/moby.c	
 D_L10_001DE78C_003B4458	u32	src/data/levels/10_zeldrin_starport/movie.c	
@@ -10348,7 +10343,7 @@ D_L11_001DE1EC_003AD8F0	u32	src/data/levels/11_obani_moons/render.c
 D_L11_001DE200	u32	src/data/levels/11_obani_moons/render.c	
 D_L11_001DE210	s32	src/data/levels/11_obani_moons/render.c	
 D_L11_001DE214	s32	src/data/levels/11_obani_moons/render.c	
-D_L11_001DE3D0	f32	src/data/levels/11_obani_moons/render.c	D_L11_001DE3D0_003BE100
+D_L11_001DE3D0	u32	src/data/levels/11_obani_moons/render.c	D_L11_001DE3D0_003BE100
 D_L11_001DE4E4_sda	f32	src/data/levels/11_obani_moons/gameplay.c	
 D_L11_001DE4E8_sda	f32	src/data/levels/11_obani_moons/gameplay.c	
 D_L11_001DE4EC_sda	f32	src/data/levels/11_obani_moons/gameplay.c	
@@ -10383,7 +10378,7 @@ D_L12_001DEF04	f32	src/data/levels/shared/weapons.c
 D_L12_001DEF08	f32	src/data/levels/shared/weapons.c	
 D_L12_001DEF10	f32	src/data/levels/shared/weapons.c	
 D_L12_001DEF14	u8	src/data/levels/shared/weapons.c	
-D_L12_001DEF18	f32	src/data/levels/shared/weapons.c	
+D_L12_001DEF18	u32	src/data/levels/shared/weapons.c	
 D_L12_001DEF1C	s32	src/data/levels/shared/weapons.c	
 D_L12_001DEF20	s32	src/data/levels/shared/weapons.c	
 D_L12_001DEF24	s32	src/data/levels/shared/weapons.c	
@@ -10476,7 +10471,7 @@ D_L12_001DF044_003D4ED0	f32	src/data/levels/shared/weapons.c
 D_L12_001DF048	f32	src/data/levels/shared/weapons.c	
 D_L12_001DF058	f32	src/data/levels/shared/weapons.c	
 D_L12_001DF05C	f32	src/data/levels/shared/weapons.c	
-D_L12_001DF060	f32	src/data/levels/shared/weapons.c	
+D_L12_001DF060	u32	src/data/levels/shared/weapons.c	
 D_L12_001DF094	s32	src/data/levels/shared/weapons.c	
 D_L12_001DF098	s32	src/data/levels/shared/weapons.c	
 D_L12_001DF09C	s32	src/data/levels/shared/weapons.c	
@@ -10501,7 +10496,7 @@ D_L12_001DF0DC	s32	src/data/levels/shared/weapons.c
 D_L12_001DF0DC_003D5E08	s32	src/data/levels/shared/weapons.c	
 D_L12_001DF0E0	f32	src/data/levels/shared/weapons.c	
 D_L12_001DF0E0_003D5E08	s32	src/data/levels/shared/weapons.c	
-D_L12_001DF0E4	f32	src/data/levels/shared/weapons.c	
+D_L12_001DF0E4	u32	src/data/levels/shared/weapons.c	
 D_L12_001DF0E4_003D5E08	s32	src/data/levels/shared/weapons.c	
 D_L12_001DF0E8	s32	src/data/levels/shared/weapons.c	
 D_L12_001DF0EC	s32	src/data/levels/shared/weapons.c	
@@ -10587,7 +10582,7 @@ D_L13_001DE6B4	f32	src/data/levels/shared/enemies.c
 D_L13_001DE6B8	f32	src/data/levels/shared/enemies.c	
 D_L13_001DE6B8_003AF5E8	f32	src/data/levels/shared/enemies.c	
 D_L13_001DE6BC	f32	src/data/levels/shared/enemies.c	
-D_L13_001DE6BC_003AF5E8	f32	src/data/levels/shared/enemies.c	
+D_L13_001DE6BC_003AF5E8	u32	src/data/levels/shared/enemies.c	
 D_L13_001DE6C0	f32	src/data/levels/shared/enemies.c	
 D_L13_001DE6C4	f32	src/data/levels/shared/enemies.c	
 D_L13_001DE6C8	f32	src/data/levels/shared/enemies.c	
@@ -10615,7 +10610,7 @@ D_L13_001DE71C	f32	src/data/levels/shared/enemies.c
 D_L13_001DE720	f32	src/data/levels/shared/enemies.c	
 D_L13_001DE724	f32	src/data/levels/shared/enemies.c	
 D_L13_001DE728	f32	src/data/levels/shared/enemies.c	
-D_L13_001DE72C	f32	src/data/levels/shared/enemies.c	
+D_L13_001DE72C	u32	src/data/levels/shared/enemies.c	
 D_L13_001DE730	s32	src/data/levels/shared/enemies.c	
 D_L13_001DE734	s32	src/data/levels/shared/enemies.c	
 D_L13_001DE760	u8	src/data/levels/shared/enemies.c	
@@ -10833,7 +10828,7 @@ D_L14_001DD8CC	s32	src/data/levels/14_koros/weapons.c
 D_L14_001DD8D0	s32	src/data/levels/14_koros/weapons.c	
 D_L14_001DD8D4	f32	src/data/levels/14_koros/weapons.c	
 D_L14_001DD8D8	f32	src/data/levels/14_koros/weapons.c	
-D_L14_001DD8DC	f32	src/data/levels/14_koros/weapons.c	
+D_L14_001DD8DC	u32	src/data/levels/14_koros/weapons.c	
 D_L14_001DD8E0	s32	src/data/levels/14_koros/weapons.c	
 D_L14_001DD8E8	u32	src/data/levels/14_koros/weapons.c	
 D_L14_001DD8F8	u32	src/data/levels/14_koros/weapons.c	
@@ -10992,7 +10987,7 @@ D_L16_001DEA48	s32	src/data/levels/16_kerwan/enemies.c
 D_L16_001DEA54	s32	src/data/levels/16_kerwan/enemies.c	
 D_L16_001DEC98	f32	src/data/levels/16_kerwan/moby.c	
 D_L16_001DEC9C	f32	src/data/levels/16_kerwan/moby.c	
-D_L16_001DECA0	f32	src/data/levels/16_kerwan/moby.c	
+D_L16_001DECA0	u32	src/data/levels/16_kerwan/moby.c	
 D_L16_001DEF74	f32	src/data/levels/shared/enemies.c	
 D_L16_001DEF78	f32	src/data/levels/shared/enemies.c	
 D_L16_001DEFB0	f32	src/data/levels/shared/enemies.c	D_L13_001DE6A0
@@ -11173,7 +11168,7 @@ D_L17_001DE5F8	s32	src/data/levels/shared/moby.c
 D_L17_001DE5FC	f32	src/data/levels/shared/moby.c	
 D_L17_001DE600	f32	src/data/levels/shared/moby.c	
 D_L17_001DE608	f32	src/data/levels/shared/moby.c	
-D_L17_001DE60C	f32	src/data/levels/shared/moby.c	
+D_L17_001DE60C	u32	src/data/levels/shared/moby.c	
 D_L17_001DE628	f32	src/data/levels/17_crash_site/collision.c	
 D_L17_001DE62C	f32	src/data/levels/17_crash_site/collision.c	
 D_L17_001DE630	s32	src/data/levels/17_crash_site/collision.c	
@@ -11210,7 +11205,7 @@ D_L17_001DE698	s32	src/data/levels/17_crash_site/moby.c
 D_L17_001DE69C	f32	src/data/levels/17_crash_site/moby.c	
 D_L17_001DE6A0	f32	src/data/levels/17_crash_site/moby.c	
 D_L17_001DE6A4	f32	src/data/levels/17_crash_site/moby.c	
-D_L17_001DE6A8	f32	src/data/levels/17_crash_site/moby.c	
+D_L17_001DE6A8	u32	src/data/levels/17_crash_site/moby.c	
 D_L17_001DE6AC	f32	src/data/levels/17_crash_site/gameplay.c	
 D_L17_001DE6B0	f32	src/data/levels/17_crash_site/gameplay.c	
 D_L17_001DE6B4	f32	src/data/levels/17_crash_site/gameplay.c	
@@ -11320,7 +11315,7 @@ D_L19_001DC568	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c
 D_L19_001DC56C	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DC570	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DC574	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
-D_L19_001DC578	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
+D_L19_001DC578	u32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DC57C	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DC580	s32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DC584	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
@@ -11390,7 +11385,7 @@ D_L19_001DCCB0	u32	src/data/levels/shared/gameplay.c
 D_L19_001DCCE0	u32	src/data/levels/shared/gameplay.c	
 D_L19_001DCD10	f32	src/data/levels/shared/moby.c	
 D_L19_001DCD20	s32	src/data/levels/shared/gameplay.c	D_L19_001DCD60
-D_L19_001DCD24	f32	src/data/levels/shared/gameplay.c	
+D_L19_001DCD24	u32	src/data/levels/shared/gameplay.c	
 D_L19_001DCD70	u8	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DCD78	u8	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DCD80	u8	src/data/levels/19_thran_asteroid_belt/gameplay.c	
@@ -11400,7 +11395,7 @@ D_L19_001DCDB8	u8	src/data/levels/19_thran_asteroid_belt/gameplay.c
 D_L19_001DCDC0	u8	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DCDE0	s32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DD204	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
-D_L19_001DD244	f32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
+D_L19_001DD244	u32	src/data/levels/19_thran_asteroid_belt/gameplay.c	
 D_L19_001DD2A8	f32	src/data/levels/shared/effects.c	
 D_L19_001DD2E8	f32	src/data/levels/shared/effects.c	
 D_L19_001DD440	f32	src/data/levels/shared/gameplay.c	
@@ -11642,7 +11637,7 @@ D_L19_001DED1C	f32	src/data/levels/19_thran_asteroid_belt/system.c
 D_L19_001DED20	f32	src/data/levels/19_thran_asteroid_belt/system.c	
 D_L19_001DED24	s32	src/data/levels/19_thran_asteroid_belt/audio.c	
 D_L19_001DED38	f32	src/data/levels/19_thran_asteroid_belt/system.c	
-D_L19_001DED3C	f32	src/data/levels/19_thran_asteroid_belt/system.c	
+D_L19_001DED3C	u32	src/data/levels/19_thran_asteroid_belt/system.c	
 D_L19_001DED40	f32	src/data/levels/19_thran_asteroid_belt/system.c	
 D_L19_001DED44	f32	src/data/levels/19_thran_asteroid_belt/system.c	
 D_L19_001DED48	s32	src/data/levels/19_thran_asteroid_belt/system.c	
@@ -12148,7 +12143,7 @@ D_L21_001D6AE8_003FA8F8	u8	src/data/levels/21_obani_draco/gameplay.c
 D_L21_001D9B80	u32	src/data/levels/21_obani_draco/ui.c	
 D_L21_001DCF40	f32	src/data/levels/21_obani_draco/enemies.c	D_L21_001DCF70
 D_L21_001DCF44	f32	src/data/levels/21_obani_draco/enemies.c	D_L21_001DCF74
-D_L21_001DCF50	f32	src/data/levels/21_obani_draco/gameplay.c	D_L21_001DCF80
+D_L21_001DCF50	u32	src/data/levels/21_obani_draco/gameplay.c	D_L21_001DCF80
 D_L21_001DE0C8	s32	src/data/levels/21_obani_draco/gameplay.c	
 D_L21_001DE0D4	s32	src/data/levels/21_obani_draco/gameplay.c	
 D_L21_001DE0D8	s32	src/data/levels/21_obani_draco/gameplay.c	
@@ -12176,7 +12171,7 @@ D_L22_001D6A98_00426C00	f32	src/data/levels/22_mylon/weapons.c
 D_L22_001D7CAC	u32	src/data/levels/shared/general.c	
 D_L22_001DC64C	s32	src/data/levels/22_mylon/weapons.c	
 D_L22_001DD0BC	f32	src/data/levels/22_mylon/weapons.c	
-D_L22_001DD0FC	f32	src/data/levels/22_mylon/weapons.c	
+D_L22_001DD0FC	u32	src/data/levels/22_mylon/weapons.c	
 D_L22_001DD200	s32	src/data/levels/22_mylon/gameplay.c	
 D_L22_001DD204	s32	src/data/levels/22_mylon/gameplay.c	
 D_L22_001DD210	s32	src/data/levels/22_mylon/gameplay.c	
@@ -12220,14 +12215,14 @@ D_L22_001DE4F4	f32	src/data/levels/shared/ui.c
 D_L22_001DE4F8	f32	src/data/levels/shared/ui.c	
 D_L22_001DE4FC	s32	src/data/levels/shared/ui.c	
 D_L22_001DE510	s32	src/data/levels/shared/ui.c	
-D_L22_001DE514	f32	src/data/levels/shared/ui.c	
+D_L22_001DE514	u32	src/data/levels/shared/ui.c	
 D_L22_001DE518	s32	src/data/levels/shared/ui.c	
 D_L22_001DE51C	s32	src/data/levels/shared/ui.c	
 D_L22_001DE520	s32	src/data/levels/shared/ui.c	
 D_L22_001DE524	s32	src/data/levels/shared/ui.c	
 D_L22_001DE528	s32	src/data/levels/shared/gameplay.c	
 D_L22_001DE530	f32	src/data/levels/shared/ui.c	
-D_L22_001DE534	f32	src/data/levels/shared/ui.c	
+D_L22_001DE534	u32	src/data/levels/shared/ui.c	
 D_L22_001DE558	s32	src/data/levels/shared/ui.c	
 D_L22_001DE568_003B1A48	s32	src/data/levels/shared/gameplay.c	
 D_L22_001DE6C0	f32	src/data/levels/22_mylon/weapons.c	
@@ -12310,7 +12305,7 @@ D_L23_001DCB94	f32	src/data/levels/23_holostar_studios_clank/weapons.c
 D_L23_001DCC74	f32	src/data/levels/shared/gameplay.c	
 D_L23_001DCC78	f32	src/data/levels/shared/gameplay.c	
 D_L23_001DCCB4	f32	src/data/levels/shared/gameplay.c	
-D_L23_001DCCB8	f32	src/data/levels/shared/gameplay.c	
+D_L23_001DCCB8	u32	src/data/levels/shared/gameplay.c	
 D_L23_001DCCE8	f32	src/data/levels/23_holostar_studios_clank/hero.c	
 D_L23_001DCD28	f32	src/data/levels/23_holostar_studios_clank/hero.c	
 D_L23_001DD790	u32	src/data/levels/23_holostar_studios_clank/unnamed.c	
@@ -12486,9 +12481,9 @@ D_L23_001DE314	s32	src/data/levels/23_holostar_studios_clank/weapons.c
 D_L23_001DE318	f32	src/data/levels/23_holostar_studios_clank/math.c	
 D_L23_001DE328	f32	src/data/levels/23_holostar_studios_clank/weapons.c	
 D_L23_001DE328_003B22B0	f32	src/data/levels/23_holostar_studios_clank/math.c	
-D_L23_001DE32C	f32	src/data/levels/23_holostar_studios_clank/math.c	
+D_L23_001DE32C	u32	src/data/levels/23_holostar_studios_clank/math.c	
 D_L23_001DE330	u16	src/data/levels/23_holostar_studios_clank/weapons.c	
-D_L23_001DE338	f32	src/data/levels/23_holostar_studios_clank/weapons.c	
+D_L23_001DE338	u32	src/data/levels/23_holostar_studios_clank/weapons.c	
 D_L23_001DE338_003B22B0	f32	src/data/levels/23_holostar_studios_clank/math.c	
 D_L23_001DE33C	f32	src/data/levels/23_holostar_studios_clank/weapons.c	
 D_L23_001DE340	f32	src/data/levels/23_holostar_studios_clank/weapons.c	
@@ -12615,7 +12610,7 @@ D_L23_002F69AC	u32	src/data/levels/23_holostar_studios_clank/hero.c
 D_L23_002F75F0	u8	src/data/levels/23_holostar_studios_clank/hero.c	
 D_L23_002F7670	u8	src/data/levels/23_holostar_studios_clank/hero.c	
 D_L24_001D67CC	u8	src/data/levels/shared/camera.c	
-D_L24_001D67D0	f32	src/data/levels/shared/camera.c	
+D_L24_001D67D0	u32	src/data/levels/shared/camera.c	
 D_L24_001DCB98	u8	src/data/levels/24_insomniac_museum/animation.c	
 D_L24_001DCBA8	u8	src/data/levels/24_insomniac_museum/animation.c	
 D_L24_001DCBB8	u8	src/data/levels/24_insomniac_museum/animation.c	
@@ -12678,7 +12673,7 @@ D_L24_001DD3A4	f32	src/data/levels/24_insomniac_museum/gameplay.c
 D_L24_001DD3A8	s32	src/data/levels/24_insomniac_museum/gameplay.c	
 D_L24_001DD3AC	s32	src/data/levels/24_insomniac_museum/gameplay.c	
 D_L24_001DD3B0	f32	src/data/levels/24_insomniac_museum/gameplay.c	
-D_L24_001DD3B4	f32	src/data/levels/24_insomniac_museum/gameplay.c	
+D_L24_001DD3B4	u32	src/data/levels/24_insomniac_museum/gameplay.c	
 D_L24_001DD3B8	s32	src/data/levels/24_insomniac_museum/weapons.c	
 D_L24_001DD3BC	f32	src/data/levels/24_insomniac_museum/weapons.c	
 D_L24_001DD3C0	f32	src/data/levels/24_insomniac_museum/weapons.c	
@@ -12783,7 +12778,7 @@ D_L24_001DD4DC_0034E938	f32	src/data/levels/24_insomniac_museum/vehicles.c
 D_L24_001DD4E0	f32	src/data/levels/24_insomniac_museum/vehicles.c	
 D_L24_001DD4E0_0034E938	f32	src/data/levels/24_insomniac_museum/vehicles.c	
 D_L24_001DD4E4	s16	src/data/levels/24_insomniac_museum/vehicles.c	
-D_L24_001DD4E4_0034E938	f32	src/data/levels/24_insomniac_museum/vehicles.c	
+D_L24_001DD4E4_0034E938	u32	src/data/levels/24_insomniac_museum/vehicles.c	
 D_L24_001DD4E8	f32	src/data/levels/24_insomniac_museum/moby.c	
 D_L24_001DD4E8_0034D870	s32	src/data/levels/24_insomniac_museum/vehicles.c	
 D_L24_001DD4EC	f32	src/data/levels/24_insomniac_museum/moby.c	
@@ -12859,7 +12854,7 @@ D_L24_001DD5AC	f32	src/data/levels/24_insomniac_museum/render.c
 D_L24_001DD5B0	u32	src/data/levels/24_insomniac_museum/render.c	
 D_L24_001DD5B4	f32	src/data/levels/24_insomniac_museum/render.c	
 D_L24_001DD5B4_00355130	s32	src/data/levels/24_insomniac_museum/gameplay.c	D_L24_001DD5B4_003A4FD0
-D_L24_001DD5B8	f32	src/data/levels/24_insomniac_museum/weapons.c	
+D_L24_001DD5B8	u32	src/data/levels/24_insomniac_museum/weapons.c	
 D_L24_001DD5BC	f32	src/data/levels/24_insomniac_museum/gameplay.c	D_L24_001DD5BC_00354BE0
 D_L24_001DD5C0	u32	src/data/levels/24_insomniac_museum/unnamed.c	
 D_L24_001DD5C0_003B48D0	f32	src/data/levels/24_insomniac_museum/weapons.c	D_L24_001DD5C0_003B5E78,D_L24_001DD5C0_003B61F0,D_L24_001DD5C0_003B6568
@@ -12981,7 +12976,7 @@ D_L24_001DEB48	s32	src/data/levels/24_insomniac_museum/gameplay.c
 D_L24_001DEB4C	f32	src/data/levels/24_insomniac_museum/gameplay.c	
 D_L24_001DEB50	f32	src/data/levels/24_insomniac_museum/gameplay.c	
 D_L24_001DEB58	u8	src/data/levels/24_insomniac_museum/gameplay.c	
-D_L24_002B0FA0	s32	src/data/levels/24_insomniac_museum/gameplay.c	D_L24_002B0FA0_00349C10
+D_L24_002B0FA0	u32	src/data/levels/24_insomniac_museum/gameplay.c	D_L24_002B0FA0_00349C10
 D_L24_002B1000	s32	src/data/levels/24_insomniac_museum/gameplay.c	D_L24_002B1000_00349C10
 D_L24_002B9460	u32	src/data/levels/24_insomniac_museum/gameplay.c	D_L24_002B9460_003A5B78,D_L24_002B9460_003A6110
 D_L26_001DDC00	u32	src/data/levels/26_kerwan_ranger_missions/unnamed.c	
@@ -13460,7 +13455,7 @@ D_L30_001DC014	u32	src/data/levels/shared/gameplay.c
 D_L30_001DCE20	s32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
 D_L30_001DCE24	s32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
 D_L30_001DCE28	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
-D_L30_001DCE2C	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
+D_L30_001DCE2C	u32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
 D_L30_001DCE30	s16	src/data/levels/30_vidcomic_unnamed/gameplay.c	
 D_L30_001DCE34	s32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
 D_L30_001DCE38	f32	src/data/levels/30_vidcomic_unnamed/gameplay.c	
@@ -13768,7 +13763,7 @@ D_L30_001DD544	f32	src/data/levels/shared/gameplay.c
 D_L30_001DD548	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD54C	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD550	s32	src/data/levels/shared/gameplay.c	
-D_L30_001DD554	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DD554	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DD558	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD55C	u8	src/data/levels/shared/gameplay.c	
 D_L30_001DD560	f32	src/data/levels/shared/gameplay.c	
@@ -13966,7 +13961,7 @@ D_L30_001DD854	s32	src/data/levels/shared/gameplay.c
 D_L30_001DD858	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD85C	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DD860	f32	src/data/levels/shared/gameplay.c	D_L30_001DD8A0_003512E0
-D_L30_001DD864	f32	src/data/levels/shared/gameplay.c	D_L30_001DD8A4_003512E0
+D_L30_001DD864	u32	src/data/levels/shared/gameplay.c	D_L30_001DD8A4_003512E0
 D_L30_001DD868	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DD86C	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DD870	s32	src/data/levels/shared/gameplay.c	
@@ -14034,7 +14029,7 @@ D_L30_001DD960	f32	src/data/levels/shared/gameplay.c
 D_L30_001DD964	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD968	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD96C	f32	src/data/levels/shared/gameplay.c	
-D_L30_001DD970	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DD970	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DD974	u8	src/data/levels/shared/gameplay.c	
 D_L30_001DD975	u8	src/data/levels/shared/gameplay.c	
 D_L30_001DD976	u8	src/data/levels/shared/gameplay.c	
@@ -14054,7 +14049,7 @@ D_L30_001DD9A0	f32	src/data/levels/shared/gameplay.c
 D_L30_001DD9A4	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD9A8	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DD9AC	f32	src/data/levels/shared/gameplay.c	
-D_L30_001DD9B0	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DD9B0	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DD9B4	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DD9B4_003512E0	u8	src/data/levels/shared/gameplay.c	
 D_L30_001DD9B5	u8	src/data/levels/shared/gameplay.c	
@@ -14111,7 +14106,7 @@ D_L30_001DDA14_003512E0	s32	src/data/levels/shared/gameplay.c
 D_L30_001DDA18	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDA18_003512E0	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DDA1C	f32	src/data/levels/shared/gameplay.c	
-D_L30_001DDA1C_00350E00	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DDA1C_00350E00	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DDA20	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DDA20_003512E0	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDA24	s32	src/data/levels/shared/gameplay.c	
@@ -14155,7 +14150,7 @@ D_L30_001DDADC	u32	src/data/levels/shared/unnamed.c
 D_L30_001DDAE8	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDAF8	u32	src/data/levels/shared/unnamed.c	
 D_L30_001DDB00	f32	src/data/levels/shared/gameplay.c	
-D_L30_001DDB04	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DDB04	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB08	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB10	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB14	s32	src/data/levels/shared/gameplay.c	
@@ -14174,7 +14169,7 @@ D_L30_001DDB3C	f32	src/data/levels/shared/gameplay.c
 D_L30_001DDB40	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB44	f32	src/data/levels/shared/gameplay.c	D_L30_001DDB84_0035A678
 D_L30_001DDB48	f32	src/data/levels/shared/gameplay.c	D_L30_001DDB88_0035A678
-D_L30_001DDB4C	f32	src/data/levels/shared/gameplay.c	D_L30_001DDB8C_0035A678
+D_L30_001DDB4C	u32	src/data/levels/shared/gameplay.c	D_L30_001DDB8C_0035A678
 D_L30_001DDB50	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB50_0035A678	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB54	s32	src/data/levels/shared/gameplay.c	
@@ -14195,7 +14190,7 @@ D_L30_001DDB7C	f32	src/data/levels/shared/gameplay.c	D_L30_001DDBBC_0035A678
 D_L30_001DDB7C_0035A678	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB80	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB80_0035A678	f32	src/data/levels/shared/gameplay.c	
-D_L30_001DDB84	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DDB84	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB88	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB8C	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DDB90	f32	src/data/levels/shared/gameplay.c	
@@ -14247,7 +14242,7 @@ D_L30_001DDC30	f32	src/data/levels/shared/gameplay.c
 D_L30_001DDC34	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDC38	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DDC3C	f32	src/data/levels/shared/gameplay.c	
-D_L30_001DDC40	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DDC40	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DDC44	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DDC48	s8	src/data/levels/shared/gameplay.c	
 D_L30_001DDC50	s8	src/data/levels/shared/gameplay.c	
@@ -14277,7 +14272,7 @@ D_L30_001DE8EC	s32	src/data/levels/shared/gameplay.c	D_L30_001DE8EC_003A1D08
 D_L30_001DE8F0_003A1D08	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DE8F8	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DE8FC	s32	src/data/levels/shared/gameplay.c	D_L32_001DE4EC
-D_L30_001DE904	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DE904	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DE908	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DE90C	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DE910	u8	src/data/levels/shared/gameplay.c	
@@ -14311,7 +14306,7 @@ D_L30_001DE980	f32	src/data/levels/shared/gameplay.c
 D_L30_001DE990	f32	src/data/levels/shared/gameplay.c	D_L32_001DE580
 D_L30_001DE994	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DE998	s32	src/data/levels/shared/gameplay.c	
-D_L30_001DE99C	f32	src/data/levels/shared/gameplay.c	
+D_L30_001DE99C	u32	src/data/levels/shared/gameplay.c	
 D_L30_001DE9A0	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DE9A4	s32	src/data/levels/shared/gameplay.c	
 D_L30_001DE9A8	f32	src/data/levels/shared/gameplay.c	
@@ -14321,7 +14316,7 @@ D_L30_001DE9BC	f32	src/data/levels/shared/gameplay.c
 D_L30_001DE9C4	f32	src/data/levels/shared/gameplay.c	D_L30_001DEA04
 D_L30_001DE9C8	f32	src/data/levels/shared/gameplay.c	D_L30_001DEA08
 D_L30_001DE9CC	f32	src/data/levels/shared/gameplay.c	D_L30_001DEA0C
-D_L30_001DE9D0	f32	src/data/levels/shared/gameplay.c	D_L30_001DEA10_0039FAC8
+D_L30_001DE9D0	u32	src/data/levels/shared/gameplay.c	D_L30_001DEA10_0039FAC8
 D_L30_001DE9D4	f32	src/data/levels/shared/gameplay.c	
 D_L30_001DE9D8	u8	src/data/levels/shared/gameplay.c	
 D_L30_001DE9DC	s32	src/data/levels/shared/gameplay.c	
@@ -14606,7 +14601,7 @@ D_L31_001DD198	f32	src/data/levels/shared/gameplay.c
 D_L31_001DD198_00349E40	f32	src/data/levels/shared/gameplay.c	
 D_L31_001DD19C	f32	src/data/levels/shared/gameplay.c	
 D_L31_001DD1A0	f32	src/data/levels/shared/gameplay.c	
-D_L31_001DD1A8	f32	src/data/levels/shared/gameplay.c	
+D_L31_001DD1A8	u32	src/data/levels/shared/gameplay.c	
 D_L31_001DD1AC_0034CD18	s32	src/data/levels/shared/gameplay.c	
 D_L31_001DD1B0	s32	src/data/levels/shared/gameplay.c	
 D_L31_001DD1B4	s32	src/data/levels/shared/gameplay.c	
@@ -14818,7 +14813,7 @@ D_L31_001DEE20	f32	src/data/levels/shared/gameplay.c
 D_L31_001DEE24	f32	src/data/levels/shared/gameplay.c	
 D_L31_001DEE28	s32	src/data/levels/shared/gameplay.c	
 D_L31_001DEE2C	f32	src/data/levels/shared/gameplay.c	
-D_L31_001DEE30	f32	src/data/levels/shared/gameplay.c	
+D_L31_001DEE30	u32	src/data/levels/shared/gameplay.c	
 D_L31_001DEE34	f32	src/data/levels/shared/gameplay.c	
 D_L31_001DEE38	f32	src/data/levels/shared/gameplay.c	
 D_L31_001DEE3C	s32	src/data/levels/shared/gameplay.c	
@@ -14830,7 +14825,7 @@ D_L31_001DEE50	s32	src/data/levels/shared/gameplay.c
 D_L31_001DEE54	f32	src/data/levels/shared/gameplay.c	
 D_L31_001DEE58	f32	src/data/levels/shared/gameplay.c	
 D_L31_001DEE5C	f32	src/data/levels/shared/gameplay.c	
-D_L31_002B2D00	f32	src/data/levels/shared/gameplay.c	
+D_L31_002B2D00	u32	src/data/levels/shared/gameplay.c	
 D_L32_001DD000	f32	src/data/levels/shared/moby.c	
 D_L32_001DD018	s32	src/data/levels/shared/gameplay.c	
 D_L32_001DD01C	s32	src/data/levels/shared/gameplay.c	
@@ -14840,9 +14835,9 @@ D_L32_001DD028	f32	src/data/levels/shared/gameplay.c
 D_L32_001DD02C	f32	src/data/levels/shared/gameplay.c	
 D_L32_001DD030	f32	src/data/levels/shared/gameplay.c	
 D_L32_001DD034	f32	src/data/levels/shared/gameplay.c	
-D_L32_001DD03C	f32	src/data/levels/shared/gameplay.c	
+D_L32_001DD03C	u32	src/data/levels/shared/gameplay.c	
 D_L32_001DD040	u32	src/data/levels/shared/gameplay.c	
-D_L32_001DD088	f32	src/data/levels/shared/gameplay.c	
+D_L32_001DD088	u32	src/data/levels/shared/gameplay.c	
 D_L32_001DD098	u32	src/data/levels/shared/gameplay.c	
 D_L32_001DD6A0	f32	src/data/levels/32_vidcomic_4/gameplay.c	
 D_L32_001DD6A8	s32	src/data/levels/32_vidcomic_4/gameplay.c	
@@ -14940,7 +14935,7 @@ D_L32_001DE778	f32	src/data/levels/32_vidcomic_4/enemies.c
 D_L32_001DE77C	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE780	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE784	f32	src/data/levels/32_vidcomic_4/enemies.c	
-D_L32_001DE788	f32	src/data/levels/32_vidcomic_4/enemies.c	
+D_L32_001DE788	u32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE78C	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE790	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE794	s32	src/data/levels/32_vidcomic_4/enemies.c	
@@ -14954,7 +14949,7 @@ D_L32_001DE7B4	f32	src/data/levels/32_vidcomic_4/enemies.c
 D_L32_001DE7B8	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE7BC	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE7C0	f32	src/data/levels/32_vidcomic_4/enemies.c	
-D_L32_001DE7C4	f32	src/data/levels/32_vidcomic_4/enemies.c	
+D_L32_001DE7C4	u32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE7C8	s32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE7CC	s32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE7D8	s32	src/data/levels/32_vidcomic_4/enemies.c	
@@ -15005,7 +15000,7 @@ D_L32_001DE888	u8	src/data/levels/32_vidcomic_4/enemies.c
 D_L32_001DE888_003A13D8	s32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE88C	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE890	f32	src/data/levels/32_vidcomic_4/enemies.c	
-D_L32_001DE894	f32	src/data/levels/32_vidcomic_4/enemies.c	
+D_L32_001DE894	u32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE898	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE89C	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE8A0	s32	src/data/levels/32_vidcomic_4/enemies.c	
@@ -15031,7 +15026,7 @@ D_L32_001DE8E4	f32	src/data/levels/32_vidcomic_4/enemies.c
 D_L32_001DE8E8	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE8EC	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE8F0	f32	src/data/levels/32_vidcomic_4/enemies.c	
-D_L32_001DE8F4	f32	src/data/levels/32_vidcomic_4/enemies.c	
+D_L32_001DE8F4	u32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE8F8	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE8FC	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE900	f32	src/data/levels/32_vidcomic_4/enemies.c	
@@ -15054,7 +15049,7 @@ D_L32_001DE940	f32	src/data/levels/32_vidcomic_4/enemies.c
 D_L32_001DE944	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE948	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE94C	f32	src/data/levels/32_vidcomic_4/enemies.c	
-D_L32_001DE950	f32	src/data/levels/32_vidcomic_4/enemies.c	
+D_L32_001DE950	u32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE954	s32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE958	s32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE964	u8	src/data/levels/32_vidcomic_4/enemies.c	
@@ -15081,7 +15076,7 @@ D_L32_001DE9C4	f32	src/data/levels/32_vidcomic_4/enemies.c
 D_L32_001DE9C8	s32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE9CC	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE9D0	s32	src/data/levels/32_vidcomic_4/enemies.c	
-D_L32_001DE9D4	u8	src/data/levels/shared/enemies.c	D_001DE9D4_sda,D_L39_0024A0E4
+D_L32_001DE9D4	f32	src/data/levels/shared/enemies.c	D_001DE9D4_sda,D_L39_0024A0E4
 D_L32_001DE9D8	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE9DC	f32	src/data/levels/32_vidcomic_4/enemies.c	
 D_L32_001DE9E0	f32	src/data/levels/32_vidcomic_4/enemies.c	
@@ -15207,7 +15202,7 @@ D_L32_001DEDB4	f32	src/data/levels/32_vidcomic_4/weapons.c
 D_L32_001DEDB8	f32	src/data/levels/32_vidcomic_4/weapons.c	
 D_L32_001DEDBC	s32	src/data/levels/32_vidcomic_4/weapons.c	
 D_L32_001DEDC0	f32	src/data/levels/32_vidcomic_4/weapons.c	
-D_L32_001DEDC4	f32	src/data/levels/32_vidcomic_4/weapons.c	
+D_L32_001DEDC4	u32	src/data/levels/32_vidcomic_4/weapons.c	
 D_L32_001DEDC8	f32	src/data/levels/32_vidcomic_4/weapons.c	
 D_L32_001DEE08	f32	src/data/levels/32_vidcomic_4/camera.c	
 D_L32_001DEE0C	f32	src/data/levels/32_vidcomic_4/gameplay.c	
@@ -15455,7 +15450,7 @@ D_L33_001DD610_0034CC38	f32	src/data/levels/33_vidcomic_2/gameplay.c
 D_L33_001DD614	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD614_0034CC38	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD618	f32	src/data/levels/33_vidcomic_2/gameplay.c	
-D_L33_001DD618_0034CC38	f32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DD618_0034DE80
+D_L33_001DD618_0034DE80	f32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DD618_0034CC38
 D_L33_001DD61C	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD620	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD624	f32	src/data/levels/33_vidcomic_2/gameplay.c	
@@ -15558,7 +15553,7 @@ D_L33_001DD788	f32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DD7C8_0034C
 D_L33_001DD78C	f32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DD7CC_0034CC38
 D_L33_001DD78C_0034DE80	s32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD790	f32	src/data/levels/33_vidcomic_2/gameplay.c	
-D_L33_001DD794	f32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DD7D4_0034CC38
+D_L33_001DD794	u32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DD7D4_0034CC38
 D_L33_001DD798	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD79C	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD7A0	s32	src/data/levels/33_vidcomic_2/gameplay.c	
@@ -15675,7 +15670,7 @@ D_L33_001DD9B0_0034FBF8	f32	src/data/levels/33_vidcomic_2/gameplay.c
 D_L33_001DD9B4	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD9B8	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD9C0	f32	src/data/levels/33_vidcomic_2/gameplay.c	
-D_L33_001DD9C8	f32	src/data/levels/33_vidcomic_2/gameplay.c	
+D_L33_001DD9C8	u32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD9D0	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD9D8	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DD9E0	f32	src/data/levels/33_vidcomic_2/gameplay.c	
@@ -15719,7 +15714,7 @@ D_L33_001DDAC0	f32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DDB00_0034F
 D_L33_001DDAC0_0034FBF8	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDAC4	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDAC8	f32	src/data/levels/33_vidcomic_2/gameplay.c	
-D_L33_001DDACC	f32	src/data/levels/33_vidcomic_2/gameplay.c	
+D_L33_001DDACC	u32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDAD0	s32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDAE0	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDAEC	f32	src/data/levels/33_vidcomic_2/gameplay.c	
@@ -15748,7 +15743,7 @@ D_L33_001DDB78_0034FBF8	f32	src/data/levels/33_vidcomic_2/gameplay.c
 D_L33_001DDB80	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDB84	s32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDB88	f32	src/data/levels/33_vidcomic_2/gameplay.c	
-D_L33_001DDB88_0034FBF8	s32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DDB88_00352298
+D_L33_001DDB88_00352298	s32	src/data/levels/33_vidcomic_2/gameplay.c	D_L33_001DDB88_0034FBF8
 D_L33_001DDB94	s32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDB98	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDB9C	f32	src/data/levels/33_vidcomic_2/gameplay.c	
@@ -15781,7 +15776,7 @@ D_L33_001DDC00	f32	src/data/levels/33_vidcomic_2/gameplay.c
 D_L33_001DDC04	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC08	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC0C	s32	src/data/levels/33_vidcomic_2/gameplay.c	
-D_L33_001DDC10	f32	src/data/levels/33_vidcomic_2/gameplay.c	
+D_L33_001DDC10	u32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC14	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC18	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC1C	s32	src/data/levels/33_vidcomic_2/gameplay.c	
@@ -15809,7 +15804,7 @@ D_L33_001DDC7C	s32	src/data/levels/33_vidcomic_2/gameplay.c
 D_L33_001DDC80	s32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC84	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC88	f32	src/data/levels/33_vidcomic_2/gameplay.c	
-D_L33_001DDC8C	f32	src/data/levels/33_vidcomic_2/gameplay.c	
+D_L33_001DDC8C	u32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC90	s32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDC98	f32	src/data/levels/33_vidcomic_2/gameplay.c	
 D_L33_001DDCA4	s32	src/data/levels/33_vidcomic_2/gameplay.c	
@@ -15901,7 +15896,7 @@ D_L34_001DD754	f32	src/data/levels/34_vidcomic_3/gameplay.c
 D_L34_001DD758	f32	src/data/levels/34_vidcomic_3/gameplay.c	
 D_L34_001DD758_0034F640	f32	src/data/levels/34_vidcomic_3/gameplay.c	
 D_L34_001DD75C	f32	src/data/levels/34_vidcomic_3/gameplay.c	
-D_L34_001DD75C_0034F640	f32	src/data/levels/34_vidcomic_3/gameplay.c	
+D_L34_001DD75C_0034F640	u32	src/data/levels/34_vidcomic_3/gameplay.c	
 D_L34_001DD760	u32	src/data/levels/34_vidcomic_3/gameplay.c	
 D_L34_001DD764	f32	src/data/levels/34_vidcomic_3/gameplay.c	
 D_L34_001DD768	s32	src/data/levels/34_vidcomic_3/gameplay.c	
@@ -16068,7 +16063,7 @@ D_L36_001DD358	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c
 D_L36_001DD35C	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	D_L36_001DD39C
 D_L36_001DD360	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD364	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
-D_L36_001DD368	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
+D_L36_001DD368	u32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD374	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD378	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD37C	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
@@ -16078,7 +16073,7 @@ D_L36_001DD398	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c
 D_L36_001DD398_0034DBD0	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3A0	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3A4	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
-D_L36_001DD3A8	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
+D_L36_001DD3A8	u32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3B8	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3BC	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3BC_pD37C	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
@@ -16088,9 +16083,9 @@ D_L36_001DD3C4	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c
 D_L36_001DD3C8	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3CC	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3D0	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
-D_L36_001DD3D4	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
+D_L36_001DD3D4	u32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3D8	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
-D_L36_001DD3DC	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	D_L36_001DD41C_pD3DC
+D_L36_001DD3DC	u32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	D_L36_001DD41C_pD3DC
 D_L36_001DD3E0	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3E4	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD3E8	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
@@ -16112,7 +16107,7 @@ D_L36_001DD414	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c
 D_L36_001DD418	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD418_0034DBD0	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD41C	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	D_L36_001DD45C
-D_L36_001DD420	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
+D_L36_001DD420	u32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD420_0034DBD0	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD424	f32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
 D_L36_001DD424_pD3E4	s32	src/data/levels/36_vidcomic_1_special_edition/gameplay.c	
@@ -16262,7 +16257,6 @@ D_L39_00242460	u8	src/data/levels/39_multiplayer_menu/gameplay.c
 D_L39_00242470	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_00242480	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_002424A4	u8	src/data/levels/shared/render.c	
-D_L39_002424A8	s8	src/data/levels/shared/gameplay.c	D_001D6D98_sda_00654650,D_L39_00242628,D_L48_002424A8
 D_L39_002424D8	s8	src/data/levels/shared/gameplay.c	
 D_L39_00242508	s32	src/data/levels/shared/gameplay.c	
 D_L39_00242520	u8	src/data/levels/shared/render.c	
@@ -16270,6 +16264,7 @@ D_L39_002425E0	u8	src/data/levels/39_multiplayer_menu/gameplay.c
 D_L39_002425F0	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_00242600	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_00242624	u8	src/data/levels/shared/render.c	
+D_L39_00242628	s8	src/data/levels/shared/gameplay.c	D_001D6D98_sda_00654650,D_L39_002424A8,D_L48_002424A8
 D_L39_00242658	s8	src/data/levels/shared/gameplay.c	
 D_L39_00242688	s32	src/data/levels/shared/gameplay.c	
 D_L39_002426A0	u8	src/data/levels/shared/render.c	
@@ -16281,7 +16276,6 @@ D_L39_002428C8	s8	src/data/levels/shared/render.c
 D_L39_002428F0	s32	src/data/levels/shared/audio.c	
 D_L39_002428F4	u32	src/data/levels/shared/unnamed.c	
 D_L39_002428F8	u8	src/data/levels/shared/gameplay.c	
-D_L39_0024290C	s32	src/data/levels/shared/gameplay.c	D_L39_00242A8C
 D_L39_00242914	s32	src/data/levels/shared/camera.c	D_001D7204_sda_005E1590,D_L39_00242914_005872D8,D_L39_00242A94,D_L40_00242914
 D_L39_00242918	s32	src/data/levels/shared/audio.c	D_001D7208_sda,D_L40_00242918
 D_L39_0024291C	s32	src/data/levels/shared/gameplay.c	
@@ -16291,9 +16285,7 @@ D_L39_00242998	f32	src/data/levels/shared/movie.c
 D_L39_0024299C	f32	src/data/levels/shared/movie.c	
 D_L39_002429A4	u32	src/data/levels/shared/unnamed.c	
 D_L39_002429A8	s32	src/data/levels/shared/movie.c	D_001D7298_sda
-D_L39_002429AC	u8	src/data/levels/shared/audio.c	D_002429AC,D_L39_00242B2C
 D_L39_002429AD	u8	src/data/levels/shared/gameplay.c	
-D_L39_002429AE	u8	src/data/levels/shared/ui.c	D_001D729E_sda_00574F88,D_L39_002429AE_0067CAC0,D_L39_00242B2E
 D_L39_002429D0	s32	src/data/levels/shared/general.c	D_001D7140_sda_005921C0
 D_L39_002429EC	u32	src/data/levels/shared/gameplay.c	
 D_L39_002429F0	s32	src/data/levels/shared/gameplay.c	
@@ -16304,11 +16296,13 @@ D_L39_00242A48	s8	src/data/levels/shared/render.c
 D_L39_00242A5C	s32	src/data/levels/shared/render.c	D_001D734C_sda
 D_L39_00242A70	s32	src/data/levels/shared/audio.c	
 D_L39_00242A74	s32	src/data/levels/shared/gameplay.c	D_001D71E4_sda_005992A8
+D_L39_00242A8C	s32	src/data/levels/shared/gameplay.c	D_L39_0024290C
 D_L39_00242A9C	s32	src/data/levels/shared/gameplay.c	
 D_L39_00242AD8	s32	src/data/levels/shared/ui.c	
 D_L39_00242B14	s32	src/data/levels/shared/movie.c	
 D_L39_00242B20	s32	src/data/levels/shared/ui.c	
-D_L39_00242B2D	u8	src/data/levels/shared/render.c	D_001D729D_sda,D_001D729D_sda_005975E0
+D_L39_00242B2D	u8	src/data/levels/shared/render.c	D_001D5BDD,D_001D729D_sda,D_001D729D_sda_005975E0,D_U_001D5BDD,D_U_001D5BDD_003E2258
+D_L39_00242B2E	u8	src/data/levels/shared/ui.c	D_001D729E_sda_00574F88,D_L39_002429AE,D_L39_002429AE_0067CAC0
 D_L39_00242B6C	u32	src/data/levels/shared/gameplay.c	
 D_L39_00242B70	s32	src/data/levels/shared/gameplay.c	
 D_L39_00242B84	s32	src/data/levels/shared/hero.c	D_001D72F4_sda
@@ -16322,7 +16316,7 @@ D_L39_00242C34_0059E8D0	f32	src/data/levels/shared/moby.c
 D_L39_00242C38_0059E8D0	u8	src/data/levels/shared/moby.c	
 D_L39_00242CC0	s32	src/data/levels/shared/gameplay.c	D_L39_00242E20
 D_L39_00242D08	u8	src/data/levels/39_multiplayer_menu/ui.c	
-D_L39_00242D10	u32	src/data/levels/39_multiplayer_menu/ui.c	
+D_L39_00242D10	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00242D50	u8	src/data/levels/shared/gameplay.c	
 D_L39_00242D94_0059CC68	f32	src/data/levels/shared/moby.c	
 D_L39_00242D98_0059CC68	u8	src/data/levels/shared/moby.c	
@@ -16355,6 +16349,7 @@ D_L39_00243248	u32	src/data/levels/shared/unnamed.c
 D_L39_00243250	u32	src/data/levels/shared/unnamed.c	
 D_L39_00243260	s32	src/data/levels/shared/movie.c	
 D_L39_00243270	u32	src/data/levels/shared/unnamed.c	
+D_L39_00243290	u32	src/data/levels/shared/effects.c	
 D_L39_002432B0_005A43D8	u32	src/data/levels/shared/unnamed.c	
 D_L39_002432D0	u32	src/data/levels/shared/unnamed.c	
 D_L39_002432F0	u32	src/data/levels/shared/unnamed.c	
@@ -16363,7 +16358,6 @@ D_L39_00243344	s32	src/data/levels/shared/gameplay.c
 D_L39_00243348	s32	src/data/levels/shared/gameplay.c	
 D_L39_0024334C	s32	src/data/levels/shared/gameplay.c	
 D_L39_002433A0	s32	src/data/levels/shared/camera.c	D_001D7B10_sda
-D_L39_002433D0	u32	src/data/levels/shared/effects.c	D_L01_001D7C10_004488B8
 D_L39_002433D4_005BEB98	u32	src/data/levels/shared/gameplay.c	
 D_L39_00243420	s32	src/data/levels/shared/gameplay.c	D_001D7D10_sda
 D_L39_00243424	s32	src/data/levels/shared/gameplay.c	D_001D7D14_sda
@@ -16417,7 +16411,7 @@ D_L39_002439B0	u32	src/data/levels/shared/ui.c
 D_L39_002439C0	s32	src/data/levels/shared/network.c	D_001D8268_sda
 D_L39_002439C4	u8	src/data/levels/shared/network.c	D_001D826C_sda
 D_L39_002439C5	u8	src/data/levels/shared/network.c	D_001D82B5_sda
-D_L39_002439C8	u8	src/data/levels/shared/network.c	D_L39_00243B00
+D_L39_002439C8	s8	src/data/levels/shared/network.c	D_L39_00243B00
 D_L39_002439D0	u8	src/data/levels/shared/network.c	
 D_L39_002439E0	u8	src/data/levels/shared/network.c	
 D_L39_002439FC	u8	src/data/levels/shared/gameplay.c	
@@ -16465,6 +16459,7 @@ D_L39_00243D50	s8	src/data/levels/shared/camera.c
 D_L39_00243D58	s8	src/data/levels/shared/camera.c	
 D_L39_00243D58_005E4CD8	u8	src/data/levels/shared/network.c	
 D_L39_00243D60	s8	src/data/levels/shared/camera.c	
+D_L39_00243D80	s32	src/data/levels/shared/gameplay.c	D_L01_001D9730,D_L01_001D9730_004A34A8,D_L01_001D9730_004B96E8,D_L01_001D9760
 D_L39_00243E0C	f32	src/data/levels/shared/camera.c	D_001D857C_sda,D_001D8594_sda
 D_L39_00243E18	f32	src/data/levels/shared/camera.c	
 D_L39_00243E90	s32	src/data/levels/shared/gameplay.c	
@@ -16644,7 +16639,7 @@ D_L39_00246138	f32	src/data/levels/shared/hero.c
 D_L39_00246144	f32	src/data/levels/shared/hero.c	
 D_L39_00246148	s32	src/data/levels/shared/hero.c	D_L39_002462C8
 D_L39_00246150	u32	src/data/levels/shared/hero.c	
-D_L39_0024617C	f32	src/data/levels/shared/hero.c	
+D_L39_0024617C	u32	src/data/levels/shared/hero.c	
 D_L39_00246180	u32	src/data/levels/shared/hero.c	
 D_L39_00246190	f32	src/data/levels/shared/hero.c	
 D_L39_00246198	u32	src/data/levels/shared/hero.c	
@@ -16830,9 +16825,9 @@ D_L39_00246758	u8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_00246778	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00246780	s8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_00246780_00675540	s32	src/data/levels/shared/render.c	D_L39_00246780_006770E8
-D_L39_00246798	s32	src/data/levels/shared/render.c	
-D_L39_0024679C	s32	src/data/levels/shared/render.c	
-D_L39_002467A0	f32	src/data/levels/shared/render.c	
+D_L39_00246798	s32	src/data/levels/shared/loading.c	
+D_L39_0024679C	s32	src/data/levels/shared/loading.c	
+D_L39_002467A0	f32	src/data/levels/shared/loading.c	
 D_L39_002467A8	s8	src/data/levels/shared/render.c	
 D_L39_002467B0	s8	src/data/levels/shared/render.c	
 D_L39_002467B8	s8	src/data/levels/shared/render.c	
@@ -16851,9 +16846,9 @@ D_L39_002467E8	f32	src/data/levels/shared/render.c
 D_L39_002467EC	f32	src/data/levels/shared/render.c	
 D_L39_002467F0	f32	src/data/levels/shared/render.c	
 D_L39_0024680C	s32	src/data/levels/39_multiplayer_menu/ui.c	
-D_L39_00246820	s32	src/data/levels/shared/render.c	
-D_L39_00246824	s32	src/data/levels/shared/render.c	
-D_L39_00246828	f32	src/data/levels/shared/render.c	
+D_L39_00246820	s32	src/data/levels/shared/loading.c	
+D_L39_00246824	s32	src/data/levels/shared/loading.c	
+D_L39_00246828	f32	src/data/levels/shared/loading.c	
 D_L39_0024682C	f32	src/data/levels/shared/render.c	
 D_L39_00246830	f32	src/data/levels/shared/render.c	
 D_L39_00246860	f32	src/data/levels/shared/render.c	
@@ -16865,7 +16860,7 @@ D_L39_002468C8	s32	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_002468D0	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002468D4	s32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002468D8	u8	src/data/levels/39_multiplayer_menu/ui.c	
-D_L39_002468DC	f32	src/data/levels/39_multiplayer_menu/ui.c	
+D_L39_002468DC	u32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002468F0	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002468F8	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00246900	s8	src/data/levels/39_multiplayer_menu/ui.c	D_L39_00246900_0067D758,D_L39_00246A60
@@ -16969,11 +16964,10 @@ D_L39_00248050	s8	src/data/levels/39_multiplayer_menu/network.c
 D_L39_00248058	s8	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_002480C8	s8	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_002480D0	f32	src/data/levels/39_multiplayer_menu/network.c	D_L39_00248228
-D_L39_002480D4	f32	src/data/levels/39_multiplayer_menu/network.c	
+D_L39_002480D4	f32	src/data/levels/39_multiplayer_menu/network.c	mp_message_box_button_x
 D_L39_002480D8	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_002480E0	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002480E8	s8	src/data/levels/39_multiplayer_menu/ui.c	
-D_L39_00248138	s8	src/data/levels/39_multiplayer_menu/ui.c	D_00248138,D_L39_00248290
 D_L39_00248148	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248188	s8	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_00248190	s8	src/data/levels/39_multiplayer_menu/network.c	
@@ -16987,6 +16981,7 @@ D_L39_00248258	s8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_00248260	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248270	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248278	s8	src/data/levels/39_multiplayer_menu/ui.c	
+D_L39_00248290	s8	src/data/levels/39_multiplayer_menu/ui.c	D_00248138,D_L39_00248138
 D_L39_00248338	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248340	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248348	s8	src/data/levels/39_multiplayer_menu/ui.c	
@@ -16999,6 +16994,7 @@ D_L39_002483B8	u8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_002483C0	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002483C8	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002483F0	u8	src/data/levels/39_multiplayer_menu/ui.c	
+D_L39_00248508	u8	src/data/levels/39_multiplayer_menu/network.c	D_00248508
 D_L39_002485E0	s8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_002485E8	s8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_002485F0	s8	src/data/levels/39_multiplayer_menu/gameplay.c	
@@ -17026,7 +17022,7 @@ D_L39_00248704	f32	src/data/levels/39_multiplayer_menu/network.c
 D_L39_00248708	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_0024870C	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_00248724	f32	src/data/levels/39_multiplayer_menu/network.c	
-D_L39_00248728	f32	src/data/levels/39_multiplayer_menu/network.c	
+D_L39_00248728	u32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_0024872C	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_00248730	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_0024873C	f32	src/data/levels/39_multiplayer_menu/network.c	
@@ -17107,7 +17103,7 @@ D_L39_00248D38	s8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_00248DB8	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248E18	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248E20	u32	src/data/levels/39_multiplayer_menu/ui.c	
-D_L39_00248EA0	u8	src/data/levels/39_multiplayer_menu/network.c	D_L39_00248FE8
+D_L39_00248EA0	s32	src/data/levels/39_multiplayer_menu/network.c	D_L39_00248FE8
 D_L39_00248F00	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248F08	s8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00248F68	u32	src/data/levels/39_multiplayer_menu/ui.c	
@@ -17170,7 +17166,6 @@ D_L39_00249564	f32	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_00249568	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00249570	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00249574	f32	src/data/levels/39_multiplayer_menu/ui.c	
-D_L39_00249578	f32	src/data/levels/39_multiplayer_menu/ui.c	D_L39_00249578_006BE7E0,D_L39_002496C8
 D_L39_0024957C	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_0024957C_006BE7E0	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
 D_L39_00249580	f32	src/data/levels/39_multiplayer_menu/ui.c	
@@ -17212,7 +17207,12 @@ D_L39_00249630	s8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_002496A8	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002496B0	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002496C0	u8	src/data/levels/39_multiplayer_menu/ui.c	
+D_L39_002496C8	f32	src/data/levels/39_multiplayer_menu/ui.c	D_L39_00249578,D_L39_00249578_006BE7E0
+D_L39_002496F0	f32	src/data/levels/39_multiplayer_menu/ui.c	D_002495A0,D_L39_002495A0_006BE7E0
 D_L39_002496F4	f32	src/data/levels/39_multiplayer_menu/ui.c	
+D_L39_00249708	f32	src/data/levels/39_multiplayer_menu/ui.c	D_002495B8,D_L39_002495B8_006BE7E0
+D_L39_0024970C	f32	src/data/levels/39_multiplayer_menu/ui.c	D_002495BC,D_L39_002495BC_006BE7E0
+D_L39_00249710	u32	src/data/levels/39_multiplayer_menu/ui.c	D_002495C0,D_L39_002495C0_006BE7E0
 D_L39_00249798	u32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_002497B8	u8	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_002497C0	u8	src/data/levels/39_multiplayer_menu/network.c	
@@ -17222,6 +17222,7 @@ D_L39_00249860	s8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_00249868	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_00249874	u32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_002498C8	u8	src/data/levels/39_multiplayer_menu/network.c	
+D_L39_002498D0	u8	src/data/levels/39_multiplayer_menu/network.c	D_002498D0,D_L39_00249A18_006C7570
 D_L39_002498E8	u32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_00249908	u8	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_00249910	u8	src/data/levels/39_multiplayer_menu/network.c	
@@ -17364,7 +17365,7 @@ D_L39_0024A994_0051EB60	f32	src/data/levels/shared/weapons.c
 D_L39_0024A998	f32	src/data/levels/shared/weapons.c	
 D_L39_0024A99C	f32	src/data/levels/shared/weapons.c	
 D_L39_0024A9A0	f32	src/data/levels/shared/weapons.c	
-D_L39_0024A9A4	f32	src/data/levels/shared/weapons.c	
+D_L39_0024A9A4	u32	src/data/levels/shared/weapons.c	
 D_L39_0024A9A8	s32	src/data/levels/shared/weapons.c	
 D_L39_0024A9AC	s32	src/data/levels/shared/weapons.c	
 D_L39_0024A9B0	u32	src/data/levels/shared/unnamed.c	
@@ -17429,7 +17430,7 @@ D_L39_0024AB14	u32	src/data/levels/shared/network.c
 D_L39_0024AB18	u32	src/data/levels/shared/network.c	
 D_L39_0024AB30	f32	src/data/levels/shared/vehicles.c	D_L39_0024AC40_00531968
 D_L39_0024AB30_005251E8	s32	src/data/levels/shared/network.c	
-D_L39_0024AB34	f32	src/data/levels/shared/vehicles.c	D_L39_0024AC44
+D_L39_0024AB34	u32	src/data/levels/shared/vehicles.c	D_L39_0024AC44
 D_L39_0024AB34_005251E8	s32	src/data/levels/shared/network.c	
 D_L39_0024AB38	s32	src/data/levels/shared/vehicles.c	D_L39_0024AB38_0052D4E8
 D_L39_0024AB3C	f32	src/data/levels/shared/vehicles.c	D_L39_0024AB3C_0052D4E8
@@ -17491,7 +17492,7 @@ D_L39_0024ACDC	f32	src/data/levels/shared/vehicles.c
 D_L39_0024ACE0	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024ACE0_0052D4E8	u16	src/data/levels/shared/vehicles.c	
 D_L39_0024ACE4	f32	src/data/levels/shared/vehicles.c	
-D_L39_0024ACE4_0052D4E8	u32	src/data/levels/shared/vehicles.c	D_L39_0024ACE4_0066BA58,D_L39_0024ACE4_00670060
+D_L39_0024ACE4_0066BA58	u32	src/data/levels/shared/vehicles.c	D_L39_0024ACE4_0052D4E8,D_L39_0024ACE4_00670060
 D_L39_0024ACE8	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024ACEC	f32	src/data/levels/shared/vehicles.c	D_L39_0024ACEC_0066BA58,D_L39_0024ACEC_00670060
 D_L39_0024ACF0	f32	src/data/levels/shared/vehicles.c	
@@ -17501,7 +17502,7 @@ D_L39_0024ACF4_0066BA58	s32	src/data/levels/shared/weapons.c
 D_L39_0024ACF8	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024ACFC	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024AD00	f32	src/data/levels/shared/vehicles.c	
-D_L39_0024AD00_0052D4E8	u32	src/data/levels/shared/vehicles.c	D_L39_0024AD00_0066BA58
+D_L39_0024AD00_0066BA58	u32	src/data/levels/shared/vehicles.c	D_L39_0024AD00_0052D4E8
 D_L39_0024AD10	u8	src/data/levels/shared/vehicles.c	
 D_L39_0024AD2C	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024AD30	f32	src/data/levels/shared/vehicles.c	
@@ -17558,8 +17559,8 @@ D_L39_0024AE28_0053EB68	f32	src/data/levels/shared/effects.c
 D_L39_0024AE2C_0053EB68	f32	src/data/levels/shared/effects.c	
 D_L39_0024AE30_0053EB68	f32	src/data/levels/shared/effects.c	
 D_L39_0024AE34_0053EB68	u32	src/data/levels/shared/effects.c	
-D_L39_0024AE38	u32	src/data/levels/shared/effects.c	D_L39_0024AE38_0053EB68
-D_L39_0024AE3C	s32	src/data/levels/shared/effects.c	D_L39_0024AE3C_0053EB68
+D_L39_0024AE38	s32	src/data/levels/shared/effects.c	D_L39_0024AE38_0053EB68
+D_L39_0024AE3C	u32	src/data/levels/shared/effects.c	D_L39_0024AE3C_0053EB68
 D_L39_0024AE40	s32	src/data/levels/shared/render.c	D_L39_0024AF50_0053DFA0
 D_L39_0024AE44	s32	src/data/levels/shared/render.c	D_L39_0024AF54_0053DFA0
 D_L39_0024AE48_0053EB68	u32	src/data/levels/shared/effects.c	
@@ -17588,7 +17589,7 @@ D_L39_0024AE90_00536728	u8	src/data/levels/shared/weapons.c
 D_L39_0024AE94	s32	src/data/levels/shared/gameplay.c	
 D_L39_0024AE98	s32	src/data/levels/shared/gameplay.c	
 D_L39_0024AEA0	s32	src/data/levels/shared/vehicles.c	
-D_L39_0024AEA4	f32	src/data/levels/shared/weapons.c	
+D_L39_0024AEA4	u32	src/data/levels/shared/weapons.c	
 D_L39_0024AEA8	f32	src/data/levels/shared/weapons.c	
 D_L39_0024AEAC	f32	src/data/levels/shared/weapons.c	
 D_L39_0024AEB0	s16	src/data/levels/shared/weapons.c	
@@ -17672,7 +17673,7 @@ D_L39_0024B020_00544568	f32	src/data/levels/shared/vehicles.c
 D_L39_0024B024	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024B028	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024B02C	f32	src/data/levels/shared/vehicles.c	
-D_L39_0024B030	f32	src/data/levels/shared/vehicles.c	
+D_L39_0024B030	u32	src/data/levels/shared/vehicles.c	
 D_L39_0024B038	s32	src/data/levels/shared/weapons.c	D_L39_0024B038_0054AA20
 D_L39_0024B038_00545290	f32	src/data/levels/shared/vehicles.c	
 D_L39_0024B03C	s32	src/data/levels/shared/weapons.c	
@@ -17865,7 +17866,6 @@ D_L39_0024B50C_0055EE28	f32	src/data/levels/shared/gameplay.c
 D_L39_0024B510	s32	src/data/levels/shared/collision.c	
 D_L39_0024B510_0055EE28	u32	src/data/levels/shared/gameplay.c	
 D_L39_0024B514	s32	src/data/levels/shared/effects.c	D_L39_0024B624
-D_L39_0024B518	f32	src/data/levels/shared/collision.c	D_L39_0024B518_00564498,D_L39_0024B628
 D_L39_0024B51C	u32	src/data/levels/shared/gameplay.c	
 D_L39_0024B51C_00564498	s32	src/data/levels/shared/collision.c	
 D_L39_0024B520_00564498	s32	src/data/levels/shared/collision.c	
@@ -17877,7 +17877,7 @@ D_L39_0024B534	s32	src/data/levels/shared/effects.c
 D_L39_0024B538	f32	src/data/levels/shared/effects.c	
 D_L39_0024B53C	u32	src/data/levels/shared/effects.c	
 D_L39_0024B540	f32	src/data/levels/shared/effects.c	
-D_L39_0024B544	f32	src/data/levels/shared/render.c	
+D_L39_0024B544	u32	src/data/levels/shared/render.c	
 D_L39_0024B548	s32	src/data/levels/shared/effects.c	
 D_L39_0024B54C	s32	src/data/levels/shared/weapons.c	
 D_L39_0024B550	f32	src/data/levels/shared/gameplay.c	
@@ -17889,6 +17889,7 @@ D_L39_0024B5F8	s32	src/data/levels/shared/gameplay.c
 D_L39_0024B5FC	s32	src/data/levels/shared/gameplay.c	
 D_L39_0024B600	s32	src/data/levels/shared/gameplay.c	
 D_L39_0024B604	s32	src/data/levels/shared/gameplay.c	
+D_L39_0024B628	u32	src/data/levels/shared/collision.c	D_L39_0024B518,D_L39_0024B518_00564498
 D_L39_0024B640	s32	src/data/levels/shared/gameplay.c	
 D_L39_0024B644	s32	src/data/levels/shared/gameplay.c	
 D_L39_0024B648	f32	src/data/levels/shared/gameplay.c	
@@ -18057,7 +18058,7 @@ D_L39_0046BDB8	u32	src/data/levels/39_multiplayer_menu/gameplay.c
 D_L39_0046BDBC	u32	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_0046C040	u32	src/data/levels/39_multiplayer_menu/gameplay.c	D_L39_0046C040_004E0A58,D_L39_0046C040_004E0BC8
 D_L39_0046D0F0	u32	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_L39_0046D288	s32	src/data/levels/39_multiplayer_menu/gameplay.c	D_L39_0046D288_004E0A58
+D_L39_0046D288	u32	src/data/levels/39_multiplayer_menu/gameplay.c	D_L39_0046D288_004E0A58
 D_L39_0046D290	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_0046D2E0	s32	src/data/levels/39_multiplayer_menu/crypto.c	
 D_L39_0046D300	u8	src/data/levels/39_multiplayer_menu/rsa.c	
@@ -18158,7 +18159,7 @@ D_L39_0046F5E0	u32	src/data/levels/shared/weapons.c
 D_L39_0046F630	u32	src/data/levels/shared/weapons.c	D_L39_0046F630_005203E0
 D_L39_0046F6E0	u32	src/data/levels/shared/weapons.c	
 D_L39_0046FB30	s16	src/data/levels/shared/weapons.c	
-D_L39_0046FF30	f32	src/data/levels/shared/weapons.c	
+D_L39_0046FF30	u32	src/data/levels/shared/weapons.c	
 D_L39_004701E0	u8	src/data/levels/shared/weapons.c	
 D_L39_00470260	u8	src/data/levels/shared/vehicles.c	
 D_L39_004702E0	u8	src/data/levels/shared/weapons.c	
@@ -18567,7 +18568,7 @@ D_L39_0049D890	u8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_0049D950	u8	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_004AD890	u32	src/data/levels/39_multiplayer_menu/gameplay.c	
 D_L39_004AD910	u32	src/data/levels/39_multiplayer_menu/gameplay.c	
-D_L39_004AD9C0	u8	src/data/levels/39_multiplayer_menu/gameplay.c	
+D_L39_004AD9C0	u8	src/data/levels/shared/gameplay.c	
 D_L39_004AE080	u32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_004AE0C8	s32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_004AE188	s32	src/data/levels/39_multiplayer_menu/ui.c	
@@ -18583,7 +18584,7 @@ D_L39_004AF3A0	u8	src/data/levels/39_multiplayer_menu/ui.c
 D_L39_004B03A0	u32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_004B0430	f32	src/data/levels/39_multiplayer_menu/network.c	
 D_L39_004B0478	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
-D_L39_004B0490	f32	src/data/levels/39_multiplayer_menu/hero.c	
+D_L39_004B0490	u32	src/data/levels/39_multiplayer_menu/hero.c	
 D_L39_004B04A8	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
 D_L39_004B04C0	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
 D_L39_004B04D8	f32	src/data/levels/39_multiplayer_menu/hero.c	
@@ -18593,7 +18594,7 @@ D_L39_004B0508	u32	src/data/levels/39_multiplayer_menu/unnamed.c
 D_L39_004B0520	f32	src/data/levels/39_multiplayer_menu/hero.c	D_L39_004B05E0
 D_L39_004B0538	f32	src/data/levels/39_multiplayer_menu/ui.c	
 D_L39_004B0550	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
-D_L39_004B0568	f32	src/data/levels/39_multiplayer_menu/hero.c	D_L39_004B0628
+D_L39_004B0568	u32	src/data/levels/39_multiplayer_menu/hero.c	D_L39_004B0628
 D_L39_004B0568_006A5108	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
 D_L39_004B0580	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
 D_L39_004B0598	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
@@ -18683,7 +18684,7 @@ D_L40_002469A0	f32	src/data/levels/shared/effects.c
 D_L40_002469C0	f32	src/data/levels/shared/effects.c	
 D_L40_002469D0	f32	src/data/levels/shared/effects.c	
 D_L40_002469E0	u32	src/data/levels/shared/effects.c	
-D_L40_00246B04	f32	src/data/levels/shared/gameplay.c	
+D_L40_00246B04	u32	src/data/levels/shared/gameplay.c	
 D_L40_00246B08	f32	src/data/levels/shared/weapons.c	
 D_L40_00246B0C	f32	src/data/levels/shared/weapons.c	
 D_L40_00246B10	s32	src/data/levels/shared/weapons.c	
@@ -18766,7 +18767,7 @@ D_L40_00247290	f32	src/data/levels/shared/gameplay.c
 D_L40_002473C4	s32	src/data/levels/shared/gameplay.c	
 D_L40_002473C8	s32	src/data/levels/shared/gameplay.c	
 D_L40_002473CC	f32	src/data/levels/shared/gameplay.c	
-D_L40_002473D0	f32	src/data/levels/shared/gameplay.c	
+D_L40_002473D0	u32	src/data/levels/shared/gameplay.c	
 D_L40_002473D4	f32	src/data/levels/shared/gameplay.c	
 D_L40_002473D8	f32	src/data/levels/shared/gameplay.c	
 D_L40_002473DC	f32	src/data/levels/shared/gameplay.c	
@@ -18888,7 +18889,6 @@ D_L40_00247944	s32	src/data/levels/shared/gameplay.c
 D_L40_00247944_004252F8	f32	src/data/levels/shared/weapons.c	
 D_L40_00247948	s32	src/data/levels/shared/gameplay.c	
 D_L40_00247948_004252F8	f32	src/data/levels/shared/weapons.c	
-D_L40_002479D0	f32	src/data/levels/shared/gameplay.c	D_L40_00247B50
 D_L40_002479D4	f32	src/data/levels/shared/gameplay.c	
 D_L40_002479D8	s32	src/data/levels/shared/gameplay.c	
 D_L40_002479DC	s32	src/data/levels/shared/gameplay.c	
@@ -18934,6 +18934,7 @@ D_L40_00247A8C	s32	src/data/levels/shared/effects.c
 D_L40_00247A90	s32	src/data/levels/shared/effects.c	
 D_L40_00247AA0	s32	src/data/levels/shared/gameplay.c	D_001DC210_sda_0042C5E0
 D_L40_00247B48	u8	src/data/levels/shared/gameplay.c	
+D_L40_00247B50	f32	src/data/levels/shared/gameplay.c	D_L40_002479D0
 D_L40_00247B60	s32	src/data/levels/shared/gameplay.c	
 D_L40_00247B64	s32	src/data/levels/shared/gameplay.c	
 D_L40_00247B68	s32	src/data/levels/shared/gameplay.c	
@@ -19115,7 +19116,8 @@ D_U_001D6F74	f32	src/data/frontbin/vehicles.c
 D_U_001D6F80	u32	src/data/frontbin/vehicles.c	
 D_U_001D6FA0	s32	src/data/frontbin/render.c	
 D_U_001D8020	u32	src/data/frontbin/system.c	
-D_U_001D8070	f32	src/data/frontbin/system.c	
+D_U_001D8060	u8	src/data/frontbin/render.c	
+D_U_001D8070	f32	src/data/frontbin/render.c	
 D_U_001D8434	f32	src/data/boot_elf/network.c	
 D_U_001D8434_003AC948	f32	src/data/frontbin/ui.c	
 D_U_001D8438	f32	src/data/boot_elf/network.c	
@@ -19143,6 +19145,8 @@ D_U_001D8B60	s8	src/data/frontbin/save.c
 D_U_001D8B78	s8	src/data/frontbin/save.c	
 D_U_001D8B80	s8	src/data/frontbin/save.c	
 D_U_001D8D08	s32	src/data/frontbin/system.c	
+D_U_001D8D58	s32	src/data/frontbin/ui.c	D_001D8D28_003BE448,D_001D8D28_003BE800
+D_U_001D8D70	s32	src/data/frontbin/ui.c	D_001D8D40_003BE448,D_001D8D40_003BE800
 D_U_001D8E90	f32	src/data/frontbin/vehicles.c	
 D_U_001D8E94	f32	src/data/boot_elf/effects.c	
 D_U_001D8E94_003BA850	f32	src/data/frontbin/effects.c	
@@ -19208,8 +19212,8 @@ D_U_001D94FC	s32	src/data/frontbin/render.c
 D_U_001D9500	s32	src/data/frontbin/render.c	
 D_U_001D9504	s32	src/data/frontbin/render.c	D_001D94C4
 D_U_001D9508	f32	src/data/frontbin/render.c	
-D_U_001D950C	f32	src/data/boot_elf/render.c	
-D_U_001D950C_003DE3A8	f32	src/data/frontbin/render.c	
+D_U_001D950C	u32	src/data/boot_elf/render.c	
+D_U_001D950C_003DE3A8	u32	src/data/frontbin/render.c	
 D_U_001D9510	u32	src/data/frontbin/render.c	
 D_U_001D9530	s8	src/data/frontbin/render.c	
 D_U_001D9538	s8	src/data/frontbin/render.c	
@@ -19320,11 +19324,23 @@ boot_elf_lit_start	u32	src/data/boot_elf/unnamed.c
 boot_elf_lvl_camvtbl_start	u32	src/data/boot_elf/unnamed.c	
 boot_elf_lvl_sndvtbl_start	u32	src/data/boot_elf/unnamed.c	
 boot_elf_lvl_vtbl_start	u32	src/data/boot_elf/unnamed.c	
+font_color_codes_locked	u8	src/data/levels/shared/asia.c	
 frontbin_data_start	u32	src/data/frontbin/unnamed.c	
 frontbin_lit_start	u32	src/data/frontbin/unnamed.c	
 frontbin_lvl_camvtbl_start	u32	src/data/frontbin/unnamed.c	
 frontbin_lvl_sndvtbl_start	u32	src/data/frontbin/unnamed.c	
 frontbin_lvl_vtbl_start	u32	src/data/frontbin/unnamed.c	
+gui_frame_border_height	u32	src/data/boot_elf/unnamed.c	
+gui_frame_border_width	u32	src/data/boot_elf/unnamed.c	
+gui_frame_deco_height	f32	src/data/boot_elf/ui.c	
+gui_frame_deco_width	f32	src/data/boot_elf/ui.c	
+gui_frame_deco_x	f32	src/data/boot_elf/ui.c	
+gui_frame_deco_y	f32	src/data/boot_elf/ui.c	
+gui_frame_height	u32	src/data/boot_elf/unnamed.c	
+gui_frame_width	u32	src/data/boot_elf/unnamed.c	
+gui_frame_x	u32	src/data/boot_elf/unnamed.c	
+gui_frame_y	u32	src/data/boot_elf/unnamed.c	
+help_last_queued_text	u16	src/data/levels/shared/ui.c	
 i5bootn_data_start	u32	src/data/i5bootn/unnamed.c	
 i5bootn_rodata_start	u8	src/data/i5bootn/unnamed.c	
 jtbl_001B6B50	u32	src/data/mp_core/unnamed.c	
@@ -19332,11 +19348,48 @@ jtbl_001B7C40	u32	src/data/mp_core/unnamed.c
 jtbl_001BBD90	u32	src/data/mp_core/unnamed.c	
 jtbl_001BC6E0	u32	src/data/mp_core/unnamed.c	
 jtbl_001BC730	u32	src/data/mp_core/unnamed.c	
-level_data_start	u32	src/data/levels/39_multiplayer_menu/unnamed.c	
+level_data_start	u32	src/data/levels/shared/unnamed.c	
 level_lit_start	u32	src/data/levels/shared/unnamed.c	
 level_lvl_vtbl_start	u32	src/data/levels/shared/unnamed.c	
+movie_without_subtitles	s32	src/data/levels/shared/movie.c	
+mp_caption_1_text	u8	src/data/levels/shared/loading.c	
+mp_caption_1_ucs2	u8	src/data/levels/shared/loading.c	
+mp_caption_2_text	u8	src/data/levels/shared/loading.c	
+mp_caption_2_ucs2	u8	src/data/levels/shared/loading.c	
 mp_core_core_data_start	u32	src/data/mp_core/unnamed.c	
 mp_core_core_rdata_start	u32	src/data/mp_core/unnamed.c	
 mp_core_data_start	u32	src/data/mp_core/unnamed.c	
 mp_core_lvl_camvtbl_start	u32	src/data/mp_core/unnamed.c	
 mp_core_lvl_sndvtbl_start	u32	src/data/mp_core/unnamed.c	
+mp_create_name_format	u8	src/data/levels/39_multiplayer_menu/ui.c	
+mp_first_card_result_us	u32	src/data/mp_core/unnamed.c	
+mp_hud_button_text_down	f32	src/data/levels/shared/network.c	
+mp_loading_tip_box_height_us	u32	src/data/mp_core/unnamed.c	
+mp_loading_tip_box_width_us	u32	src/data/mp_core/unnamed.c	
+mp_loading_tip_box_x_us	u32	src/data/mp_core/unnamed.c	
+mp_loading_tip_box_y_us	u32	src/data/mp_core/unnamed.c	
+mp_match_loading_caption_alpha_us	u32	src/data/mp_core/unnamed.c	
+mp_match_loading_caption_height_fraction_us	u32	src/data/mp_core/unnamed.c	
+mp_match_loading_caption_pulse_dir_us	u32	src/data/mp_core/unnamed.c	
+mp_message_box_text_down	f32	src/data/levels/39_multiplayer_menu/network.c	
+mp_preview_row_top_us	u32	src/data/mp_core/unnamed.c	
+mp_preview_text_scale_us	u32	src/data/mp_core/unnamed.c	
+mp_preview_value_offset_x_us	u32	src/data/mp_core/unnamed.c	
+mp_splash_caption_alpha_us	u32	src/data/mp_core/unnamed.c	
+mp_splash_caption_height_fraction_us	u32	src/data/mp_core/unnamed.c	
+mp_splash_caption_pulse_dir_us	u32	src/data/mp_core/unnamed.c	
+museum_info_title_moby	u32	src/data/levels/24_insomniac_museum/asia.c	
+native_quad_gif_tag_us	u32	src/data/levels/shared/render.c	
+options_list_row_actions	u32	src/data/frontbin/ui.c	
+options_list_row_images	s32	src/data/frontbin/ui.c	
+options_list_rows_near	s32	src/data/frontbin/ui.c	
+pad_raw_packet	u8	src/data/boot_elf/system.c	
+popup_text_down	u32	src/data/levels/shared/gameplay.c	
+save_card_settle_frames	s32	src/data/levels/shared/save.c	
+save_data_restore_pending	u8	src/data/frontbin/asia.c	
+screen_change_empty_text	u8	src/data/frontbin/system.c	
+teleporter_hero_fade_step	u32	src/data/levels/shared/unnamed.c	
+text_box_keep_width	u8	src/data/levels/shared/render.c	text_box_loading_tip
+vendor_second_card_unused	u8	src/data/levels/shared/gameplay.c	
+vidcomic_gunner_view_margin	u32	src/data/levels/34_vidcomic_3/unnamed.c	
+widget3d_projection_matrix_us	u32	src/data/levels/shared/unnamed.c	

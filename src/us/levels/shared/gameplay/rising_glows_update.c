@@ -83,7 +83,7 @@ void rising_glows_update_us(struct Moby *obj) {
         obj->draw_dist = 0xFF;
         for (i = 0; i < 4; i++) {
             p->unk_20[i] = (f32)i * 0.25f;
-            p->unk_30[i] = rand_range_us(rising_glows_phase_speed_range_us[0], rising_glows_phase_speed_range_us[1]) * 0.0166666675f;
+            p->unk_30[i] = rand_range_us(rising_glows_phase_speed_range_us[0], rising_glows_phase_speed_range_us[1]) * NTSC_FRAME_TIME;
             p->unk_10[i] = rand_range_us(rising_glows_distance_range_us[0], rising_glows_distance_range_us[1]);
         }
         break;
@@ -108,7 +108,7 @@ void rising_glows_update_us(struct Moby *obj) {
         break;
     }
     if (obj->in_view != 0) {
-        c = angle_add_us(p->angle, rising_glows_pulse_degrees_us * 0.017453292f * 0.0166666675f);
+        c = angle_add_us(p->angle, rising_glows_pulse_degrees_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         p->angle = c;
         c = fast_sin_us(c);
         c = c * c;

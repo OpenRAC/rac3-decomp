@@ -122,13 +122,13 @@ void camera_obstacles_us(struct CameraObj *a0) {
                     vec_scale_us(&v20, &t->unk_30, vec3_dot_us(&t->unk_30, &v10));
                     vec_sub_ab(&v30, &v10, &v20);
                     vec_set_length_us(&v30, &v30, 1.0f);
-                    if (fabs_asm(1.5707964f - fast_asin_us(vec3_dot_us(&v30, d) / (d->distance - e->unk_30))) < 0.43633232f) {
+                    if (fabs_asm(1.5707964f - fast_asin_us(vec3_dot_us(&v30, d) / (d->distance - e->unk_30))) < DEG_TO_RAD(25.0f)) {
                         vec3_cross_us(&v40, d, &t->unk_30);
                         vec_set_length_us(&v40, &v40, 1.0f);
                         if (vec3_dot_us(&v40, &v10) > 0.0f) {
-                            vec_rotate_axis_us(d, d, &t->unk_20, -0.017453292f);
+                            vec_rotate_axis_us(d, d, &t->unk_20, -DEG_TO_RAD(1.0f));
                         } else {
-                            vec_rotate_axis_us(d, d, &t->unk_20, 0.017453292f);
+                            vec_rotate_axis_us(d, d, &t->unk_20, DEG_TO_RAD(1.0f));
                         }
                     }
                 }

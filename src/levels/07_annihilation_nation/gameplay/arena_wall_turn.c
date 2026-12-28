@@ -588,7 +588,7 @@ void arena_group_spread_angle(struct ArenaGroupSpreadAngleController *controller
                 f32 d, ang;
                 struct ArenaGroupSpreadAngleController *p = target_info->target;
                 ang = fast_atan2(controller->angle - p->angle, controller->unk_14 - p->unk_14);
-                distance = distance / wall_margin * 1.5707964f + 1.5707964f;
+                distance = distance / wall_margin * 1.5707964f + DEG_TO_RAD(90.0f);
                 d = angle_sub(block->angle, angle_add(ang, distance));
                 if (d < 0.0f) right = angle_to_positive(-d);
                 else right = 0.0f;

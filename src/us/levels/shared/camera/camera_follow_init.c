@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_camera_records.h"
 #include "common.h"
+#include "version.h"
 extern struct CameraTransform camera_transform_us[];
 #include "vu0.h"
 extern f32 camera_look_spring_h_gain_us;
@@ -103,7 +104,7 @@ void camera_follow_init_us(struct CameraFollowCameraObj *obj) {
     control->unk_12 = 0;
     control->unk_14 = 0;
     control->unk_16 = 0;
-    camera_arm_drag_blends[player] = 0.85f;
+    camera_arm_drag_blends[player] = BY_VERSION(0.85f, 0.7f, 0.85f);
     viewbase = obj->follow;
     view = (State_view *)&viewbase->unk_20;
     view->unk_00 = 0;
@@ -117,7 +118,7 @@ void camera_follow_init_us(struct CameraFollowCameraObj *obj) {
     view->unk_28 = 0;
     view->unk_2C = 0;
     view->unk_30 = 0;
-    view->unk_38 = view->unk_34 = 0.000290888216f;
+    view->unk_38 = view->unk_34 = DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     stick = (FollowCameraStick *)((u8 *)obj->follow + 0x1E0);
     stick->unk_00 = 0;
     stick->unk_08 = 0;
@@ -125,7 +126,7 @@ void camera_follow_init_us(struct CameraFollowCameraObj *obj) {
     stick->unk_0C = 0;
     stick->unk_10 = 0;
     stick->unk_14 = camera_stick_turn_speeds[player];
-    stick->unk_18 = 0.5235987901687622f;
+    stick->unk_18 = DEG_TO_RAD(30.0f);
     stick->unk_1C = 0;
     stick->unk_20 = 0;
     stick->unk_24 = 0;

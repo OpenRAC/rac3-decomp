@@ -6,36 +6,12 @@ u8 obani_draco_pulse_phase_class_1dee[] = {
 #include "data_inc/D_L21_001D6AE0.inc"
 };
 
-u8 D_L21_001D6AE0_003FA8F8[] = {
-#include "data_inc/D_L21_001D6AE0_003FA8F8.inc"
-};
-
 u8 obani_draco_pulse_phase_class_1977[] = {
 #include "data_inc/D_L21_001D6AE4.inc"
 };
 
-u8 D_L21_001D6AE4_003FA8F8[] = {
-#include "data_inc/D_L21_001D6AE4_003FA8F8.inc"
-};
-
 u8 obani_draco_pulse_phase_class_1766[] = {
 #include "data_inc/D_L21_001D6AE8.inc"
-};
-
-u8 D_L21_001D6AE8_003FA8F8[] = {
-#include "data_inc/D_L21_001D6AE8_003FA8F8.inc"
-};
-
-u32 flicker_quad_corner_template[] = {
-#include "data_inc/D_001D6C30.inc"
-};
-
-u32 obani_shot_up_vector[] = {
-#include "data_inc/D_001D9BA0.inc"
-};
-
-f32 D_L21_001DCF50[] = {
-#include "data_inc/D_L21_001DCF50.inc"
 };
 
 s32 obani_lamp_palette[] = {
@@ -58,8 +34,32 @@ s32 obani_float_lamp_last_frame[] = {
 #include "data_inc/D_L21_001DE0E4.inc"
 };
 
-s32 obani_float_lamp_palette[] = {
-#include "data_inc/D_L21_001DE0E8.inc"
+f32 obani_homing_shot_probe_drop[] = {
+#include "data_inc/D_L21_001DE270.inc"
+};
+
+u8 D_L21_001D6AE0_003FA8F8[] = {
+#include "data_inc/D_L21_001D6AE0_003FA8F8.inc"
+};
+
+u8 D_L21_001D6AE4_003FA8F8[] = {
+#include "data_inc/D_L21_001D6AE4_003FA8F8.inc"
+};
+
+u8 D_L21_001D6AE8_003FA8F8[] = {
+#include "data_inc/D_L21_001D6AE8_003FA8F8.inc"
+};
+
+u32 flicker_quad_corner_template[] = {
+#include "data_inc/D_001D6C30.inc"
+};
+
+u32 obani_shot_up_vector[] = {
+#include "data_inc/D_001D9BA0.inc"
+};
+
+u32 D_L21_001DCF50[] = {
+#include "data_inc/D_L21_001DCF50.inc"
 };
 
 s32 obani_lamp_palette_us[] = {
@@ -82,8 +82,8 @@ s32 D_001DE114_sda[] = {
 #include "data_inc/D_001DE114_sda.inc"
 };
 
-f32 obani_homing_shot_probe_drop[] = {
-#include "data_inc/D_L21_001DE270.inc"
+s32 obani_float_lamp_palette[] = {
+#include "data_inc/D_L21_001DE0E8.inc"
 };
 
 f32 obani_homing_shot_probe_drop_us[] = {

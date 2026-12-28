@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/mp_widgets.h"
@@ -48,7 +49,7 @@ void mp_online_open(OnlineScreen *screen)
     mp_menu_slot_push(0x390000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xF5B));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(screen, text_get(0x18D5));
     mp_menu_scroll_arrow_set(screen, 0, 0.272f, 0.34f, 0.372f, 0.405f, 0x332299DE);
     mp_menu_scroll_arrow_set(screen, 1, 0.688f, 0.34f, 0.445f, 0.405f, 0x332299DE);

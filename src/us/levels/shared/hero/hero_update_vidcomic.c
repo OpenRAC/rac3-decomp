@@ -161,10 +161,10 @@ void hero_update_vidcomic_us(void)
                     side = hero_us.vidcomic_turn_facing;
                 }
                 if (side == 1) {
-                    hero_us.rot.z = angle_add_us(D_L30_001E22D8_004AB300, -1.5707964f);
+                    hero_us.rot.z = angle_add_us(D_L30_001E22D8_004AB300, -DEG_TO_RAD(90.0f));
                     hero_us.body_moby->mode_flags &= 0x7FFF;
                 } else if (side == 0) {
-                    hero_us.rot.z = angle_add_us(D_L30_001E22D8_004AB300, 1.5707964f);
+                    hero_us.rot.z = angle_add_us(D_L30_001E22D8_004AB300, DEG_TO_RAD(90.0f));
                     hero_us.body_moby->mode_flags |= 0x8000;
                 }
                 if (side != 2) {

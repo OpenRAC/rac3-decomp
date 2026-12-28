@@ -35,7 +35,7 @@ void game_mode_6_quarter_turn_update_us(struct Moby *a0) {
         } else if (D_L03_001D6694_0039C098 != 6) {
             moby_set_state(a0, 4, -1);
         }
-        a0->rotation.y = angle_add_us(pv->unk_08, cosine_ease_us(0.0f, -1.5707964f, pv->unk_00));
+        a0->rotation.y = angle_add_us(pv->unk_08, cosine_ease_us(0.0f, -DEG_TO_RAD(90.0f), pv->unk_00));
         break;
     case 3:
         if (D_L03_001D6694_0039C098 != 6) {
@@ -50,7 +50,7 @@ void game_mode_6_quarter_turn_update_us(struct Moby *a0) {
         } else if (D_L03_001D6694_0039C098 == 6) {
             moby_set_state(a0, 2, -1);
         }
-        a0->rotation.y = angle_add_us(pv->unk_08, cosine_ease_us(0.0f, -1.5707964f, pv->unk_00));
+        a0->rotation.y = angle_add_us(pv->unk_08, cosine_ease_us(0.0f, -DEG_TO_RAD(90.0f), pv->unk_00));
         break;
     }
 }

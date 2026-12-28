@@ -150,7 +150,7 @@ void vehicle_type3_update_us(struct Moby *a0) {
         break;
     case 3:
         vec_move_towards(&a0->position, s3->pos, 0.033333335f);
-        angle_spring((u8 *)a0 + 0xF8, s3->rate, s3->direction, 0.025f, 0.15f, 0.0523598827f, 0);
+        angle_spring((u8 *)a0 + 0xF8, s3->rate, s3->direction, 0.025f, 0.15f, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, 0);
         if (s3->ratchet == 0) {
             moby_set_state(a0, 2, -1);
         }

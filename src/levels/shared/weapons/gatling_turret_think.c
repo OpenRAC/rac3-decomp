@@ -136,11 +136,7 @@ s32 gatling_turret_think(struct Moby *turret, s32 skip) {
                 }
                 damage = damage + queued_damage;
                 health_left = vars->unk_30 - damage;
-                if (health_left > 0.0f) {
-                    new_health = health_left;
-                } else {
-                    new_health = 0.0f;
-                }
+                new_health = health_left > 0.0f ? health_left : 0.0f;
                 if (new_health == 0.0f) {
                     moby_set_state(turret, 5, -1);
                     turret_pos = &turret->position;

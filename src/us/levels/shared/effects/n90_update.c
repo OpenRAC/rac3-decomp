@@ -95,7 +95,7 @@ void n90_update_us(struct Moby *m) {
     *(vu0_v4 *)&vars->muzzle_right = sp10;
     vec_set_length_us(&vars->unk_40, &m->matrix[1], -20.0f);
     vec_set_length_us(&vars->aim, hero_us.body_moby->matrix, 1.0f);
-    obj = gun_target(&vars->position, &vars->aim, 0.052359879f, 0.052359879f, 35.0f, 0.7853982f, 0.610865235f, 0);
+    obj = gun_target(&vars->position, &vars->aim, DEG_TO_RAD(3.0f), DEG_TO_RAD(3.0f), 35.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(35.0f), 0);
     if (obj) {
         target_mark_draw(&sp20, obj, 0);
         vec_sub_ba(&vars->aim, &sp20, &vars->position);
@@ -103,7 +103,7 @@ void n90_update_us(struct Moby *m) {
         vec_add_ab(vars, &vars->aim, &sp0);
         if (hero_us.state != 0x1D && hero_us.look_cam_mode == 0) {
             f20 = vec_distance_us(&D_L01_001E2A40_00322E68, &sp20) / 150.0f;
-            vars->angle = angle_add_us(vars->angle, 0.0349065848f);
+            vars->angle = angle_add_us(vars->angle, DEG_TO_RAD(2.0f));
             f20 = f20 * 0.65f;
             reticle_marker_add(0, m, 0xFF0FFF0F, &sp20, 0x26, -1, 4,
                               fabs_asm(0.9f - f20), -vars->angle, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
@@ -142,7 +142,7 @@ void n90_update_us(struct Moby *m) {
                 m->anim_speed = f20;
                 n90_empty_sound_pending_us = 1;
                 vars->unk_58 = (s16)rumble_start(D_L01_002AEA10_00322E68, 0);
-                vec_set_length_us(&sp20, &vars->aim, rand_range_us(60.0f, 80.0f) * 0.0166666675f);
+                vec_set_length_us(&sp20, &vars->aim, rand_range_us(60.0f, 80.0f) * NTSC_FRAME_TIME);
                 moby_play_sound_us(3, 0, m);
                 if (D_L01_001DCA40_00322E68) {
                     n90_bullet_spawn_us(&vars->muzzle_right, m, obj);

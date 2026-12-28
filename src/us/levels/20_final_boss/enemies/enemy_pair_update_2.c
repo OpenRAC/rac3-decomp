@@ -132,7 +132,7 @@ void enemy_pair_update_us(struct Moby *obj) {
     case 3:
         r = enemy_knockback_update(obj, &s->reaction);
         if ((r & 1) == 0) {
-            if (!(s->damage.health <= 0.0f)) {
+            if (((s->damage.health <= 0.0f) == 0)) {
                 goto L229;
             }
         }
@@ -235,10 +235,10 @@ Lpost:
         if ((u16)(obj->uid - 0x3F) < 2) {
             goto L474;
         }
-        if (!(vec_distance_xy_us(&obj->position, &s->target_info.position) < 15.0f)) {
+        if (((vec_distance_xy_us(&obj->position, &s->target_info.position) < 15.0f) == 0)) {
             goto L482;
         }
-        if (!(angle_between_us(obj->rotation.z, fast_atan2_us(s->target_info.position.x - obj->position.x, s->target_info.position.y - obj->position.y)) < 0.08726646f)) {
+        if (((angle_between_us(obj->rotation.z, fast_atan2_us(s->target_info.position.x - obj->position.x, s->target_info.position.y - obj->position.y)) < DEG_TO_RAD(5.0f)) == 0)) {
             goto L482;
         }
 L474:
@@ -257,7 +257,7 @@ L482:
             goto L517;
         }
 L500:
-        if (!(0.7853982f < angle_between_us(obj->rotation.z, fast_atan2_us(s->target_info.position.x - obj->position.x, s->target_info.position.y - obj->position.y)))) {
+        if (((DEG_TO_RAD(45.0f) < angle_between_us(obj->rotation.z, fast_atan2_us(s->target_info.position.x - obj->position.x, s->target_info.position.y - obj->position.y))) == 0)) {
             goto Lend;
         }
 L517:

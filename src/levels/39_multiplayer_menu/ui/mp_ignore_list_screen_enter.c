@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
@@ -54,7 +55,7 @@ void mp_ignore_list_screen_enter(struct MpMenu *menu) {
     mp_menu_slot_push(0x240000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(menu, text_get(0x10FE));
-    mp_menu_set_footer_left(menu, text_get(0x124));
+    mp_menu_set_footer_left(menu, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(menu, text_get(0xCD5));
     mp_menu_scroll_arrow_set(menu, 0, 0.273f, 0.5f, 0.367f, 0.72f, 0x332299DE);
     mp_menu_row_text_set(menu, 0, D_001DC5A8_sda, mp_ignore_screen_row_text_y, mp_ignore_screen_row_text_pitch, mp_ignore_screen_row_text_width, 0x331465B7);

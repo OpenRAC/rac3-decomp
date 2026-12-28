@@ -468,7 +468,7 @@ void hud_arc(s32 center_x, s32 center_y, s32 radius_a, s32 radius_b, struct Draw
     s32 i;
     tex = fx_tex0(tex_id);
     step = (end_angle - start_angle) / (f32)divisions;
-    angle = ((f32 (*)(f32, f32))angle_add)(start_angle, 1.5707964f);
+    angle = ((f32 (*)(f32, f32))angle_add)(start_angle, DEG_TO_RAD(90.0f));
     next_angle = ((f32 (*)(f32, f32))angle_add)(angle, step);
     for (i = 15; i >= 0; i--) {
         dir.x = fast_cos(angle);

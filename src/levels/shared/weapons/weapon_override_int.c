@@ -65,14 +65,12 @@ void weapon_override_float(s32 weapon_id, f32 value, f32 *stat) {
 
 /* Like the weapon float override for a single global: subtracts n from x and stores it in *p if
    positive and either lower or within the larger of 6 and half the current value. */
-void tuning_override_float(f32 *stat, s32 key, f32 value) {
-    f32 current, half, slack, difference;
+void func_L39_00672930(f32 *stat, s32 key, f32 value) {
+    f32 slack, difference;
     value -= (f32)key;
-    current = *stat;
-    half = current * 0.5f;
-    difference = fabs_asm(current - value);
-    slack = (6.0f < half) ? half : 6.0f;
-    if (0.0f < value && (value < current || difference < slack)) *stat = value;
+    difference = fabs_asm((*stat) - value);
+    slack = (6.0f < ((*stat) * 0.5f)) ? ((*stat) * 0.5f) : 6.0f;
+    if (0.0f < value && (value < (*stat) || difference < slack)) *stat = value;
 }
 /* localdecomp:end func_L39_00672930 */
 

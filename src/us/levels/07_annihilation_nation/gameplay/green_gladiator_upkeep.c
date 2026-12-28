@@ -55,12 +55,12 @@ void green_gladiator_upkeep_us(struct Moby *self) {
         angle = fast_atan2_us(((struct GreenGladiatorUpkeepRecord *)p->target_moby)->unk_10 - pos.x,
                              ((struct GreenGladiatorUpkeepRecord *)p->target_moby)->unk_14 - pos.y);
         p->layer.target.z = angle_sub_us(angle, self->rotation.z);
-        if (p->layer.target.z > 0.5235987901687622f) p->layer.target.z = 0.5235987901687622f;
-        else if (p->layer.target.z < -0.5235987901687622f) p->layer.target.z = -0.5235987901687622f;
+        if (p->layer.target.z > DEG_TO_RAD(30.0f)) p->layer.target.z = DEG_TO_RAD(30.0f);
+        else if (p->layer.target.z < -DEG_TO_RAD(30.0f)) p->layer.target.z = -DEG_TO_RAD(30.0f);
         angle = vec_distance_xy_us(&pos, p->target_moby + 0x10);
         p->layer.target.y = -fast_atan2_us(angle, ((struct GreenGladiatorUpkeepRecord *)p->target_moby)->unk_18 - pos.z);
-        if (p->layer.target.y > 0.4363323152065277f) p->layer.target.y = 0.4363323152065277f;
-        else if (p->layer.target.y < -0.4363323152065277f) p->layer.target.y = -0.4363323152065277f;
+        if (p->layer.target.y > DEG_TO_RAD(25.0f)) p->layer.target.y = DEG_TO_RAD(25.0f);
+        else if (p->layer.target.y < -DEG_TO_RAD(25.0f)) p->layer.target.y = -DEG_TO_RAD(25.0f);
     }
     joint_layer_drive(self, &p->layer, 2, 0.03f, 0.3f);
     joint_layer_scale_by_flag(self, 3, p->node, 2.5f);

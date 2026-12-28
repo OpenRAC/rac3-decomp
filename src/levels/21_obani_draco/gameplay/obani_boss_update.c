@@ -844,8 +844,8 @@ void obani_boss_attack_square_draw(struct Moby *moby) {
     corner = corners[0];
     degrees = 0;
     for (i = 0; i < 4; i++) {
-        offset[0] = fast_cos(angle_add(fast_atan2(joint_position[0] - moby->position.x, joint_position[1] - moby->position.y), (f32)degrees * 0.0174532924f)) * 1.8f;
-        offset[1] = fast_sin(angle_add(fast_atan2(joint_position[0] - moby->position.x, joint_position[1] - moby->position.y), (f32)degrees * 0.0174532924f)) * 1.8f;
+        offset[0] = fast_cos(angle_add(fast_atan2(joint_position[0] - moby->position.x, joint_position[1] - moby->position.y), (f32)degrees * DEG_TO_RAD(1.0f))) * 1.8f;
+        offset[1] = fast_sin(angle_add(fast_atan2(joint_position[0] - moby->position.x, joint_position[1] - moby->position.y), (f32)degrees * DEG_TO_RAD(1.0f))) * 1.8f;
         offset[2] = 0.0f;
         vec_add_ab(corner, center, offset);
         corner += 4;

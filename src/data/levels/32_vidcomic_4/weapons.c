@@ -226,7 +226,7 @@ f32 lobbed_bomb_burst_speed_max[] = {
 #include "data_inc/D_L32_001DEDC0.inc"
 };
 
-f32 lobbed_bomb_burst_speed_min[] = {
+u32 lobbed_bomb_burst_speed_min[] = {
 #include "data_inc/D_L32_001DEDC4.inc"
 };
 

@@ -18,7 +18,7 @@ s32 megabot_takeoff_update_us(struct Moby *a0) {
         v->unk_350 = 1;
         v->unk_354 = megabot_path_marker_value(v, v->segment);
         v->unk_A4 = 0.15f;
-        walker_set_params(a0, 0.00277777785f, 0.166666672f, 0.00698131742f, 0.209439531f);
+        walker_set_params(a0, 0.00277777785f, 0.166666672f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         moby_anim_blend_with_part(a0, v, 6, 0, 10);
     }
     megabot_turret_center_us((s32)a0, v);

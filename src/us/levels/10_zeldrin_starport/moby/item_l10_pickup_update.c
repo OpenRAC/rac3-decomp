@@ -69,7 +69,7 @@ void item_l10_pickup_update_us(void *m) {
 
     switch (s->state) {
     case 1:
-        s->rotation.z = angle_add_us(s->rotation.z, 0.07563094f);
+        s->rotation.z = angle_add_us(s->rotation.z, DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME);
         sparkle_burst_at_moby_us(s);
         if (dist2_xy(hero_position_us, &s->position) < 25.0f) {
             moby_hero_scene_start_us(s);

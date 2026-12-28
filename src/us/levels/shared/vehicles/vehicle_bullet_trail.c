@@ -64,7 +64,7 @@ void vehicle_bullet_trail_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         u8 v;
         struct WeaponRow *e;
         struct WeaponRow *e2;
-        f32 s = rand_range_us(0.1f, 0.3f) * 0.01666666753590107f;
+        f32 s = rand_range_us(0.1f, 0.3f) * NTSC_FRAME_TIME;
         vec_scale_us(&v30, hero_gravity_down_us, -s);
         r = rand_int_us(6, 0xC);
         if (random_next_us() & 2) {

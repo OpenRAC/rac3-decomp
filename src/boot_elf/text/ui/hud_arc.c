@@ -68,7 +68,7 @@ void hud_arc(s32 x, s32 y, s32 radius_a, s32 radius_b, struct DrawTexturedQuadRe
     s32 i;
     texture = fx_tex0(col);
     step = (end_angle - start_angle) / (f32)n;
-    angle = ((f32 (*)(f32, f32))angle_add)(start_angle, 1.5707964f);
+    angle = ((f32 (*)(f32, f32))angle_add)(start_angle, DEG_TO_RAD(90.0f));
     next_angle = ((f32 (*)(f32, f32))angle_add)(angle, step);
     for (i = 15; i >= 0; i--) {
         v0.x = fast_cos(angle);

@@ -5,6 +5,7 @@
  * Globals of gameplay. A struct has the fields that the code reads and writes; the rest is unknown.
  */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -275,7 +276,7 @@ struct DiscTocMp {
     /* 0x0678 */ u8 unk_678[0x1C];
     /* 0x0694 */ s32 base;
     /* 0x0698 */ u8 unk_698[0x5B8];
-    /* 0x0C50 */ struct DiscTocMpUnkC50 unk_C50[6];
+    /* 0x0C50 */ struct DiscTocMpUnkC50 unk_C50[6 + DISC_TOC_SHIFT / 8];
     /* 0x0C80 */ struct DiscTocMpUnkC80 unk_C80[13];
     /* 0x0CE8 */ u8 unk_CE8[0x3C6C];
     /* 0x4954 */ s32 asset_base;

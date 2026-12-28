@@ -118,8 +118,8 @@ s32 galactic_ranger_solo_init_us(struct Moby *a0) {
     s1->walker.clearance = 0.2f;
     s1->walker.step_up = 1.0f;
     s1->walker.step_down = 1.75f;
-    s1->walker.max_slope = 1.3089969f;
-    s1->walker.turn_limit = 0.34906584f;
+    s1->walker.max_slope = DEG_TO_RAD(75.0f);
+    s1->walker.turn_limit = DEG_TO_RAD(20.0f);
     s1->walker.gravity = 0.00272222236f;
     s1->damage.look_distance = 20;
     s1->damage.look_height = 14;

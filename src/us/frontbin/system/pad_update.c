@@ -179,7 +179,7 @@ void pad_update_us(struct Pad *o, u8 *raw, s32 len) {
         }
         if (!(o->pressed & 0x10000)) {
             for (n = 1; n < 5; n++) {
-                if (angle_between(o->angle_ring[(o->ring_index - n + 30) % 30], a) > 0.959931076f) {
+                if (angle_between(o->angle_ring[(o->ring_index - n + 30) % 30], a) > DEG_TO_RAD(55.0f)) {
                     o->pressed |= 0x10000;
                     break;
                 }

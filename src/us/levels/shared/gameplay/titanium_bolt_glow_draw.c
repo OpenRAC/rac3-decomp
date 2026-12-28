@@ -37,7 +37,7 @@ void titanium_bolt_animate_us(struct Moby *a0)
         a0->rotation.x = angle_add_us(a0->rotation.x, s1->angle3);
         a0->rotation.y = angle_add_us(a0->rotation.y, s1->angle2);
         a0->rotation.z = angle_add_us(a0->rotation.z, s1->angle);
-        a0->rotation.w = angle_add_us(a0->rotation.w, titanium_bolt_bob_speed_us * 0.017453292f * 0.0166666675f);
+        a0->rotation.w = angle_add_us(a0->rotation.w, titanium_bolt_bob_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     }
     titanium_bolt_glow_draw_us(a0);
     if (func_00382468(titanium_bolt_sparkle_odds_us) == 0)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
@@ -166,9 +167,12 @@ void vendor_list_buttons(void) {
 /* localdecomp:end func_L01_004BD618 */
 
 /* localdecomp:start func_L01_004BDBA0 */
+extern struct { u8 pad[16]; } option_widescreen;
+__asm__(".extern D_001439FD, 16");
 typedef struct {
     u8 unk_00[0x28]; s32 unk_28; u8 unk_2C[0x24]; s32 unk_50; u8 unk_54[8]; s32 unk_5C; u8 unk_60[0x18];
-    s32 unk_78; u8 unk_7C[4]; s32 cur; s32 unk_84; u8 unk_88; u8 unk_89[3]; s32 unk_8C; u8 unk_90[0xB0];
+    s32 unk_78; u8 unk_7C[4]; s32 cur; s32 unk_84; u8 unk_88; u8 unk_89[3]; s32 unk_8C; u8 unk_90[0x38];
+    f32 unk_C8; u8 unk_CC[0x74];
     union { VendorButtonRow e[1]; VendorButtonItemRow i[1]; } u;
     u8 unk_154[0x604]; u8 unk_758; u8 unk_759[3]; s32 unk_75C; s32 unk_760;
 } M_4BDBA0;
@@ -201,6 +205,13 @@ void vendor_skin_buttons(void) {
     s32 new_row;
     s32 item_id;
 
+#ifdef VERSION_ASIA
+    if ((u32)(((M_4BDBA0 *)vendor_screen)->u.i[((M_4BDBA0 *)vendor_screen)->cur].id - 0x10) < 2) {
+        ((M_4BDBA0 *)vendor_screen)->unk_C8 = 0.0f;
+    } else {
+        ((M_4BDBA0 *)vendor_screen)->unk_C8 = option_widescreen.pad[0] ? -0.02f : 0.5f;
+    }
+#endif
     if (((M_4BDBA0 *)vendor_screen)->unk_84 == 0) {
         changed = 0;
         old_row = list_widget_selected_row(list_widget_get(0));
@@ -219,8 +230,8 @@ void vendor_skin_buttons(void) {
             }
             ((M_4BDBA0 *)vendor_screen)->unk_78 = -1;
         }
-        if (hero_pad->menu_pressed & 0x40) {
-            if (!(vendor_prev_pressed_buttons & 0x40)) {
+        if (hero_pad->menu_pressed & ASIA_OR(0x60, 0x40)) {
+            if (!(vendor_prev_pressed_buttons & ASIA_OR(0x60, 0x40))) {
                 if (skin_available(((M_4BDBA0 *)vendor_screen)->u.i[((M_4BDBA0 *)vendor_screen)->cur].id)) {
                     vendor_purchase_made = 1;
                     vendor_armor_entry_chosen = ((M_4BDBA0 *)vendor_screen)->u.i[((M_4BDBA0 *)vendor_screen)->cur].id;

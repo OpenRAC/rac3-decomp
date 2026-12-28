@@ -1340,7 +1340,7 @@ void turn_toward_point(struct Moby *moby, struct MiniturretVars *velocity_out, v
     f32 yaw;
     pos = *(vu0_v4 *)target;
     vec_sub_ba(&delta, &pos, &moby->position);
-    if (delta.z < 3.0f) pitch = -1.5707963705062866f;
+    if (delta.z < 3.0f) pitch = -DEG_TO_RAD(90.0f);
     else pitch = -fast_atan2(vec_length_xy(&delta), delta.z);
     StepAngleTowardTarget(&moby->rotation.y, 0, pitch, max_turn);
     yaw = fast_atan2(delta.x, delta.y);
@@ -1840,7 +1840,7 @@ void ryno_missile_v2_update(struct Moby *m) {
     }
     if (fabs_asm(w->turn) > 0.0031f) {
         q = m->matrix[0];
-        quaternion_from_axis_angle(&d, &m->matrix[1], w->turn * 0.017453292f);
+        quaternion_from_axis_angle(&d, &m->matrix[1], w->turn * DEG_TO_RAD(1.0f));
         quat_rotate_vec(&m->matrix[0], &m->matrix[0], &d);
         quat_rotate_vec(&m->matrix[2], &m->matrix[2], &d);
         quaternion_from_axis_angle(&d, &q, w->spin);
@@ -1850,7 +1850,7 @@ void ryno_missile_v2_update(struct Moby *m) {
         quaternion_from_axis_angle(&d, &m->matrix[0], w->spin);
         quat_rotate_vec(&m->matrix[1], &m->matrix[1], &d);
         quat_rotate_vec(&m->matrix[2], &m->matrix[2], &d);
-        w->spin = angle_add(w->spin, w->spin_rate * 0.017453292f);
+        w->spin = angle_add(w->spin, w->spin_rate * DEG_TO_RAD(1.0f));
     }
     m->matrix[0].w = m->matrix[1].w = m->matrix[2].w = 0.0f;
     if (t != 0) {
@@ -1951,19 +1951,18 @@ void ryno_missile_v2_update(struct Moby *m) {
         moby_remove(m);
         return;
     }
-    if (timer_tick_short(&w->timer) == 0 && !(vec_distance_xy(&*(vu0_q *)&m->position, hero_position) > 60.0f)) {
-        return;
-    }
-    if (w->sound != -1) {
-        Snd80 *s = &sound_slots_base_003DD0F8[w->sound];
-        if (*(void **)&s->b[0xDC] == m && s->b[0xD0] != 0) {
-            sound_stop(w->sound);
+    if (timer_tick_short(&w->timer) != 0 || vec_distance_xy(&*(vu0_q *)&m->position, hero_position) > 60.0f) {
+        if (w->sound != -1) {
+            Snd80 *s = &sound_slots_base_003DD0F8[w->sound];
+            if (*(void **)&s->b[0xDC] == m && s->b[0xD0] != 0) {
+                sound_stop(w->sound);
+            }
         }
+        w->sound = -1;
+        RemoveMobyFromIndexList(m, projectile_moby_list);
+        projectile_curve_release(w->shadow);
+        moby_remove(m);
     }
-    w->sound = -1;
-    RemoveMobyFromIndexList(m, projectile_moby_list);
-    projectile_curve_release(w->shadow);
-    moby_remove(m);
 }
 /* localdecomp:end func_L01_003DD0F8 */
 

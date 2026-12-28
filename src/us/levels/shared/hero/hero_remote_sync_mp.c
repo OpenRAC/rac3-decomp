@@ -202,7 +202,7 @@ copy:
                     o->move_yaw = w.z;
                     mat3_from_euler_vu0_us((f32 *)n, (f32 *)&w);
                     o->move_dir = n[0];
-                    hero_turn_towards_mp_us(o, 0, 0.2f, 0.45f, 0.40724349f);
+                    hero_turn_towards_mp_us(o, 0, 0.2f, 0.45f, DEG_TO_RAD(1400.0f) * NTSC_FRAME_TIME);
                 }
                 }
             } else {

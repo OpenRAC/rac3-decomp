@@ -24,7 +24,7 @@ s32 hero_ground_ahead_us(void)
     f32 distance;
     if (h->gravity_mode == 2) return 0;
     if (h->speed_own_b < h->radius / 20.0f) return 0;
-    if (angle_between_us(fast_atan2_us(h->vel.x,h->vel.y),h->rot.z) > 0.5235987901687622f) return 0;
+    if (angle_between_us(fast_atan2_us(h->vel.x,h->vel.y),h->rot.z) > DEG_TO_RAD(30.0f)) return 0;
     pos = h->pos;
     pos.x += fast_cos_us(h->rot.z) * (h->radius * 0.75f);
     pos.y += fast_sin_us(h->rot.z) * (h->radius * 0.75f);

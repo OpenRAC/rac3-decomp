@@ -88,7 +88,7 @@ void breakable_l23_prop_update_us(struct Moby *self)
         while (count > 0) {
             count--;
             ang = fast_atan2_us(((vu0_v4 *)&self->position)->x - hero_us.pos.x, ((vu0_v4 *)&self->position)->y - hero_us.pos.y);
-            angle_add_us(ang, rand_range_us(-0.5235988f, 0.5235988f));
+            angle_add_us(ang, rand_range_us(-DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f)));
             d.x = fast_cos_us(ang) * rand_range_us(0.25f, 0.4166667f);
             d.y = fast_sin_us(ang) * rand_range_us(0.25f, 0.4166667f);
             d.z = 0.0f;

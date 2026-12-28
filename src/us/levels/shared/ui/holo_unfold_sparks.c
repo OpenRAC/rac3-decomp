@@ -59,7 +59,7 @@ void holo_unfold_sparks_us(struct Moby *self, vu0_v4 *a1, vu0_v4 *a2) {
 
         life = rand_range_signed_us(1.0f, 3.0f);
         spd = rand_range_us(0.1f, 0.2f);
-        vec_scale_us(&off, &hero_gravity_down_us, -(spd * 0.0166666675f));
+        vec_scale_us(&off, &hero_gravity_down_us, -(spd * NTSC_FRAME_TIME));
         r = rand_int_us(3, 6);
         if (random_next_us() & 2) {
             size = 0x40;

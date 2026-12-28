@@ -51,7 +51,7 @@ void lightning_bolt_hit_effects_us(f32 *origin) {
     angle = fast_atan2_us(delta.x, delta.y);
     for (i = 0; i < 20; i++) {
         color = (alpha << 24) | 0xFF8040;
-        vec_scale_us((f32 *)&velocity, hero_gravity_down_us, -(rand_range_us(0.2f, 3.0f) * 0.0166666675f));
+        vec_scale_us((f32 *)&velocity, hero_gravity_down_us, -(rand_range_us(0.2f, 3.0f) * NTSC_FRAME_TIME));
         size = rand_range_signed_us(1.0f, 2.0f);
         lifetime = rand_range_us(0.3f, 0.75f) * 210000.0f;
         position.x = origin[0] + rand_range_signed_us(0.0f, 0.2f);
@@ -69,10 +69,10 @@ void lightning_bolt_hit_effects_us(f32 *origin) {
             d->unk_0B = p->unk_0A;
         }
         radius = rand_range_us(1.0f, 2.0f);
-        pitch = rand_range_us(0.0f, 1.39626336f);
-        yaw = rand_range_signed_us(0.0f, 1.39626336f);
+        pitch = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+        yaw = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
         yaw = angle_add_us(angle, yaw);
-        dir_from_angles_us(&velocity, radius * 0.0166666675f, yaw, pitch);
+        dir_from_angles_us(&velocity, radius * NTSC_FRAME_TIME, yaw, pitch);
         position.x = origin[0] + rand_range_signed_us(0.0f, 0.1f);
         position.y = origin[1] + rand_range_signed_us(0.0f, 0.1f);
         position.z = origin[2] + rand_range_signed_us(0.0f, 0.1f);

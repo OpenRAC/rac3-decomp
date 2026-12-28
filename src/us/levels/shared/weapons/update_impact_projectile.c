@@ -70,8 +70,8 @@ void update_impact_projectile_us(struct Moby *a0) {
         moby_remove_us(a0);
         return;
     }
-    vec_rotate_axis_us(&a0->matrix[2], &a0->matrix[2], &a0->matrix[1], D_L39_0024AF30_0053DFA0 * 0.017453292f);
-    vec_rotate_axis_us(&a0->matrix[0], &a0->matrix[0], &a0->matrix[1], D_L39_0024AF30_0053DFA0 * 0.017453292f);
+    vec_rotate_axis_us(&a0->matrix[2], &a0->matrix[2], &a0->matrix[1], D_L39_0024AF30_0053DFA0 * DEG_TO_RAD(1.0f));
+    vec_rotate_axis_us(&a0->matrix[0], &a0->matrix[0], &a0->matrix[1], D_L39_0024AF30_0053DFA0 * DEG_TO_RAD(1.0f));
     draw_callback_add(gfx_draw_two_layered_sprites, a0);
 }
 /* localdecomp:end func_L39_0053DFA0 */

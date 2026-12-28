@@ -52,7 +52,7 @@ void phoenix_hinged_cover_update_us(struct Moby *self) {
             s->open_amount = 1.0f;
             moby_set_state(self, 3, -1);
         }
-        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * 0.017453292f, s->open_amount);
+        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * DEG_TO_RAD(1.0f), s->open_amount);
         if (point_in_cuboid_us(hero_position_us, s->cuboid, 0) == 0) {
             moby_set_state(self, 4, -1);
         }
@@ -68,7 +68,7 @@ void phoenix_hinged_cover_update_us(struct Moby *self) {
             s->open_amount = 0.0f;
             moby_set_state(self, 5, -1);
         }
-        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * 0.017453292f, s->open_amount);
+        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * DEG_TO_RAD(1.0f), s->open_amount);
         if (point_in_cuboid_us(hero_position_us, s->cuboid, 0) != 0) {
             moby_set_state(self, 2, -1);
         }

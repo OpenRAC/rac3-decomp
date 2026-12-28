@@ -57,27 +57,27 @@ void vehicle_type0_drive_remote_us(struct Moby *a0) {
             vec_add_ab(&a0->position, &a0->position, &v);
             ang = angle_between_us(a0->rotation.z, c->target);
             k = 10.0f;
-            if (0.7853982f < ang) {
+            if (DEG_TO_RAD(45.0f) < ang) {
                 k = 120.0f;
             }
-            StepAngleTowardTarget(&a0->rotation.z, 0, t->target, k * 0.017453292f * 0.0166666675f);
+            StepAngleTowardTarget(&a0->rotation.z, 0, t->target, k * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         } else {
             vec_sub_ba(&v, &c->unk_1F0, &a0->position);
             vec_scale_us(&v, &v, 0.1f);
             vec_add_ab(&a0->position, &a0->position, &v);
             ang = angle_between_us(a0->rotation.z, c->target);
             k = 10.0f;
-            if (0.7853982f < ang) {
+            if (DEG_TO_RAD(45.0f) < ang) {
                 k = 120.0f;
             }
-            StepAngleTowardTarget(&a0->rotation.z, 0, c->target, k * 0.017453292f * 0.0166666675f);
+            StepAngleTowardTarget(&a0->rotation.z, 0, c->target, k * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         }
     }
     if (c->unk_2F8 & 2) {
         a0->position = c->position;
-        angle_spring(&a0->rotation, c->rate_200, g->unk_650, s->target, s->unk_20, s->unk_04 * 0.0166666675f, 0);
-        angle_spring(&a0->rotation.y, c->rate_204, g->unk_654, s->target, s->unk_20, s->unk_04 * 0.0166666675f, 0);
-        angle_spring(&a0->rotation.z, c->target, g->unk_658, s->target, s->unk_20, s->unk_04 * 0.0166666675f, 0);
+        angle_spring(&a0->rotation, c->rate_200, g->unk_650, s->target, s->unk_20, s->unk_04 * NTSC_FRAME_TIME, 0);
+        angle_spring(&a0->rotation.y, c->rate_204, g->unk_654, s->target, s->unk_20, s->unk_04 * NTSC_FRAME_TIME, 0);
+        angle_spring(&a0->rotation.z, c->target, g->unk_658, s->target, s->unk_20, s->unk_04 * NTSC_FRAME_TIME, 0);
     } else {
         vehicle_type0_drive_us(a0);
     }

@@ -56,7 +56,7 @@ struct Moby *projectile_1c33_spawn_us(void *a0, void *a1, void *pos, void *dir, 
         *(vu0_q *)&m->unk_00 = *(vu0_q *)dir;
         m->target = a1;
         func_L01_00440A88_003C6778(&m->unk_10, 0.2f, 1.0f);
-        t = rand_range_us(-1000.0f, 1000.0f) * 0.017453292f * 0.0166666675f;
+        t = rand_range_us(-1000.0f, 1000.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         vec_set_length_us(&m->unk_10, &m->unk_10, fast_sin_us(t));
         m->unk_10.w = fast_cos_us(t);
         m->damage = scale;

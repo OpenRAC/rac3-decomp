@@ -54,10 +54,10 @@ void holostar_boss_init(struct Moby *self)
     v->unk_2E4 = 0x50;
     v->unk_2B8 = 1.0f;
     v->unk_300 = 0;
-    v->unk_2A4 = 0.87266463f;
+    v->unk_2A4 = DEG_TO_RAD(50.0f);
     v->walker.clearance = holostar_boss_radius_us;
     v->unk_304 = 0;
-    v->walker.max_slope = 1.3962634f;
+    v->walker.max_slope = DEG_TO_RAD(80.0f);
     v->walker.flags = 1;
     v->walker.step_up = 1.0f;
     v->walker.step_down = 1.0f;

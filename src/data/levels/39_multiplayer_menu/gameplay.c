@@ -14,46 +14,6 @@ u8 config_key_csblk_prefix[] = {
 #include "data_inc/D_L39_00242480.inc"
 };
 
-u8 config_key_enable_cs_us[] = {
-#include "data_inc/D_L39_002425E0.inc"
-};
-
-u8 config_key_enable_csdc_us[] = {
-#include "data_inc/D_L39_002425F0.inc"
-};
-
-u8 config_key_csblk_prefix_us[] = {
-#include "data_inc/D_L39_00242600.inc"
-};
-
-s32 charset_table_entry_count[] = {
-#include "data_inc/D_001D7148_sda.inc"
-};
-
-u8 charset_table_loaded[] = {
-#include "data_inc/D_001D714C_sda.inc"
-};
-
-u8 charset_table_byte_swapped[] = {
-#include "data_inc/D_001D714D_sda.inc"
-};
-
-u32 charset_table_entries[] = {
-#include "data_inc/D_001D7150_sda.inc"
-};
-
-s32 D_001D7154_sda[] = {
-#include "data_inc/D_001D7154_sda.inc"
-};
-
-s32 charset_table_code_base[] = {
-#include "data_inc/D_001D7158_sda.inc"
-};
-
-s32 charset_direct_limit[] = {
-#include "data_inc/D_001D715C_sda.inc"
-};
-
 s8 config_index_separator[] = {
 #include "data_inc/D_00246430.inc"
 };
@@ -96,6 +56,58 @@ s8 config_key_fpd[] = {
 
 s8 config_key_td[] = {
 #include "data_inc/D_00246480.inc"
+};
+
+s8 mp_entry_alt_argv_first[] = {
+#include "data_inc/D_L39_00246890.inc"
+};
+
+s8 mp_entry_alt_argv_third[] = {
+#include "data_inc/D_L39_002468A8.inc"
+};
+
+u32 mp_entry_alt_argv_second_template[] = {
+#include "data_inc/D_L39_002468B0.inc"
+};
+
+s8 mp_entry_alt_program_name[] = {
+#include "data_inc/D_L39_002468B8.inc"
+};
+
+u8 config_key_enable_cs_us[] = {
+#include "data_inc/D_L39_002425E0.inc"
+};
+
+u8 config_key_enable_csdc_us[] = {
+#include "data_inc/D_L39_002425F0.inc"
+};
+
+u8 config_key_csblk_prefix_us[] = {
+#include "data_inc/D_L39_00242600.inc"
+};
+
+s8 mp_chat_room_number_format[] = {
+#include "data_inc/D_L39_00249EF0.inc"
+};
+
+s8 mp_chat_room_number_pair_format[] = {
+#include "data_inc/D_L39_00249EF8.inc"
+};
+
+s8 mp_game_chat_channel_format[] = {
+#include "data_inc/D_L39_00249F30.inc"
+};
+
+u16 mp_session_message_id[] = {
+#include "data_inc/D_L39_00249FA0.inc"
+};
+
+u8 mp_session_port_format[] = {
+#include "data_inc/D_L39_00249FA8.inc"
+};
+
+u16 mp_news_message_id[] = {
+#include "data_inc/D_L39_0024A010.inc"
 };
 
 s8 config_index_separator_us[] = {
@@ -146,22 +158,6 @@ s8 mp_dnas_missing_text[] = {
 #include "data_inc/D_L39_00246780.inc"
 };
 
-s8 mp_entry_alt_argv_first[] = {
-#include "data_inc/D_L39_00246890.inc"
-};
-
-s8 mp_entry_alt_argv_third[] = {
-#include "data_inc/D_L39_002468A8.inc"
-};
-
-u32 mp_entry_alt_argv_second_template[] = {
-#include "data_inc/D_L39_002468B0.inc"
-};
-
-s8 mp_entry_alt_program_name[] = {
-#include "data_inc/D_L39_002468B8.inc"
-};
-
 s8 mp_entry_alt_argv_first_us[] = {
 #include "data_inc/D_L39_002469F0.inc"
 };
@@ -184,6 +180,14 @@ u32 mp_menu_manager_l39[] = {
 
 u32 D_001DCCCC_sda[] = {
 #include "data_inc/D_001DCCCC_sda.inc"
+};
+
+f32 D_001DCEC4_sda[] = {
+#include "data_inc/D_001DCEC4_sda.inc"
+};
+
+f32 D_001DCEC8_sda[] = {
+#include "data_inc/D_001DCEC8_sda.inc"
 };
 
 s8 mp_find_game_empty_text[] = {
@@ -222,18 +226,6 @@ u8 mp_find_game_unknown_city_text[] = {
 #include "data_inc/D_L39_00248628.inc"
 };
 
-u8 mp_find_game_row_name_format[] = {
-#include "data_inc/D_L39_00248638.inc"
-};
-
-f32 D_001DCEC4_sda[] = {
-#include "data_inc/D_001DCEC4_sda.inc"
-};
-
-f32 D_001DCEC8_sda[] = {
-#include "data_inc/D_001DCEC8_sda.inc"
-};
-
 u8 D_001DCF1E_sda[] = {
 #include "data_inc/D_001DCF1E_sda.inc"
 };
@@ -250,40 +242,16 @@ s32 mp_find_game_row_count[] = {
 #include "data_inc/D_001DCF24_sda.inc"
 };
 
+u8 mp_find_game_row_name_format[] = {
+#include "data_inc/D_L39_00248638.inc"
+};
+
 f32 screen_fade_level_sda[] = {
 #include "data_inc/D_001DE2D0_sda.inc"
 };
 
 s32 D_001DE380_sda[] = {
 #include "data_inc/D_001DE380_sda.inc"
-};
-
-s8 mp_chat_room_number_format[] = {
-#include "data_inc/D_L39_00249EF0.inc"
-};
-
-s8 mp_chat_room_number_pair_format[] = {
-#include "data_inc/D_L39_00249EF8.inc"
-};
-
-s8 mp_challenge_channel_format[] = {
-#include "data_inc/D_L39_00249F18.inc"
-};
-
-s8 mp_clan_channel_format[] = {
-#include "data_inc/D_L39_00249F28.inc"
-};
-
-s8 mp_game_chat_channel_format[] = {
-#include "data_inc/D_L39_00249F30.inc"
-};
-
-u16 mp_session_message_id[] = {
-#include "data_inc/D_L39_00249FA0.inc"
-};
-
-u8 mp_session_port_format[] = {
-#include "data_inc/D_L39_00249FA8.inc"
 };
 
 s8 mp_chat_room_number_format_us[] = {
@@ -294,16 +262,12 @@ s8 mp_chat_room_number_pair_format_us[] = {
 #include "data_inc/D_L39_0024A008.inc"
 };
 
-u16 mp_news_message_id[] = {
-#include "data_inc/D_L39_0024A010.inc"
+s8 mp_challenge_channel_format[] = {
+#include "data_inc/D_L39_00249F18.inc"
 };
 
-u8 mp_lobby_settings_prefix[] = {
-#include "data_inc/D_L39_0024A018.inc"
-};
-
-u8 mp_setting_use_p2p_key[] = {
-#include "data_inc/D_L39_0024A038.inc"
+s8 mp_clan_channel_format[] = {
+#include "data_inc/D_L39_00249F28.inc"
 };
 
 s8 mp_game_chat_channel_format_us[] = {
@@ -320,6 +284,14 @@ u8 mp_session_port_format_us[] = {
 
 u16 mp_news_message_id_us[] = {
 #include "data_inc/D_L39_0024A120.inc"
+};
+
+u8 mp_lobby_settings_prefix[] = {
+#include "data_inc/D_L39_0024A018.inc"
+};
+
+u8 mp_setting_use_p2p_key[] = {
+#include "data_inc/D_L39_0024A038.inc"
 };
 
 s32 dnas_timeout_signal[] = {
@@ -426,7 +398,7 @@ u32 obj_sorted_encodings[] = {
 #include "data_inc/D_L39_0046D0F0.inc"
 };
 
-s32 obj_added_table[] = {
+u32 obj_added_table[] = {
 #include "data_inc/D_L39_0046D288.inc"
 };
 
@@ -444,6 +416,14 @@ u8 des_weak_keys[] = {
 
 u32 dnas_des_sp_boxes[] = {
 #include "data_inc/D_L39_0046D998.inc"
+};
+
+u8 dnas_transport_semaphore_option[] = {
+#include "data_inc/D_L39_00474B00.inc"
+};
+
+s8 dnas_proxy_request_format[] = {
+#include "data_inc/D_L39_00474B18.inc"
 };
 
 u32 dnas_des_skb_tables[] = {
@@ -504,14 +484,6 @@ u32 gethostbyname_address_list[] = {
 
 u8 dnas_heap_semaphore_option[] = {
 #include "data_inc/D_L39_00474AE0.inc"
-};
-
-u8 dnas_transport_semaphore_option[] = {
-#include "data_inc/D_L39_00474B00.inc"
-};
-
-s8 dnas_proxy_request_format[] = {
-#include "data_inc/D_L39_00474B18.inc"
 };
 
 s8 x509_name_null_label[] = {
@@ -640,8 +612,4 @@ u32 mp_dnas_error_ranges_type6[] = {
 
 u32 mp_dnas_error_ranges_type7[] = {
 #include "data_inc/D_L39_004AD910.inc"
-};
-
-u8 mp_keyboard_code_table[] = {
-#include "data_inc/D_L39_004AD9C0.inc"
 };

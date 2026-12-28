@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 
 extern s32 mp_memcard_block_us[];
@@ -15,7 +16,7 @@ void save_card_state_ready_us(void) {
     if (mp_memcard_block_us[2] != 2) {
         initial_mode = 4;
     } else {
-        flags = *(s32 *)0x0024057C;
+        flags = *(s32 *)BY_VERSION(0x0024057C, 0x246AFC, 0x286D7C);
         if (flags & 4) {
             initial_mode = 0x1E;
         } else if (flags & 2) {
@@ -24,8 +25,8 @@ void save_card_state_ready_us(void) {
             goto check_buttons;
         }
     }
-    *(s32 *)0x00240578 = initial_mode;
-    flags = *(s32 *)0x0024057C;
+    *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = initial_mode;
+    flags = *(s32 *)BY_VERSION(0x0024057C, 0x246AFC, 0x286D7C);
 check_buttons:
     if (flags & 0x80) {
         updated_flags = flags ^ 0x80;
@@ -36,7 +37,7 @@ check_buttons:
     } else {
         return;
     }
-    *(s32 *)0x00240578 = button_mode;
-    *(s32 *)0x0024057C = updated_flags | 0x40;
+    *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = button_mode;
+    *(s32 *)BY_VERSION(0x0024057C, 0x246AFC, 0x286D7C) = updated_flags | 0x40;
 }
 /* localdecomp:end func_L39_005A34C8 */

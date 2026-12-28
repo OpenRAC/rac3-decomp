@@ -29,7 +29,7 @@ void florana_vent_init_us(void *arg) {
         p->x = 1.0f;
         p->z = 3.0f;
         axis.z = 1.0f;
-        vec_rotate_axis_us(p, p, &axis, self->rotation.z + -0.7853982f + (f32)i * 1.5707964f);
+        vec_rotate_axis_us(p, p, &axis, self->rotation.z + -DEG_TO_RAD(45.0f) + (f32)i * DEG_TO_RAD(90.0f));
         axis.z = 0.0f;
         if (self->rotation.y != 0.0f) {
             axis.y = 1.0f;

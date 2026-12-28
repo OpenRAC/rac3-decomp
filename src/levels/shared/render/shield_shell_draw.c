@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -206,7 +207,7 @@ void shield_trails_draw(struct Moby *moby) {
             vec_add_ab(&points[newest - j], &center, &shield_trail_offsets[i][j]);
             points[newest - j].w = 0.05f;
         }
-        quaternion_from_axis_angle(turn_degrees * 0.017453292f, &rotation, (void *)((i << 4) + (s32)shield_trail_axes));
+        quaternion_from_axis_angle(turn_degrees * DEG_TO_RAD(1.0f), &rotation, (void *)((i << 4) + (s32)shield_trail_axes));
         quat_rotate_vec(&shield_trail_offsets[i][0], &shield_trail_offsets[i][0], &rotation);
         vec_jitter(&shield_trail_offsets[i][0], 0.025f);
         radius = vec_length(&shield_trail_offsets[i][0]);
@@ -437,7 +438,10 @@ extern void landing_marker_draw(struct MegaturretMarkerVars *, u8 *, s32, s32, f
 /* Draw callback: draws the Megaturret's landing marker when the last throw prediction found a
    landing point. */
 void megaturret_marker_draw(struct Moby *moby) {
-    struct MegaturretMarkerVars *pvars = moby->pvar;
+    struct MegaturretMarkerVars *pvars;
+
+    RETURN_IF_REMOVED(moby);
+    pvars = moby->pvar;
     if (pvars->unk_24 != 0) {
         landing_marker_draw(pvars, pvars->direction, 0, 1, 1.0f);
     }

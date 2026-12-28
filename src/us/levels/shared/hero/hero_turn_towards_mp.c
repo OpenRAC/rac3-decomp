@@ -25,8 +25,8 @@ void hero_turn_towards_mp_us(struct MpHero *v, s32 arg, f32 a, f32 b, f32 c) {
                 if (a < 0.200000003f) {
                     a = 0.200000003f;
                 }
-                if (c < 0.87266469f) {
-                    c = 0.87266469f;
+                if (c < (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME)) {
+                    c = DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME;
                 }
             }
         }

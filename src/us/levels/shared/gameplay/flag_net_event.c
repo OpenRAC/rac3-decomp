@@ -124,7 +124,7 @@ void flag_net_event_us(struct Moby *o, u8 *pkt)
             }
         }
         tmp = *(vu0_v4 *)&v->rotation_or_position;
-        tmp.y += -1.5707964f;
+        tmp.y += -DEG_TO_RAD(90.0f);
         mat3_from_euler_vu0_us(&o->matrix[0], &tmp);
         v->unk_1C = net_time_us[0];
         moby_set_state(o, 1, -1);
@@ -151,7 +151,7 @@ void flag_net_event_us(struct Moby *o, u8 *pkt)
         }
         if (snap) {
             tmp2 = *(vu0_v4 *)&v->rotation_or_position;
-            tmp2.y += -1.5707964f;
+            tmp2.y += -DEG_TO_RAD(90.0f);
             mat3_from_euler_vu0_us(&o->matrix[0], &tmp2);
         }
         v->unk_1C = net_time_us[0];

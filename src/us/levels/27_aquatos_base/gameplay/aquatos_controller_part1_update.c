@@ -168,8 +168,7 @@ void aquatos_controller_part1_update_us(struct Moby *pself) {
             if (moby_is_triggered(&D_L27_001DED1C_003A02B8[d->moby_index3]) != 0) {
                 x = d->frames + 1.0f;
                 d->frames = x;
-                t = x / 300.0f;
-                u = t > 1.0f ? 1.0f : t;
+                u = (x / 300.0f) > 1.0f ? 1.0f : (x / 300.0f);
                 a = d->unk_80;
                 a.z = a.z + -15.0f;
                 b = d->unk_80;
@@ -187,10 +186,9 @@ void aquatos_controller_part1_update_us(struct Moby *pself) {
                 if (u >= 1.0f) {
                     s32 i;
                     d->unk_74 = 1;
-                    i = d->sound;
-                    if (i != -1) {
-                        g = (struct SoundSlot *)(sound_slots_base_us + (i << 7));
-                        if (g->owner == m && g->state != 0) sound_stop_us(i);
+                    if ((d->sound) != -1) {
+                        g = (struct SoundSlot *)(sound_slots_base_us + ((d->sound) << 7));
+                        if (g->owner == m && g->state != 0) sound_stop_us(d->sound);
                     }
                     d->sound = -1;
                 }

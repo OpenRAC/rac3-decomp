@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/pad.h"
@@ -60,7 +61,8 @@ s32 mp_multi_part_menu_event_us(S_006B4F50 *o, s32 *ev) {
     s32 a1;
     s32 s1;
     s32 s2;
-    if ((D_001DDA08_sda != 0 && mp_memcard_block_us.type == 2) || (mp_memcard_block_us.type == 2 && mp_memcard_block_us.result != 0)) {
+    if (ASIA_OR(D_001DDA08_sda != 0 && mp_memcard_block_us.type == 2 && mp_memcard_block_us.result != 0,
+                (D_001DDA08_sda != 0 && mp_memcard_block_us.type == 2) || (mp_memcard_block_us.type == 2 && mp_memcard_block_us.result != 0))) {
         D_001DDA08_sda = 0;
         D_001DDA34_sda = 7;
         return 1;
@@ -78,14 +80,14 @@ s32 mp_multi_part_menu_event_us(S_006B4F50 *o, s32 *ev) {
     }
     if (o->unk_290 == 6) {
         a1 = o->unk_128->unk_60->unk_8C(o->unk_128);
-        if ((u32)(*ev - 3) < 2 || *ev == 7) {
+        if ((u32)(*ev - 3) < 2 || *ev == 7 ASIA_ONLY(|| *ev == 6)) {
             if (*ev == 3) {
                 a1--;
                 if (a1 < 0) a1 = (o->unk_2B4 == -2) ? 0x15 : 0x14;
                 if (a1 == 0x12) {
                     if (o->unk_2B8 != -2) a1 = 0x11;
                 }
-            } else if (*ev == 4 || *ev == 7) {
+            } else if (*ev == 4 || *ev == 7 ASIA_ONLY(|| *ev == 6)) {
                 a1++;
                 if (a1 == 0x12) {
                     if (o->unk_2B8 != -2) a1 = 0x13;
@@ -95,6 +97,9 @@ s32 mp_multi_part_menu_event_us(S_006B4F50 *o, s32 *ev) {
                 }
                 if (a1 >= 0x16) a1 = 0;
             }
+#ifdef VERSION_ASIA
+            level_sound_play_now(3, 0, 0);
+#endif
             o->unk_128->unk_60->unk_88(o->unk_128, a1);
             mp_profile_editor_refresh_us(o);
             return 1;
@@ -105,13 +110,16 @@ s32 mp_multi_part_menu_event_us(S_006B4F50 *o, s32 *ev) {
     s1 = o->unk_290;
     if (s1 == 7) {
         s2 = o->unk_134->unk_60->unk_14(o->unk_134, *ev);
-        if (*ev == s1 || *ev == 3 || *ev == 4) level_sound_play_now(3, 0, 0);
+        if (*ev == s1 || *ev == 3 || *ev == 4 ASIA_ONLY(|| *ev == 6)) level_sound_play_now(3, 0, 0);
     }
     switch (*ev) {
+#ifdef VERSION_ASIA
+    case 6:
+#endif
     case 7:
         if (mp_profile_editor_activate(o) != 0) return 1;
         break;
-    case 6:
+    case ASIA_OR(8, 6):
         if (mp_profile_editor_validate_us(o) != 0) return 1;
         s2 = 1;
         break;

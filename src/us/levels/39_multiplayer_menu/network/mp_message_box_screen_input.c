@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_ui.h"
@@ -114,7 +115,7 @@ s32 mp_message_box_screen_input_us(u8 *arg0, s32 event)
         D_L39_00247A74_00696B10->goto_id = 0x2C;
         return 1;
     }
-    if (event == 7) {
+    if (ASIA_ONLY(event == 6 ||) event == 7) {
         level_sound_play_now(4, 0, 0);
         ok = 0;
         sel = self->sel;

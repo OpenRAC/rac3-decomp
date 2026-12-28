@@ -50,7 +50,7 @@ void particle_update_bubble_us(Particle *particle) {
     data->velocity[0] = velocity[0];
     data->velocity[2] = velocity[2];
     data->wobble_phase = angle_add_us(data->wobble_phase, data->wobble_speed);
-    angle = angle_add_us(D_L01_001E2A58_004651D0[0], 1.5707963705062866f);
+    angle = angle_add_us(D_L01_001E2A58_004651D0[0], DEG_TO_RAD(90.0f));
     radius = fast_sin_us(data->wobble_phase) * data->wobble_amplitude;
     velocity[0] = fast_cos_us(angle) * radius;
     velocity[1] = fast_sin_us(angle) * radius;

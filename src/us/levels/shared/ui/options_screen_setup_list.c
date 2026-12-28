@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -37,12 +38,16 @@ void options_screen_setup_list_us(void) {
     s32 n;
     s32 x;
 
-    D_L01_001D8D90_0048CE58 = 8;
+    D_L01_001D8D90_0048CE58 = ASIA_OR(7, 8);
     d.unk_00 = pause_menu_list_buffer_size();
     d.unk_04 = save_screen_text_buffer_us(0);
     d.unk_18 = 1.0f;
     d.unk_1C = options_screen_menu_top_y_us;
     d.unk_20 = options_screen_row_spacing_us;
+#ifdef VERSION_ASIA
+    d.unk_08 = 0x14;
+    d.unk_14 = 2;
+#endif
     d.unk_24 = options_screen_list_left_x_us;
     d.unk_28 = options_screen_list_right_x_us;
     d.unk_2C = 1.0f;
@@ -51,8 +56,10 @@ void options_screen_setup_list_us(void) {
     x = D_L01_001D8D90_0048CE58;
     n = x < 9 ? x : 8;
     d.visible_rows = n;
+#ifndef VERSION_ASIA
     d.unk_08 = 0x14;
     d.unk_14 = 2;
+#endif
     d.row_count = x;
     d.unk_38 = d.unk_28 - d.unk_24 - d.unk_34;
     d.unk_3C = 0;

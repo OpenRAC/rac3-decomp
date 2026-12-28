@@ -32,9 +32,9 @@ struct Moby *bomb_spawn_mp_us(s32 a0, u8 *position, u8 *direction, s32 a3, s32 a
         *(vu0_q *)&state->unk_00 = *(vu0_q *)direction;
         object->scale = 0.01f;
         state->ratchet = a5;
-        first = rand_range_mp_us(0.0523598827f, 0.104719765f);
+        first = rand_range_mp_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         state->spin_x = first;
-        second = rand_range_mp_us(0.0523598827f, 0.104719765f);
+        second = rand_range_mp_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         state->thrower_moby = a4;
         state->shot_id = a3;
         state->landed = 0;

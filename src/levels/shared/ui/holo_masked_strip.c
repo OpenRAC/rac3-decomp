@@ -112,7 +112,7 @@ void holo_shield_flight_draw(u8 *shield) {
     struct HoloVars *pvars;
 
     pvars = ((HoloMaskedStripShield *)shield)->pvars;
-    *(f32 *)pvars->unk_10 = angle_add(*(f32 *)pvars->unk_10, 0.017453292f);
+    *(f32 *)pvars->unk_10 = angle_add(*(f32 *)pvars->unk_10, DEG_TO_RAD(1.0f));
     fx_billboard(shield + 16, 57, 0x40505050, 1, 0.5f, 0.08f, angle_add(*(f32 *)pvars->unk_10 * 2.5f, 0.0f));
     fx_billboard(shield + 16, 42, 0x207F2040, 1, 0.5f, 0.08f, angle_add(-*(f32 *)pvars->unk_10 * 1.5f, 0.0f));
     fx_billboard(shield + 16, 44, 0x207F2040, 1, 0.5f, 0.08f, angle_add(*(f32 *)pvars->unk_10, 0.0f));

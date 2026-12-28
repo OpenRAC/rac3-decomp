@@ -70,12 +70,12 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
     if (p->swing_target_moby->unk_68->unk_34 != 0) {
         f32 h = p->swing_target_moby->unk_F8;
         if (90.0f < angle_between_us(h, p->rot.z)) {
-            h = angle_add_us(h, 3.14159274f);
+            h = angle_add_us(h, 3.1415927f);
         }
         angle_spring(&p->swing_yaw, &p->unk_1608, h, 0.019999999553f, 0.300000011921f, 0.0f, 0);
     }
     p->move_yaw = p->swing_yaw;
-    hero_turn_towards_mp_us(p, 0, 0.019999999553f, 0.300000011921f, 0.0785398185253f);
+    hero_turn_towards_mp_us(p, 0, 0.019999999553f, 0.300000011921f, DEG_TO_RAD(4.5f));
 
     vec_sub_ba(&dir, &p->swing_target_moby->pos, &p->pos);
     vec_set_length_us(&dir, &dir, 1.0f);
@@ -90,9 +90,10 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
     vec4_transform_us(&dir, &dir, inv);
     ang.x = -fast_atan2_us(sqrt_asm(dir.x * dir.x + dir.z * dir.z), dir.y);
     ang.y = fast_atan2_us(dir.z, dir.x);
-    angle_spring(&p->rot.y, &p->rotv.y, ang.y, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
-    angle_spring(&p->rot.x, &p->rotv.x, ang.x, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
-    if (!(p->pos.z < p->swing_target_moby->pos.z)) {
+    angle_spring(&p->rot.y, &p->rotv.y, ang.y, 0.0399999991059f, 0.20000000298f, DEG_TO_RAD(550.0f) * NTSC_FRAME_TIME, 0);
+    angle_spring(&p->rot.x, &p->rotv.x, ang.x, 0.0399999991059f, 0.20000000298f, DEG_TO_RAD(550.0f) * NTSC_FRAME_TIME, 0);
+    if (p->pos.z < p->swing_target_moby->pos.z) {
+    } else {
         above = 0;
     }
     if (p->swing_hooked != 0) {
@@ -139,7 +140,7 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
         }
     }
     k = 0.150000006f;
-    a = angle_add_us(p->rot.z, -1.57079637f);
+    a = angle_add_us(p->rot.z, -DEG_TO_RAD(90.0f));
     w.x = fast_cos_us(a) * k;
     w.y = fast_sin_us(a) * k;
     w.z = 0.0f;
@@ -171,32 +172,31 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
     if (p->swing_hooked == 0 || p->air_frames == 0) {
         return;
     }
-    if (!(vz < 0.0f && 0.0f < p->vel.z) && p->swing_anim_dir == 0) {
-        return;
-    }
-    t = sqrt_asm(p->swing_rest_length / p->swing_gravity) * 3.14159274f;
-    p->swing_entry_push = 0;
-    if (p->swing_anim_dir != 0) {
-        hit = p->swing_anim_dir == 1;
-    } else {
-        v = p->outside_push;
-        hit = 0.0f < hero_forward_component_mp(p, &v);
-    }
-    if (hit) {
-        if (p->body_moby->cur_seq != 0x2D) {
-            hero_anim_set_mp(p, 0x2D, 6, 0, 17.0f);
-            p->swing_anim_dir = 1;
-        } else if (p->body_moby->prev_seq == p->body_moby->cur_seq) {
-            hero_anim_speed_to_frame_mp(p, 42.0f, t, 0.5f, -1.0f);
-            p->swing_anim_dir = 0;
+    if ((vz < 0.0f && 0.0f < p->vel.z) || p->swing_anim_dir != 0) {
+        t = sqrt_asm(p->swing_rest_length / p->swing_gravity) * 3.1415927f;
+        p->swing_entry_push = 0;
+        if (p->swing_anim_dir != 0) {
+            hit = p->swing_anim_dir == 1;
+        } else {
+            v = p->outside_push;
+            hit = 0.0f < hero_forward_component_mp(p, &v);
         }
-    } else {
-        if (p->body_moby->cur_seq != 0x2D) {
-            hero_anim_set_mp(p, 0x2D, 0x15, 0, 9.0f);
-            p->swing_anim_dir = 2;
-        } else if (p->body_moby->prev_seq == p->body_moby->cur_seq) {
-            hero_anim_speed_to_frame_mp(p, 12.0f, t, 0.5f, -1.0f);
-            p->swing_anim_dir = 0;
+        if (hit) {
+            if (p->body_moby->cur_seq != 0x2D) {
+                hero_anim_set_mp(p, 0x2D, 6, 0, 17.0f);
+                p->swing_anim_dir = 1;
+            } else if (p->body_moby->prev_seq == p->body_moby->cur_seq) {
+                hero_anim_speed_to_frame_mp(p, 42.0f, t, 0.5f, -1.0f);
+                p->swing_anim_dir = 0;
+            }
+        } else {
+            if (p->body_moby->cur_seq != 0x2D) {
+                hero_anim_set_mp(p, 0x2D, 0x15, 0, 9.0f);
+                p->swing_anim_dir = 2;
+            } else if (p->body_moby->prev_seq == p->body_moby->cur_seq) {
+                hero_anim_speed_to_frame_mp(p, 12.0f, t, 0.5f, -1.0f);
+                p->swing_anim_dir = 0;
+            }
         }
     }
 }

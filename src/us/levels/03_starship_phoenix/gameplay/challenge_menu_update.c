@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
@@ -76,7 +77,7 @@ s32 challenge_menu_update_us(void) {
             challenge_menu_refresh(self);
             pad_reset_input_us(hero_pad_us);
         }
-    } else if (buttons & 0x40) {
+    } else if (buttons & PAD_CONFIRM) {
         D_L03_001DF594 = 2;
         level_sound_play_us(4, 0, 0);
         vr_course_begin_us(self, st->challenge);
@@ -92,7 +93,11 @@ s32 challenge_menu_update_us(void) {
     gui_element_get_position(id, &buf[0], &buf[1]);
     gui_element_set_position(0x470023, buf[0], buf[1]);
     t = st->next_phase;
-    u = (t <= 1.0f) ? t : 2.0f - t;
+    if (t <= 1.0f) {
+        u = t;
+    } else {
+        u = 2.0f - t;
+    }
     gui_element_set_colour(id, colour_lerp_us(0x66D6EEFA, 0x80FFFFFF, u));
     return r;
 }

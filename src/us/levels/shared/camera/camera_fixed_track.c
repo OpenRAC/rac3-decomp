@@ -138,7 +138,7 @@ void camera_fixed_track_us(struct CameraFixedTrackRecord *a)
         }
         ang = fast_atan2_us(((CameraFixedTrackData *)st)->unk_40.x - ((CameraFixedTrackView *)D_L01_001DF884)[a->unk_84].unk_00,
                             ((CameraFixedTrackData *)st)->unk_40.y - ((CameraFixedTrackView *)D_L01_001DF884)[a->unk_84].unk_04);
-        if (angle_between_us(info->angle, ang) > 0.034906585f) {
+        if (angle_between_us(info->angle, ang) > DEG_TO_RAD(2.0f)) {
             info->angle2 = angle_sub_us(info->angle, ang);
         }
         __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(((CameraFixedTrackData *)st)->unk_40));
@@ -158,7 +158,7 @@ void camera_fixed_track_us(struct CameraFixedTrackRecord *a)
         info->unk_38 = vec_length_us(&pe);
         info->height = -dot;
         t = info->unk_2C;
-        if (__builtin_fabsf(t) == 1.5707964f) {
+        if (__builtin_fabsf(t) == DEG_TO_RAD(90.0f)) {
             info->height2 = 0.0f;
         } else {
             f32 tn = fast_sin_us(t) / fast_cos_us(t);
@@ -221,7 +221,7 @@ void camera_fixed_track_us(struct CameraFixedTrackRecord *a)
         camera_set_look_height(a->player, 0, info->height2, 0.005f);
     }
     if (info->unk_28 != 0.0f) {
-        camera_set_tilt(a->player, info->unk_28 * 0.017453292f);
+        camera_set_tilt(a->player, info->unk_28 * DEG_TO_RAD(1.0f));
     }
     if (info->unk_24 == 0) {
         camera_set_arm_drag(a->player, 0);

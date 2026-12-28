@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
@@ -36,16 +37,10 @@ void spawn_dust_ring_us(void *arg) {
     for (i = 9; i >= 0; i--) {
         s32 color = 0x7F668A90;
         f32 a = rand_angle_us();
-        f32 size = scale * 210000.0f;
-        f32 hi, lo, t, sn, len;
-        s32 k;
         struct Particle *p;
 
-        sn = fast_cos_us(a);
-        hi = scale * 4.0f;
-        lo = hi * 0.5f;
-        v.x = sn * rand_range_us(lo, hi);
-        v.y = fast_sin_us(a) * rand_range_us(lo, hi);
+        v.x = (fast_cos_us(a)) * rand_range_us((scale * 4.0f) * 0.5f, scale * 4.0f);
+        v.y = fast_sin_us(a) * rand_range_us((scale * 4.0f) * 0.5f, scale * 4.0f);
         v.z = rand_range_us(-3.0f, 3.0f) * scale;
         *(s32 *)&v.w = 0;
         vec_add_ab(&v, &self->position, &v);
@@ -54,10 +49,7 @@ void spawn_dust_ring_us(void *arg) {
         if (rand_below_us(4) != 0) {
             color = 0x7F426066;
         }
-        k = rand_int_us(-2, 2);
-        len = scale * 2.5f * 210000.0f;
-        t = rand_range_us(-0.3f, -1.0f);
-        p = particle_spawn_spinning_sprite(&v, &c, 0x46, k, color, 0x426066, size, len, t, 0);
+        p = particle_spawn_spinning_sprite(&v, &c, 0x46, rand_int_us(-2, 2), color, 0x426066, scale * 210000.0f, scale * 2.5f * 210000.0f, rand_range_us(-0.3f, -1.0f), 0);
         if (p != 0) {
             p->texture = *particle_texture_lists_tyhrranosis_us.unk_10;
             p->blend = rand_below_us(2) ? 0x48 : 0x44;

@@ -32,8 +32,6 @@ extern f32 fast_cos_us(f32);
 /* Computes the carrier's hover motion for this frame: a height offset and two tilt angles from
    three advancing phases, scaled by a strength that ramps up to 1 outside state 2. */
 void rider_carrier_hover_us(struct Moby *object, CarrierHoverState *state, f32 *x, f32 *y, f32 *z) {
-    f32 radians;
-    f32 timestep;
     if (object->state == 2) {
         *x = 0;
         *y = 0;
@@ -43,9 +41,7 @@ void rider_carrier_hover_us(struct Moby *object, CarrierHoverState *state, f32 *
         if (state->strength > 1.0f)
             state->strength = 1.0f;
     }
-    radians = 0.01745329238474369f;
-    timestep = 0.01666666753590107f;
-    state->a = angle_add_us(state->a, rider_carrier_aim_tolerance * radians * timestep);
+    state->a = angle_add_us(state->a, rider_carrier_aim_tolerance * (DEG_TO_RAD(1.0f)) * NTSC_FRAME_TIME);
     *x = fast_sin_us(state->a) * rider_carrier_look_ahead_min * state->strength;
     { f32 sb = fast_sin_us(state->b);
       f32 sc = fast_sin_us(state->c);
@@ -53,8 +49,8 @@ void rider_carrier_hover_us(struct Moby *object, CarrierHoverState *state, f32 *
     { f32 sb = fast_sin_us(state->b);
       f32 cc = fast_cos_us(state->c);
       *z = rider_carrier_pitch_speed * sb * cc * state->strength; }
-    state->b = angle_add_us(state->b, rider_carrier_tilt_angle_us * radians * timestep);
-    state->c = angle_add_us(state->c, rider_carrier_tilt_rate_first_us * radians * timestep);
+    state->b = angle_add_us(state->b, rider_carrier_tilt_angle_us * (DEG_TO_RAD(1.0f)) * NTSC_FRAME_TIME);
+    state->c = angle_add_us(state->c, rider_carrier_tilt_rate_first_us * (DEG_TO_RAD(1.0f)) * NTSC_FRAME_TIME);
     *z += fast_sin_us(state->a + rider_carrier_pitch_limit) * rider_carrier_pitch_accel * state->strength;
 }
 /* localdecomp:end func_L01_003A9E48 */

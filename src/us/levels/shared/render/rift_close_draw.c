@@ -28,8 +28,8 @@ void rift_close_draw_us(struct Moby *obj)
     if (s->b <= 0.0f) {
         s->b = 0.0f;
     }
-    s->angle = angle_add_us(s->angle, 0.0436332338f);
-    s->angle2 = angle_add_us(s->angle, 0.072722055f);
+    s->angle = angle_add_us(s->angle, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME);
+    s->angle2 = angle_add_us(s->angle, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
     rift_ring_draw(&obj->position, 54, s->a, 0.5f, s->angle, 0.5f);
     rift_ring_draw(&obj->position, 54, s->b, 0.5f, s->angle2, 0.5f);
     rift_ring_draw(&obj->position, 54, s->radius, 0.5f, -s->angle, 0.8f);

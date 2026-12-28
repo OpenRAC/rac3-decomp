@@ -86,7 +86,7 @@ struct Moby *blast_effect_spawn_us(vu0_v4 *pos, s32 a1, s32 a2, s32 a3, s32 a4, 
             if (v->unk_18 != 0) {
                 vec_sub_ab(&e, &mb->position, &D_L11_001E1700_0034E148);
                 vec_set_length_us(&e, &e, 1.0f);
-                if (1.5707964f - fast_asin_us(vec3_dot_us(&e, (u8 *)&D_L11_001E1700_0034E148 + 0x20)) < 0.4537856f) {
+                if (1.5707964f - fast_asin_us(vec3_dot_us(&e, (u8 *)&D_L11_001E1700_0034E148 + 0x20)) < DEG_TO_RAD(26.0f)) {
                     v->unk_18 = 1;
                 } else {
                     v->unk_18 = 0;

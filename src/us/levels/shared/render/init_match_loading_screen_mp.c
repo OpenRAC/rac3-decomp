@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/mp_loading_types.h"
@@ -8,6 +9,8 @@
 void transition_scene_load_mp_us(s32, s32);
 
 /* localdecomp:start func_L39_006755F0 */
+extern void font_color_codes_set(s32);
+extern u8 font_color_codes_locked;
 
 
 extern InitMatchLoadingScreenMpMatchLoadingScreen D_L39_00352DE0;
@@ -31,6 +34,10 @@ extern s32 weapon_enabled_mp();
 s32 init_match_loading_screen_mp_us(void) {
     InitMatchLoadingScreenMpMatchLoadingScreen *g;
     transition_scene_load_mp_us(0, 0);
+#ifdef VERSION_ASIA
+    font_color_codes_locked = 1;
+    font_color_codes_set(0);
+#endif
     g = &D_L39_00352DE0;
     g->camera_y = 0.0f;
     g->timer = 0xF;

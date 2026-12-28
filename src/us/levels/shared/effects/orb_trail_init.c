@@ -59,7 +59,7 @@ void orb_trail_init_us(s32 held_model, u8 *a1) {
         p = *pp;
         if (p != 0) {
             q = (OrbTrailParticleLife *)(p + 0x20);
-            vec_rotate_axis_us(&off, &side, &dir, i * 0.44854963f);
+            vec_rotate_axis_us(&off, &side, &dir, i * DEG_TO_RAD(25.7f));
             vec_add_ab(&pos, &half, &off);
             d = (Vec3f *)(p + 0x24);
             d->x = pos.x;

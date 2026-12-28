@@ -51,7 +51,7 @@ rest:
     }
     item = hero_item_in_slot(3);
     if (item == 2 && heli_pack_owned_us[0] != 0 && hero_us.pack_moves_locked == 0) {
-        if ((2.5f < hero_us.wall_height || hero_us.wall_normal_pitch < 0.78539819f)
+        if ((2.5f < hero_us.wall_height || hero_us.wall_normal_pitch < DEG_TO_RAD(45.0f))
             && 0.7f < hero_us.stick_mag
             && 0.015000001f < hero_us.forward_speed) {
             state = 10;

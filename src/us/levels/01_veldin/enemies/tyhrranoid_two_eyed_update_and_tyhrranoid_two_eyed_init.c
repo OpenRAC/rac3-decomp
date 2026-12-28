@@ -51,7 +51,7 @@ s32 tyhrranoid_two_eyed_init_us(struct Moby *o) {
     o->scale = o->pclass->scale;
     st->position = o->position;
     st->ignore_hero_state = o->position;
-    st->weave_angle = rand_range_signed_us(0.0f, 20.0f) * 0.017453292f;
+    st->weave_angle = rand_range_signed_us(0.0f, 20.0f) * DEG_TO_RAD(1.0f);
     path_node_collect(o, st->unk_3F0, 0xC, st->unk_36C);
     st->no_flinch = 1;
     st->state = 0x1B;
@@ -69,7 +69,7 @@ s32 tyhrranoid_two_eyed_init_us(struct Moby *o) {
         st->death_stop_frame = 0xA;
     }
     st->hit_speed = 0.25f;
-    st->hit_up_speed = 0.016666668f;
+    st->hit_up_speed = NTSC_FRAME_TIME;
     st->hit_acceleration = 0.0069444445f;
     st->hit_fall_acceleration = 0.009722222574055195f;
     st->damping = 0.00055555557f;
@@ -83,10 +83,10 @@ s32 tyhrranoid_two_eyed_init_us(struct Moby *o) {
     st->full_210 = 1.0f;
     st->walker_radius = 0.45f;
     st->clearance = 0.25f;
-    st->max_slope = 1.3089969158172607f;
-    st->turn_limit = 0.3490658402442932f;
+    st->max_slope = DEG_TO_RAD(75.0f);
+    st->turn_limit = DEG_TO_RAD(20.0f);
     st->gravity = 0.0013888889f;
-    walker_set_params(o, 0.0022222223f, 0.083333336f, 0.0034906587f, 0.10471976548433304f);
+    walker_set_params(o, 0.0022222223f, 0.083333336f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     st->damage.look_distance = 0x14;
     st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {

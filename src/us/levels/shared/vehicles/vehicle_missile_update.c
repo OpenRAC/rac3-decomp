@@ -59,8 +59,8 @@ void vehicle_missile_update_us(struct Moby *moby) {
             yaw = fast_atan2_us(v.x - moby->position.x, v.y - moby->position.y);
             scale = vec_distance_xy_us(&v, &moby->position);
             pitch = fast_atan2_us(scale, moby->position.z - v.z);
-            angle_approach(&moby->rotation.z, &vars->yaw_rate, yaw, 0.0053329505026340485f, 0.0053329505026340485f, 0.0581776462495327f, 0);
-            angle_approach(&moby->rotation.y, &vars->pitch_rate, pitch, 0.0053329505026340485f, 0.0053329505026340485f, 0.0581776462495327f, 0);
+            angle_approach(&moby->rotation.z, &vars->yaw_rate, yaw, (DEG_TO_RAD(1100.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(1100.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME, 0);
+            angle_approach(&moby->rotation.y, &vars->pitch_rate, pitch, (DEG_TO_RAD(1100.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(1100.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME, 0);
         }
     }
     pos = &moby->position;
@@ -69,10 +69,10 @@ void vehicle_missile_update_us(struct Moby *moby) {
     temp.y = rand_range_us(-1.0f, 1.0f);
     temp.z = rand_range_us(-1.0f, 1.0f);
     v = temp;
-    scale = rand_range_us(0.1f, 0.2f) * 0.01666666753590107f;
+    scale = rand_range_us(0.1f, 0.2f) * NTSC_FRAME_TIME;
     vec_set_length_us(&v, &v, scale);
     temp_ptr = &temp;
-    scale = -rand_range_us(0.0016666668234393f, 0.01666666753590107f);
+    scale = -rand_range_us(0.0016666668234393f, NTSC_FRAME_TIME);
     vec_set_length_us(temp_ptr, &velocity, scale);
     vec_add_ab(&v, &v, &temp);
     scale = rand_range_us(0.0f, 1.0f) * vars->speed;

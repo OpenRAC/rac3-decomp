@@ -88,9 +88,9 @@ void homing_rocket_explosion_update_us(struct Moby *m, struct HomingRocketVars *
             a.x = m->position.x + scatter_table_next() * 1.75f;
             a.y = m->position.y + scatter_table_next() * 1.75f;
             a.z = m->position.z + scatter_table_next() * 1.75f * 0.25f;
-            sp = rand_range_us(0.016666668f, 0.033333335f) * 1.75f;
-            pitch = rand_range_signed_us(0.0f, 1.3962634f);
-            roll = angle_add_us(yaw, rand_range_signed_us(0.0f, 1.5707964f));
+            sp = rand_range_us(NTSC_FRAME_TIME, 0.033333335f) * 1.75f;
+            pitch = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
+            roll = angle_add_us(yaw, rand_range_signed_us(0.0f, DEG_TO_RAD(90.0f)));
             dir_from_angles_us(&b, sp, roll, pitch);
             b.z *= 0.25f;
             p1 = (struct HomingRocketExplosionRecord2 *)particle_spawn_smoke_us(&a, 0.0f, 1.0f, 1.01f, 551250.0f, sign, &b, homing_rocket_smoke_colour_us, 0);
@@ -145,7 +145,7 @@ void homing_rocket_explosion_update_us(struct Moby *m, struct HomingRocketVars *
             for (i4 = 0; i4 < 100; i4++) {
                 s32 k = (s32)rand_range_signed_us(2.0f, 5.0f);
                 vec_rotate_axis_us(&g, &d, &a, ang);
-                vec_set_length_us(&g, &g, rand_range_us(5.0f, 9.0f) * 0.016666668f * 1.75f);
+                vec_set_length_us(&g, &g, rand_range_us(5.0f, 9.0f) * NTSC_FRAME_TIME * 1.75f);
                 g.z *= 0.25f;
                 if (i4 % 3 == 0) {
                     p3 = particle_spawn_sprite_us(&b, &g, rand_int_us(0x14, 0x1B), homing_rocket_ring_colour_us, k, 0x4F, 0, 404250.0f,

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -85,7 +86,7 @@ void pause_list_menu_list_create(void) {
                 }
             }
         }
-        if (pause_list_menu_rows[j].unk_00 == 0x139E && hero.body_kind != 0) {
+        if (pause_list_menu_rows[j].unk_00 == 0x139E && (hero.body_kind != 0 ASIA_ONLY(|| level_current == 0x18))) {
             pause_list_menu_rows[j].unk_04 = 0;
             list_widget_set_row_state(list_widget_get(0), cell_row, 1);
         }

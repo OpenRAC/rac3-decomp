@@ -74,7 +74,7 @@ void museum_info_item_update_us(struct Moby *obj) {
             }
         }
         obj->position.z = obj->position.z + (rand_range_us(0.0f, 0.5f) * 2.0f + 3.0f);
-        obj->rotation.z = obj->rotation.z + (f32)rand_int_us(0, 0x5A) * 0.017453292f;
+        obj->rotation.z = obj->rotation.z + (f32)rand_int_us(0, 0x5A) * DEG_TO_RAD(1.0f);
         mat3_from_euler_vu0_us(obj->matrix, &obj->rotation);
         sub->base_z = obj->position.z;
         if (sub->variant != 0) {
@@ -122,8 +122,8 @@ void museum_info_item_update_us(struct Moby *obj) {
         }
         break;
     }
-    moby_bob(obj, sub->phase, sub->offset, D_001DEB8C_sda, D_001DEB90_sda * 0.017453292f * 0.016666668f, sub->base_z);
-    obj->rotation.z = angle_add_us(obj->rotation.z, 0.017453292f);
+    moby_bob(obj, sub->phase, sub->offset, D_001DEB8C_sda, D_001DEB90_sda * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, sub->base_z);
+    obj->rotation.z = angle_add_us(obj->rotation.z, DEG_TO_RAD(1.0f));
     obj->state_time = 0;
     if (obj->in_view != 0) {
         n = 120;

@@ -51,7 +51,7 @@ void cutscene_actor_spiral_burst_us(s32 a0, s32 a1) {
         for (i = 0; i < 720; i += 10) {
             f = (f32)i;
             p = b;
-            a = f * 0.017453292f;
+            a = f * DEG_TO_RAD(1.0f);
             p.x += r * fast_cos_us(a);
             p.y += r * fast_sin_us(a);
             p.z -= f * 0.003f;

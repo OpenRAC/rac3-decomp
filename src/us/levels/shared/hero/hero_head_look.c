@@ -94,13 +94,13 @@ void hero_head_look_us(void) {
                 yaw = angle_between_us(vec3_scale_in_place_us(moby->pos.v.x - (*(struct Hero *)&(*(struct Hero *)&hero_us)).pos.x,
                                                   moby->pos.v.y - (*(struct Hero *)&(*(struct Hero *)&hero_us)).pos.y),
                                     (*(struct Hero *)&(*(struct Hero *)&hero_us)).rot.z);
-                if (yaw > 1.57079637f) {
+                if (yaw > DEG_TO_RAD(90.0f)) {
                     continue;
                 }
                 /* and 50 deg up or down */
                 pitch = vec3_scale_in_place_us(vec_distance_xy_us(&moby->pos, &(*(struct Hero *)&(*(struct Hero *)&hero_us)).pos),
                                       (*(struct Hero *)&(*(struct Hero *)&hero_us)).pos.z - moby->pos.v.z);
-                if (fabs_asm(pitch) > 0.872664630f) {
+                if (fabs_asm(pitch) > DEG_TO_RAD(50.0f)) {
                     continue;
                 }
                 score = yaw * distance + distance;
@@ -155,22 +155,22 @@ void hero_head_look_us(void) {
         }
         turn = angle_sub_us(vec3_scale_in_place_us(target.v.x - eye.v.x, target.v.y - eye.v.y), (*(struct Hero *)&(*(struct Hero *)&hero_us)).rot.z);
         tilt = vec3_scale_in_place_us(vec_distance_xy_us(&target, &eye), eye.v.z - target.v.z);
-        if (turn > 1.02974427f) {
-            turn = 1.02974427f; /* 59 deg */
-        } else if (turn < -1.02974427f) {
-            turn = -1.02974427f;
+        if (turn > DEG_TO_RAD(59.0f)) {
+            turn = DEG_TO_RAD(59.0f); /* 59 deg */
+        } else if (turn < -DEG_TO_RAD(59.0f)) {
+            turn = -DEG_TO_RAD(59.0f);
         }
-        if (tilt > 0.610865235f) {
-            tilt = 0.610865235f; /* 35 deg down */
+        if (tilt > DEG_TO_RAD(35.0f)) {
+            tilt = DEG_TO_RAD(35.0f); /* 35 deg down */
         }
-        if (tilt < -0.436332315f) {
-            tilt = -0.436332315f; /* 25 deg up */
+        if (tilt < -DEG_TO_RAD(25.0f)) {
+            tilt = -DEG_TO_RAD(25.0f); /* 25 deg up */
         }
         if ((*(struct Hero *)&(*(struct Hero *)&hero_us)).invulnerable_frames >= 28) {
-            if (turn > 0.296705961f) {
-                turn = 0.296705961f; /* 17 deg */
-            } else if (turn < -0.296705961f) {
-                turn = -0.296705961f;
+            if (turn > DEG_TO_RAD(17.0f)) {
+                turn = DEG_TO_RAD(17.0f); /* 17 deg */
+            } else if (turn < -DEG_TO_RAD(17.0f)) {
+                turn = -DEG_TO_RAD(17.0f);
             }
             tilt = 0.0f;
         }

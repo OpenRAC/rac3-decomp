@@ -42,7 +42,7 @@ void tyhrranoid_enter_start_state_us(struct Moby *a) {
 
     s1 = a->pvar;
     if (a->behavior == 0) {
-        walker_set_turn_params(&s1->walker_record.radius, D_L13_001DE69C_003AC8B0 * 0.017453292f * 0.0166666675f, D_L13_001DE6A0_003AC8B0 * 0.017453292f * 0.000277777785f, tyhrranoid_flying_turn_deceleration_us * 0.017453292f * 0.000277777785f);
+        walker_set_turn_params(&s1->walker_record.radius, D_L13_001DE69C_003AC8B0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, D_L13_001DE6A0_003AC8B0 * DEG_TO_RAD(1.0f) * 0.000277777785f, tyhrranoid_flying_turn_deceleration_us * DEG_TO_RAD(1.0f) * 0.000277777785f);
         s1->walker_record.flags |= 0x414;
         if (s1->path_index != -1) {
             if (a->cur_seq != 0) {
@@ -56,7 +56,7 @@ void tyhrranoid_enter_start_state_us(struct Moby *a) {
             moby_set_state(a, 1, -1);
         }
     } else {
-        walker_set_turn_params(&s1->walker_record.radius, D_L13_001DE6C0 * 0.017453292f * 0.0166666675f, D_L13_001DE6C4 * 0.017453292f * 0.000277777785f, D_L13_001DE6C8 * 0.017453292f * 0.000277777785f);
+        walker_set_turn_params(&s1->walker_record.radius, D_L13_001DE6C0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, D_L13_001DE6C4 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L13_001DE6C8 * DEG_TO_RAD(1.0f) * 0.000277777785f);
         if (s1->path_index != -1) {
             t = path_table_kerwan_us[s1->path_index];
             s1->walker_record.path_point = 0;

@@ -97,8 +97,8 @@ void obani_teleporter_update_us(struct Moby *m)
     case 4:
         if (moby_state_entered(m) != 0) {
             p->walker.flags &= ~0x10;
-            walker_set_params(m, 0.0033333334f, 0.06666667f, 0.0034906587f, 0.41887906f);
-            p->yaw = rand_range_signed_us(25.0f, 50.0f) * 0.017453292f;
+            walker_set_params(m, 0.0033333334f, 0.06666667f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
+            p->yaw = rand_range_signed_us(25.0f, 50.0f) * DEG_TO_RAD(1.0f);
             n = rand_int_us(2, 8);
             p->unk_304 = 0;
             p->timer = (f32)n * 60.0f;
@@ -127,7 +127,7 @@ void obani_teleporter_update_us(struct Moby *m)
             }
             walker_step_weaving(m, &p->target_info.position.x, p->yaw);
             if (timer_tick_short_us(&p->timer) != 0) {
-                p->yaw = rand_range_signed_us(25.0f, 50.0f) * 0.017453292f;
+                p->yaw = rand_range_signed_us(25.0f, 50.0f) * DEG_TO_RAD(1.0f);
                 p->timer = (f32)rand_int_us(2, 8) * 60.0f;
             }
             draw_callback_add(obani_teleporter_square_draw, m);
@@ -207,7 +207,7 @@ void obani_teleporter_update_us(struct Moby *m)
 
             qzero(&v);
             col = 0xFFE01FC8;
-            v.z = rand_range_us(3.0f, 4.0f) * 0.0166666675f;
+            v.z = rand_range_us(3.0f, 4.0f) * NTSC_FRAME_TIME;
             ang = rand_angle_us();
             r = rand_range_us(0.25f, 0.5f);
             a.x = fast_cos_us(ang) * r;
@@ -258,7 +258,7 @@ void obani_teleporter_update_us(struct Moby *m)
 
             qzero(&v);
             col = 0xFFE01FC8;
-            v.z = rand_range_us(3.0f, 4.0f) * 0.0166666675f;
+            v.z = rand_range_us(3.0f, 4.0f) * NTSC_FRAME_TIME;
             ang = rand_angle_us();
             r = rand_range_us(0.25f, 0.5f);
             a.x = fast_cos_us(ang) * r;

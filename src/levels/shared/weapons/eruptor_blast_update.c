@@ -343,64 +343,59 @@ void eruptor_blast_end(struct Moby *moby) {
 typedef struct {
     /* 0x00 */ f32 u, v;
 } EruptorBandUv;
-extern Vec3f eruptor_band_points[];
-extern s32 eruptor_band_colors[];
-extern EruptorBandUv eruptor_band_uvs[];
+extern Vec3f D_L01_00291360[];
+extern s32 D_L01_00291558[];
+extern EruptorBandUv D_L01_00291600[];
 /* the file's earlier blocks declare it with a 32-bit value; these calls pass the full 64-bit GS register */
-extern void packet_set_gs_register(s32, unsigned long);
-extern unsigned long fx_tex0(s32 a);
-extern void fx_strip_vu1_setup(void);
-extern f32 angle_wrap_front(f32 a);
-extern void fast_cos(f32 a);
-extern void dir_from_angles(vu0_v4 *v, f32 a, f32 b, f32 c);
-extern void vec4_transform(void *a, void *b, void *c);
-extern void fx_strip(s32 n, void *a, void *b, void *c, s32 d);
+extern void func_003A9440(s32, unsigned long);
+extern unsigned long func_00389598(s32 a);
+extern void func_0038C750(void);
+extern f32 func_0038DB48(f32 a);
+extern void func_0038D098(f32 a);
+extern void func_00382760(vu0_v4 *v, f32 a, f32 b, f32 c);
+extern void func_0038D028(void *a, void *b, void *c);
+extern void func_003D3A24(s32 n, void *a, void *b, void *c, s32 d);
 
 /* A band of the unit ball, 21 pairs of points, u along it. */
-void eruptor_band(vu0_q *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
+void func_L01_0038C9B0(vu0_q *matrix, f32 span, f32 from_lat, f32 to_lat, s32 texture, f32 unused_f, s32 colour, s32 added) {
     vu0_v4 point;
     vu0_v4 world_point;
-    f32 step, longitude, u, to_radians, twenty;
-    s32 i, pair;
+    f32 longitude, u;
+    s32 i;
 
-    packet_set_gs_register(8, 0);
-    packet_set_gs_register(0x14, 0xFF9000000260UL);
-    packet_set_gs_register(0x47, 0x513F1);
-    packet_set_gs_register(6, fx_tex0(texture));
+    func_003A9440(8, 0);
+    func_003A9440(0x14, 0xFF9000000260UL);
+    func_003A9440(0x47, 0x513F1);
+    func_003A9440(6, func_00389598(texture));
     if (added != 0) {
-        packet_set_gs_register(0x42, 0x8000000048UL);
+        func_003A9440(0x42, 0x8000000048UL);
     } else {
-        packet_set_gs_register(0x42, 0x8000000041UL);
+        func_003A9440(0x42, 0x8000000041UL);
     }
-    to_radians = 0.0174532924f;
-    fx_strip_vu1_setup();
-    twenty = 20.0f;
-    step = span * to_radians / twenty;
+    func_0038C750();
     for (i = 0; i < 42; i += 2) {
-        pair = i / 2;
-        longitude = angle_wrap_front((f32)pair * step);
-        fast_cos(longitude);
-        u = (f32)pair / twenty;
-        eruptor_band_colors[i] = colour;
-        eruptor_band_colors[i + 1] = colour;
-        eruptor_band_uvs[i].u = u;
-        eruptor_band_uvs[i].v = 0.0f;
-        eruptor_band_uvs[i + 1].u = u;
-        eruptor_band_uvs[i + 1].v = 1.0f;
-        dir_from_angles(&point, 1.0f, longitude, from_lat * to_radians);
+        longitude = func_0038DB48((f32)(i / 2) * (span * (DEG_TO_RAD(1.0f)) / 20.0f));
+        func_0038D098(longitude);
+        D_L01_00291558[i] = colour;
+        D_L01_00291558[i + 1] = colour;
+        D_L01_00291600[i].u = (f32)(i / 2) / 20.0f;
+        D_L01_00291600[i].v = 0.0f;
+        D_L01_00291600[i + 1].u = (f32)(i / 2) / 20.0f;
+        D_L01_00291600[i + 1].v = 1.0f;
+        func_00382760(&point, 1.0f, longitude, from_lat * (DEG_TO_RAD(1.0f)));
         point.w = 1.0f;
-        vec4_transform(&world_point, &point, matrix);
-        eruptor_band_points[i].x = world_point.x;
-        eruptor_band_points[i].y = world_point.y;
-        eruptor_band_points[i].z = world_point.z;
-        dir_from_angles(&point, 1.0f, longitude, to_lat * to_radians);
+        func_0038D028(&world_point, &point, matrix);
+        D_L01_00291360[i].x = world_point.x;
+        D_L01_00291360[i].y = world_point.y;
+        D_L01_00291360[i].z = world_point.z;
+        func_00382760(&point, 1.0f, longitude, to_lat * (DEG_TO_RAD(1.0f)));
         point.w = 1.0f;
-        vec4_transform(&world_point, &point, matrix);
-        eruptor_band_points[i + 1].x = world_point.x;
-        eruptor_band_points[i + 1].y = world_point.y;
-        eruptor_band_points[i + 1].z = world_point.z;
+        func_0038D028(&world_point, &point, matrix);
+        D_L01_00291360[i + 1].x = world_point.x;
+        D_L01_00291360[i + 1].y = world_point.y;
+        D_L01_00291360[i + 1].z = world_point.z;
     }
-    fx_strip(0x2A, eruptor_band_points, eruptor_band_colors, eruptor_band_uvs, 1);
+    func_003D3A24(0x2A, D_L01_00291360, D_L01_00291558, D_L01_00291600, 1);
 }
 /* localdecomp:end func_L01_0038C9B0 */
 
@@ -435,7 +430,7 @@ void eruptor_draw_dome(struct Moby *moby) {
     vars=*(EruptorDomeVars **)&moby->pvar;
     velocity=vars->velocity;
     angles.x=0.0f;
-    angles.y=-fast_atan2(vec_length_xy(&velocity),velocity.z) + -1.5707963705062866f;
+    angles.y=-fast_atan2(vec_length_xy(&velocity),velocity.z) + -DEG_TO_RAD(90.0f);
     angles.z=fast_atan2(velocity.x,velocity.y);
     angles.w=1.0f;
     matrix_from_angles(matrix,&angles);
@@ -726,12 +721,12 @@ void eruptor_draw_gather(struct Moby *moby) {
     struct EruptorVars *vars = moby->pvar;
     vu0_v4 *position = (vu0_v4 *)&moby->position;
     s32 color, color2;
-    eruptor_spin_angle_1 = angle_add(eruptor_spin_angle_1, rand_range(-1.0f, -2.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_4 = angle_add(eruptor_spin_angle_4, rand_range(-2.0f, -4.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_2 = angle_add(eruptor_spin_angle_2, rand_range(-1.0f, -3.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_5 = angle_add(eruptor_spin_angle_5, rand_range(-3.0f, -5.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_3 = angle_add(eruptor_spin_angle_3, rand_range(-1.0f, -3.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_6 = angle_add(eruptor_spin_angle_6, rand_range(-1.0f, -4.0f) * 0.01745329238474369f);
+    eruptor_spin_angle_1 = angle_add(eruptor_spin_angle_1, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_4 = angle_add(eruptor_spin_angle_4, rand_range(-2.0f, -4.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_2 = angle_add(eruptor_spin_angle_2, rand_range(-1.0f, -3.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_5 = angle_add(eruptor_spin_angle_5, rand_range(-3.0f, -5.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_3 = angle_add(eruptor_spin_angle_3, rand_range(-1.0f, -3.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_6 = angle_add(eruptor_spin_angle_6, rand_range(-1.0f, -4.0f) * DEG_TO_RAD(1.0f));
     fx_billboard(position, 0x49, 0x7F400505, 0, vars->scale * 1.2f, 0.01f, eruptor_spin_angle_5);
     fx_billboard(position, 0x49, 0x7F200505, 0, vars->scale * 1.1f, 0.01f, -eruptor_spin_angle_6);
     fx_billboard(position, 0x49, 0x7F400505, 0, vars->scale * 0.9f, 0.01f, eruptor_spin_angle_4);
@@ -747,35 +742,35 @@ void eruptor_draw_gather(struct Moby *moby) {
     eruptor_magnify_quad(position, 0x36, vars->scale * 2.1f, 0.0f, -eruptor_spin_angle_5, 0.8f);
     vec_sub_ab(&difference, &moby->position, hero_moby[0] + 0x10);
     rotation.x = 0.0f;
-    rotation.y = fast_atan2(vec_length_xy(&difference), difference.z) + -0.3490658402442932f;
+    rotation.y = fast_atan2(vec_length_xy(&difference), difference.z) + -DEG_TO_RAD(20.0f);
     rotation.z = fast_atan2(difference.x, difference.y);
     rotation.w = 1.0f;
     matrix_from_angles(matrix, &rotation);
     color = ((vars->damage_timer * 6) << 24) | 0x204080;
-    eruptor_band_angle_1 = angle_add(eruptor_band_angle_1, 0.296705961227417f);
+    eruptor_band_angle_1 = angle_add(eruptor_band_angle_1, DEG_TO_RAD(17.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_1, vars->scale * 1.5f, 25.0f, 35.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_2_0038D5C0 = angle_add(eruptor_band_angle_2_0038D5C0, 0.3839724361896515f);
+    eruptor_band_angle_2_0038D5C0 = angle_add(eruptor_band_angle_2_0038D5C0, DEG_TO_RAD(22.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_2_0038D5C0, vars->scale * 1.7f, 10.0f, 20.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_3 = angle_add(eruptor_band_angle_3, 0.4712388813495636f);
+    eruptor_band_angle_3 = angle_add(eruptor_band_angle_3, DEG_TO_RAD(27.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_3, vars->scale + vars->scale, -2.0f, 7.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_4 = angle_add(eruptor_band_angle_4, 0.5061454772949219f);
+    eruptor_band_angle_4 = angle_add(eruptor_band_angle_4, DEG_TO_RAD(29.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_4, vars->scale * 1.8f, -5.0f, -10.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_5 = angle_add(eruptor_band_angle_5, 0.45378559827804565f);
+    eruptor_band_angle_5 = angle_add(eruptor_band_angle_5, DEG_TO_RAD(26.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_5, vars->scale * 1.7f, -12.0f, -18.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_6_0038D5C0 = angle_add(eruptor_band_angle_6_0038D5C0, 0.3839724361896515f);
+    eruptor_band_angle_6_0038D5C0 = angle_add(eruptor_band_angle_6_0038D5C0, DEG_TO_RAD(22.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_6_0038D5C0, vars->scale * 1.5f, 5.0f, 15.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
     color2 = ((vars->damage_timer * 7) << 24) | 0x108080;
-    eruptor_band_angle_7 = angle_add(eruptor_band_angle_7, 0.12217304855585098f);
+    eruptor_band_angle_7 = angle_add(eruptor_band_angle_7, DEG_TO_RAD(7.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_7, vars->scale * 1.5f, 25.0f, 35.0f, eruptor_band_outer_texture, color2, eruptor_texture_scroll, 90.0f);
-    eruptor_band_angle_8 = angle_add(eruptor_band_angle_8, 0.20943951606750488f);
+    eruptor_band_angle_8 = angle_add(eruptor_band_angle_8, DEG_TO_RAD(12.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_8, vars->scale * 1.7f, 10.0f, 20.0f, eruptor_band_outer_texture, color2, eruptor_texture_scroll, 90.0f);
-    eruptor_band_angle_9 = angle_add(eruptor_band_angle_9, 0.296705961227417f);
+    eruptor_band_angle_9 = angle_add(eruptor_band_angle_9, DEG_TO_RAD(17.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_9, vars->scale + vars->scale, -2.0f, 7.0f, eruptor_band_outer_texture, color2, eruptor_texture_scroll, 90.0f);
-    eruptor_band_angle_10 = angle_add(eruptor_band_angle_10, 0.33161255717277527f);
+    eruptor_band_angle_10 = angle_add(eruptor_band_angle_10, DEG_TO_RAD(19.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_10, vars->scale * 1.8f, -5.0f, -10.0f, eruptor_band_outer_texture, color2, eruptor_texture_scroll, 90.0f);
-    eruptor_band_angle_11 = angle_add(eruptor_band_angle_11, 0.27925267815589905f);
+    eruptor_band_angle_11 = angle_add(eruptor_band_angle_11, DEG_TO_RAD(16.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_11, vars->scale * 1.7f, -12.0f, -18.0f, eruptor_band_outer_texture, color2, eruptor_texture_scroll, 90.0f);
-    eruptor_band_angle_12 = angle_add(eruptor_band_angle_12, 0.20943951606750488f);
+    eruptor_band_angle_12 = angle_add(eruptor_band_angle_12, DEG_TO_RAD(12.0f));
     eruptor_band_place(position, matrix, eruptor_band_angle_12, vars->scale * 1.5f, 5.0f, 15.0f, eruptor_band_outer_texture, color2, eruptor_texture_scroll, 90.0f);
 }
 /* localdecomp:end func_L01_0038D5C0 */
@@ -810,12 +805,12 @@ void eruptor_draw_grow(struct Moby *moby) {
     struct EruptorVars *vars = moby->pvar;
     vu0_v4 *position = (vu0_v4 *)&moby->position;
     s32 color;
-    eruptor_spin_angle_1 = angle_add(eruptor_spin_angle_1, rand_range(-1.0f, -2.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_4 = angle_add(eruptor_spin_angle_4, rand_range(-2.0f, -4.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_2 = angle_add(eruptor_spin_angle_2, rand_range(-1.0f, -3.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_5 = angle_add(eruptor_spin_angle_5, rand_range(-3.0f, -5.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_3 = angle_add(eruptor_spin_angle_3, rand_range(-1.0f, -3.0f) * 0.01745329238474369f);
-    eruptor_spin_angle_6 = angle_add(eruptor_spin_angle_6, rand_range(-1.0f, -4.0f) * 0.01745329238474369f);
+    eruptor_spin_angle_1 = angle_add(eruptor_spin_angle_1, rand_range(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_4 = angle_add(eruptor_spin_angle_4, rand_range(-2.0f, -4.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_2 = angle_add(eruptor_spin_angle_2, rand_range(-1.0f, -3.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_5 = angle_add(eruptor_spin_angle_5, rand_range(-3.0f, -5.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_3 = angle_add(eruptor_spin_angle_3, rand_range(-1.0f, -3.0f) * DEG_TO_RAD(1.0f));
+    eruptor_spin_angle_6 = angle_add(eruptor_spin_angle_6, rand_range(-1.0f, -4.0f) * DEG_TO_RAD(1.0f));
     fx_billboard(position, 76, (vars->damage_timer << 26) | 0x200505, 0, eruptor_grow_radius * 1.2f, 0.01f, eruptor_spin_angle_5);
     fx_billboard(position, 76, (vars->damage_timer << 26) | 0xFF0032, 0, vars->scale * 0.5f, 0.01f, -eruptor_spin_angle_4);
     fx_billboard(position, 76, (vars->damage_timer << 26) | 0x300505, 0, vars->scale * 0.2f, 0.01f, eruptor_spin_angle_4);
@@ -824,22 +819,22 @@ void eruptor_draw_grow(struct Moby *moby) {
     fx_billboard(position, 57, ((vars->damage_timer * 7) << 24) | 0x2040FF, 1, vars->scale * 3.0f, 0.01f, eruptor_spin_angle_2);
     vec_sub_ab(&difference, position, hero_moby[0] + 0x10);
     rotation.x = 0.0f;
-    rotation.y = fast_atan2(vec_length_xy(&difference), difference.z) + -0.3490658402442932f;
+    rotation.y = fast_atan2(vec_length_xy(&difference), difference.z) + -DEG_TO_RAD(20.0f);
     rotation.z = fast_atan2(difference.x, difference.y);
     rotation.w = 1.0f;
     matrix_from_angles(matrix, &rotation);
     color = ((vars->damage_timer * 6) << 24) | 0x204080;
-    eruptor_band_angle_1 = angle_add(eruptor_band_angle_1, 0.296705961227417f);
+    eruptor_band_angle_1 = angle_add(eruptor_band_angle_1, DEG_TO_RAD(17.0f));
     eruptor_band_place_0038DF00(position, matrix, eruptor_band_angle_1, (eruptor_grow_radius * 1.5f) * 0.4f, 25.0f, 35.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_2 = angle_add(eruptor_band_angle_2, 0.3839724361896515f);
+    eruptor_band_angle_2 = angle_add(eruptor_band_angle_2, DEG_TO_RAD(22.0f));
     eruptor_band_place_0038DF00(position, matrix, eruptor_band_angle_2, (eruptor_grow_radius * 1.7f) * 0.4f, 10.0f, 20.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_3 = angle_add(eruptor_band_angle_3, 0.4712388813495636f);
+    eruptor_band_angle_3 = angle_add(eruptor_band_angle_3, DEG_TO_RAD(27.0f));
     eruptor_band_place_0038DF00(position, matrix, eruptor_band_angle_3, (eruptor_grow_radius + eruptor_grow_radius) * 0.4f, -2.0f, 7.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_4 = angle_add(eruptor_band_angle_4, 0.5061454772949219f);
+    eruptor_band_angle_4 = angle_add(eruptor_band_angle_4, DEG_TO_RAD(29.0f));
     eruptor_band_place_0038DF00(position, matrix, eruptor_band_angle_4, (eruptor_grow_radius * 1.8f) * 0.4f, -5.0f, -10.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_5 = angle_add(eruptor_band_angle_5, 0.45378559827804565f);
+    eruptor_band_angle_5 = angle_add(eruptor_band_angle_5, DEG_TO_RAD(26.0f));
     eruptor_band_place_0038DF00(position, matrix, eruptor_band_angle_5, (eruptor_grow_radius * 1.7f) * 0.4f, -12.0f, -18.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
-    eruptor_band_angle_6 = angle_add(eruptor_band_angle_6, 0.3839724361896515f);
+    eruptor_band_angle_6 = angle_add(eruptor_band_angle_6, DEG_TO_RAD(22.0f));
     eruptor_band_place_0038DF00(position, matrix, eruptor_band_angle_6, (eruptor_grow_radius * 1.5f) * 0.4f, 5.0f, 15.0f, D_L01_001DDF8C_0038D5C0, color, eruptor_texture_scroll, 180.0f);
 }
 /* localdecomp:end func_L01_0038DF00 */

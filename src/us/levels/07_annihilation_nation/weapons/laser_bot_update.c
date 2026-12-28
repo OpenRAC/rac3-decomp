@@ -77,7 +77,10 @@ void laser_bot_update_us(struct Moby *m) {
   walker_face_movement(m,&old,angle);laser_bot_look_at(m,((u8 *)p)+0x130);
   if(!laser_bot_can_engage(m))laser_bot_set_state_us(m,9);
   else if(timer_tick_short_us(((u8 *)p)+0x4D4)) {
-   if (!(dist2_xy(((u8 *)m)+0x10,((u8 *)p)+0x130)<radius*radius)) break;goto select;
+   if (dist2_xy(((u8 *)m)+0x10,((u8 *)p)+0x130)<radius*radius) {
+   } else {
+       break;
+   }goto select;
   }break;
  case 12:
   if(!laser_bot_can_engage(m))laser_bot_set_state_us(m,9);
@@ -90,7 +93,7 @@ void laser_bot_update_us(struct Moby *m) {
   angle=fast_atan2_us(p->target_info.position.x-m->position.x,p->target_info.position.y-m->position.y);
   walker_step_in_place_yaw(m,angle);dist=vec_distance_xy_us(((u8 *)m)+0x10,((u8 *)p)+0x130);
   if(timer_tick_short_us(((u8 *)p)+0x4D4)&&p->unk_4CC<dist&&dist<p->unk_4D0) {
-   if(angle_between_us(angle,m->rotation.z)<0.4363323152065277f) {
+   if(angle_between_us(angle,m->rotation.z)<DEG_TO_RAD(25.0f)) {
 select:
    p->unk_460=arena_enemy_queue_slot(m);if(p->unk_460<=0)laser_bot_start_shot(m);
    }
@@ -132,7 +135,7 @@ select:
   if(walker_follow_path_by_index(m,p->path_index3))laser_bot_set_state_us(m,25);
   walker_face_movement(m,&old,m->rotation.z);
 velocity:
-  laser_bot_spin_us(m);t=p->unk_4BC*0.01745329238474369f;p->unk_3A0=t;p->unk_320=-t;break;
+  laser_bot_spin_us(m);t=p->unk_4BC*DEG_TO_RAD(1.0f);p->unk_3A0=t;p->unk_320=-t;break;
 fail7:
   laser_bot_set_state_us(m,7);break;
  case 26:

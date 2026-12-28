@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
+#include "version.h"
 
 /*
  * NTSC-U version of `mp_profile_editor_confirm_cancel` in
@@ -21,7 +22,7 @@ s32 mp_menu_message_box(s32 *, s32, s32, s32, s32, f32);
 /* Ask to discard edits and schedule a return to Profiles on Yes. Return 1 to consume Back. */
 s32 mp_profile_editor_confirm_cancel_us(void) {
     level_sound_play_now(0x17, 0, 0);
-    if (mp_menu_message_box(D_L39_00247A74_006B4EE8, 0, text_get_us(0x1CAA), 3, 0, 0.6f) == 1) {
+    if (mp_menu_message_box(D_L39_00247A74_006B4EE8, 0, text_get_us(0x1CAA), 3, 0, BY_VERSION(0.6f, 0.6f, 0.0f)) == 1) {
         D_L39_002492C4 = 7;
     }
     return 1;

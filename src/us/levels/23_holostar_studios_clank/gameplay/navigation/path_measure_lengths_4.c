@@ -92,7 +92,7 @@ void path_slider_flipped_update_holostar_us(struct Moby *m)
         }
         path_point_at_distance(&a, v->path_index, v->pos_x - path_slider_flipped_half_length_holostar_us);
         path_point_at_distance(&b, v->path_index, v->pos_x + path_slider_flipped_half_length_holostar_us);
-        m->rotation.z = angle_add_us(fast_atan2_us(b.x - a.x, b.y - a.y), v->unk_04 != 0 ? 0.0f : 3.1415927f);
+        m->rotation.z = angle_add_us(fast_atan2_us(b.x - a.x, b.y - a.y), v->unk_04 != 0 ? 0.0f : DEG_TO_RAD(180.0f));
         vec_add_ab(&m->position, &a, &b);
         vec_scale_us(&m->position, &m->position, 0.5f);
         if (v->unk_18 == 0 && fabs_asm(v->pos_x - v->unk_0C) < 0.01f) {
@@ -124,9 +124,9 @@ void path_slider_flipped_update_holostar_us(struct Moby *m)
             v->unk_20.y = fast_sin_us(m->rotation.z) * v->vel_x;
             v->unk_20.z = 0.0f;
             z = v->unk_20.z;
-            v->angle = rand_range_signed_us(z, 0.008726647f);
-            v->angle2 = rand_range_us(0.008726647f, 0.017453294f);
-            v->angle3 = rand_range_signed_us(z, 0.008726647f);
+            v->angle = rand_range_signed_us(z, DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME);
+            v->angle2 = rand_range_us(DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
+            v->angle3 = rand_range_signed_us(z, DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME);
             if (v->unk_18 == 1) {
                 v->angle2 = -v->angle2;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "structs/boot_elf_records.h"
 #include "structs/ui_types.h"
@@ -170,7 +171,7 @@ void level_remap(s32 *level_ptr) {
     s32 requested;
 
     __asm__ volatile("" : "+r"(page_temp));
-    base = page_temp + 0x26E0;
+    base = page_temp + ASIA_OR(0x2660, 0x26E0);
     page = page_temp;
     flags = base[0x82];
 
@@ -195,7 +196,7 @@ evaluate:
         if (requested != 3) {
             return;
         }
-        late_base = page + 0x26E0;
+        late_base = page + ASIA_OR(0x2660, 0x26E0);
         __asm__ volatile("" : "+r"(late_base));
         if ((late_base[0x82] & 1) == 0) {
             return;

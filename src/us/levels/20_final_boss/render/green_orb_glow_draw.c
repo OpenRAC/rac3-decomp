@@ -55,7 +55,7 @@ void green_orb_glow_draw_us(struct Moby *obj) {
 
     vars = obj->pvar;
     col = colour_lerp_us(D_001DF258_sda, D_001DF25C_sda, fast_sin_us(D_001DF260_sda) * 0.5f + 0.5f);
-    D_001DF260_sda = angle_add_us(D_001DF260_sda, rand_range_us(D_001DF264_sda, D_001DF268_sda) * 0.017453292f * 0.016666668f);
+    D_001DF260_sda = angle_add_us(D_001DF260_sda, rand_range_us(D_001DF264_sda, D_001DF268_sda) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     fx_billboard_us(&obj->position, 0x43, col, 1, 2.25f, -0.1f, vars->roll_a);
     fx_billboard_us(&obj->position, 0x31, 0x7FFFFFFF, 1, 1.0f, 0.0f, -vars->roll_b);
     fx_billboard_us(&obj->position, 0x4B, 0xDFFFFFFF, 3, 2.0f, 0.025f, -vars->roll_a);

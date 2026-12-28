@@ -70,7 +70,7 @@ void moby_mover_run_us(struct MobyMoverRunObject *object, struct MoverVars *stat
         position = (GatlingVec4 *)&object->position;
         vec_sub_ba(&vectors[4], &vectors[2], position);
         distance = vec_length_us(&vectors[4]);
-        approach_eased_speed_us((f32 *)&state->speed, distance, state->speed_up * 0.000277777785f, state->slow_down * 0.000277777785f, state->max_speed * 0.0166666675f);
+        approach_eased_speed_us((f32 *)&state->speed, distance, state->speed_up * 0.000277777785f, state->slow_down * 0.000277777785f, state->max_speed * NTSC_FRAME_TIME);
         vec_set_length_us((u8 *)&vectors[4], &vectors[4], state->speed);
         vec_add_ab(position, position, &vectors[4]);
         if (rotate) {
@@ -80,9 +80,9 @@ void moby_mover_run_us(struct MobyMoverRunObject *object, struct MoverVars *stat
             vectors[4].f[2] = state->move_z;
             length = vec_length_us(&vectors[4]);
             fraction = vec_distance_us(position, origin) / length;
-            object->rotation.x = angle_add_us(state->start_rotation.x, state->turn_x * fraction * 0.01745329238474369f);
-            object->rotation.y = angle_add_us(state->start_rotation.y, state->turn_y * fraction * 0.01745329238474369f);
-            object->rotation.z = angle_add_us(state->start_rotation.z, state->turn_z * fraction * 0.01745329238474369f);
+            object->rotation.x = angle_add_us(state->start_rotation.x, state->turn_x * fraction * DEG_TO_RAD(1.0f));
+            object->rotation.y = angle_add_us(state->start_rotation.y, state->turn_y * fraction * DEG_TO_RAD(1.0f));
+            object->rotation.z = angle_add_us(state->start_rotation.z, state->turn_z * fraction * DEG_TO_RAD(1.0f));
             mat3_from_euler_vu0_us(object->unk_C0, &object->rotation);
         }
     } else {
@@ -95,7 +95,7 @@ void moby_mover_run_us(struct MobyMoverRunObject *object, struct MoverVars *stat
         }
     }
     changed = 0;
-    if (rotate && vec_distance_squared(&vectors[1], &object->rotation) > 3.0461741573617473e-08f) changed = 1;
+    if (rotate && vec_distance_squared(&vectors[1], &object->rotation) > (DEG_TO_RAD(0.01f) * DEG_TO_RAD(0.01f))) changed = 1;
     else if (vec_distance_squared(&vectors[0], &object->position) > 1.0000001111620804e-06f) changed = 1;
     if (changed) {
         if (moby->oclass == 0x1C28 && !state->unk_58) {

@@ -64,7 +64,7 @@ void enemy_1be3_move_us(void *owner, void *p, int z, float f, float g)
             m->anim_speed = 0.1f;
         }
         walker_set_params(m, enemy_1be3_accelerations_us[z] * m->anim_speed, enemy_1be3_max_speeds_us[z] * m->anim_speed,
-                          m->anim_speed * 0.00349065871f, m->anim_speed * 0.104719765f);
+                          m->anim_speed * (DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME), m->anim_speed * (DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME));
         if (z == 3) {
             v->unk_310 = *(vu0_q *)&m->unk_10;
             v->flags = 0x514;

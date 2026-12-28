@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -48,7 +49,7 @@ void mp_text_list_scene_setup_us(void) {
     mp_image_buffers_init();
     gfx_set_fill_color_us(0, 0, 0);
     mp_screen_frame_create(0, 0x450001, 0x450002, 0x450003, 0x450000, 0x450004, 0x450005, 0x450006,
-                      0x450007, 0x450008, 0x450009, text_get_us(0x1000), 0x45000A, 0x124,
+                      0x450007, 0x450008, 0x450009, text_get_us(0x1000), 0x45000A, MP_FOOTER_TEXT,
                       0x45000B, 0x177, 9.0f);
     gui_l01_container_create(0x45000D);
     mp_net_status_tables_set(mp_menu_language_index_us[0]);

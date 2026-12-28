@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -134,7 +135,9 @@ void vehicle_update_all_us(void) {
                                         e->driver->unk_320 = 2;
                                     }
                                     if (e->gunner != 0) {
-                                        e->driver->unk_320 = 2;
+                                        /* BUG: this writes the driver again, not the gunner.
+                                           The Asian versions write the gunner. */
+                                        ASIA_OR(e->gunner, e->driver)->unk_320 = 2;
                                     }
                                 }
                             }

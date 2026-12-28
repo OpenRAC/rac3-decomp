@@ -124,7 +124,7 @@ struct Moby *auto_aim_find_target_thran(struct Moby *shooter, vu0_v4 *from, f32 
                     w = vec3_dot(&delta, &h3->body_moby->matrix[0]);
                     length = vec_length(&delta);
                     if (length != 0.0f) {
-                        if (1.5707964f - fast_asin(w / length) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(w / length) < DEG_TO_RAD(60.0f)) {
                             ok = 1;
                         }
                     }
@@ -134,7 +134,7 @@ struct Moby *auto_aim_find_target_thran(struct Moby *shooter, vu0_v4 *from, f32 
             if (distance < 2.5f) {
                 if (angle_between(h2->body_moby->rotation.z,
                                   fast_atan2(moby->position.x - h2->pos.x,
-                                                moby->position.y - h2->pos.y)) < 1.0471976f) {
+                                                moby->position.y - h2->pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (__builtin_fabsf(eye_ptr->z - aim_point.z) < 2.0f) {
                         ok = 1;
                     }
@@ -158,7 +158,7 @@ struct Moby *auto_aim_find_target_thran(struct Moby *shooter, vu0_v4 *from, f32 
         vec_add_ab(&probe, &probe, eye_ptr);
         angle_error = fast_asin(vec_distance(&probe, &aim_point) / (distance + distance));
         angle_error = angle_error + angle_error;
-        if (auto_aim_cone_degrees * 0.017453292f < angle_error) {
+        if (auto_aim_cone_degrees * DEG_TO_RAD(1.0f) < angle_error) {
             record = moby_damage_record(moby);
             if (record != 0) {
                 w = record->radius;
@@ -172,40 +172,39 @@ struct Moby *auto_aim_find_target_thran(struct Moby *shooter, vu0_v4 *from, f32 
                 }
             }
         }
-        if (!(angle_error < auto_aim_cone_degrees * 0.017453292f)) {
-            continue;
-        }
-        ok = 1;
-        delta = *eye_ptr;
-        tries = 0;
-        while (coll_line(&delta, &aim_point, 6, shooter, 0) != 0 && ++tries < 7) {
-            blocker = coll_hit_moby[0];
-            if (blocker != 0) {
-                if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
-                    ducks[duck_count++] = blocker;
-                    blocker->collision = 0;
-                    if (duck_count >= 0x80) {
+        if (angle_error < auto_aim_cone_degrees * DEG_TO_RAD(1.0f)) {
+            ok = 1;
+            delta = *eye_ptr;
+            tries = 0;
+            while (coll_line(&delta, &aim_point, 6, shooter, 0) != 0 && ++tries < 7) {
+                blocker = coll_hit_moby[0];
+                if (blocker != 0) {
+                    if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
+                        ducks[duck_count++] = blocker;
+                        blocker->collision = 0;
+                        if (duck_count >= 0x80) {
+                            break;
+                        }
+                        delta = *hit;
+                        continue;
+                    }
+                    if (blocker == moby) {
                         break;
                     }
-                    delta = *hit;
-                    continue;
                 }
-                if (blocker == moby) {
-                    break;
+                ok = 0;
+                break;
+            }
+            if (ok != 0) {
+                *pitch = -aim_pitch;
+                best_distance = distance;
+                if (yaw_error < DEG_TO_RAD(10.0f)) {
+                    *yaw = aim_yaw;
                 }
-            }
-            ok = 0;
-            break;
-        }
-        if (ok != 0) {
-            *pitch = -aim_pitch;
-            best_distance = distance;
-            if (yaw_error < 0.17453292f) {
-                *yaw = aim_yaw;
-            }
-            found = moby;
-            if (moby == ((struct Moby **)pvars)[4]) {
-                return found;
+                found = moby;
+                if (moby == ((struct Moby **)pvars)[4]) {
+                    return found;
+                }
             }
         }
     }

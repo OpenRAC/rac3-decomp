@@ -119,7 +119,7 @@ void node_turret_fire_us(struct Moby *self) {
             }
             if ((w1 ^ 0x37) == 0) {
                 f32 fd = vec_distance_us(&a50, &q->unk_A0);
-                vec_scale_us(&t70.x, &q->unk_20, fd / (g->unk_23C * 0.016666668f) * 0.050000004f);
+                vec_scale_us(&t70.x, &q->unk_20, fd / (g->unk_23C * NTSC_FRAME_TIME) * 0.050000004f);
                 vec_add_ba(&t70, &coll_hit_point_mp_us, &t70);
                 vec_sub_ab(&dir, &t70, &m[3]);
             }
@@ -127,7 +127,7 @@ void node_turret_fire_us(struct Moby *self) {
     } else {
         vec_sub_ab(&dir, &a40, &m[3]);
     }
-    vec_set_length_us(&dir, &dir, g->unk_23C * 0.016666668f);
+    vec_set_length_us(&dir, &dir, g->unk_23C * NTSC_FRAME_TIME);
     self->collision = ((ObjClass *)self->pclass)->collision;
     if (g->unk_230 != 0) {
         lim = g->unk_248;
@@ -137,7 +137,7 @@ void node_turret_fire_us(struct Moby *self) {
             n = (s32)(g->unk_250 / g->unk_23C * 60.0f) + 10;
         }
         node_turret_missile_spawn_us((s32)self, (vu0_q *)&m[3], (vu0_q *)&dir, g->damage, 0x80FFFFFF, 3.0f, (s32)g->moby,
-                          (f32)g->unk_244 * 0.017453292f * 0.016666668f, lim < n ? n : lim, g->blast_radius);
+                          (f32)g->unk_244 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, lim < n ? n : lim, g->blast_radius);
     } else {
         c7 = shield_alt_flash_color_mp;
         c8 = D_L39_0024B500_0055E950;

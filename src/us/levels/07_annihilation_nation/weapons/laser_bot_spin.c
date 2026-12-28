@@ -19,7 +19,7 @@ extern f32 angle_sub_us(f32, f32);
  */
 void laser_bot_spin_us(struct Moby *a0) {
     struct LaserBot2Vars *p = a0->pvar;
-    f32 t = angle_add_us(p->unk_4C8, 0.0523598827f);
+    f32 t = angle_add_us(p->unk_4C8, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
 
     p->unk_4C8 = t;
     t = angle_sub_us(t, a0->rotation.z);

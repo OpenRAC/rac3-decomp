@@ -34,11 +34,11 @@ void moby_point_dark_smoke_us(struct Moby *object, int joint, int unused, float 
     point[0] = initial[0] + rand_range_signed_us(0, radius);
     point[1] = initial[1] + rand_range_signed_us(0, radius);
     point[2] = initial[2] + rand_range_signed_us(0, radius);
-    speed = rand_range_us(radius * 0.5f * 0.016666668f, radius * 1.3f * 0.016666668f);
-    tilt = rand_range_signed_us(0.6981317f, 0.87266463f);
-    yaw = angle_add_us(heading, rand_range_signed_us(0, 1.5707964f));
+    speed = rand_range_us(radius * 0.5f * NTSC_FRAME_TIME, radius * 1.3f * NTSC_FRAME_TIME);
+    tilt = rand_range_signed_us(DEG_TO_RAD(40.0f), DEG_TO_RAD(50.0f));
+    yaw = angle_add_us(heading, rand_range_signed_us(0, DEG_TO_RAD(90.0f)));
     dir_from_angles_us(velocity, speed, yaw, tilt);
-    velocity[2] += rand_range_us(0.9f, 1.7f) * 0.016666668f;
+    velocity[2] += rand_range_us(0.9f, 1.7f) * NTSC_FRAME_TIME;
     particle = particle_spawn_smoke_us(0, 1.0f, 1.01f, radius * 1.4f * 210000.0f,
                                  point, -1, velocity, 0x101010, 0);
     if (particle != 0) {

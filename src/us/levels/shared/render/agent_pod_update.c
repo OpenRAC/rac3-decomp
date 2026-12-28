@@ -37,8 +37,8 @@ void agent_pod_update_us(struct Moby *m) {
     if (hero_ground_carry_check()) vec_copy_unless_flag(&m->position,&m->position);
     switch (m->state) {
     case 0:
-        m->rotation.x = angle_add_us(m->rotation.x,0.069813177f);
-        m->rotation.y = angle_add_us(m->rotation.y,0.189077333f);
+        m->rotation.x = angle_add_us(m->rotation.x,DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
+        m->rotation.y = angle_add_us(m->rotation.y,DEG_TO_RAD(650.0f) * NTSC_FRAME_TIME);
         agent_pod_flight_us(m);
         break;
     case 2:

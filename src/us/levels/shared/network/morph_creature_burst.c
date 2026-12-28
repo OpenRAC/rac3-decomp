@@ -40,20 +40,13 @@ void morph_creature_burst_us(struct Moby *o) {
     vu0_v4 v0;
     vu0_v4 v1;
     s32 i;
-    f32 a, b, c;
-    f32 ang, spd, dir, s;
+    f32 ang, dir, s;
 
     for (i = 0; i < 0x21 - D_L39_0024D5E0_b; i++) {
-        a = rand_range_mp_us(0.0f, 0.37f);
-        b = func_L39_005B25C8_00528298();
-        c = func_L39_005B25C8_00528298();
-        dir_from_angles_us(&v1, a, b, c);
+        dir_from_angles_us(&v1, rand_range_mp_us(0.0f, 0.37f), func_L39_005B25C8_00528298(), func_L39_005B25C8_00528298());
         v1.z += rand_range_mp_us(0.35f, 0.6f);
         vec_add_ba(&v1, &v1, &o->position);
-        a = rand_range_mp_us(0.00166666682f, 0.0166666675f);
-        b = func_L39_005B25C8_00528298();
-        c = func_L39_005B25C8_00528298();
-        dir_from_angles_us(&v0, a, b, c);
+        dir_from_angles_us(&v0, rand_range_mp_us(0.00166666682f, NTSC_FRAME_TIME), func_L39_005B25C8_00528298(), func_L39_005B25C8_00528298());
         particle_spawn_growing_mp_us(&v1, &v0, 0x4F20507F, 0x102F, rand_int_mp_us(0x1E, 0x39), 150000.0f);
     }
     for (i = 0; i < 0x32 - D_L39_0024D5E0_b; i++) {
@@ -63,12 +56,11 @@ void morph_creature_burst_us(struct Moby *o) {
         v0.y = o->position.y + rand_range_signed_mp_us(0.0f, 0.15f);
         v0.z = o->position.z + rand_range_signed_mp_us(0.0f, 0.15f);
         s = D_L39_0024AB80_00528298;
-        spd = s * 0.0166666675f;
-        dir = angle_add_us(ang, rand_range_signed_mp_us(0.0f, -1.5707964f));
-        v1.x = fast_cos_us(dir) * spd;
-        v1.y = fast_sin_us(dir) * spd;
+        dir = angle_add_us(ang, rand_range_signed_mp_us(0.0f, -DEG_TO_RAD(90.0f)));
+        v1.x = fast_cos_us(dir) * (s * NTSC_FRAME_TIME);
+        v1.y = fast_sin_us(dir) * (s * NTSC_FRAME_TIME);
         s = morph_burst_debris_rise_speed_us;
-        v1.z = s * 0.0166666675f;
+        v1.z = s * NTSC_FRAME_TIME;
         particle_spawn_pulled_puff_mp_us(&v0, &v1, 0x12C);
     }
     morph_creature_list_remove((s32)o);

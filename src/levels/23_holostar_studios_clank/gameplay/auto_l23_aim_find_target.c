@@ -79,8 +79,8 @@ struct Moby *auto_l23_aim_find_target(struct Moby *shooter, vu0_v4 *from, vu0_v4
         target_pitch = fast_atan2(vec_distance_xy(pos_ptr, &target_pos), target_pos.z - pos_ptr->z);
         distance = vec_distance(pos_ptr, &target_pos);
         if (distance < 7.5f) {
-            if (angle_between(shooter->rotation.z, fast_atan2(target->position.x - shooter->position.x, target->position.y - shooter->position.y)) < 1.0471976f) {
-                if (__builtin_fabsf(target_pitch) < 1.0471976f) {
+            if (angle_between(shooter->rotation.z, fast_atan2(target->position.x - shooter->position.x, target->position.y - shooter->position.y)) < DEG_TO_RAD(60.0f)) {
+                if (__builtin_fabsf(target_pitch) < DEG_TO_RAD(60.0f)) {
                     *pitch = -target_pitch;
                     *yaw = target_yaw;
                     return target;
@@ -102,20 +102,19 @@ struct Moby *auto_l23_aim_find_target(struct Moby *shooter, vu0_v4 *from, vu0_v4
                 aim_error -= radius_angle;
             }
         }
-        if (!(aim_error < max_angle)) {
-            continue;
-        }
-        if (coll_line(&camera_position, &target_pos, 6, shooter, 0) != 0) {
-            continue;
-        }
-        *pitch = -target_pitch;
-        best = target;
-        max_distance = distance;
-        *yaw = target_yaw;
-        if (damage_record != 0) {
-            *target_height = damage_record->aim_height;
-        } else {
-            *target_height = 0.5f;
+        if (aim_error < max_angle) {
+            if (coll_line(&camera_position, &target_pos, 6, shooter, 0) != 0) {
+                continue;
+            }
+            *pitch = -target_pitch;
+            best = target;
+            max_distance = distance;
+            *yaw = target_yaw;
+            if (damage_record != 0) {
+                *target_height = damage_record->aim_height;
+            } else {
+                *target_height = 0.5f;
+            }
         }
     }
     return best;

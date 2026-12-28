@@ -349,7 +349,7 @@ void shield_update_us(struct Moby *self)
                 shield_arc_points_us[i][0].w = 0.04f;
                 for (j = 1; j < 10; j++) {
                     vec_sub_ab(&rel, &shield_arc_points_us[i][j - 1], &D_L01_001E2A40_003410E8);
-                    vec_rotate_axis_us(&dir, &dir, &rel, rand_range_us(0.08726646f, 1.3089969f) * sign);
+                    vec_rotate_axis_us(&dir, &dir, &rel, rand_range_us(DEG_TO_RAD(5.0f), DEG_TO_RAD(75.0f)) * sign);
                     sign = -sign;
                     vec_add_ab(&shield_arc_points_us[i][j], &shield_arc_points_us[i][j - 1], &dir);
                     shield_arc_points_us[i][j].w = 0.04f;

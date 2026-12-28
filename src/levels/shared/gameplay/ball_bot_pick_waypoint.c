@@ -66,7 +66,7 @@ void ball_bot_pick_waypoint(struct Moby *moby) {
             reach = 15.0f;
         }
 
-        swing = swing_degrees * 0.017453292f;
+        swing = swing_degrees * DEG_TO_RAD(1.0f);
         probe.x = fast_cos(angle_add(swing, heading)) * reach;
         probe.y = fast_sin(angle_add(swing, heading)) * reach;
         probe.z = 0.0f;
@@ -99,7 +99,7 @@ void ball_bot_pick_waypoint(struct Moby *moby) {
             *(vu0_v4 *)&pvars->unk_290 = coll_line_hit_point;
         }
 
-        swing = -(swing_degrees * 0.017453292f);
+        swing = -(swing_degrees * DEG_TO_RAD(1.0f));
         probe.x = fast_cos(angle_add(swing, heading)) * reach;
         probe.y = fast_sin(angle_add(swing, heading)) * reach;
         probe.z = 0.0f;

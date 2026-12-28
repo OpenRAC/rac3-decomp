@@ -89,13 +89,13 @@ void camera_vehicle_move_mp_us(struct CameraVehicleCameraObject *a0)
                 x = 15.0f;
                 height = 1.5f;
             }
-            game_spring(&cam->unk_60[p], &cam->unk_70[p], x, 0.0014544411096721888f, 0.019392548f, 0.0f);
+            game_spring(&cam->unk_60[p], &cam->unk_70[p], x, (DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(4000.0f) * NTSC_FRAME_TIME_SQUARED), 0.0f);
             game_spring(&cam->unk_80[p], &cam->unk_90[p], height, 0.0035f, 0.1f, 0.0f);
             extra = cam->unk_80[p];
-            angle = cam->unk_60[p] * 0.017453292f;
+            angle = cam->unk_60[p] * DEG_TO_RAD(1.0f);
             cam->unk_100[p]++;
             if (vehicle->unk_713 == 0 &&
-                ((CameraVehicleMoveVehicleVarsUnk720 *)vehicle->unk_720)->unk_0C * 0.0166666675f < state->unk_310 &&
+                ((CameraVehicleMoveVehicleVarsUnk720 *)vehicle->unk_720)->unk_0C * NTSC_FRAME_TIME < state->unk_310 &&
                 cam->unk_100[p] < 50) {
                 if (state->unk_300)
                     cam->unk_C0[p] = -1.25f;

@@ -65,7 +65,7 @@ void hero_fire_anim_us(s32 item)
     hero_glance_reset();
     { s32 t = rand_int_us(90, 120); hero_us.idle_timer = t; }
     if (hero_us.state_type == 0 && hero_us.gun_points_up == 0) {
-        if (camera_setting_us[0] != 1 || __builtin_fabsf(hero_us.look_cam_pitch) < 0.17453292f) {
+        if (camera_setting_us[0] != 1 || __builtin_fabsf(hero_us.look_cam_pitch) < DEG_TO_RAD(10.0f)) {
             hero_us.rest_sequence = primary;
             hero_anim_set(primary, 0, (f32)duration);
             return;

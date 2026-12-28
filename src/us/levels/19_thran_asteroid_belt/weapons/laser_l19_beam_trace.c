@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
 #include "common.h"
+#include "version.h"
 #include "structs/thran_asteroid_belt_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
@@ -202,7 +203,7 @@ void laser_l19_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
             }
             break;
         }
-        if (o->oclass == 0x192F || o->oclass == 0x1930) {
+        if (o->oclass == 0x192F || o->oclass == 0x1930 ASIA_ONLY(|| o->oclass == 0x1A77)) {
             a = p->pos;
             if (!coll_ignore_list_add(laser_ignore_list_thran_us, &laser_ignore_count_thran_us, o)) {
                 break;

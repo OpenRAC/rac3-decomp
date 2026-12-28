@@ -94,7 +94,7 @@ void toppling_structure_update_us(struct Moby *a) {
         }
         if (s->standing_mask != 0) {
         w10 = (vu0_v4){0.0f, 0.0f, 0.0f, 0.0f};
-        k = 0.027634382f;
+        k = DEG_TO_RAD(95.0f) * NTSC_FRAME_TIME;
         w10.x = s->velocity.x;
         w10.y = s->velocity.y;
         w0 = w10;

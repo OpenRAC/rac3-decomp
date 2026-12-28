@@ -67,7 +67,7 @@ void whip_throw_us(void) {
     }
     if (aiming && !hero_aim_from_camera()) {
         hero_us.aim_yaw = camera_transform_us.yaw;
-        hero_us.aim_pitch = angle_add_us(-camera_transform_us.pitch, 0.12217304855585098f);
+        hero_us.aim_pitch = angle_add_us(-camera_transform_us.pitch, DEG_TO_RAD(7.0f));
     }
     moby = ((struct Hero *)&(*(struct Hero *)&hero_us))->item_slots[0].moby;
     if (((struct Hero *)&(*(struct Hero *)&hero_us))->item_slots[0].item == 127) {
@@ -81,7 +81,7 @@ void whip_throw_us(void) {
         hero_us.item_slots[0].thrown = 1;
         moby->state = 10;
         effect_vars = moby->pvar;
-        if (((struct Hero *)&(*(struct Hero *)&hero_us))->wall_height < 1.2f && ((struct Hero *)&(*(struct Hero *)&hero_us))->wall_normal_pitch > 0.6632251143455505f && !hero_us.unk_2A4[0])
+        if (((struct Hero *)&(*(struct Hero *)&hero_us))->wall_height < 1.2f && ((struct Hero *)&(*(struct Hero *)&hero_us))->wall_normal_pitch > DEG_TO_RAD(38.0f) && !hero_us.unk_2A4[0])
             effect_vars->unk_76 = 1;
         {
             u8 *dir = &effect_vars->dir;

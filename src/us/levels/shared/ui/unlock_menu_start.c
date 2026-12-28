@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -49,7 +50,7 @@ void unlock_menu_start_us(void) {
     unlock_menu_image_loader_start();
     func_00389920(0);
     gui_title_fit_by_text_id(0x1C2, &a, &b);
-    gui_frame_build_us(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, text_get_us(0x1C2), 0xD0006, 0x124, 0xD0007, 0xCD5, b);
+    gui_frame_build_us(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, text_get_us(0x1C2), 0xD0006, ASIA_OR(0x1FE1, 0x124), 0xD0007, 0xCD5, b);
     gui_element_set_text_scale(0xD0005, a);
     unlock_menu_create_elements(unlock_menu_elements_us);
     gui_slot_assign_us(0x11, 0x4E0000);

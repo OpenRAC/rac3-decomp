@@ -2012,7 +2012,7 @@ void wheeled_boss_drive(struct Moby *moby, f32 distance) {
     walker_step_weaving(moby, &heading_point, arena_steer_turn((void *)pvars->controller, moby, &heading_point, 0.0f));
     if ((pvars->walker_flags & 0x10) && dist2_xy(&old_position, &moby->position) > 1.0000001111620804e-06f) {
         yaw = fast_atan2(moby->position.x - old_position.x, moby->position.y - old_position.y);
-        if (fabs_asm(angle_sub(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), yaw)) > 1.5707963705062866f) {
+        if (fabs_asm(angle_sub(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), yaw)) > DEG_TO_RAD(90.0f)) {
             yaw = angle_add(yaw, 3.1415927410125732f);
         }
         angle_approach(&moby->rotation.z, pvars->unk_154, 0, yaw, pvars->accel, pvars->top, pvars->max_turn_speed);
@@ -2223,7 +2223,7 @@ void wheeled_boss_raise_arms(struct Moby *moby) {
     for (i = 0; i < 2; i++) {
         if ((pvars->unk_667 >> i) & 1) {
             ((TurretAimAtTargetPvars *)((u8 *)pvars + i * 0x80))->unk_434 = -1.5707964f;
-            if (angle_between(((TurretAimAtTargetPvars *)((u8 *)pvars + i * 0x80))->unk_414, -1.5707964f) < 0.17453292f)
+            if (angle_between(((TurretAimAtTargetPvars *)((u8 *)pvars + i * 0x80))->unk_414, -1.5707964f) < DEG_TO_RAD(10.0f))
                 wheeled_boss_arm_muzzle_flames(moby, i);
         }
     }

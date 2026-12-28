@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -12,7 +13,7 @@
 
 /* localdecomp:start func_L01_00481298 */
 typedef struct {
-    u8 pad0[0x4954];
+    u8 pad0[0x4954 + DISC_TOC_SHIFT];
     s32 unk_4954;
     u8 pad4958[0x64C8 - 0x4958];
     u8 unk_64C8[16];
@@ -216,7 +217,7 @@ void weapon_menu_start_us(void) {
     D_L01_001D8588_00481298 = 1;
     D_L01_001D8584_00481298 = (s32)buffer_pool_take_us(0);
     D_L01_001D8580_00481298 = D_L01_001D8584_00481298 + 0x9600;
-    gui_frame_build_us(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008, text_get_us(0x102), 0xD0006, 0x124, 0xD0007, 0xCD5, 8.7f);
+    gui_frame_build_us(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008, text_get_us(0x102), 0xD0006, ASIA_OR(0x1FE1, 0x124), 0xD0007, 0xCD5, 8.7f);
     gui_text_create_us(0xD0009, text_get_us(0x1B80), 0x8066CCFF, 0.035f, 0.5f, 1.0f, 1.0f);
     gui_element_set_font_us(0xD0009, 1);
     gui_text_create_us(0xD000A, text_get_us(0x1B81), 0x8066CCFF, 0.97f, 0.5f, 1.0f, 1.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/globals_network.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -40,6 +41,7 @@ s32 mp_net_modules(IopPackage *package, void *scratch)
     if (result) {
         return result;
     }
+#ifndef VERSION_ASIA /* No network stack: these versions only play on one console. */
     if (net_load_iop_module((void *)(package->modules[1].offset + (u32)package), package->modules[1].size,
                       scratch, 0x3E, net_module_1_args) < 0) {
         return 1;
@@ -77,6 +79,7 @@ s32 mp_net_modules(IopPackage *package, void *scratch)
                       scratch, 0, 0) < 0) {
         return 1;
     }
+#endif
     if (net_load_iop_module((void *)(package->modules[9].offset + (u32)package), package->modules[9].size,
                       scratch, 0x2B, net_module_9_args) < 0) {
         return 1;
@@ -92,10 +95,12 @@ s32 mp_net_modules(IopPackage *package, void *scratch)
     /* The lobby wants one keyboard, no mice and a priority 59 polling thread. */
     input_initialize(1, 0, 59, net_input_clock);
     input_suspend_polling();
+#ifndef VERSION_ASIA
     if (net_load_iop_module((void *)(package->modules[12].offset + (u32)package), package->modules[12].size,
                       scratch, 0, 0) < 0) {
         return 1;
     }
+#endif
     mp_network_state.state = 2;
     return 0;
 }

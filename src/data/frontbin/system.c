@@ -58,6 +58,10 @@ s32 D_001D5F40_f[] = {
 #include "data_inc/D_001D5F40_f.inc"
 };
 
+u8 screen_change_empty_text[] = {
+#include "data_inc/screen_change_empty_text.inc"
+};
+
 s32 game_mode_change_delay[] = {
 #include "data_inc/D_001D6D98.inc"
 };
@@ -88,14 +92,6 @@ u8 scene_light_table_defaults_us[] = {
 
 u32 widget3d_quad_gif_tag_us[] = {
 #include "data_inc/D_U_001D8020.inc"
-};
-
-u8 widget3d_aspect_correction_on[] = {
-#include "data_inc/D_001D8064.inc"
-};
-
-f32 widget3d_projection_matrix_us[] = {
-#include "data_inc/D_U_001D8070.inc"
 };
 
 u8 gui_lerp_float4_pairs_vtable[] = {
@@ -214,7 +210,7 @@ s32 prompt_right[] = {
 #include "data_inc/D_001D8BE0.inc"
 };
 
-f32 highlight_pulse_value[] = {
+u32 highlight_pulse_value[] = {
 #include "data_inc/D_001D8C2C.inc"
 };
 

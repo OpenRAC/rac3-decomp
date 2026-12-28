@@ -233,7 +233,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
                     typedef struct { f32 x, y, z; } Xyz_39E1B0;
                     Xyz_39E1B0 *d3, *d4, *s3;
                     sq = &p->s;
-                    vec_rotate_axis_us(&L.b, &L.a, &L.c, (f32)i4 * 0.448549628f);
+                    vec_rotate_axis_us(&L.b, &L.a, &L.c, (f32)i4 * DEG_TO_RAD(25.7f));
                     vec_add_ab(&L.g, &L.f, &L.b);
                     d3 = (Xyz_39E1B0 *)&sq->unk_04;
                     d4 = (Xyz_39E1B0 *)&sq->unk_10;
@@ -332,7 +332,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
             u8 *w3a = hero_gravity_down_us;
             fe_func_0038CE20(&self->position, w3a, -D_L01_001DE1A8_0039CC78);
             vec_add_ab(&self->position, w3a - 0x260, &self->position);
-            self->rotation.w = 0.52359879f;
+            self->rotation.w = DEG_TO_RAD(30.0f);
             if (nanotech_heal_glow_draw_us(self) != 0) {
                 if (fe_func_00382468(5) == 0) nanotech_orbs_sparkle_us(self);
             }

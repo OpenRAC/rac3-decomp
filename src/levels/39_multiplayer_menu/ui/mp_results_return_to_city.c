@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -200,7 +201,7 @@ void mp_results_rematch_prompt(void *page)
             screen->rematchButton->vtable->on_state_change(screen->rematchButton, 3, 0);
             mp_menu_select_item(screen, 3, 0);
             mp_menu_highlight_set(screen, 0, mp_results_rematch_bounds[0], mp_results_rematch_bounds[1], 3, 3, mp_results_rematch_bounds[2], mp_results_rematch_bounds[3], 0.026f, 0.25f);
-            mp_menu_set_footer_left(screen, text_get(0x124));
+            mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
         } else {
             screen->rematchButton->vtable->on_state_change(screen->rematchButton, 2, 0);
         }

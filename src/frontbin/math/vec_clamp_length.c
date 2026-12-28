@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/math/vec_clamp_length.h"
 #include "pvars/frontbin.h"
@@ -155,7 +156,7 @@ void vec_pack_scaled_bytes(void *in, void *packed) {
     if (scale_byte >= 256) scale_byte = 255;
     if (scale_byte <= 0) scale_byte = 1;
     bytes[3] = scale_byte;
-    to_bytes = 1.0f / (bytes[3] * 0.0001f);
+    to_bytes = 1.0f / (bytes[3] * (0.006f / 60.0f));
     bytes[0] = x * to_bytes + 127.0f;
     bytes[1] = y * to_bytes + 127.0f;
     bytes[2] = z * to_bytes + 127.0f;

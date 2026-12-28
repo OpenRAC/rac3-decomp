@@ -259,7 +259,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
     case 3:
         if (moby_state_entered(m) != 0) {
             pv->walker.flags |= 0x400;
-            walker_set_params(m, 0.00166666671f, 0.0666666701f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00166666671f, 0.0666666701f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (walker_follow_path_by_index(m, pv->path_index) != 0) {
             if ((m->cur_seq) != 1) moby_anim_blend_us(m, 1, 0, 15);
@@ -280,14 +280,14 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
                 pv->point4 = pv->point2;
             }
             pv->timer_30C = rand_int_us(0x2BC, 0x33E);
-            walker_set_params(m, 0.000833333354f, 0.0666666701f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.000833333354f, 0.0666666701f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_step(m, dst, (m->rotation.z));
         angle_approach(&m->rotation.z, fast_atan2_us(pv->point4.x - (m->position.x), pv->point4.y - (m->position.y)),
-            &pv->goal, 0.00174532935f, 0.000872664677f, 0.0290888231f, 0);
+            &pv->goal, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, 0);
         if (pv->unk_398 >= 0.0f) {
             approach_eased_us(&m->position.z, &pv->goal, raycast_down_height_us(&m->position, 0, 0, 0.5f) + pv->unk_398,
-                0.00698131742f, 0.00698131742f, 0.209439531f);
+                DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (vec_distance_xy_us(&m->position, dst) < 0.75f) {
             a = rand_angle_us();
@@ -307,7 +307,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         break;
     case 5:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00166666671f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_step_facing_point(m, &pv->point2);
         if (vec_distance_xy_us(&m->position, &pv->point2) < 0.75f) {
@@ -317,7 +317,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         break;
     case 8:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.00499999989f, pv->unk_390 * 0.0166666675f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00499999989f, pv->unk_390 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             path = (s32 *)map_path_table_veldin_us[pv->map_path_index];
             d = vec_distance_xy_us(&m->position, ((SplinePath *) path)->points);
             if (vec_distance_xy_us(&m->position, (u8 *)path + *path * 0x10) < d) {
@@ -341,7 +341,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         break;
     case 11:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00775701925f, 0.261799395f);
+            walker_set_params(m, 0.00166666671f, 0.13333334f, (DEG_TO_RAD(1600.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
             *(vu0_q *)&pv->point3 = *(vu0_q *)&((Cuboid *)(level_cuboids_l01_us + (shape_group_table_veldin_us->recs[pv->rec_index].list[0] << 7)))->position;
             for (i = 0; i < shape_group_table_veldin_us->recs[pv->rec_index].unk_12; i++) {
                 e = level_cuboids_l01_us + shape_group_table_veldin_us->recs[pv->rec_index].list[i] * 0x80;
@@ -354,11 +354,11 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         }
         if (pv->unk_398 >= 0.0f) {
             approach_eased_us(&m->position.z, &pv->goal, raycast_down_height_us(&m->position, 0, 0, 0.5f) + pv->unk_398,
-                0.00698131742f, 0.00698131742f, 0.209439531f);
+                DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (vec_distance_xy_us(&m->position, &pv->point3) < 1.0f) {
             walker_turn_towards(m, fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y)));
-            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y))) < 0.279252678f) {
+            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y))) < DEG_TO_RAD(16.0f)) {
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xC, -1);
                 if ((m->cur_seq) != 3) moby_anim_blend_us(m, 3, 0, 10);
             }
@@ -370,7 +370,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         id = pv->drop_path_index_348;
         if (id == -1) id = pv->drop_path_index_34C;
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.00499999989f, 0.13333334f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00499999989f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             path = (s32 *)map_path_table_veldin_us[id];
             d = vec_distance_xy_us(&m->position, ((SplinePath *) path)->points);
             if (vec_distance_xy_us(&m->position, (u8 *)path + *path * 0x10) < d) {
@@ -427,28 +427,28 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         rec = ((SaucerCuboid *)level_cuboids_l01_us)[pv->unk_314];
         if (vec_distance_xy_us(&m->position, &rec.pos) < 0.5f) {
             walker_turn_towards(m, fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y)));
-            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y))) < 0.314159274f) {
+            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y))) < DEG_TO_RAD(18.0f)) {
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xC, -1);
                 if ((m->cur_seq) != 3) moby_anim_blend_us(m, 3, 0, 10);
             }
         } else {
             walker_step_facing_point(m, &rec.pos);
             if (pv->unk_398 >= 0.0f) {
-                approach_eased_us(&m->position.z, &pv->goal, raycast_down_height_us(&m->position, 0, 0, 0.5f) + pv->unk_398, 0.00698131742f, 0.00698131742f, 0.209439531f);
+                approach_eased_us(&m->position.z, &pv->goal, raycast_down_height_us(&m->position, 0, 0, 0.5f) + pv->unk_398, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             } else {
-                approach_eased_us(&m->position.z, &pv->goal, rec.pos.z, 0.00698131742f, 0.00698131742f, 0.209439531f);
+                approach_eased_us(&m->position.z, &pv->goal, rec.pos.z, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             }
         }
         break;
     }
     case 6:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00166666671f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_step_facing_point(m, &pv->target_info.position);
         if (pv->unk_398 >= 0.0f) {
             approach_eased_us(&m->position.z, &pv->goal, raycast_down_height_us(&m->position, 0, 0, 0.5f) + pv->unk_398,
-                0.00698131742f, 0.00698131742f, 0.209439531f);
+                DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (vec_distance_xy_us(&m->position, &pv->target_info.position) < 12.0f) {
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xC, -1);
@@ -457,7 +457,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         break;
     case 7:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
+            walker_set_params(m, 0.00166666671f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_step_facing_point(m, &pv->target_info.position);
         if (vec_distance_xy_us(&m->position, &pv->target_info.position) < 8.0f) {
@@ -472,7 +472,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         if (pv->unk_314 != -1) {
             SaucerCuboid rec2;
             rec2 = ((SaucerCuboid *)level_cuboids_l01_us)[pv->unk_314];
-            approach_eased_us(&m->position.z, &pv->goal, rec2.pos.z, 0.00698131742f, 0.00698131742f, 0.209439531f);
+            approach_eased_us(&m->position.z, &pv->goal, rec2.pos.z, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_turn_towards(m, fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y)));
         if (anim_frame_reached_us(m, 0.0f) != 0 && (m->prev_seq) == 3) {

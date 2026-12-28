@@ -379,7 +379,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
         break;
     case 4:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         }
         if (walker_follow_path_by_index(m, pv->patrol_path_index) != 0) {
             if (m->cur_seq != 2) {
@@ -400,10 +400,10 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
                 *(vu0_q *)&pv->wander_point = *(vu0_q *)&pv->home_position;
             }
             pv->unk_3A4 = rand_int_us(0x190, 0x212);
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         }
         walker_step(m, &pv->wander_point, m->rotation_z);
-        angle_approach(&m->rotation_z, fast_atan2_us(*(f32 *)&pv->wander_point - *(f32 *)&m->position, pv->wander_y - ((vu0_v4 *) m)[1].y), 0.002908882219f, 0.001745329355f, 0.1047197655f, &pv->unk_3A0, 0);
+        angle_approach(&m->rotation_z, fast_atan2_us(*(f32 *)&pv->wander_point - *(f32 *)&m->position, pv->wander_y - ((vu0_v4 *) m)[1].y), (DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, &pv->unk_3A0, 0);
         if (vec_distance_xy_us(&m->position, &pv->wander_point) < 0.75f) {
             f32 a = rand_angle_us();
             f32 r = rand_range_us(6.0f, 9.0f);
@@ -425,7 +425,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
     }
     case 6:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         }
         walker_step_facing_point(m, &pv->home_position);
         if (vec_distance_xy_us(&m->position, &pv->home_position) < 0.75f) {
@@ -437,7 +437,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
         break;
     case 9:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         }
         if (walker_follow_path_by_index(m, pv->path_index) != 0
             || (vec_distance_xy_us(&m->position, &pv->target_x) < 8.0f && pv->unk_3C4 == 0)) {
@@ -455,7 +455,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
     case 10: {
         u8 *t = D_L01_001E0180_0039F150 + (pv->cuboid_index << 7);
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
             *(vu0_q *)&s9 = ((MechaTyhrranoidUpdateData *)t)->unk_30;
             nav_goal_set_point(m, &s9, &pv->goal);
         }
@@ -471,7 +471,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
         if (moby_state_entered(m) != 0) {
             s32 k1;
             s32 k2;
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
             if (m->unk_95 == 3) {
                 *(vu0_q *)&pv->unk_3E0 = *(vu0_q *)&((Cuboid *)(D_L01_001E0180_0039F150 + (*D_L01_001DFCCC_0039F150->recs[pv->unk_414].list20 << 7)))->position;
                 for (k1 = 0; k1 < D_L01_001DFCCC_0039F150->recs[pv->unk_414].unk_12; k1++) {
@@ -501,13 +501,14 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
             *(vu0_q *)&s9 = *(vu0_q *)&pv->unk_3E0;
             nav_goal_set_point(m, &s9, &pv->goal);
         }
-        if (!(vec_distance_xy_us((u8 *)&m->position, &pv->unk_3E0) < 1.0f)) {
+        if (vec_distance_xy_us((u8 *)&m->position, &pv->unk_3E0) < 1.0f) {
+        } else {
             goto walk;
         }
     }
     face:
         walker_turn_towards(m, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y));
-        if (angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < 0.279252678f) {
+        if (angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < DEG_TO_RAD(16.0f)) {
             moby_set_state(m, 0xC, -1);
             if (m->cur_seq != 3) {
                 moby_anim_blend_us(m, 3, 0, rand_int_us(0xA, 0xF));
@@ -517,7 +518,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
     case 8: {
         f32 d;
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         }
         *(vu0_q *)&s9 = 0;
         s9.x = 478.410004f;
@@ -540,7 +541,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
             ball_damage_pushed_at_joint(m, 0.5f, 1.0f, 1.0f, 1, x, 0, 1, 0);
         }
         if (vec_distance_xy_us(&m->position, &pv->target_x) < 10.0f
-            && angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < 0.279252678f) {
+            && angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < DEG_TO_RAD(16.0f)) {
             moby_set_state(m, 0xC, -1);
             if (m->cur_seq != 3) {
                 moby_anim_blend_us(m, 3, 0, 15);
@@ -558,7 +559,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
     case 7: {
         f32 d;
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.007777777966f, 0.1000000089f, 0.01396263484f, 0.4188790619f);
+            walker_set_params(m, 0.007777777966f, 0.1000000089f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
             nav_goal_set_moby(m, pv->target_moby, &pv->goal);
         }
         *(vu0_q *)&s9 = 0;
@@ -586,7 +587,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
             ball_damage_pushed_at_joint(m, 0.5f, 1.0f, 1.0f, 1, x, 0, 1, 0);
         }
         if (vec_distance_xy_us(&m->position, &pv->target_x) < 10.0f
-            && angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < 0.279252678f) {
+            && angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < DEG_TO_RAD(16.0f)) {
             moby_set_state(m, 0xC, -1);
             if (m->cur_seq != 3) {
                 moby_anim_blend_us(m, 3, 0, 10);
@@ -727,8 +728,8 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
                     }
                     vec_sub_ab(&sA, &sB, &s9);
                 }
-                if (sA.z > 1.13446403f) {
-                    sA.z = 1.13446403f;
+                if (sA.z > DEG_TO_RAD(65.0f)) {
+                    sA.z = DEG_TO_RAD(65.0f);
                 }
                 vec_set_length_us(&sA, &sA, 0.8333333731f);
                 if (pv->variant != 0) {
@@ -818,7 +819,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
                     }
                 } else if (vec_distance_xy_us(&m->position, D_L01_001E0180_0039F150 + (pv->cuboid_index << 7) + 0x30) < 0.5f) {
                     walker_turn_towards(m, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y));
-                    if (angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < 0.279252678f) {
+                    if (angle_between_us(m->rotation_z, fast_atan2_us(*(f32 *)&pv->target_x - *(f32 *)&m->position, pv->target_y - ((vu0_v4 *) m)[1].y)) < DEG_TO_RAD(16.0f)) {
                         moby_set_state(m, 0xC, -1);
                         if (m->cur_seq != 3) {
                             moby_anim_blend_us(m, 3, 0, rand_int_us(0x12, 0x17));
@@ -856,14 +857,14 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
             q->unk_1BC = 2.0f;
         }
         if (q->unk_3BC < 1.0f) {
-            q->unk_3BC += D_L01_001DE2A8_0039F150 * 0.01666666754f;
+            q->unk_3BC += D_L01_001DE2A8_0039F150 * NTSC_FRAME_TIME;
             if (q->unk_3BC > 1.0f) {
                 q->unk_3BC = 1.0f;
             }
             m->scale = *(f32 *)&((MechaTyhrranoidUpdateView *)m->pclass)->pclass * q->unk_3BC;
         }
         if (m->opacity < 0x7F) {
-            m->opacity += (s32)(D_L01_001DE2B4_0039F150 * 0.01666666754f * 127.0f);
+            m->opacity += (s32)(D_L01_001DE2B4_0039F150 * NTSC_FRAME_TIME * 127.0f);
             if (*(s8 *)&m->opacity < 0) {
                 m->opacity = 0x7F;
             }
@@ -877,7 +878,7 @@ void mecha_tyhrranoid_update_us(MechaTyhrranoidUpdateView *m) {
         vec_set_length_us(&q->unk_110, &q->unk_110, q->unk_120 = scale);
         q->unk_118 = s;
         q->unk_9C = 0.00555555569f;
-        if (D_L01_001DE2B0_0039F150 * 0.01666666754f < s) {
+        if (D_L01_001DE2B0_0039F150 * NTSC_FRAME_TIME < s) {
             q->unk_9C = 0.001388888923f;
         }
         if (q->unk_3B8 != 0 && ((MechaTyhrranoidUpdateView *)q->unk_3B8)->pclass != 0) {

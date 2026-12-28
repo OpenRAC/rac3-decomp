@@ -13,11 +13,11 @@ extern f32 fast_cos_us(f32);
  * the output pointers, a small wobble in one axis and a swirl in the other two.
  */
 void hover_ride_bob_us(s32 a0, struct HoverRideBobRecord *obj, f32 *p1, f32 *p2, f32 *p3) {
-    obj->angle = angle_add_us(obj->angle, 0.0349065885f);
+    obj->angle = angle_add_us(obj->angle, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
     *p1 = fast_sin_us(obj->angle) * 0.2f;
-    *p2 = fast_sin_us(obj->angle2) * 0.0785398185f * fast_sin_us(obj->angle3);
-    *p3 = fast_sin_us(obj->angle2) * 0.0785398185f * fast_cos_us(obj->angle3);
-    obj->angle2 = angle_add_us(obj->angle2, 0.020362176f);
-    obj->angle3 = angle_add_us(obj->angle3, 0.0290888231f);
+    *p2 = fast_sin_us(obj->angle2) * DEG_TO_RAD(4.5f) * fast_sin_us(obj->angle3);
+    *p3 = fast_sin_us(obj->angle2) * DEG_TO_RAD(4.5f) * fast_cos_us(obj->angle3);
+    obj->angle2 = angle_add_us(obj->angle2, DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME);
+    obj->angle3 = angle_add_us(obj->angle3, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L05_00329380 */

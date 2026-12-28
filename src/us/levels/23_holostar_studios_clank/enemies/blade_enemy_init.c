@@ -43,8 +43,8 @@ void blade_enemy_init_us(struct Moby *self)
     v->walker.clearance = v->walker.radius;
     v->walker.step_up = 1.0f;
     v->walker.step_down = 1.5f;
-    v->walker.max_slope = 1.4835298f;
-    v->walker.turn_limit = 0.34906584f;
+    v->walker.max_slope = DEG_TO_RAD(85.0f);
+    v->walker.turn_limit = DEG_TO_RAD(20.0f);
     v->walker.gravity = 0.00272222236f;
     *(vu0_v4 *)&v->start_position = *(vu0_v4 *)&self->position;
     *(vu0_v4 *)&v->unk_290 = *(vu0_v4 *)&self->position;

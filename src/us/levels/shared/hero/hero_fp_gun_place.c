@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/shared_hero_records.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/hero_types.h"
@@ -12,6 +13,7 @@ extern struct Hero hero_us;
 extern s32 hero_camera_allowed(void);
 
 /* localdecomp:start func_L01_0050F410 */
+extern f32 vec_distance_squared(void *, void *);
 extern struct WeaponRow weapon_table_l01_us[];
 extern u8 item_weapon_rows_us[];
 extern u8 mirror_mode_active_us;
@@ -82,12 +84,12 @@ void hero_fp_gun_place_us(void) {
     {
         struct Hero *h = &hero_us;
         if (h->speed_own_b > 0.02f) {
-            speed = D_L01_001DC0C0_0050F410[1] * 0.017453292f * 0.0166666675f;
+            speed = D_L01_001DC0C0_0050F410[1] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         } else {
-            speed = D_L01_001DC0C0_0050F410[0] * 0.017453292f * 0.0166666675f;
+            speed = D_L01_001DC0C0_0050F410[0] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         }
     }
-    approach_float_us(hero_fp_gun_bob_phase_us, speed, 0.00698131742f);
+    approach_float_us(hero_fp_gun_bob_phase_us, speed, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME);
     base = (u8 *)hero_fp_gun_bob_phase_us - 0x16C4;
     base->unk_16C0 = angle_add_us(base->unk_16C0, base->unk_16C4);
     offset.f[2] += fast_sin_us(base->unk_16C0) * 0.02f;
@@ -120,12 +122,17 @@ void hero_fp_gun_place_us(void) {
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&delta) : "j"(qr));
         }
-        if (coll_line_us(camera_transform_us, &delta, 0, base->body_moby, 0)) {
+        if (ASIA_ONLY(vec_distance_squared(camera_transform_us, &delta) < 3600.0f &&)
+            coll_line_us(camera_transform_us, &delta, 0, base->body_moby, 0)) {
             height = (base->unk_16B8 - radius) + vec_distance_us(coll_hit_point_us_l01, &point);
             base->pull_back = height;
             if (height > 0.0f) base->pull_back = 0.0f;
             else if (height < -1.5f) base->pull_back = -1.5f;
-        } else *(s32 *)&base->pull_back = 0;
+        } else {
+            struct Hero *h = ASIA_OR(&hero_us, (struct Hero *)base);
+
+            *(s32 *)&h->pull_back = 0;
+        }
     }
     {
     struct Hero *tail = &hero_us;

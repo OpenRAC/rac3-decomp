@@ -532,8 +532,8 @@ void transport_ramp_snap_open(struct Moby *moby, s32 vars_addr) {
 
     vars->ramp_state = 2;
     vars->ramp_extension = ship_ramp_extension_length;
-    vars->ramp_angle = ship_ramp_open_angle * 0.017453292f;
-    vars->unk_694 = ship_ramp_open_angle * 0.017453292f;
+    vars->ramp_angle = ship_ramp_open_angle * DEG_TO_RAD(1.0f);
+    vars->unk_694 = ship_ramp_open_angle * DEG_TO_RAD(1.0f);
     ship_ramp_open(moby, vars);
     sound_slot = vars->sound_slot;
     if (sound_slot != -1) {

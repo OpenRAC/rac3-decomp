@@ -61,7 +61,7 @@ void projectile_spark_trail_us(M_533EB0 *m, vu0_v4 *pa, vu0_v4 *pb) {
             s32 life=(s32)rand_range_signed_mp_us(1.0f,3.0f);
             s32 r,size,color;
             struct ProjectileSparkTrailRecord *p;
-            f32 s=rand_range_mp_us(0.1f,0.3f)*0.0166666675f;
+            f32 s=rand_range_mp_us(0.1f,0.3f)*NTSC_FRAME_TIME;
             vec_scale_us(&v30,other+0x250,-s);
             r=rand_int_mp_us(6,12);
             if(mp_rand_us()&2) {size=0x40;color=0x306FFF;}

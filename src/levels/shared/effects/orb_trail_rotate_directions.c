@@ -26,7 +26,7 @@ void orb_trail_rotate_directions(void)
     s32 i;
 
     for (i = 3; i >= 0; i--) {
-        vec_rotate_axis(directions, directions, axes, 0.0698131695f);
+        vec_rotate_axis(directions, directions, axes, DEG_TO_RAD(4.0f));
         axes += 0x10;
         vec_set_length(directions, directions, 0.25f);
         directions += 0x10;

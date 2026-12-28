@@ -7,10 +7,13 @@ One repository, one source tree, two discs:
 | `pal` | PAL, `SCES-524.56` (Europe and Australia) | `baserom/SCES_524.56.iso` | the primary target: every C function in `src/` was matched against it |
 | `us` | NTSC-U v1.00, *Ratchet & Clank: Up Your Arsenal*, `SCUS-973.53` | `baserom/SCUS_973.53.iso` | the second version |
 
+The Japanese and Korean discs (`jp` and `kr`) are built from this source too, on top of NTSC-U's objects:
+[asian-versions.md](asian-versions.md).
+
 `baserom/TCES_524.56.iso` (the July 2004 PAL beta, [beta-disc.md](../game/beta-disc.md)) is a reference only: never
 a target and never counted.
 
-Every tool takes `--version pal|us` (or the environment's `UYA_VERSION`; `pal` without either,
+Every tool takes `--version pal|us`, and the ones of [asian-versions.md](asian-versions.md) also `jp|kr` (or the environment's `UYA_VERSION`; `pal` without either,
 `tools/version.py`). PAL's paths are the repository's own and stay as they were; NTSC-U's are
 kept apart:
 

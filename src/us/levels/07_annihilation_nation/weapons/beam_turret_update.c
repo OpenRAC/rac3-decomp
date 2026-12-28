@@ -83,7 +83,7 @@ void beam_turret_update_us(struct Moby *self) {
     case 3:
         if (func_U_00453488(self) && self->cur_seq != 2)
             func_U_004421E8(self, 2, 0, 0);
-        if (func_U_0040D8C0(self->rotation.z, p->unk_90) <= 0.017453292f)
+        if (func_U_0040D8C0(self->rotation.z, p->unk_90) <= DEG_TO_RAD(1.0f))
             func_U_00442528(self, 7, -1);
         else
             ((void (*)(void *, void *, f32, f32, f32, f32, s32))func_U_004460C8)(&self->rotation.z, &p->unk_94, p->unk_90, 0.0027777778f, 0.0027777778f, 0.5f, 0);
@@ -101,10 +101,10 @@ void beam_turret_update_us(struct Moby *self) {
         angle = func_U_0040D820(func_U_0040CDA0(D_001A4BE0_003AFD10.pos.x - self->position.x,
                                             D_001A4BE0_003AFD10.pos.y - self->position.y),
                               p->unk_90);
-        if (angle > 0.7853982f)
-            angle = 0.7853982f;
-        else if (angle < -0.7853982f)
-            angle = -0.7853982f;
+        if (angle > DEG_TO_RAD(45.0f))
+            angle = DEG_TO_RAD(45.0f);
+        else if (angle < -DEG_TO_RAD(45.0f))
+            angle = -DEG_TO_RAD(45.0f);
         angle = func_U_0040D7D8(p->unk_90, angle);
         ((void (*)(void *, void *, f32, f32, f32, f32, s32))func_U_004460C8)(&self->rotation.z, &p->unk_94, angle, 0.0027777778f, 0.0027777778f, 0.5f, 0);
         func_U_003AEEB8(self);
@@ -119,7 +119,8 @@ void beam_turret_update_us(struct Moby *self) {
             if (angle > 1.5707964f || p->zone_88 != -1) {
                 if (func_U_004537B0(&D_001A4BE0_003AFD10.pos.x, p->zone_88))
                     break;
-            } else if (!(func_U_0040C8F8(&self->position, &D_001A4BE0_003AFD10.pos.x) > p->unk_8C)) {
+            } else if (func_U_0040C8F8(&self->position, &D_001A4BE0_003AFD10.pos.x) > p->unk_8C) {
+            } else {
                 break;
             }
             release_003AFD10(self, p);

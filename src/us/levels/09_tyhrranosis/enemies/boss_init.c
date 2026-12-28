@@ -61,8 +61,8 @@ s32 boss_init_us(struct Moby *a0) {
     p->walker.radius = 1.0f;
     p->walker.step_up = 1.0f;
     p->walker.step_down = 1.0f;
-    p->walker.max_slope = 1.30899692f;
-    p->walker.turn_limit = 1.04719758f;
+    p->walker.max_slope = DEG_TO_RAD(75.0f);
+    p->walker.turn_limit = DEG_TO_RAD(60.0f);
     p->walker.gravity = 0.0027222223579883575f;
     p->walker.stop_distance = 1.0f;
     p->walker.flags |= 2;

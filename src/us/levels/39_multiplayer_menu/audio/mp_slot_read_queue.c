@@ -1,10 +1,11 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005BF328 */
 extern struct {
-    u8 pad0[0x79A4];
+    u8 pad0[0x79A4 + DISC_TOC_SHIFT];
     s32 base;
     u8 pad79A8[0x10];
     s32 f79B8;

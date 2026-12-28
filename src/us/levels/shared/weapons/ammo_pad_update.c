@@ -176,6 +176,6 @@ void weapon_refill_pad_update_mp_us(struct Moby *m) {
     }
     v->unk_30 = r ? 1.0f : 0.0f;
     quat_from_axis_rotation_us(v->unk_20, 2, v->angle);
-    v->angle = angle_sub_us(v->angle, 0.0581776462f);
+    v->angle = angle_sub_us(v->angle, DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L40_00413A70 */

@@ -39,7 +39,7 @@ struct Moby *homing_l39_projectile_spawn_us(s32 a0, void *a1, void *a2, s32 a3, 
     *(vu0_q *)&state->unk_20 = *(vu0_q *)a1;
     *(vu0_q *)&state->unk_10 = *(vu0_q *)a2;
     state->unk_50 = rand_range_mp_us(-0.0064466665f, 0.0064466665f);
-    state->unk_54 = rand_range_mp_us(-0.01604f, 0.01604f);
+    state->unk_54 = rand_range_mp_us(-(4.0902f / 255.0f), (4.0902f / 255.0f));
     state->speed = f2;
     state->damage = f3;
     state->unk_3C = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/globals_ui.h"
 #include "structs/hero.h"
@@ -67,7 +68,7 @@ void front_end_message_update_us(void) {
         break;
     case 9:
         boot_prompt_active_us = 1;
-        font_set_window_forward(buf, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x10, 3);
+        font_set_window_forward(buf, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, BY_VERSION(0x10, 0x10, 0x15), 3);
         ((void (*)(s16 *, s32, s32, s32, unsigned long, f32, f32))text_box_draw_us)(buf, x, text_get(0x1700), -1, 0x80000000UL, 1.0f, 1.0f);
         if (boot_prompt_frames_us >= 0xB5) front_end_exec_program();
         break;

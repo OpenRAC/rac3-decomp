@@ -51,7 +51,7 @@ VehicleShotMoby *vehicle_shot_l18_spawn_us(u8 *owner, vu0_v4 *at, vu0_v4 *to, s3
     p->unk_20 = *at;
     p->unk_10 = *to;
     p->unk_50 = rand_range_us(-0.0064466665f, 0.0064466665f);
-    p->unk_54 = rand_range_us(-0.01604f, 0.01604f);
+    p->unk_54 = rand_range_us(-(4.0902f / 255.0f), (4.0902f / 255.0f));
     p->length = f14;
     p->unk_5C = f15;
     p->unk_3C = 0;

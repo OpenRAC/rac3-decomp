@@ -60,7 +60,7 @@ void ranger_walker_steer_us(struct Moby *m, struct WalkerRecord *w, void *target
     if (w->ground_z < m->position.z) {
         if (w->air_frames < 2) {
             if (m->position.z - w->ground_z < 0.150000006f) {
-                if (fast_atan2_us(w->ground_normal.z, vec_length_xy_us(&w->ground_normal)) > 0.0872664601f) {
+                if (fast_atan2_us(w->ground_normal.z, vec_length_xy_us(&w->ground_normal)) > DEG_TO_RAD(5.0f)) {
                     if (-vec3_dot_us(&w->velocity, &w->ground_normal) < w->velocity.z) {
                         w->velocity.z = -vec3_dot_us(&w->velocity, &w->ground_normal);
                     }

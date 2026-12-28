@@ -20,7 +20,7 @@ extern void func_U_00388EB8_003DE3A8();
 void camera_roll_by_input_us(f32 *arg0) {
     f32 a[4];
     f32 b[12];
-    ((void (*)(f32 *, f32 *, f32))func_U_003BF778_003DE3A8)(a, D_U_002224A0_003DE3A8, *arg0 * (D_U_001D950C_003DE3A8 * 0.017453292f * 0.01666666753590107f));
+    ((void (*)(f32 *, f32 *, f32))func_U_003BF778_003DE3A8)(a, D_U_002224A0_003DE3A8, *arg0 * (D_U_001D950C_003DE3A8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME));
     func_U_003890D8_003DE3A8(a, b);
     func_U_00388EB8_003DE3A8(D_U_002224A0_003DE3A8, b, D_U_002224A0_003DE3A8);
 }

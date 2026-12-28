@@ -49,7 +49,7 @@ void energy_orb_glow_draw_us(struct Moby *obj) {
     s32 i;
 
     col = colour_lerp_us(D_L20_001DF450_003F1EC0, D_L20_001DF454_003F1EC0, fast_sin_us(D_L20_001DF458_003F1EC0) * 0.5f + 0.5f);
-    D_L20_001DF458_003F1EC0 = angle_add_us(D_L20_001DF458_003F1EC0, rand_range_us(D_L20_001DF45C_003F1EC0, D_L20_001DF460_003F1EC0) * 0.017453292f * 0.016666668f);
+    D_L20_001DF458_003F1EC0 = angle_add_us(D_L20_001DF458_003F1EC0, rand_range_us(D_L20_001DF45C_003F1EC0, D_L20_001DF460_003F1EC0) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     fx_billboard_us(&obj->position, 0x43, col, 1, 2.25f, -0.1f, s->unk_20);
     fx_billboard_us(&obj->position, 0x4B, 0x7FFFFFFF, 3, 2.0f, 0.025f, -s->unk_20);
     fx_billboard_us(&obj->position, 0x31, 0x7FFFFFFF, 3, 4.0f, 0.0f, -s->unk_24);

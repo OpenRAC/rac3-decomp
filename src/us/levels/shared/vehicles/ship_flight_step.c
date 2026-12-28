@@ -121,7 +121,7 @@ s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
     }
     unused = 0.0f;
     r = 0;
-    approach_eased_us(&unused, &s->dist, h, t3 * 0.000277777785f, t3 * 0.000277777785f, a * 0.0166666675f);
+    approach_eased_us(&unused, &s->dist, h, t3 * 0.000277777785f, t3 * 0.000277777785f, a * NTSC_FRAME_TIME);
     t2 = ship_path_advance(s, path, &idx, s->spline_position, s->dist);
     s->spline_position = t2;
     clamped = 0;
@@ -143,7 +143,7 @@ s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
         tgt.x = -tgt.x;
         tgt.y = -tgt.y;
         tgt.x = angle_add_us(tgt.x, m->unk_70.x);
-        lim1 = D_L01_001DECE0_003C64B8 * 0.017453292f;
+        lim1 = D_L01_001DECE0_003C64B8 * DEG_TO_RAD(1.0f);
         if (lim1 < tgt.y) {
             tgt.y = lim1;
         } else if (tgt.y < -lim1) {
@@ -154,7 +154,7 @@ s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
     } else if ((s->unk_140.w > 0.0f && idx == -1) || (s->unk_140.w < 0.0f && idx == 0)) {
         func_L01_003C6400_003C64B8(o, s, pos, &tgt.x, &tgt.y);
         tgt.x = angle_add_us(tgt.x, m->unk_70.x);
-        lim2 = D_L01_001DECE0_003C64B8 * 0.017453292f;
+        lim2 = D_L01_001DECE0_003C64B8 * DEG_TO_RAD(1.0f);
         if (lim2 < tgt.y) {
             tgt.y = lim2;
         } else if (tgt.y < -lim2) {
@@ -176,7 +176,7 @@ s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
         tgt.x = 0.0f;
         v = vec_length_xy_us(&d2);
         tgt.y = -fast_atan2_us(v, d2.z);
-        lim3 = D_L01_001DECE0_003C64B8 * 0.017453292f;
+        lim3 = D_L01_001DECE0_003C64B8 * DEG_TO_RAD(1.0f);
         if (lim3 < tgt.y) {
             tgt.y = lim3;
         } else if (tgt.y < -lim3) {
@@ -184,11 +184,11 @@ s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
         }
         tgt.z = fast_atan2_us(d2.x, d2.y);
     }
-    lim4 = 0.017453292f;
+    lim4 = DEG_TO_RAD(1.0f);
     angle_approach(&o->rotation.y, tgt.y, s->unk_134, 0, D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f,
-                      D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECE8_003C64B8 * lim4 * 0.0166666675f);
+                      D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECE8_003C64B8 * lim4 * NTSC_FRAME_TIME);
     angle_approach(&o->rotation.z, tgt.z, &s->goal_138, 0, D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f,
-                      D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECF0_003C64B8 * lim4 * 0.0166666675f);
+                      D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECF0_003C64B8 * lim4 * NTSC_FRAME_TIME);
     tgt.x = angle_add_us(tgt.x, s->goal_138 * s->dist * D_L01_001DED00_003C64B8);
     lim5 = D_L01_001DECF4_003C64B8 * lim4;
     if (lim5 < tgt.x) {
@@ -196,8 +196,8 @@ s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
     } else if (tgt.x < -lim5) {
         tgt.x = -lim5;
     }
-    angle_approach(&o->rotation, tgt.x, s->unk_130, 0, D_L01_001DECFC_003C64B8 * 0.017453292f * 0.000277777785f,
-                      D_L01_001DECFC_003C64B8 * 0.017453292f * 0.000277777785f, D_L01_001DECF8_003C64B8 * 0.017453292f * 0.0166666675f);
+    angle_approach(&o->rotation, tgt.x, s->unk_130, 0, D_L01_001DECFC_003C64B8 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                      D_L01_001DECFC_003C64B8 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L01_001DECF8_003C64B8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     tgt = m->unk_70;
     if (r == 2) {
         if (D_L01_001DECDC_003C64B8 < fabs_asm(angle_between_us(o->rotation.x, tgt.x))) {

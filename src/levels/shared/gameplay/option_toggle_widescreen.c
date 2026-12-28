@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -16,7 +17,7 @@ extern s32 snd_queue_command_0b(s32);
 /* Options row handler: on left, right or Cross toggles the setting at +8 and sends its new value
    to the sound server (probably stereo or mono). */
 void option_toggle_sound_mode(s32 buttons) {
-    if (buttons & 0xA040) {
+    if (buttons & (0xA000 | PAD_CONFIRM)) {
         struct DisplayIs50hz *settings;
         level_sound_play(4, 0, 0);
         settings = (struct DisplayIs50hz *)display_is_50hz;
@@ -29,7 +30,7 @@ void option_toggle_sound_mode(s32 buttons) {
 /* localdecomp:start func_L01_004912D8 */
 /* Options row handler: on left, right or Cross flips the settings byte at +6. */
 void option_toggle_byte_6(s32 buttons) {
-    if (buttons & 0xA040) {
+    if (buttons & (0xA000 | PAD_CONFIRM)) {
         struct DisplayIs50hz *settings = display_is_50hz;
         settings->unk_06 = settings->unk_06 == 0;
         level_sound_play(4, 0, 0);
@@ -81,7 +82,7 @@ void option_slide_volume_10(s32 buttons) {
 /* localdecomp:start func_L01_00491408 */
 /* Options row handler: on left, right or Cross flips the settings byte at +5. */
 void option_toggle_byte_5(s32 buttons) {
-    if (buttons & 0xA040) {
+    if (buttons & (0xA000 | PAD_CONFIRM)) {
         struct DisplayIs50hz *settings;
         level_sound_play(4, 0, 0);
         settings = display_is_50hz;
@@ -93,7 +94,7 @@ void option_toggle_byte_5(s32 buttons) {
 /* localdecomp:start func_L01_00491448 */
 /* Options row handler: on left, right or Cross flips the settings byte at +4. */
 void option_toggle_byte_4(s32 buttons) {
-    if (buttons & 0xA040) {
+    if (buttons & (0xA000 | PAD_CONFIRM)) {
         struct DisplayIs50hz *settings;
         level_sound_play(4, 0, 0);
         settings = display_is_50hz;
@@ -107,7 +108,7 @@ extern void view_projection_setup(void);
 /* Options row handler: on left, right or Cross toggles the widescreen setting and recomputes the
    view projection. */
 void option_toggle_widescreen(s32 buttons) {
-    if (buttons & 0xA040) {
+    if (buttons & (0xA000 | PAD_CONFIRM)) {
         struct DisplayIs50hz *settings;
         level_sound_play(3, 0, 0);
         settings = display_is_50hz;

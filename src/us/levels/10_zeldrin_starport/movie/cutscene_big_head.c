@@ -123,8 +123,8 @@ void starport_weapon_character_update_us(struct Moby *m) {
         }
         if (timer_tick_us(&v->timer_238) != 0) {
             v->timer_238 = rand_range_us(180.0f, 300.0f);
-            f = angle_add_us(m->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
-            p = rand_range_us(0.0f, 30.0f) * 0.017453292f;
+            f = angle_add_us(m->rotation.z, rand_range_us(-90.0f, 90.0f) * DEG_TO_RAD(1.0f));
+            p = rand_range_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             dir_from_angles_us(&v->look_target, 6.0f, f, p);
             __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
                     : "=m"(*(vu0_v4 *)&v->look_target)
@@ -147,15 +147,15 @@ void starport_weapon_character_update_us(struct Moby *m) {
                 : "=m"(d) : "m"(tgt), "m"(c) : "vf1", "vf2");
         yaw = angle_sub_us(fast_atan2_us(d.x, d.y), m->rotation.z);
         pitch = -fast_atan2_us(vec_length_xy_us((f32 *)&d), d.z);
-        if (1.5707964f < yaw) {
-            yaw = 1.5707964f;
-        } else if (yaw < -1.5707964f) {
-            yaw = -1.5707964f;
+        if (DEG_TO_RAD(90.0f) < yaw) {
+            yaw = DEG_TO_RAD(90.0f);
+        } else if (yaw < -DEG_TO_RAD(90.0f)) {
+            yaw = -DEG_TO_RAD(90.0f);
         }
-        if (0.5235988f < pitch) {
-            pitch = 0.5235988f;
-        } else if (pitch < -0.5235988f) {
-            pitch = -0.5235988f;
+        if (DEG_TO_RAD(30.0f) < pitch) {
+            pitch = DEG_TO_RAD(30.0f);
+        } else if (pitch < -DEG_TO_RAD(30.0f)) {
+            pitch = -DEG_TO_RAD(30.0f);
         }
         v->layer_120.target.y = pitch;
         v->layer_120.target.z = yaw * 0.6f;

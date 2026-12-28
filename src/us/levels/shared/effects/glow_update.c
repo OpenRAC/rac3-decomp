@@ -125,7 +125,7 @@ void glow_update_us(struct Moby *m) {
             }
         }
         d->pulse_offset = fast_sin_us(d->angle) * 0.06f;
-        d->angle = angle_add_us(d->angle, 0.034906585f);
+        d->angle = angle_add_us(d->angle, DEG_TO_RAD(2.0f));
         if (D_L40_002497C0_003DA778 == m) {
             orb_trail_rotate_directions();
         }

@@ -228,7 +228,8 @@ void vidcomic_spitter_update_us(struct Moby *p) {
 
     a = fabs_asm(angle_sub_us(D_L33_001DD5C0_0034CC38, p->rotation.z));
     left = 1;
-    if (!(a < fabs_asm(angle_sub_us(vidcomic_spitter_yaw_facing_pos_x_us, p->rotation.z)))) {
+    if (a < fabs_asm(angle_sub_us(vidcomic_spitter_yaw_facing_pos_x_us, p->rotation.z))) {
+    } else {
         left = 0;
     }
     inZ = 0;
@@ -261,7 +262,7 @@ void vidcomic_spitter_update_us(struct Moby *p) {
         v10.z = z;
         vec_scale_us(&v20, &p->matrix[1], -1.0f);
         vec_rotate_axis_us(&s->position, &s->position, &v20, D_L33_001DD7FC_0034CC38);
-        vec_scale_us(&v30, &s->position, D_L33_001DD7F8_0034CC38 * 0.01666666753590107f);
+        vec_scale_us(&v30, &s->position, D_L33_001DD7F8_0034CC38 * NTSC_FRAME_TIME);
         vidcomic_spitter_splatter_us(p, &v10, &v30);
         s->position.w = v10.z;
         sphere_move_collide(p, &p->position, &s->velocity_x, &D_L33_001E1820_0034CC38, vidcomic_spitter_body_radius_us, vidcomic_spitter_body_radius_us,
@@ -272,9 +273,9 @@ void vidcomic_spitter_update_us(struct Moby *p) {
             break;
         }
         for (i = 0; i < 30; i++) {
-            rand_direction_us(&v50, vidcomic_spitter_death_drop_speed_us * 0.5f * 0.01666666753590107f, vidcomic_spitter_death_drop_speed_us * 0.01666666753590107f);
+            rand_direction_us(&v50, vidcomic_spitter_death_drop_speed_us * 0.5f * NTSC_FRAME_TIME, vidcomic_spitter_death_drop_speed_us * NTSC_FRAME_TIME);
             v50.y = -fabs_asm(v50.y);
-            v50.z += vidcomic_spitter_death_drop_speed_us * 0.4f * 0.01666666753590107f;
+            v50.z += vidcomic_spitter_death_drop_speed_us * 0.4f * NTSC_FRAME_TIME;
             rand_direction_us(&v40, 0.0f, 0.0133333345875144f);
             vec_add_ab(&v40, &v40, &p->position);
             o = particle_spawn_spinning_sprite(&v40, &v50, 0x1E, rand_int_us(-3, 3), 0x7F05A182, 0x1005A182, 0,

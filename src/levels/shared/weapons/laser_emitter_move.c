@@ -128,7 +128,7 @@ void laser_emitter_move(void *moby_ptr) {
         }
     }
     if (!(pvars->flags & 4)) {
-        moby->rotation.x = -3.1415927f;
+        moby->rotation.x = -DEG_TO_RAD(180.0f);
         moby->rotation.y = -fast_atan2(vec_distance_xy(&moby->position, &pvars->target), pvars->target.z - moby->position.z);
         if (dist2_xy(&*(vu0_q *)&cuboids_003AC268[pvars->pos_to].position, &*(vu0_q *)&cuboids_003AC268[pvars->pos_from].position) > 0.0f) {
             Cuboid *r = cuboids;

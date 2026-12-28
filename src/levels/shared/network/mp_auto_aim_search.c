@@ -148,7 +148,7 @@ void mp_auto_aim_search(MpAutoAimState *self) {
         MpAutoAimMoby **entry;
         s32 k;
 
-        cone_cos = fast_cos(self->cone_angle * ((mp_game_cameras + self->view_index)->fov / 1.1100293f));
+        cone_cos = fast_cos(self->cone_angle * ((mp_game_cameras + self->view_index)->fov / DEG_TO_RAD(63.6f)));
         candidate_count = 0;
         best_score = 3.7e7f;
         entry = autoaim_targets;

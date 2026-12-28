@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_local_create_input.h"
 #include "structs/mp_widgets.h"
@@ -75,7 +76,7 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
         return 1;
     }
     result = mp_menu_input(screen, event);
-    if ((u32)(event - 3) < 2 || event == 7) {
+    if ((u32)(event - 3) < 2 || ASIA_ONLY(event == 6 ||) event == 7) {
         switch (screen->focus) {
         case 0:
             mp_local_create_update_map(screen);
@@ -114,7 +115,7 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
         mp_menu_transition_pending_sda = 1;
         return 1;
     }
-    if (event == 7) {
+    if (ASIA_ONLY(event == 6 ||) event == 7) {
         level_sound_play_now(4, 0, 0);
         if (screen->focus == 3) {
             mp_menu_run_popup_40(mp_menu_manager, (s32)&screen->weapons);
@@ -126,7 +127,7 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
             mp_menu_run_game_options(manager, D_L39_00248AA8, 0, result, screen->mode, &screen->noVehicles, &screen->nodes, &screen->killLimit, &screen->teams, &screen->playerNames, &screen->style, &screen->captureLimit, &screen->baseDefenses, &screen->unlimitedAmmo, &screen->spawnWithWeapons, &screen->chargeBoots);
             return 1;
         }
-    } else if (event == 6) {
+    } else if (event == ASIA_OR(8, 6)) {
         level_sound_play_now(4, 0, 0);
         if (mp_local_create_apply(screen)) {
             mp_menu_manager_sda->nextScreen = 0x17;

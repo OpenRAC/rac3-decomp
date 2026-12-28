@@ -88,7 +88,7 @@ void red_orb_lightning_build_us(void *pv) {
                 qzero(&vel[i]);
             } else {
                 vec_random_direction_length(&pos[i], 0.0f, D_L20_001DF170_003E45C8);
-                vec_random_direction_length(&vel[i], 0.0f, D_L20_001DF174_003E45C8 * 0.016666668f);
+                vec_random_direction_length(&vel[i], 0.0f, D_L20_001DF174_003E45C8 * NTSC_FRAME_TIME);
             }
             pos[i].w = 1.0f;
             pos[i].y += d;
@@ -144,7 +144,7 @@ void red_orb_lightning_build_us(void *pv) {
 
                 for (m = 1; m < 4; m++) {
                     vec_random_direction_length(&r, 0.1f, 0.1f);
-                    vec_random_direction_length(&s->set[0].w[m + 4][k], 0.0f, D_L20_001DF174_003E45C8 * 0.016666668f);
+                    vec_random_direction_length(&s->set[0].w[m + 4][k], 0.0f, D_L20_001DF174_003E45C8 * NTSC_FRAME_TIME);
                     vec_add_ab(&s->set[0].w[m][k], &s->set[0].w[m - 1][k], &t);
                     vec_add_ba(&s->set[0].w[m][k], &s->set[0].w[m][k], &r);
                 }
@@ -167,7 +167,7 @@ void red_orb_lightning_build_us(void *pv) {
 
                 for (m = 1; m < 4; m++) {
                     vec_random_direction_length(&r, 0.1f, 0.1f);
-                    vec_random_direction_length(&s->set[1].w[m + 4][l], 0.0f, D_L20_001DF174_003E45C8 * 0.016666668f);
+                    vec_random_direction_length(&s->set[1].w[m + 4][l], 0.0f, D_L20_001DF174_003E45C8 * NTSC_FRAME_TIME);
                     vec_add_ab(&s->set[1].w[m][l], &s->set[1].w[m - 1][l], &t);
                     vec_add_ba(&s->set[1].w[m][l], &s->set[1].w[m][l], &r);
                 }
@@ -177,7 +177,7 @@ void red_orb_lightning_build_us(void *pv) {
     if (vec_distance_xy_us(&p->position.x, (f32 *)D_L20_001E2E00_003E45C8) >= 4.0f) {
         s->set[0].ang.z = p->rotation.z;
         s->set[0].ang.y = p->rotation.y;
-        s->set[0].ang.y += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+        s->set[0].ang.y += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
         s->set[0].ang.x = rand_angle_us();
         matrix_from_angles_us(&x, &s->set[0].ang);
         cp_003E6378(&w, &p->position);
@@ -213,7 +213,7 @@ void red_orb_lightning_build_us(void *pv) {
     if (vec_distance_xy_us(&p->position.x, (f32 *)D_L20_001E2E00_003E45C8) >= 4.0f) {
         s->set[1].ang.z = p->rotation.z;
         s->set[1].ang.y = p->rotation.y;
-        s->set[1].ang.y += rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
+        s->set[1].ang.y += rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
         s->set[1].ang.x = rand_angle_us();
         matrix_from_angles_us(&t, &s->set[1].ang);
         cp_003E6378(&y, &p->position);

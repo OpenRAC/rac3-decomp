@@ -2,24 +2,12 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
-u32 hero_ledge_move_curve_thran_us[] = {
-#include "data_inc/D_L19_001DA540.inc"
-};
-
 s32 hero_foot_jet_params_a_thran[] = {
 #include "data_inc/D_L19_001DBC10.inc"
 };
 
 s32 hero_foot_jet_params_b_thran[] = {
 #include "data_inc/D_L19_001DBC20.inc"
-};
-
-s32 hero_foot_jet_params_a_thran_us[] = {
-#include "data_inc/D_L19_001DBC50.inc"
-};
-
-s32 hero_foot_jet_params_b_thran_us[] = {
-#include "data_inc/D_L19_001DBC60.inc"
 };
 
 f32 hero_run_stick_threshold_thran[] = {
@@ -34,32 +22,8 @@ u8 hero_jump_sequences_by_frame[] = {
 #include "data_inc/D_L19_001DBD78.inc"
 };
 
-f32 hero_walk_to_tuning_thran_us[] = {
-#include "data_inc/D_L19_001DBD84.inc"
-};
-
-f32 hero_run_stick_threshold_thran_us[] = {
-#include "data_inc/D_L19_001DBD8C.inc"
-};
-
-f32 hero_run_speed_thresholds_thran_us[] = {
-#include "data_inc/D_L19_001DBD94.inc"
-};
-
 u8 D_L19_001DBD98[] = {
 #include "data_inc/D_L19_001DBD98.inc"
-};
-
-s32 hero_idle_start_frames_us[] = {
-#include "data_inc/D_L19_001DBDB0.inc"
-};
-
-u8 hero_jump_sequences_by_frame_us[] = {
-#include "data_inc/D_L19_001DBDB8.inc"
-};
-
-u8 D_L19_001DBDD8[] = {
-#include "data_inc/D_L19_001DBDD8.inc"
 };
 
 f32 clank_section_marker_z[] = {
@@ -120,6 +84,42 @@ f32 floating_platform_shake_strength[] = {
 
 s32 floating_platform_debris_count[] = {
 #include "data_inc/D_L19_001DEA6C.inc"
+};
+
+u32 hero_ledge_move_curve_thran_us[] = {
+#include "data_inc/D_L19_001DA540.inc"
+};
+
+s32 hero_foot_jet_params_a_thran_us[] = {
+#include "data_inc/D_L19_001DBC50.inc"
+};
+
+s32 hero_foot_jet_params_b_thran_us[] = {
+#include "data_inc/D_L19_001DBC60.inc"
+};
+
+f32 hero_walk_to_tuning_thran_us[] = {
+#include "data_inc/D_L19_001DBD84.inc"
+};
+
+f32 hero_run_stick_threshold_thran_us[] = {
+#include "data_inc/D_L19_001DBD8C.inc"
+};
+
+f32 hero_run_speed_thresholds_thran_us[] = {
+#include "data_inc/D_L19_001DBD94.inc"
+};
+
+s32 hero_idle_start_frames_us[] = {
+#include "data_inc/D_L19_001DBDB0.inc"
+};
+
+u8 hero_jump_sequences_by_frame_us[] = {
+#include "data_inc/D_L19_001DBDB8.inc"
+};
+
+u8 D_L19_001DBDD8[] = {
+#include "data_inc/D_L19_001DBDD8.inc"
 };
 
 f32 clank_section_marker_z_us[] = {

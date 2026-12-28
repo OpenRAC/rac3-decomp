@@ -96,7 +96,7 @@ void contact_spark_emitter_update_us(struct Moby *self)
             if (n == 0)
                 n--;
             a = rand_angle_us();
-            b = rand_range_us(0.34906584f, 1.5358897f);
+            b = rand_range_us(DEG_TO_RAD(20.0f), DEG_TO_RAD(88.0f));
             dir_from_angles_us(&dir, rand_range_us(0.05f, 0.1f), a, b);
             old = pos;
             pos.x += rand_range_signed_us(0.0f, 0.15f);

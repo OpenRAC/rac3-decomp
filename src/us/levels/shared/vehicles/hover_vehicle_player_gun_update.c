@@ -60,7 +60,7 @@ void hover_vehicle_driver_fire_us(struct Moby *obj) {
     obj->collision = 0;
     vec_scale_us(&from, &obj->matrix[2], 0.5f);
     vec_add_ab(&from, &from, &obj->position);
-    t = gun_aim_target(&from, &aim, 0.12217305f, 0.08726646f, 40.0f, 0.17453292f, 0.2617994f, &at,
+    t = gun_aim_target(&from, &aim, DEG_TO_RAD(7.0f), DEG_TO_RAD(5.0f), 40.0f, DEG_TO_RAD(10.0f), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, &at,
                           0, 0, 0, 1, 0, 1, -1, 0);
     obj->collision = obj->pclass->collision;
     moby_point_position_us(obj, p->unk_762 ? 0x12 : 0x11, &from);

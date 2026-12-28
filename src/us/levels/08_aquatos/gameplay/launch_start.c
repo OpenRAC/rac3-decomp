@@ -41,7 +41,7 @@ void launch_start_us(struct Moby *m, LaunchState *p, s32 animation, s32 flags, s
     p->direction[2] = p->height;
     p->direction[3] = 1.0f;
     {
-        f32 heading = angle_add_us(angle, 3.1415927f);
+        f32 heading = angle_add_us(angle, DEG_TO_RAD(180.0f));
         s16 lifetime = 300;
         active = 1;
         p->age = 0;

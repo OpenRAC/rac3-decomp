@@ -206,7 +206,7 @@ void shock_cannon_update_us(struct Moby *m)
     timer_tick_seconds(v);
     if (D_001A4BE0_00385948.state == 0x1D || D_001A4BE0_00385948.look_cam_mode != 0) {
         s32 id = crosshair_colour_us(0.95f, 150.0f);
-        reticle_marker_add(0, m, id, 0, 0x5B, -1, 4, 1.0f, 1.5707963705062866f, 90.0f, 0.5f, 0.5f, 30.0f,
+        reticle_marker_add(0, m, id, 0, 0x5B, -1, 4, 1.0f, DEG_TO_RAD(90.0f), 90.0f, 0.5f, 0.5f, 30.0f,
                           55.0f);
     } else {
         D_001A4BE0_00385948.crosshair_phase = 0;
@@ -570,10 +570,10 @@ void shock_cannon_update_us(struct Moby *m)
                             struct Moby *hit;
                             vec_set_length_us(&v70, &u.b.v40, 1.0f);
                             vec_set_length_us(&v60, &v->aim_dir, 1.0f);
-                            ang = rand_range_us(0.0f, -17.0f) * 0.01745329238474369f;
+                            ang = rand_range_us(0.0f, -17.0f) * DEG_TO_RAD(1.0f);
                             vec_rotate_axis_us(&v140, &v60, &v70, ang);
                             vec_rotate_axis_us(&v140, &v140, &v60,
-                                             rand_range_us(-170.0f, 170.0f) * 0.01745329238474369f);
+                                             rand_range_us(-170.0f, 170.0f) * DEG_TO_RAD(1.0f));
                             fe_func_0038CE20(&v140, &v140, 32.0f);
                             vec_add_ab(&v150, &v50, &v140);
                             hit = shock_cannon_ray_test(m, &v50, &v150, &u.b.shot0, ang);
@@ -588,12 +588,12 @@ void shock_cannon_update_us(struct Moby *m)
                             struct Moby *hit;
                             vec_set_length_us(&v150, &u.b.v40, 1.0f);
                             vec_set_length_us(&v140, &v->aim_dir, 1.0f);
-                            vec_rotate_axis_us(&v60, &v140, &v150, -0.2617993950843811f);
+                            vec_rotate_axis_us(&v60, &v140, &v150, -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
                             vec_rotate_axis_us(&v60, &v60, &v140,
-                                             (f32)q * 0.3490658402442932f + -0.3490658402442932f);
+                                             (f32)q * DEG_TO_RAD(20.0f) + -DEG_TO_RAD(20.0f));
                             fe_func_0038CE20(&v60, &v60, 32.0f);
                             vec_add_ab(&v70, &v50, &v60);
-                            hit = shock_cannon_ray_test(m, &v50, &v70, &u.b.shot0, -0.2617993950843811f);
+                            hit = shock_cannon_ray_test(m, &v50, &v70, &u.b.shot0, -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
                             if (hit != 0) {
                                 saved_w98[count] = hit->collision;
                                 hit_mobys[count] = hit;

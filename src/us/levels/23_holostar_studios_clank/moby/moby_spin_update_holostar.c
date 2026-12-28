@@ -19,8 +19,8 @@ extern f32 angle_wrap_us(f32);
 void moby_spin_update_holostar_us(struct Moby *a0) {
     struct MobySpinUpdateHolostarVars *s = a0->pvar;
     if (a0->state == 0) {
-        s->angle = s->angle * 0.017453293f * 0.0166666675f;
-        a0->rotation.z = angle_wrap_us(s->unk_04 * 0.017453293f);
+        s->angle = s->angle * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+        a0->rotation.z = angle_wrap_us(s->unk_04 * DEG_TO_RAD(1.0f));
         a0->state = 1;
     }
     a0->rotation.z = angle_add_us(a0->rotation.z, s->angle);

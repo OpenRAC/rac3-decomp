@@ -34,7 +34,7 @@ void spawn_exhaust_particle(s32 owner, vu0_q *start, vu0_q *end) {
     p.start = *start;
     p.end = *end;
     p.angle = rand_angle();
-    p.unk_20 = rand_range(90.0f, 180.0f) * 0.017453292f * 0.016666668f;
+    p.unk_20 = rand_range(90.0f, 180.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     p.time0 = p.time1 = rand_int(150, 180);
     p.kind = 5;
     p.flag = 1;

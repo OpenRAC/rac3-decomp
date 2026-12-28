@@ -79,12 +79,12 @@ void nitro_blast_implosion_draw_us(struct Moby *o) {
     c6 = 0x35804020;
     c7 = 0x357F2020;
     s = o->pvar;
-    D_L01_001DD758 = angle_add_us(D_L01_001DD758, rand_range_us(-1.0f, -2.0f) * 0.017453292f);
-    D_L01_001DD764 = angle_add_us(D_L01_001DD764, rand_range_us(-2.0f, -4.0f) * 0.017453292f);
-    D_L01_001DD75C = angle_add_us(D_L01_001DD75C, rand_range_us(-1.0f, -3.0f) * 0.017453292f);
-    D_L01_001DD768 = angle_add_us(D_L01_001DD768, rand_range_us(-3.0f, -5.0f) * 0.017453292f);
-    D_L01_001DD760 = angle_add_us(D_L01_001DD760, rand_range_us(-1.0f, -3.0f) * 0.017453292f);
-    D_L01_001DD76C = angle_add_us(D_L01_001DD76C, rand_range_us(-1.0f, -4.0f) * 0.017453292f);
+    D_L01_001DD758 = angle_add_us(D_L01_001DD758, rand_range_us(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+    D_L01_001DD764 = angle_add_us(D_L01_001DD764, rand_range_us(-2.0f, -4.0f) * DEG_TO_RAD(1.0f));
+    D_L01_001DD75C = angle_add_us(D_L01_001DD75C, rand_range_us(-1.0f, -3.0f) * DEG_TO_RAD(1.0f));
+    D_L01_001DD768 = angle_add_us(D_L01_001DD768, rand_range_us(-3.0f, -5.0f) * DEG_TO_RAD(1.0f));
+    D_L01_001DD760 = angle_add_us(D_L01_001DD760, rand_range_us(-1.0f, -3.0f) * DEG_TO_RAD(1.0f));
+    D_L01_001DD76C = angle_add_us(D_L01_001DD76C, rand_range_us(-1.0f, -4.0f) * DEG_TO_RAD(1.0f));
     kind = ((struct WeaponRow *)(nitro_weapon_row_us[0] * sizeof(struct WeaponRow) + (s32)weapon_table_l01_us))->level;
     if (kind == 2) {
         c4 = 0x7F050510;
@@ -121,7 +121,10 @@ void nitro_blast_implosion_draw_us(struct Moby *o) {
         }
         a = fast_cos_us(t * 3.1415927f);
         vec_sub_ba(&v10, camera_transform_us, &o->position);
-        w = (1.0f - a) * 0.5f * 0.6f;
+        {
+            f32 part = (1.0f - a) * 0.5f;
+            w = part * 0.6f;
+        }
         vec_set_length_us(&v10, &v10, s->progress + 2.0f);
         vec_set_length_us(&v30, hero_gravity_down_us, 1.0f);
         vec3_cross_us(&v30, &v10, &v30);
@@ -133,7 +136,7 @@ void nitro_blast_implosion_draw_us(struct Moby *o) {
         vec_add_ba(&v50, &v40, &v10);
         vec_scale_us(&v00, &v10, 0.5f);
         vec_add_ab(&v40, &v40, &v10);
-        s->angle = angle_add_us(s->angle, 0.0465421155f);
+        s->angle = angle_add_us(s->angle, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
         ang = s->angle;
         i = 0;
         do {

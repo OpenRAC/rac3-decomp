@@ -33,9 +33,9 @@ void searchlight_drone_init_us(struct Moby *m) {
     v->clearance = 0.5f;
     v->step_up = 0.5f;
     v->step_down = 1.0f;
-    v->max_slope = 1.5707964f;
-    v->turn_limit = 0.34906584f;
-    walker_set_params(m, 0.00166666671f, 0.0500000045f, 0.00232710573f, 0.104719765f);
+    v->max_slope = DEG_TO_RAD(90.0f);
+    v->turn_limit = DEG_TO_RAD(20.0f);
+    walker_set_params(m, 0.00166666671f, 0.0500000045f, DEG_TO_RAD(8.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     v->damage.look_distance = 20;
     v->damage.look_height = 14;
     if (v->damage.max_health == 0) {

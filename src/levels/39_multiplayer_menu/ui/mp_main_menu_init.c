@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
@@ -74,14 +75,27 @@ static __inline__ void D_init_006B0728(MainMenuPage *page) {
  */
 struct MpMainMenuScreen *mp_main_menu_init(s32 storage) {
     struct MpMainMenuScreen *screen = (struct MpMainMenuScreen *)storage;
+#ifdef VERSION_ASIA
+    /* only local play: no online item, no profiles and no text field */
+    MainMenuData local, exit;
+#else
     MainMenuData online, local, profiles, exit;
     MainMenuLabel list;
+#endif
     MainMenuPage page;
 
     mp_menu_init(screen);
     screen->unk_2A4 = screen->unk_2B0;
     screen->unk_60 = mp_main_menu_methods;
 
+#ifdef VERSION_ASIA
+    A_init_006B0728(&local, text_get(0xF58), 0.501f, 0.439f, 0.432f, 0.05f);
+    A_init_006B0728(&exit, text_get(0x15CE), 0.501f, 0.569f, 0.432f, 0.05f);
+    D_init_006B0728(&page);
+    page.items[0] = &local;
+    page.items[1] = &exit;
+    page.itemCount = 2;
+#else
     A_init_006B0728(&online, text_get(0xF56), 0.501f, 0.386625f, 0.432f, 0.05f);
     A_init_006B0728(&local, text_get(0xF58), 0.501f, 0.464875f, 0.432f, 0.05f);
     A_init_006B0728(&profiles, text_get(0x18CC), 0.501f, 0.54312503f, 0.432f, 0.05f);
@@ -94,6 +108,7 @@ struct MpMainMenuScreen *mp_main_menu_init(s32 storage) {
     page.items[3] = &exit;
     page.items[4] = &list;
     page.itemCount = 5;
+#endif
     mp_menu_build_items(screen, &page);
     screen->unk_2A8 = 0;
     return screen;

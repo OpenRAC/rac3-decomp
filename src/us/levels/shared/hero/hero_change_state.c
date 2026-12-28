@@ -345,7 +345,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         D_001A4BE0_005003D0.skid = 0;
         hero_stick_move(0, 1.0f);
         value_18 = angle_between_us(D_001A4BE0_005003D0.rot.z, D_001A4BE0_005003D0.move_angle);
-        if (value_18 > 1.5707964f &&
+        if (value_18 > DEG_TO_RAD(90.0f) &&
             (D_001A4BE0_005003D0.prev_state_type == 0x4 || D_001A4BE0_005003D0.prev_state == 0x3 || D_001A4BE0_005003D0.prev_state2 == 0x3)) D_001A4BE0_005003D0.speed = 0;
         D_001A4BE0_005003D0.blink_delay_range = 0x68;
         if (D_001A4BE0_005003D0.on_no_jump_ground) {
@@ -500,7 +500,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         s32 count;
         f32 value;
         f32 start;
-        D_001A4BE0_005003D0.state_type = 15; D_001A4BE0_005003D0.camera_request = 3; D_001A4BE0_005003D0.blink_delay_range = 0x68; D_001A4BE0_005003D0.delta = 1; D_001A4BE0_005003D0.grind_yaw_offset = -1.5707964f; D_001A4BE0_005003D0.rail_off_frames = 0; D_001A4BE0_005003D0.grind_high_frames = 0; D_001A4BE0_005003D0.grind_anim_variant = 0;
+        D_001A4BE0_005003D0.state_type = 15; D_001A4BE0_005003D0.camera_request = 3; D_001A4BE0_005003D0.blink_delay_range = 0x68; D_001A4BE0_005003D0.delta = 1; D_001A4BE0_005003D0.grind_yaw_offset = -DEG_TO_RAD(90.0f); D_001A4BE0_005003D0.rail_off_frames = 0; D_001A4BE0_005003D0.grind_high_frames = 0; D_001A4BE0_005003D0.grind_anim_variant = 0;
         if (D_001A4BE0_005003D0.prev_state_type != 0xf) { (*(Hero *)&D_001A4BE0_005003D0).i[0x185] = 0; D_001A4BE0_005003D0.grind_pose = -1; D_001A4BE0_005003D0.grind_base_speed = 0.0f; }
         start = D_001A4BE0_005003D0.rail_segment_distance; (*(Hero *)&D_001A4BE0_005003D0).i[0x194] = 0; D_001A4BE0_005003D0.unk_654 = 0; D_001A4BE0_005003D0.unk_65E = 0; D_001A4BE0_005003D0.unk_624 = 0; D_001A4BE0_005003D0.rail_gap_ahead = 0; D_001A4BE0_005003D0.grind_auto_a = 0; D_001A4BE0_005003D0.grind_auto_b = 0; count = D_001A4BE0_005003D0.rail_segment; value = start;
         spline_advance(D_001A4BE0_005003D0.rail_spline, pos, &count, &value, D_001A4BE0_005003D0.rail_spline_loops, 1.0f);
@@ -511,8 +511,8 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         }
         if (D_001A4BE0_005003D0.grind_look_moby) {
             f32 toward = fast_atan2_us(((struct HeroChangeStateThranGrindStanceObject *)D_001A4BE0_005003D0.grind_look_moby)->unk_10 - D_001A4BE0_005003D0.pos.x, ((struct HeroChangeStateThranGrindStanceObject *)D_001A4BE0_005003D0.grind_look_moby)->unk_14 - D_001A4BE0_005003D0.pos.y);
-            if (angle_between_us(toward, angle_add_us(D_001A4BE0_005003D0.grind_yaw_offset, fast_atan2_us(dir[0], dir[1]))) > 1.5707964f) {
-                D_001A4BE0_005003D0.grind_yaw_offset = 1.5707964f; D_001A4BE0_005003D0.grind_anim_variant = 1;
+            if (angle_between_us(toward, angle_add_us(D_001A4BE0_005003D0.grind_yaw_offset, fast_atan2_us(dir[0], dir[1]))) > DEG_TO_RAD(90.0f)) {
+                D_001A4BE0_005003D0.grind_yaw_offset = DEG_TO_RAD(90.0f); D_001A4BE0_005003D0.grind_anim_variant = 1;
             }
         }
         if (!animate) goto finish;
@@ -565,8 +565,8 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         D_001A4BE0_005003D0.fall_stickless_decel = 0.001944444492f;
         if (D_001A4BE0_005003D0.state == 0x79) {
             if (!D_001A4BE0_005003D0.body_kind) D_001A4BE0_005003D0.unk_285A = hero_play_sound(14, 0x20);
-            D_001A4BE0_005003D0.fatal_fall_roll_target = rand_range_signed_us(0.05235988274f, 0.07272205502f);
-            D_001A4BE0_005003D0.fatal_fall_pitch_target = rand_range_signed_us(0.05235988274f, 0.07272205502f);
+            D_001A4BE0_005003D0.fatal_fall_roll_target = rand_range_signed_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
+            D_001A4BE0_005003D0.fatal_fall_pitch_target = rand_range_signed_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
         }
         D_001A4BE0_005003D0.blink_delay_range = 0x68; D_001A4BE0_005003D0.substate = 0;
         (*(vu0_q *)&D_001A4BE0_005003D0.intended_vel = *(vu0_q *)&D_001A4BE0_005003D0.resolved_velocity);
@@ -614,7 +614,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         if (D_001A4BE0_005003D0.state != 0x12 && D_001A4BE0_005003D0.in_puddle && D_001A4BE0_005003D0.pos.z < D_001A4BE0_005003D0.water_height + 0.5f)
             hero_water_splash_us(3, 0x10, 0);
         if (D_001A4BE0_005003D0.state == 0x6b) hero_play_sound(8, 0);
-        D_001A4BE0_005003D0.smoothed_ground_z = D_001A4BE0_005003D0.pos.z; D_001A4BE0_005003D0.air_gravity = 0.008249999955f; D_001A4BE0_005003D0.velocity_key = -1; D_001A4BE0_005003D0.jump_air_accel = 0.00555555569f; D_001A4BE0_005003D0.past_jump_apex = 0; D_001A4BE0_005003D0.landed_frames = 0; (*(Hero *)&D_001A4BE0_005003D0).u[0x120] = 0; (*(Hero *)&D_001A4BE0_005003D0).u[0x121] = 0; D_001A4BE0_005003D0.velocity_keys_active = 0; D_001A4BE0_005003D0.jump_air_decel = 0.003055555746f; D_001A4BE0_005003D0.fall_start_distance = 2.5f; D_001A4BE0_005003D0.strafe_flag_wade2 = D_001A4BE0_005003D0.strafe_flag_wade; D_001A4BE0_005003D0.jump_max_frames = 0x50; D_001A4BE0_005003D0.jump_blocked_ahead = 0; D_001A4BE0_005003D0.jump_allows_items = 0; D_001A4BE0_005003D0.can_chain_flip = 0; D_001A4BE0_005003D0.can_double_jump = 0; D_001A4BE0_005003D0.fall_delay_frames = 0x46; D_001A4BE0_005003D0.glide_min_frames = 0; D_001A4BE0_005003D0.jump_anim_retime_scale = 0.5f; D_001A4BE0_005003D0.jump_air_max = 0.1028333381f; D_001A4BE0_005003D0.jump_air_turn_cap = 0.250163883f; D_001A4BE0_005003D0.jump_max_fall = 0.8333333731f; D_001A4BE0_005003D0.jump_apex_gravity = 0.0f; D_001A4BE0_005003D0.unk_46F[0] = 0; D_001A4BE0_005003D0.unk_285C = 0;
+        D_001A4BE0_005003D0.smoothed_ground_z = D_001A4BE0_005003D0.pos.z; D_001A4BE0_005003D0.air_gravity = 0.008249999955f; D_001A4BE0_005003D0.velocity_key = -1; D_001A4BE0_005003D0.jump_air_accel = 0.00555555569f; D_001A4BE0_005003D0.past_jump_apex = 0; D_001A4BE0_005003D0.landed_frames = 0; (*(Hero *)&D_001A4BE0_005003D0).u[0x120] = 0; (*(Hero *)&D_001A4BE0_005003D0).u[0x121] = 0; D_001A4BE0_005003D0.velocity_keys_active = 0; D_001A4BE0_005003D0.jump_air_decel = 0.003055555746f; D_001A4BE0_005003D0.fall_start_distance = 2.5f; D_001A4BE0_005003D0.strafe_flag_wade2 = D_001A4BE0_005003D0.strafe_flag_wade; D_001A4BE0_005003D0.jump_max_frames = 0x50; D_001A4BE0_005003D0.jump_blocked_ahead = 0; D_001A4BE0_005003D0.jump_allows_items = 0; D_001A4BE0_005003D0.can_chain_flip = 0; D_001A4BE0_005003D0.can_double_jump = 0; D_001A4BE0_005003D0.fall_delay_frames = 0x46; D_001A4BE0_005003D0.glide_min_frames = 0; D_001A4BE0_005003D0.jump_anim_retime_scale = 0.5f; D_001A4BE0_005003D0.jump_air_max = 0.1028333381f; D_001A4BE0_005003D0.jump_air_turn_cap = DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME; D_001A4BE0_005003D0.jump_max_fall = 0.8333333731f; D_001A4BE0_005003D0.jump_apex_gravity = 0.0f; D_001A4BE0_005003D0.unk_46F[0] = 0; D_001A4BE0_005003D0.unk_285C = 0;
         if (D_001A4BE0_005003D0.state == 0x7 || D_001A4BE0_005003D0.state == 0x69) {
             D_001A4BE0_005003D0.jump_height = 1.42f; D_001A4BE0_005003D0.jump_capsule_bottom = 0.6f; D_001A4BE0_005003D0.jump_peak_frame = 18.0f; D_001A4BE0_005003D0.jump_land_frame = 30.0f;
             D_001A4BE0_005003D0.jump_land_key = 12.0f; D_001A4BE0_005003D0.jump_max_height = 2.7f; D_001A4BE0_005003D0.jump_min_height = 1.42f; D_001A4BE0_005003D0.jump_up_frames = 17; D_001A4BE0_005003D0.jump_push_frames = 1;
@@ -828,7 +828,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         else if (D_001A4BE0_005003D0.state == 0x28) hero_anim_set(0x48, 4, 5.0f);
         else if (D_001A4BE0_005003D0.state == 0x29) {
             s32 turn = 0x1e;
-            if (angle_between_us(D_001A4BE0_005003D0.rot.z, fast_atan2_us(D_001A4BE0_005003D0.rail_point.x - D_001A4BE0_005003D0.prev_rail_point.x, D_001A4BE0_005003D0.rail_point.y - D_001A4BE0_005003D0.prev_rail_point.y)) > 1.5707964f) turn = 0x1f;
+            if (angle_between_us(D_001A4BE0_005003D0.rot.z, fast_atan2_us(D_001A4BE0_005003D0.rail_point.x - D_001A4BE0_005003D0.prev_rail_point.x, D_001A4BE0_005003D0.rail_point.y - D_001A4BE0_005003D0.prev_rail_point.y)) > DEG_TO_RAD(90.0f)) turn = 0x1f;
             hero_anim_set(turn, 0, 5.0f);
         }
         else if (D_001A4BE0_005003D0.state == 0x9) {
@@ -897,7 +897,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
             }
             usage_records_us[0].levels = (usage_records_us[0].levels | (1u << D_001D545C_005003D0)) | 0x80000000u;
             D_001A4BE0_005003D0.camera_request = 0x50; D_001A4BE0_005003D0.attack_record = 4; D_001A4BE0_005003D0.remembered_gun = 0;
-            hero_auto_aim(8.0f, 1.0471976f, -1.0f); (*(Hero *)&D_001A4BE0_005003D0).u[0x2f8] = 0;
+            hero_auto_aim(8.0f, DEG_TO_RAD(60.0f), -1.0f); (*(Hero *)&D_001A4BE0_005003D0).u[0x2f8] = 0;
             if (animate) {
                 selected_14 = D_001A4BE0_005003D0.prev_state == 0xb && D_001A4BE0_005003D0.prev_state_timer < 42 ? 17 : 11;
                 ammo_use(-1, 1);
@@ -916,7 +916,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
             }
             usage_records_us[1].levels = (usage_records_us[1].levels | (1u << D_001D545C_005003D0)) | 0x80000000u;
             D_001A4BE0_005003D0.attack_record = 3; D_001A4BE0_005003D0.remembered_gun = 0;
-            hero_auto_aim(14.0f, 0.5235988f, -1.0f);
+            hero_auto_aim(14.0f, DEG_TO_RAD(30.0f), -1.0f);
             D_001A4BE0_005003D0.wrench_throw_flip = D_001A4BE0_005003D0.wrench_throw_flip == 0;
             if (D_001A4BE0_005003D0.lockon_strafing || (D_001A4BE0_005003D0.look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, 0))) {
                 D_001A4BE0_005003D0.heading_locked = 1; D_001A4BE0_005003D0.attack_target_yaw = D_001A4BE0_005003D0.rot.z;
@@ -943,7 +943,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
             (D_001A4BE0_005003D0.prev_state2 == 0x13 && D_001A4BE0_005003D0.state_timer + D_001A4BE0_005003D0.prev_state_timer < 27)) mode = (entry[1] + 1) % 3;
         }
         D_001A4BE0_005003D0.attack_record = mode;
-        hero_auto_aim(5.0f, 0.7853982f, 0.7853982f);
+        hero_auto_aim(5.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         if (animate) {
             current = 0;
             if (mode == 0) { ammo_use(-1, 1); selected_13 = 5; whip_shock_wave_pending_us = 1; }
@@ -967,7 +967,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
             if ((D_001A4BE0_005003D0.prev_state_type == 0x6 || (D_001A4BE0_005003D0.prev_state_type2 == 0x6 && (u32)(D_001A4BE0_005003D0.body_moby->cur_seq - 15) < 2)) &&
                 row->unk_00 == 0 && (f32)row->unk_08 > D_001A4BE0_005003D0.anim_frame) m4d = (row->unk_04 + 1) % 2;
             D_001A4BE0_005003D0.attack_record = m4d + 7;
-            hero_auto_aim(5.0f, 0.7853982f, 0.7853982f);
+            hero_auto_aim(5.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
             if (animate) hero_anim_set(m4d + 0xF, 2, 4.0f);
             goto finish; }
         case 0x22:
@@ -1002,7 +1002,7 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         goto finish;
     case 0x7c:
         D_001A4BE0_005003D0.state_type = 10; D_001A4BE0_005003D0.camera_request = 0;
-        D_001A4BE0_005003D0.pushback_yaw = angle_add_us(D_001A4BE0_005003D0.rot.z, 3.1415927f);
+        D_001A4BE0_005003D0.pushback_yaw = angle_add_us(D_001A4BE0_005003D0.rot.z, DEG_TO_RAD(180.0f));
         vec_scale_us((D_001A4BE0_005003D0.unk_BB0), (&D_001A4BE0_005003D0.facing_dir), -1.0f); D_001A4BE0_005003D0.speed = 0.150000006f;
         if (!animate) goto finish;
         hero_anim_set(0x27, 5, 8.0f); goto finish;
@@ -1178,8 +1178,8 @@ s32 hero_change_state_us(s32 action, s32 animate) {
         }
         hero_play_sound(20, 0);
         if (D_001A4BE0_005003D0.health < 1) {
-            angle_53 = angle_add_us(fast_atan2_us(D_001A4BE0_005003D0.intended_vel.x, D_001A4BE0_005003D0.intended_vel.y), 3.1415927f);
-            angle_53 = angle_add_us(angle_53, rand_range_signed_us(0.5235988f, 0.61086524f));
+            angle_53 = angle_add_us(fast_atan2_us(D_001A4BE0_005003D0.intended_vel.x, D_001A4BE0_005003D0.intended_vel.y), DEG_TO_RAD(180.0f));
+            angle_53 = angle_add_us(angle_53, rand_range_signed_us(DEG_TO_RAD(30.0f), DEG_TO_RAD(35.0f)));
             D_001A4BE0_005003D0.resolved_velocity.x = fast_cos_us(angle_53) * (D_001A4BE0_005003D0.grind_rail_speed * 0.7f);
             D_001A4BE0_005003D0.resolved_velocity.y = fast_sin_us(angle_53) * (D_001A4BE0_005003D0.grind_rail_speed * 0.7f); D_001A4BE0_005003D0.resolved_velocity.z = 0.07500000298f;
             if (D_001A4BE0_005003D0.rail_off_frames > 15 && D_001A4BE0_005003D0.health < 2) D_001A4BE0_005003D0.health = 2;

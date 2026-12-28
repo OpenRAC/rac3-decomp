@@ -38,7 +38,7 @@ void shock_cannon_muzzle_burst_us(void *unused, vu0_q *position) {
     base.y = -1.0f;
     base.w = 1.0f;
     *(vu0_q *)&origin = *position;
-    vec_rotate_axis_us((f32 *)&base, &hero_us.aim_matrix[0].x, &hero_us.aim_matrix[1].x, 0.34906584f);
+    vec_rotate_axis_us((f32 *)&base, &hero_us.aim_matrix[0].x, &hero_us.aim_matrix[1].x, DEG_TO_RAD(20.0f));
     direction = base;
     qzero(&inherited);
     if (hero_us.ground_frames)
@@ -46,7 +46,7 @@ void shock_cannon_muzzle_burst_us(void *unused, vu0_q *position) {
     vec_scale_us(&offset, hero_us.aim_matrix, 0.4f);
     vec_add_ab(&origin, &origin, &offset);
     for (i = 0; i < 20; i++) {
-        angle = angle_add_us(angle, rand_range_us(0.0f, 0.62831855f));
+        angle = angle_add_us(angle, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
         vec_scale_us(&velocity, &direction, rand_range_us(0.200000018f, 0.266666681f));
         vec_add_ab(&velocity, &velocity, &inherited);
         point.x = origin.x + rand_range_signed_us(0.0f, 0.3f);
@@ -81,7 +81,7 @@ void shock_cannon_muzzle_burst_us(void *unused, vu0_q *position) {
         }
     }
     {
-        f32 scale = rand_range_us(8.0f, 12.0f) * 0.0166666675f;
+        f32 scale = rand_range_us(8.0f, 12.0f) * NTSC_FRAME_TIME;
         vec_scale_us(&base, hero_us.aim_matrix, scale);
     }
 }

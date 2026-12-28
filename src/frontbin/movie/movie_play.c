@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/movie/movie_play.h"
 
@@ -53,7 +54,7 @@ s32 movie_play(s32 movie_start, s32 movie_size, s32 (*alloc)(s32, s32), s32 audi
         *packet_buffer++ = alloc(0x4000, 0x80);
     }
     gfx_build_frame_blit(flag != 0, flag != 0);
-    movie_player_init(movie_start, movie_size, audio_channel);
+    movie_player_init(movie_start, movie_size, ASIA_OR(0, audio_channel));
     skipped = movie_playback_loop(movie_video_decoder, movie_read_buffer, movie_file_handle);
     movie_player_shutdown();
     movie_play_flags = movie_play_flags & ~0x80;

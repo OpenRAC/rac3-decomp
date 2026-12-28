@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/network/mp_clan_screen_input.h"
@@ -126,7 +127,7 @@ s32 mp_clan_screen_input(S_00693F70_self *menu, s32 event)
         return 1;
     }
     selected = menu->focus;
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         switch (selected) {
         case 1:
             if (menu->member_id >= 0) {

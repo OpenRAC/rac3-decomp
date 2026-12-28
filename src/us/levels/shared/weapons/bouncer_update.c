@@ -76,7 +76,10 @@ void bouncer_update_us(struct Moby *object) {
     lob_velocity(velocity,position,target,0,1.6f,10.0f,0.25f,0.00405555591f);
     s->unk_24=throw_landing_find_us(position,velocity,s,s->out_direction,object,0,0,0.00405555591f);
     hadTimer=1;
-    if(s->timer<=0.0f) hadTimer=0;
+    if (!(s->timer<=0.0f)) {
+    } else {
+        hadTimer=0;
+    }
     timer_tick_seconds(&s->timer);
     if(hadTimer && s->timer<=0.0f) {
         if(ammo_get(-1)) moby_play_sound_us(3,0,object);

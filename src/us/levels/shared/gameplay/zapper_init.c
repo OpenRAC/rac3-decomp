@@ -57,13 +57,13 @@ s32 zapper_init_us(struct Moby *m) {
     v->reaction.death_key = 0;
     v->step_up = 1.0f;
     v->step_down = 60.0f;
-    v->max_slope = 2.0943952f;
-    v->turn_limit = 0.34906584f;
+    v->max_slope = DEG_TO_RAD(120.0f);
+    v->turn_limit = DEG_TO_RAD(20.0f);
     v->unk_9C = 0;
     if (v->unk_2F4 == 0) {
         v->move_flags = f | 5;
     }
-    walker_set_params(m, 0.0044444445f, 0.083333336f, 0.0069813174f, 0.20943953f);
+    walker_set_params(m, 0.0044444445f, 0.083333336f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     v->damage.look_distance = 0x14;
     v->damage.look_height = 0xE;
     if (v->damage.max_health == 0) {

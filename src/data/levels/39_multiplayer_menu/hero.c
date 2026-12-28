@@ -26,7 +26,7 @@ u8 mp_results_methods[] = {
 #include "data_inc/D_L39_0047DA80.inc"
 };
 
-f32 mp_results_title_bounds[] = {
+u32 mp_results_title_bounds[] = {
 #include "data_inc/D_L39_004B0490.inc"
 };
 
@@ -42,7 +42,7 @@ f32 mp_results_caption_bounds[] = {
 #include "data_inc/D_L39_004B0520.inc"
 };
 
-f32 mp_results_map_image_bounds[] = {
+u32 mp_results_map_image_bounds[] = {
 #include "data_inc/D_L39_004B0568.inc"
 };
 

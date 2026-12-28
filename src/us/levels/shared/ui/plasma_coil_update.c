@@ -89,7 +89,7 @@ void plasma_coil_update_us(struct Moby *obj) {
     u8 *target;
 
     weapon = &weapon_table_l01_us[plasma_coil_weapon_row_us[0]];
-    speed = weapon->shot_speed * 0.0166666675f;
+    speed = weapon->shot_speed * NTSC_FRAME_TIME;
     state = obj->pvar;
     if (weapon->level >= 2) {
         item_flags_us[0x10] |= 0x20;
@@ -163,7 +163,7 @@ void plasma_coil_update_us(struct Moby *obj) {
             aim_at_target(hero_us.aimed_target, &origin, &velocity, speed);
             target = hero_us.aimed_target;
         } else {
-            target = gun_target_from_hero(&hero_us.aim_matrix[3], 0, 0.17453292f, 0.17453292f, 20.0f, 0.7853982f, 0.7853982f);
+            target = gun_target_from_hero(&hero_us.aim_matrix[3], 0, DEG_TO_RAD(10.0f), DEG_TO_RAD(10.0f), 20.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         }
         if (state->timer == 0.0f && target != 0 && ammo_get(-1) != 0) {
             struct DamageRecord *sub;
@@ -177,8 +177,11 @@ void plasma_coil_update_us(struct Moby *obj) {
                 vec_add_ab(&aim, &tmp, at);
             }
             d = vec_distance_us(&D_L01_001E2A40_00315638, &aim);
-            reticle_marker_add(0, obj, (s32)0xFF0FFF0F, &aim, 0x26, -1, 4,
-                              fabs_asm(0.9f - d / 150.0f * 0.65f), 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            {
+                f32 part = d / 150.0f;
+                reticle_marker_add(0, obj, (s32)0xFF0FFF0F, &aim, 0x26, -1, 4,
+                                  fabs_asm(0.9f - part * 0.65f), 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            }
         }
         if (timer_tick_seconds(state) != 0 && hero_us.no_firing == 0 && (hero_pad_us->held & hero_us.item_slots[0].fire_button) != 0
             && ready != 0 && coil_balls_at_limit() == 0 && hero_us.item_slots[0].ticks > 22) {
@@ -286,7 +289,7 @@ void plasma_coil_update_us(struct Moby *obj) {
         if (obj->in_view != 0) {
             draw_callback_add(plasma_coil_gun_draw_us, obj);
         }
-        state->angle = angle_sub_us(state->angle, state->unk_10 * 0.314159274f);
+        state->angle = angle_sub_us(state->angle, state->unk_10 * DEG_TO_RAD(18.0f));
         state->layer.layer.transform.y = fast_sin_us(state->angle * 0.5f);
         state->layer.layer.transform.w = fast_cos_us(state->angle * 0.5f);
     }

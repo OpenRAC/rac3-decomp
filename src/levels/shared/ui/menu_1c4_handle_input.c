@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/level_01.h"
@@ -50,7 +51,7 @@ void menu_1c4_handle_input(void *screen) {
                     searching = 0;
                 }
             } while (searching);
-        } else if (hero_pad->menu_pressed & 0x40) {
+        } else if (hero_pad->menu_pressed & PAD_CONFIRM) {
             menu_1c4_activate_row(screen);
         }
     }

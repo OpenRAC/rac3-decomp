@@ -1,7 +1,11 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "structs/boot_elf_records.h"
 #include "structs/gui.h"
+#include "structs/frontbin_records.h"
+#include "structs/globals_ui.h"
+#include "structs/ui_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void text_widget_set_flag(u8 *p, u8, s32);
@@ -28,6 +32,35 @@ s32 text_widget_get_type(void) {
 /* localdecomp:end func_003F02C8 */
 
 /* localdecomp:start func_003F02D0 */
+#ifdef VERSION_ASIA
+extern void gui_element_init_003EFF18(void);
+extern u8 gui_text_vtable[];
+
+typedef struct {
+     u8 pad_00[0x44];
+     u8 unk_44;
+} ImageWidgetDestroyWidget;
+
+struct GuiTextElement *gui_text_construct_front(struct GuiTextElement *widget) {
+    gui_element_init_003EFF18();
+    ((s32 *)widget->methods) = gui_text_vtable;
+    (widget->colour) = 0x80808080;
+    (widget->unk_44) = 2;
+    (widget->unk_54) = 0x10;
+    (widget->children) = 0;
+    (widget->unk_30) = 0;
+    (widget->unk_38) = 0;
+    (widget->text) = 0;
+    (widget->unk_40) = 0;
+    (widget->max_width) = 0;
+    (widget->min_scale) = 1.0f;
+    (widget->on_update) = 0;
+    (widget->scale_x) = 1.0f;
+    (widget->scale_y) = 1.0f;
+    (widget->state) = 2;
+    return widget;
+}
+#else
 extern void gui_element_init(void);
 extern u8 gui_text_vtable[];
 
@@ -57,6 +90,7 @@ struct GuiTextElement *gui_text_construct_front(struct GuiTextElement *element) 
     (element->state) = 2;
     return element;
 }
+#endif
 /* localdecomp:end func_003F02D0 */
 
 /* localdecomp:start func_003F0358 */

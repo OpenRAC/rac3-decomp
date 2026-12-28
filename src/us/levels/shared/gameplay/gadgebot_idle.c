@@ -27,16 +27,16 @@ void gadgebot_idle_us(struct GadgebotIdleRecord2 *a0) {
     }
     if (timer_tick_us(&s0->timer) != 0) {
         if (a0->behavior == 2) {
-            s0->yaw = rand_range_signed_us(0.08726646f, 1.0471976f);
-            s0->pitch = rand_range_us(-0.34906584f, 0.0f);
+            s0->yaw = rand_range_signed_us(DEG_TO_RAD(5.0f), DEG_TO_RAD(60.0f));
+            s0->pitch = rand_range_us(-DEG_TO_RAD(20.0f), 0.0f);
             s0->timer = rand_int_us(30, 45);
             s0->unk_380 = 0;
         } else if (rand_below_us(4) == 0) {
             s0->unk_380 = 1;
             s0->timer = rand_int_us(180, 300);
         } else {
-            s0->yaw = rand_range_signed_us(0.08726646f, 0.34906584f);
-            s0->pitch = rand_range_us(-0.2617994f, 0.08726646f);
+            s0->yaw = rand_range_signed_us(DEG_TO_RAD(5.0f), DEG_TO_RAD(20.0f));
+            s0->pitch = rand_range_us(-(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME), DEG_TO_RAD(5.0f));
             s0->timer = rand_int_us(60, 120);
             s0->unk_380 = 0;
         }

@@ -182,7 +182,7 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
             f32 a22 = ang + pi + pi + 1.5707964f + pi / n;
             f32 a20 = (f32)cur * 6.2831855f / n - pi;
             f32 a21 = a22 * (n / 6.2831855f);
-            if (cur == -1 || angle_between_us(a20, angle_sub_us(ang, 1.5707964f)) > 0.5890486f) {
+            if (cur == -1 || angle_between_us(a20, angle_sub_us(ang, 1.5707964f)) > DEG_TO_RAD(33.75f)) {
                 s32 n2 = (s32)a21;
                 s32 r = n2 % quick_select_slot_count_mp_us;
                 if ((r ^ 1) & 1) {
@@ -193,7 +193,7 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
                 }
                 h = -1;
                 p->selected_slot = r;
-                D_L39_002466A8_00672F70 = angle_wrap_us(a22 - ((f32)r * 0.7853982f + 0.3926991f));
+                D_L39_002466A8_00672F70 = angle_wrap_us(a22 - ((f32)r * DEG_TO_RAD(45.0f) + DEG_TO_RAD(22.5f)));
                 if (D_L39_002466A8_00672F70 > 0.0f) h = 1;
             }
         } else {

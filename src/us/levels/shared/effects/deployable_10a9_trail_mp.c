@@ -69,7 +69,7 @@ void deployable_10a9_trail_mp_us(struct Moby *self, vu0_v4 *a1, vu0_v4 *a2) {
         struct Particle *ee;
 
         life = rand_range_signed_mp_us(1.0f, 3.0f);
-        spd = rand_range_mp_us(0.1f, 0.2f) * 0.016666668f;
+        spd = rand_range_mp_us(0.1f, 0.2f) * NTSC_FRAME_TIME;
         vec_scale_us(&off, h->unk_250, -spd);
         r = rand_int_mp_us(3, 6);
         if (mp_rand_us() & 2) {

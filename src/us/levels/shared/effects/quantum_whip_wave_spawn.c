@@ -54,7 +54,7 @@ QuantumWaveMoby *quantum_whip_wave_spawn_us(void *unused_a0, vu0_q *pos, f32 *di
         v->unk_15C = 1.0f;
         v->unk_24 = 0;
         hdg = fast_atan2_us(dir[0], dir[1]);
-        m->angle = angle_add_us(hdg, 1.5707964f);
+        m->angle = angle_add_us(hdg, DEG_TO_RAD(90.0f));
         m->unk_F0 = -fast_atan2_us(vec_length_xy_us(dir), dir[2]);
         mat3_from_euler_vu0_us(m->unk_C0, &m->unk_F0);
         vec_set_length_us(v, v, 0.5f);

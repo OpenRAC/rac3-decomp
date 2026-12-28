@@ -199,7 +199,7 @@ void camera_scripted_move(struct CameraScriptedRecord *camera) {
             hero_turn = angle_sub_003EBA68(goal->angle, *(f32 *)(camera_hero_copies + camera->player * 0x460 - 0x138));
             /* When the two turns go opposite ways by more than 20 degrees, probably to avoid
                swinging round the wrong side. */
-            if ((goal_turn > 0.34906584f && hero_turn < -0.34906584f) || (goal_turn < -0.34906584f && hero_turn > 0.34906584f)) {
+            if ((goal_turn > DEG_TO_RAD(20.0f) && hero_turn < -DEG_TO_RAD(20.0f)) || (goal_turn < -DEG_TO_RAD(20.0f) && hero_turn > DEG_TO_RAD(20.0f))) {
                 f32 d = orbit->unk_08 - orbit->spherical;
                 if ((d < 0.0f && 0.0f < hero_turn) || (0.0f < d && hero_turn < 0.0f)) {
                     d = -d;

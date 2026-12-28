@@ -124,7 +124,7 @@ s32 moby_knockback_step_gravity_us(struct Moby *moby, MoveState *state) {
     {
         f32 yaw = moby_relative_yaw(moby, &direction, 0);
         zero = 0.0f;
-        angle_approach(&zero, &state->turnRate, 0, yaw, 0.0139626348f, 0.00349065871f, 3.14159274f);
+        angle_approach(&zero, &state->turnRate, 0, yaw, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, 3.14159274f);
     }
     qzero(&slide);
     slide.z = state->turnRate;

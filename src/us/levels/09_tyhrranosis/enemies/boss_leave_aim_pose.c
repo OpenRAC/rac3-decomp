@@ -24,9 +24,9 @@ s32 boss_leave_aim_pose_us(struct Moby *a0) {
     if (p->unk_D41 == 1) {
         p->unk_D41 = 2;
         p->timer = 60;
-        p->unk_D3C = 0.016666668f;
+        p->unk_D3C = NTSC_FRAME_TIME;
     }
-    if (timer_tick_short_us(&p->timer) != 0 && angle_between_us(p->unk_CDC, 0.0f) < 0.017453292f ||
+    if (timer_tick_short_us(&p->timer) != 0 && angle_between_us(p->unk_CDC, 0.0f) < DEG_TO_RAD(1.0f) ||
         p->unk_D41 == 0) {
         p->unk_D41 = 0;
         return 1;
@@ -38,7 +38,7 @@ s32 boss_leave_aim_pose_us(struct Moby *a0) {
         *(vu0_q *)v = D_L09_001D66B0_003BCBD8;
         v[1] = 0.0f;
         v[0] = p->unk_CDC;
-        angle_approach(v, p->unk_CD8, 0, 0.0f, 0.0034906587097793818f, 0.0034906587097793818f, 0.41887906193733215f);
+        angle_approach(v, p->unk_CD8, 0, 0.0f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         p->unk_CDC = v[0];
         matrix_from_angles_xyz_us(p->unk_C50, v);
     }

@@ -32,8 +32,8 @@ struct Moby *debris_piece_spawn_us(vu0_q *position, vu0_q *origin, s32 life, s32
         moby_set_colour(moby, 0x7F, 0x7F, 0x7F);
         *(vu0_q *)&moby->position = *position;
         *(vu0_q *)&vars->unk_00 = *origin;
-        vars->angle = func_L01_004408C0_002FB638(0.104719765f, 0.209439531f);
-        vars->angle2 = func_L01_004408C0_002FB638(0.104719765f, 0.209439531f);
+        vars->angle = func_L01_004408C0_002FB638(DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
+        vars->angle2 = func_L01_004408C0_002FB638(DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         vars->life_18 = life;
         vars->life_1A = life;
         if (mode == 2) {

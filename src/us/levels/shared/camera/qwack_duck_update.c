@@ -110,7 +110,7 @@ void qwack_duck_update_us(struct Moby *obj)
             }
         }
         if (obj->prev_seq == 2) {
-            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.1415927f), 0.000339369581f, p->accel, 0.000436332339f, 0.0261799414f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, DEG_TO_RAD(180.0f)), (DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME_SQUARED), p->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
         }
         if (vec_distance_xy_us(&obj->position, hero_position_us) < 2.0f && gravity_cylinder_mode == 0 && level_custom_gravity_us == 0) {
             moby_set_state((u8 *)obj, 2, -1);
@@ -156,28 +156,28 @@ void qwack_duck_update_us(struct Moby *obj)
         }
         {
             vu0_v4 c;
-            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_us(-45.0f, 45.0f) * 0.017453292f), 0.000145444108f, p->accel, 0.000436332339f, 0.0130899707f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_us(-45.0f, 45.0f) * DEG_TO_RAD(1.0f)), DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME, p->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             vec_set_length_us(&b, &obj->matrix[0], 10.0f);
             vec_add_ba(&a, &obj->position, &b);
             c = obj->position;
             walker_step(obj, &a, obj->rotation.z);
             if (p->unk_B0 >= 10) {
-                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.1415927f), 0.000387850945f, p->accel, 0.000436332339f, 0.0130899707f);
+                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, DEG_TO_RAD(180.0f)), (DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME_SQUARED), p->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             }
         }
         break;
     case 2:
         if (vec_distance_xy_us(&obj->position, hero_position_us) < 2.0f) {
             vu0_v4 c;
-            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_us(-30.0f, 30.0f) * 0.017453292f), 0.000145444108f, p->accel, 0.000436332339f, 0.0130899707f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_us(-30.0f, 30.0f) * DEG_TO_RAD(1.0f)), DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME, p->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             vec_set_length_us(&b, &obj->matrix[0], 10.0f);
             vec_add_ba(&a, &obj->position, &b);
             c = obj->position;
             walker_step(obj, &a, obj->rotation.z);
             if (p->unk_B0 >= 10) {
-                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.1415927f), 5.8177644e-05f, p->accel, 0.000436332339f, 0.0130899707f);
-            } else if (angle_between_us(angle, obj->rotation.z) > 0.5235988f) {
-                moby_yaw_turn_towards(obj, angle, 0.000387850945f, p->accel, 0.000436332339f, 0.0130899707f);
+                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, DEG_TO_RAD(180.0f)), (DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME_SQUARED), p->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
+            } else if (angle_between_us(angle, obj->rotation.z) > DEG_TO_RAD(30.0f)) {
+                moby_yaw_turn_towards(obj, angle, (DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME_SQUARED), p->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             }
         } else {
             obj->anim_speed = 1.0f;

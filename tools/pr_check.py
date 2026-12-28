@@ -212,7 +212,8 @@ def check_sources():
 
 
 def check_file(raw, label):
-    raw = srcnames.canon(raw, keep_lines=True)
+    # what PAL and NTSC-U compile: a `#ifdef VERSION_...` part may define a function again
+    raw = sf.drop_version_parts(srcnames.canon(raw, keep_lines=True))
     code = strip_comments(raw)
     code_str = strip_comments(raw, keep_strings=True)
     macros = set(re.findall(r"^\s*#\s*define\s+(\w+)", raw, re.M))

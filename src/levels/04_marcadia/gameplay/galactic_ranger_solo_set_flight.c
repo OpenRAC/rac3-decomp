@@ -40,7 +40,7 @@ void galactic_ranger_solo_set_flight(struct Moby *moby, f32 heading, f32 circle_
 
     pvars->timer_2F4 = rand_int(1, 6);
     pvars->leave_distance = leave_distance;
-    pvars->yaw = angle_add(heading, rand_range(-0.008726646192371845f, 0.008726646192371845f));
+    pvars->yaw = angle_add(heading, rand_range(-DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f)));
     pvars->angle = angle_add(heading, circle_offset);
     pvars->unk_31C = rand_range(4.0f, 6.0f);
 }

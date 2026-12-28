@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -134,7 +135,8 @@ void net_smooth_update_us(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
         vec_add_ab(&k->unk_90, &k->unk_90, &p60);
         dist = dist - s74;
         dist = fabs_asm(dist);
-        if (dist < cap * 0.01f) {
+        if (!(dist < cap * 0.01f)) {
+        } else {
             k->unk_90 = p50;
         }
         k->unk_90.z = z;

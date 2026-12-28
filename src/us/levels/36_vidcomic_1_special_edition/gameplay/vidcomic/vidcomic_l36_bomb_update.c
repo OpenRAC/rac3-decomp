@@ -25,8 +25,8 @@ void vidcomic_l36_bomb_update_us(struct Moby *a0) {
     a0->scale = p->scale * vidcomic_bomb_model_scale_us;
     if (a0->state == 0) {
         vidcomic_bomb_fly(a0);
-        a0->rotation.x = angle_add_us(a0->rotation.x, 0.0349065885f);
-        a0->rotation.y = angle_add_us(a0->rotation.y, 0.130899698f);
+        a0->rotation.x = angle_add_us(a0->rotation.x, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
+        a0->rotation.y = angle_add_us(a0->rotation.y, DEG_TO_RAD(7.5f));
         bouncing_bomb_tint_us(a0);
     }
 }

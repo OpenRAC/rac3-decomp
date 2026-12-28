@@ -63,7 +63,7 @@ void ryno_missile_v2_puffs_us(struct Moby *self, vu0_q *source) {
         u32 color;
         struct Particle *particle;
         f32 r = rand_range_us(0.2f, 1.0f);
-        vec_scale_us(&velocity, &hero_gravity_down_us, -(r * 0.0166666675f));
+        vec_scale_us(&velocity, &hero_gravity_down_us, -(r * NTSC_FRAME_TIME));
         life = rand_int_us(20, 40);
         size = rand_range_us(200.0f, 1000.0f);
         if (random_next_us() & 2) { texture = 80; color = 0x204080; }

@@ -1891,8 +1891,8 @@ void hero_back_clank_sway(void) {
         if (turn_left > 1.4f) turn_left = 1.4f;
         else if (turn_left < -1.4f) turn_left = -1.4f;
         lean = -turn_left * 1.2f;
-        if (lean > 1.30899692f) lean = 1.30899692f;
-        else if (lean < -1.30899692f) lean = -1.30899692f;
+        if (lean > DEG_TO_RAD(75.0f)) lean = DEG_TO_RAD(75.0f);
+        else if (lean < -DEG_TO_RAD(75.0f)) lean = -DEG_TO_RAD(75.0f);
         ((S_004F3F40 *)&hero_joint_springs)->lean = lean;
         speed = 0.1f;
         speed += fabs_asm(turn_left) * speed;
@@ -2498,7 +2498,7 @@ s32 hero_edge_stop(f32 frames_ahead, f32 min_distance, f32 drop_depth)
     should_stop = 1;
     if (coll_line(probe, &probe[1], 4, ratchet->body_moby, 0) &&
         (hit = coll_result)->surface > 0) {
-        if (hero_frame_angle_from_up(&hit->normal) <= 0.87266463f ||
+        if (hero_frame_angle_from_up(&hit->normal) <= DEG_TO_RAD(50.0f) ||
             ratchet->state == 0x80) should_stop = 0;
     }
     if (!should_stop) return 0;

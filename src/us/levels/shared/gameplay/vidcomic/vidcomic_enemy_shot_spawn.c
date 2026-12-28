@@ -35,9 +35,9 @@ struct Moby *vidcomic_enemy_shot_spawn_us(struct Moby *a, vu0_q *b, f32 *v) {
         st = o->pvar;
         moby_follow_parent(o, a);
         st->unk_18 = -1;
-        o->rotation.z = angle_add_us(vec3_scale_in_place_us(v[0], v[1]), 1.5707964f);
+        o->rotation.z = angle_add_us(vec3_scale_in_place_us(v[0], v[1]), DEG_TO_RAD(90.0f));
         f = vec3_scale_in_place_us(vec_length_xy_us(v), v[2]);
-        g = vidcomic_enemy_shot_speed_us * 0.0166666675f;
+        g = vidcomic_enemy_shot_speed_us * NTSC_FRAME_TIME;
         o->rotation.x = -f;
         func_0038CE20(st, v, g);
         *(vu0_q *)&o->position = *b;

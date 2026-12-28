@@ -337,13 +337,13 @@ void infector_blob_update_us(struct Moby *m) {
             v90.z = 0.0f;
             vec3_cross_us(&v90, &v90, &up);
             vec_set_length_us(&v90, &v90, 1.0f);
-            d = rand_range_signed_us(0.0f, 0.5235988f);
+            d = rand_range_signed_us(0.0f, DEG_TO_RAD(30.0f));
             if (fabs_asm(d) < 1e-05f) {
                 quaternion_from_axis_angle_us(d, &vA0, &up);
                 quat_rotate_vec_us(&v90, &v90, &vA0);
             }
             {
-                f32 spin = ((f32)v->timer2 + 1.0f) * 0.017453292f * 0.016666668f;
+                f32 spin = ((f32)v->timer2 + 1.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
                 quaternion_from_axis_angle_us(rand_range_us(spin, spin), v->axis, &v90);
             }
             if (v->timer <= 0) {
@@ -375,7 +375,7 @@ void infector_blob_update_us(struct Moby *m) {
                 q = moby_damage_record_us(o);
                 if (moby_is_class_500_to_540_us(o) == 0) {
                     if (q == 0) continue;
-                    if (!(0.0f < q->health)) continue;
+                    if (((0.0f < q->health) == 0)) continue;
                     if (q->hit_delay != 0) continue;
                 }
                 if (o->oclass == 0x189B || o->oclass == 0x1BC3) continue;
@@ -493,7 +493,7 @@ void infector_blob_update_us(struct Moby *m) {
         old.y += rand_range_us(-0.1f, 0.1f);
         old.z += rand_range_us(-0.1f, 0.1f);
         gravity_up(&m->position, &ext);
-        vec_scale_us(&ext, &ext, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+        vec_scale_us(&ext, &ext, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
         p = particle_spawn_sprite_us(&old, &ext, rand_int_us(10, 15), 0x5A182, 1, 0x4F, 0, 0,
                               58800.0f, 27299.998f, 0.0f);
         if (p != 0) {

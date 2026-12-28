@@ -67,11 +67,11 @@ void missile_spring_turn(Vec *origin, Vec *direction, Vec *to, void *state, Vec 
     lengths = vec_length(&direction->x) * vec_length(&to_target.x);
     if (lengths == 0.0f) return;
     angle = 1.5707964f - fast_asin(dot / lengths);
-    if (angle > 2.8797932f) {
+    if (angle > DEG_TO_RAD(165.0f)) {
         vec3_cross(&rotation.x, &direction->x, &axis->x);
         vec3_cross(&turn_axis.x, &rotation.x, &direction->x);
     } else {
-        if (length < near_distance && angle < 1.5707964f) {
+        if (length < near_distance && angle < DEG_TO_RAD(90.0f)) {
             high = 1.0f;
             low = 0.5f;
         }

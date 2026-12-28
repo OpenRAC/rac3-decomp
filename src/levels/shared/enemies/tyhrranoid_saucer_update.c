@@ -1376,13 +1376,13 @@ void n60_muzzle_draw(struct Moby *gun) {
         fx_billboard(vars->muzzle_a, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle());
         fx_billboard(vars->muzzle_a, 0xB, 0x3F204090, 1, 0.6f, 0.0799999982118f, 0.0f);
         fx_billboard(vars->muzzle_a, 0x41, 0x3F909090, 1, 0.75f, 0.0f,
-                      rand_range(30.0f, 60.0f) * 0.01745329238474369f);
+                      rand_range(30.0f, 60.0f) * DEG_TO_RAD(1.0f));
     } else {
         fx_billboard(vars->muzzle_b, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle());
         fx_billboard(vars->muzzle_b, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle());
         fx_billboard(vars->muzzle_b, 0xB, 0x3F204090, 1, 0.6f, 0.0799999982118f, 0.0f);
         fx_billboard(vars->muzzle_b, 0x41, 0x3F909090, 1, 0.75f, 0.0f,
-                      rand_range(30.0f, 60.0f) * 0.01745329238474369f);
+                      rand_range(30.0f, 60.0f) * DEG_TO_RAD(1.0f));
     }
 }
 /* localdecomp:end func_L01_003A7B38 */
@@ -1461,9 +1461,9 @@ void moby_mover_init(struct Moby *moby, struct MoverVars *pvars)
                 target->position=moby->position;
             }
             if(pvars->turn_x!=0 || pvars->turn_y!=0 || pvars->turn_z!=0) {
-                moby->rotation.x=angle_add(pvars->start_rotation.x,pvars->turn_x*0.0174532924f);
-                moby->rotation.y=angle_add(pvars->start_rotation.y,pvars->turn_y*0.0174532924f);
-                moby->rotation.z=angle_add(pvars->start_rotation.z,pvars->turn_z*0.0174532924f);
+                moby->rotation.x=angle_add(pvars->start_rotation.x,pvars->turn_x*DEG_TO_RAD(1.0f));
+                moby->rotation.y=angle_add(pvars->start_rotation.y,pvars->turn_y*DEG_TO_RAD(1.0f));
+                moby->rotation.z=angle_add(pvars->start_rotation.z,pvars->turn_z*DEG_TO_RAD(1.0f));
                 mat3_from_euler_vu0(moby->matrix,&moby->rotation);
                 target->rotation=moby->rotation;
                 mat3_from_euler_vu0((u8 *)target+0xC0,(u8 *)target+0xF0);
@@ -1726,8 +1726,8 @@ void muzzle_flash_draw(struct Moby *flash) {
     vec3_cross((u8 *)&basis[1], (u8 *)&basis[0], hero_gravity_down);
     vec_set_length((u8 *)&basis[1], &basis[1], 1.0f);
     vec3_cross((u8 *)&basis[2], (u8 *)&basis[1], (u8 *)&basis[0]);
-    vec_rotate_axis(&basis[0], &basis[0], &basis[2], 1.5707964f);
-    vec_rotate_axis(&basis[1], &basis[1], &basis[2], 1.5707964f);
+    vec_rotate_axis(&basis[0], &basis[0], &basis[2], DEG_TO_RAD(90.0f));
+    vec_rotate_axis(&basis[1], &basis[1], &basis[2], DEG_TO_RAD(90.0f));
     if (angle != 0.0f) {
         temp.q = 0;
         temp.f[0] = angle;
@@ -2383,8 +2383,8 @@ void mecha_beam_draw(struct Moby *beam) {
         fx_beam(&a, &b, mecha_beam_texture, 1, mecha_beam_red_inner_colour, mecha_beam_red_inner_colour, mecha_beam_red_inner_colour, mecha_beam_red_inner_colour, pvars->unk_10.w * 0.5f, 1.0f, -beam->anim_speed);
         r = &pvars->unk_20;
         s = &pvars->unk_10;
-        beam->rotation.x = angle_add(beam->rotation.x, 0.10471975803375244f);
-        beam->rotation.y = angle_sub(beam->rotation.y, 0.10471975803375244f);
+        beam->rotation.x = angle_add(beam->rotation.x, DEG_TO_RAD(6.0f));
+        beam->rotation.y = angle_sub(beam->rotation.y, DEG_TO_RAD(6.0f));
         fx_billboard(r, 0x31, 0x7F2020FF, 1, pvars->unk_10.w * 4.0f, 0.35f, beam->rotation.x);
         fx_billboard(r, 0x31, 0x7F2020FF, 1, pvars->unk_10.w * 4.0f, 0.35f, beam->rotation.y);
         angle = rand_angle();
@@ -2411,8 +2411,8 @@ void mecha_beam_draw(struct Moby *beam) {
         fx_beam(&a, &b, mecha_beam_texture, 1, 0x5F20FFFF, 0x5F20FFFF, 0x5F20FFFF, 0x5F20FFFF, pvars->unk_10.w * 0.5f, 1.0f, -beam->anim_speed);
         r = &pvars->unk_20;
         s = &pvars->unk_10;
-        beam->rotation.x = angle_add(beam->rotation.x, 0.10471975803375244f);
-        beam->rotation.y = angle_sub(beam->rotation.y, 0.10471975803375244f);
+        beam->rotation.x = angle_add(beam->rotation.x, DEG_TO_RAD(6.0f));
+        beam->rotation.y = angle_sub(beam->rotation.y, DEG_TO_RAD(6.0f));
         fx_billboard(r, 0x31, 0x7F20FF20, 1, pvars->unk_10.w * 4.0f, 0.35f, beam->rotation.x);
         fx_billboard(r, 0x31, 0x7F20FF20, 1, pvars->unk_10.w * 4.0f, 0.35f, beam->rotation.y);
         angle = rand_angle();

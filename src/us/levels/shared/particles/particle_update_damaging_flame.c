@@ -91,8 +91,8 @@ void particle_update_damaging_flame_us(Particle *particle) {
             vp=&vel;
             speed=D_L01_001D7FAC_00471AC0*scale;
             angle=fast_atan2_us(data->velocity.x,data->velocity.y);
-            a=angle_add_us(angle,rand_range_us(-(D_L01_001D7FB0_00471AC0*0.017453292f),D_L01_001D7FB0_00471AC0*0.017453292f));
-            b=angle_add_us(fast_atan2_us(vec_length_xy_us(&data->velocity),data->velocity.z),rand_range_us(0.0f,D_L01_001D7FB0_00471AC0*0.017453292f));
+            a=angle_add_us(angle,rand_range_us(-(D_L01_001D7FB0_00471AC0*DEG_TO_RAD(1.0f)),D_L01_001D7FB0_00471AC0*DEG_TO_RAD(1.0f)));
+            b=angle_add_us(fast_atan2_us(vec_length_xy_us(&data->velocity),data->velocity.z),rand_range_us(0.0f,D_L01_001D7FB0_00471AC0*DEG_TO_RAD(1.0f)));
             dir_from_angles_us(vp,speed,a,b);
             created=particle_spawn_damaging_flame(data->owner,&pos,vp,particle->color,0.0f,rand_int_us(D_L01_001D7FB4_00471AC0,D_L01_001D7FB8_00471AC0),0,0,0,particle->size,particle->size*D_L01_001D7FA8_00471AC0);
             if(created) created->texture=particle->texture;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/menu_screen_enter.h"
 #include "structs/pad.h"
@@ -168,7 +169,7 @@ void main_menu_update(void *screen) {
             if (menu_screen_entries[menu_selected_item].unk_08) found = 1;
         } while (found == 0);
         level_sound_play(3, 0, 0);
-    } else if (pressed & 0x40) {
+    } else if (pressed & PAD_CONFIRM) {
         if (menu_screen_entries[menu_selected_item].unk_08 && menu_screen_entries[menu_selected_item].fnC) {
             menu_screen_entries[menu_selected_item].fnC();
             level_sound_play(4, 0, 0);

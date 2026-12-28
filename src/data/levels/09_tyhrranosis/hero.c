@@ -2,6 +2,10 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+u8 D_L09_001DBE18[] = {
+#include "data_inc/D_L09_001DBE18.inc"
+};
+
 u32 hero_ledge_move_curve_tyhrranosis_us[] = {
 #include "data_inc/D_L09_001DA5C0.inc"
 };
@@ -20,10 +24,6 @@ f32 hero_walk_tunables_tyhrranosis_us[] = {
 
 f32 hero_run_speed_thresholds_tyhrranosis_us[] = {
 #include "data_inc/D_L09_001DBE0C.inc"
-};
-
-u8 D_L09_001DBE18[] = {
-#include "data_inc/D_L09_001DBE18.inc"
 };
 
 s32 hero_walk_start_keyframes_tyhrranosis_us[] = {

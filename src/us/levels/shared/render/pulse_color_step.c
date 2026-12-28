@@ -18,7 +18,7 @@ s32 pulse_color_step_us(f32 dt, f32 *a, s32 *cnt, s32 flag) {
     if (*cnt > 20) {
         *cnt = 20;
     }
-    *a = angle_add_us(*a, dt * 0.017453292f * 0.0166666675f);
+    *a = angle_add_us(*a, dt * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     c = (*cnt * 5) << 24;
     c0 = c | 0xFF0F;
     c1 = c | 0xFFFFFF;

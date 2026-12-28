@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -10,6 +11,7 @@
 #include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_00574F88 */
+extern s32 mp_menu_entry_mode_us;
 
 __asm__(".extern D_001D5A0C_sda_00574F88, 4");
 __asm__(".extern D_001D5A08_sda_00574F88, 4");
@@ -196,7 +198,15 @@ void level_main_loop_mp_us(void) {
     fade_to_black_mp_us(4);
     mp_menu_frame_count_us = 0;
     if (current_level_mp_us == 0x27) {
+#ifdef VERSION_ASIA
+        if (mp_menu_entry_mode_us != 3) {
+            if (mp_menu_entry_mode_us != 4) {
+                music_play_random_mp(0, 0, 0x400);
+            }
+        }
+#else
         music_play_random_mp(0, 0, 0x400);
+#endif
     } else {
         music_play_random_mp(4, 0xD, 0x400);
     }

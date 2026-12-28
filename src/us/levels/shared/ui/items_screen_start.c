@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -75,7 +76,7 @@ void items_screen_start_us(void) {
     D_L01_001D8BE8_00488C28 = buffer_pool_take_us(0);
     D_L01_001D8BEC = D_L01_001D8BE8_00488C28 + 0x9600;
     t = image_loader_get_us(0);
-    image_loader_configure_us(t, D_L01_001D8BE8_00488C28, D_L01_001D8BEC, disc_toc_us.base_sector, (s32)&disc_toc_us + 0x67F0);
+    image_loader_configure_us(t, D_L01_001D8BE8_00488C28, D_L01_001D8BEC, disc_toc_us.base_sector, (s32)&disc_toc_us + ASIA_OR(0x6800, 0x67F0));
     pause_menu_text_buffers_clear();
     step = 16;
     pp = &D_L01_001D8BF0_00488C28;
@@ -86,7 +87,7 @@ void items_screen_start_us(void) {
         pp++;
     }
     t = text_get_us(0x105);
-    gui_frame_build_us(0xf, 0xd000b, 0xd0002, 0xd0003, 0xd0004, 0xd0000, 0xd0001, 0xd0005, 0xd0008, t, 0xd0006, 0x124, 0xd0007, 0xcd5, 8.16499996f);
+    gui_frame_build_us(0xf, 0xd000b, 0xd0002, 0xd0003, 0xd0004, 0xd0000, 0xd0001, 0xd0005, 0xd0008, t, 0xd0006, ASIA_OR(0, 0x124), 0xd0007, 0xcd5, 8.16499996f);
     t = text_get_us(0x1b80);
     gui_text_create_us(0xd0009, t, 0x8066ccff, 0.0350000001f, 0.5f, 1.0f, 1.0f);
     gui_element_set_font_us(0xd0009, 1);

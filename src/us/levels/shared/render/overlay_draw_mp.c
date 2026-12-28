@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -35,6 +36,8 @@ extern char *D_001D7184_sda_005975E0;
 __asm__(".extern D_001D7184_sda_005975E0, 4");
 extern u8 D_001D7188_sda_005975E0;
 __asm__(".extern D_001D7188_sda_005975E0, 1");
+extern s32 card_dialog_flags_mp_us;
+__asm__(".extern D_L39_0024057C, 16");
 extern u8 D_L39_0024BF70_005975E0 __attribute__((section(".sdata")));
 extern u8 D_001D729D_sda_005975E0;
 __asm__(".extern D_001D729D_sda_005975E0, 1");
@@ -101,15 +104,17 @@ void overlay_draw_mp_us(void) {
                 id2 = 0x8DF;
                 text = pause_menu_open_gadgets(0x19F);
                 break;
-            case 33:
+            case ASIA_OR(31, 33):
                 id1 = 0x8E3;
                 id2 = 0x8DF;
                 text = pause_menu_open_gadgets(0x11E9);
                 break;
             case 12:
             case 13:
+#ifndef VERSION_ASIA
             case 31:
             case 32:
+#endif
                 text = pause_menu_open_gadgets(0x1AF);
                 break;
             case 9:
@@ -121,7 +126,9 @@ void overlay_draw_mp_us(void) {
                 text = pause_menu_open_gadgets(0x1AE);
                 break;
             case 25:
+#ifndef VERSION_ASIA
             case 29:
+#endif
                 if (D_L39_00243B34) {
                     text = text_get_us(0x1EBB);
                 } else {
@@ -133,19 +140,28 @@ void overlay_draw_mp_us(void) {
                 text = pause_menu_open_gadgets(0x1AC);
                 break;
             case 19:
-                id1 = 0x8DE;
+                id1 = ASIA_OR(0x8DD, 0x8DE);
                 text = pause_menu_open_gadgets(0x1B0);
                 break;
             case 20:
-                id1 = 0x8DE;
+                id1 = ASIA_OR(0x8DD, 0x8DE);
                 text = pause_menu_open_gadgets(0x1B2);
                 break;
             case 3:
+#ifdef VERSION_ASIA
+                if (card_dialog_flags_mp_us & 0x400) {
+                    text = pause_menu_open_gadgets(0x1B3);
+                } else {
+                    text = pause_menu_open_gadgets(0x194);
+                }
+                id1 = ((OverlayDrawMpDialogOverlay *)&mp_dialog_overlay_us)->input_delay ? 0 : 0x8DD;
+#else
                 id1 = 0x8DE;
                 text = pause_menu_open_gadgets(0x194);
                 if (((OverlayDrawMpDialogOverlay *)&mp_dialog_overlay_us)->input_delay) {
                     id1 = 0;
                 }
+#endif
                 break;
             case 21:
                 if (memcard_load_requested_mp_us) {
@@ -153,7 +169,7 @@ void overlay_draw_mp_us(void) {
                     text = pause_menu_open_gadgets(0x195);
                 } else if (D_L39_00242B2C) {
                     char *fmt = mp_card_dialog_format_us;
-                    id1 = 0x8E2;
+                    id1 = ASIA_OR(0x8E3, 0x8E2);
                     id2 = 0x8DF;
                     b = pause_menu_open_gadgets(0x198);
                     mp_sprintf_us(buf, fmt, b, 1, 1, pause_menu_open_gadgets(0x19A));
@@ -164,16 +180,16 @@ void overlay_draw_mp_us(void) {
                 }
                 break;
             case 24:
-                id1 = 0x8DE;
+                id1 = ASIA_OR(0x8DD, 0x8DE);
                 text = pause_menu_open_gadgets(0x1B2);
                 break;
             case 22:
-                id1 = 0x8DE;
+                id1 = ASIA_OR(0x8DD, 0x8DE);
                 text = pause_menu_open_gadgets(0x1B1);
                 break;
             case 27: {
                 char *fmt = mp_card_dialog_format_us;
-                id1 = 0x8E2;
+                id1 = ASIA_OR(0x8E3, 0x8E2);
                 id2 = 0x8DF;
                 b = pause_menu_open_gadgets(0x1A1);
                 mp_sprintf_us(buf, fmt, b, 1, 1, pause_menu_open_gadgets(0x11E8));
@@ -181,7 +197,7 @@ void overlay_draw_mp_us(void) {
                 break;
             }
             case 26:
-                id1 = 0x8E2;
+                id1 = ASIA_OR(0x8E3, 0x8E2);
                 id2 = 0x8DF;
                 text = pause_menu_open_gadgets(0x1A5);
                 break;
@@ -189,13 +205,13 @@ void overlay_draw_mp_us(void) {
             case 5:
             case 6:
                 if (D_L39_00242B2C && !D_L39_0024BF70_005975E0) {
-                    id1 = 0x8E2;
+                    id1 = ASIA_OR(0x8E3, 0x8E2);
                     id2 = 0x8DF;
                     text = pause_menu_open_gadgets(0x19B);
                 } else {
                     v = D_L39_00242B2C ? D_001D729D_sda_005975E0 : D_L39_00242B2D;
                     if (v) {
-                        id1 = 0x8E2;
+                        id1 = ASIA_OR(0x8E3, 0x8E2);
                         text = pause_menu_open_gadgets(0x19B);
                     } else if (memcard_load_requested_mp_us) {
                         id1 = 0x11E8;
@@ -243,10 +259,10 @@ void overlay_draw_mp_us(void) {
         z1 = 0.0f;
         alpha = D_L39_0024CCD4 * 100.0f + 0.5f + (D_L39_0024CCD0 == 1 ? z0 : z1);
         bp = box.box_fields;
-        font_set_window_forward_us(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
+        font_set_window_forward_us(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, BY_VERSION(0x10, 0x10, 0x15), 3);
         a = D_001D717C_sda_005975E0;
         if (!a) {
-            a = pause_menu_open_gadgets(0x8E2);
+            a = pause_menu_open_gadgets(ASIA_OR(0x8E3, 0x8E2));
         }
         b = D_001D7180_sda_005975E0;
         if (!b) {
@@ -257,7 +273,7 @@ void overlay_draw_mp_us(void) {
             text = pause_menu_open_gadgets(0x17C);
         }
         func_00389920(1);
-        gui_draw_framed_message_us(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, b, D_001D7188_sda_005975E0);
+        gui_draw_framed_message_us(bp, ASIA_OR(0x8066CCFF, 0x80F0F0F0), text, 1, 1, -1, 0, a, b, D_001D7188_sda_005975E0);
         break;
     }
     case 10: {
@@ -269,17 +285,17 @@ void overlay_draw_mp_us(void) {
         z1 = 0.0f;
         alpha = D_L39_0024CCD4 * 100.0f + 0.5f + (D_L39_0024CCD0 == 1 ? z0 : z1);
         bp = box.box_fields;
-        font_set_window_forward_us(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
+        font_set_window_forward_us(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, BY_VERSION(0x10, 0x10, 0x15), 3);
         a = D_001D717C_sda_005975E0;
         if (!a) {
-            a = pause_menu_open_gadgets(0x8E2);
+            a = pause_menu_open_gadgets(ASIA_OR(0x8E3, 0x8E2));
         }
         text = D_001D7184_sda_005975E0;
         if (!text) {
             text = pause_menu_open_gadgets(0x17C);
         }
         func_00389920(1);
-        gui_draw_framed_message_us(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, 0, D_001D7188_sda_005975E0);
+        gui_draw_framed_message_us(bp, ASIA_OR(0x8066CCFF, 0x80F0F0F0), text, 1, 1, -1, 0, a, 0, D_001D7188_sda_005975E0);
         break;
     }
     }

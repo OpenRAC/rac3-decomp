@@ -58,7 +58,7 @@ void particle_update_debris_us(Particle *particle) {
             pos[0] = particle->position.x + rand_range_signed_us(0.0f, 0.15f);
             pos[1] = particle->position.y + rand_range_signed_us(0.0f, 0.15f);
             pos[2] = particle->position.z + 0.1f;
-            random = angle_add_us(angle, rand_range_signed_us(0.0f, -6.2831855f));
+            random = angle_add_us(angle, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
             vel[0] = fast_cos_us(random) * 0.0333333351f;
             vel[1] = fast_sin_us(random) * 0.0333333351f;
             velocity = vel;

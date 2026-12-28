@@ -83,7 +83,7 @@ void vehicle_find_exit_position(VehicleExitRecord *vehicle, VehicleExitVec *out_
     top = driver ? vehicle->driver->unk_1E0 : vehicle->gunner->unk_1E0;
     bot = driver ? vehicle->driver->unk_1E4 : vehicle->gunner->unk_1E4;
     height = top - bot;
-    step = (f32)(driver ? vehicle->driver->unk_2544 : vehicle->gunner->unk_2544) * -2.0f * 0.017453292f;
+    step = (f32)(driver ? vehicle->driver->unk_2544 : vehicle->gunner->unk_2544) * -2.0f * (3.1415927f / 180.0f);
     searching = 1;
     i = 0;
     angle = -1.5707964f;
@@ -93,11 +93,11 @@ void vehicle_find_exit_position(VehicleExitRecord *vehicle, VehicleExitVec *out_
         angle = 3.1415927f;
     }
     if (vehicle->exit_counter == 3) {
-        angle = angle_add(angle, 0.12217305f);
+        angle = angle_add(angle, DEG_TO_RAD(7.0f));
     } else if (vehicle->exit_counter == 2) {
-        angle = angle_add(angle, 0.24434610f);
+        angle = angle_add(angle, DEG_TO_RAD(14.0f));
     } else if (vehicle->exit_counter == 1) {
-        angle = angle_add(angle, 0.36651915f);
+        angle = angle_add(angle, DEG_TO_RAD(21.0f));
     }
     angle = angle_add(angle, step);
     start_pos.q = vehicle->moby->unk_10.q;

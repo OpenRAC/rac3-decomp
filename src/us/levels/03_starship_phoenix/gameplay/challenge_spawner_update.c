@@ -91,7 +91,7 @@ void challenge_spawner_update_us(struct Moby *self) {
         draw_callback3_add(challenge_spawner_draw_us, self);
         break;
     case 2:
-        s->angle = angle_add_us(s->angle, 0.05235988274216652f);
+        s->angle = angle_add_us(s->angle, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         draw_callback3_add(challenge_spawner_draw_us, self);
         if (timer_tick_short_us(&s->timer2)) {
             set_random_clear_bit(&s->mask, 4);
@@ -104,7 +104,7 @@ void challenge_spawner_update_us(struct Moby *self) {
         }
         break;
     case 3:
-        s->angle = angle_add_us(s->angle, 0.05235988274216652f);
+        s->angle = angle_add_us(s->angle, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         draw_callback3_add(challenge_spawner_draw_us, self);
         if (timer_tick_short_us(&s->timer2)) {
             s32 r = set_random_clear_bit(&s->mask2, 4);
@@ -112,7 +112,7 @@ void challenge_spawner_update_us(struct Moby *self) {
                 vu0_v4 p;
                 vu0_v4 v;
                 vu0_v4 w;
-                f32 ang = angle_wrap_us(s->angle + (f32)r * 1.5707964f);
+                f32 ang = angle_wrap_us(s->angle + (f32)r * DEG_TO_RAD(90.0f));
                 p = a->position;
                 *(vu0_q *)&w = 0;
                 p.z += 1.7f;

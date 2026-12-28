@@ -52,8 +52,8 @@ void arena_hover_enemy_common_update_us(struct Moby *o) {
             v = &u->momentum.x;
             if (0.0f < vec3_dot_us(v, v)) {
                 pitch = -fast_atan2_us(vec_length_xy_us(v), u->momentum.z);
-                if (pitch > 0.34906584f) {
-                    pitch = 0.34906584f;
+                if (pitch > DEG_TO_RAD(20.0f)) {
+                    pitch = DEG_TO_RAD(20.0f);
                 } else if (pitch < 0.0f) {
                     pitch = 0.0f;
                 }

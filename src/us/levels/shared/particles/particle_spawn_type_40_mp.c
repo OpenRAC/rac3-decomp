@@ -37,8 +37,7 @@ Particle *particle_spawn_type_40_mp_us(vu0_v4 *pos, vu0_v4 *vec, u8 a, s32 w, u8
         data->age = 0;
         data->settled_frames = 0;
         if (a < 5) {
-            f32 t = data->scale * 0.03125f;
-            particle->size = rand_range_mp_us(t * 21000.0f, t * 30000.0f);
+            particle->size = rand_range_mp_us(data->scale * 0.03125f * 21000.0f, data->scale * 0.03125f * 30000.0f);
             particle->timer = 18 - mp_rand_us() % 15;
         } else {
             particle->size = data->scale * 0.03125f * 30000.0f;

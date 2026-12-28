@@ -109,10 +109,10 @@ s32 mecha_tyhrranoid_init_us(MechaTyhrranoidInitMoby *self) {
     s->unk_70 = 0.699999988f;
     s->unk_78 = 0.649999976f;
     s->unk_7C = 1.0f;
-    s->unk_80 = 1.48352981f;
-    s->unk_A0 = 0.34906584f;
+    s->unk_80 = DEG_TO_RAD(85.0f);
+    s->unk_A0 = DEG_TO_RAD(20.0f);
     s->unk_9C = 0.00272222236f;
-    walker_set_params(self, 0.00777777797f, 0.100000009f, 0.0139626348f, 0.418879062f);
+    walker_set_params(self, 0.00777777797f, 0.100000009f, DEG_TO_RAD(48.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
     s->unk_58 = 0x14;
     s->unk_5A = 0xE;
     if (s->unk_34 == 0) {

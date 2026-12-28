@@ -109,7 +109,7 @@ void projectile_glow_draw(struct Moby *moby) {
     }
     pos = &moby->position;
     pvars = moby->pvar;
-    pvars->angle = angle_add(pvars->angle, 0.017453292f);
+    pvars->angle = angle_add(pvars->angle, DEG_TO_RAD(1.0f));
     *(vu0_q *)sphere = *(vu0_q *)pos;
     sphere[3] = 0.5f;
     if (*mp_local_player_count == 1 && sphere_in_view_mp(12.0f, sphere, 0) != -1) {

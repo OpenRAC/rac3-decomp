@@ -64,7 +64,7 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
         vec_set_length_us(&e, dir2, k);
         vec_add_ab(&c, &c, &e);
         sc = two * rand_range_us(3.5f, 5.0f);
-        vec_set_length_us(&c, &c, sc * 0.0166666675f);
+        vec_set_length_us(&c, &c, sc * NTSC_FRAME_TIME);
         vec_add_ab(&c, &c, dir1);
         b = *(InfectoBurstStartFxView *)&obj->position;
         b.f[2] = b.f[2] + 0.5f;
@@ -77,8 +77,8 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
     b.f[2] = rand_range_us(-1.0f, 1.0f);
     d.f[2] = d.f[2] + dist * 0.5f;
     c = b;
-    vec_set_length_us(&c, &c, (dist / 5.0f) * 0.0166666675f);
-    vec_set_length_us(&d, &d, (dist + dist) * 0.0166666675f);
+    vec_set_length_us(&c, &c, (dist / 5.0f) * NTSC_FRAME_TIME);
+    vec_set_length_us(&d, &d, (dist + dist) * NTSC_FRAME_TIME);
     vec_add_ab(&c, &c, &d);
     clamp_vector_length(&c, &c, 0.166666672f);
     b = *(InfectoBurstStartFxView *)&obj->position;
@@ -100,13 +100,13 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
         ppos.f[2] = obj->position.z + rand_range_signed_us(0.0f, 0.1f);
         size = rand_range_us(0.7f, 1.4f);
         speed = rand_range_us(7.0f, 10.0f);
-        ang = angle_add_us(yaw, rand_range_signed_us(0.0f, 1.3962634f));
-        speed = speed * 0.0166666675f;
+        ang = angle_add_us(yaw, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        speed = speed * NTSC_FRAME_TIME;
         pvel.f[0] = fast_cos_us(ang) * speed;
         pvel.f[1] = fast_sin_us(ang) * speed;
         pvel.f[2] = 0.0f;
         h = rand_range_us(0.0f, 12.0f);
-        vz = h * 0.0166666675f;
+        vz = h * NTSC_FRAME_TIME;
         pvel.f[2] = vz;
         p = particle_spawn_sprite_us(&ppos, &pvel, (rand_int_us(30, 50)), 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
                 (size * 0.1f) * 210000.0f, 0.00444444455f, 0);
@@ -121,13 +121,13 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
         ppos.f[2] = obj->position.z + rand_range_signed_us(0.0f, 0.1f);
         size = rand_range_us(0.7f, 1.4f);
         speed = rand_range_us(7.0f, 10.0f);
-        ang = angle_add_us(yaw, rand_range_signed_us(0.0f, 1.3962634f));
-        speed = speed * 0.0166666675f;
+        ang = angle_add_us(yaw, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        speed = speed * NTSC_FRAME_TIME;
         pvel.f[0] = fast_cos_us(ang) * speed;
         pvel.f[1] = fast_sin_us(ang) * speed;
         pvel.f[2] = 0.0f;
         h = rand_range_us(0.0f, 12.0f);
-        vz = h * 0.0166666675f;
+        vz = h * NTSC_FRAME_TIME;
         pvel.f[2] = vz;
         p = particle_spawn_sprite_us(&ppos, &pvel, (rand_int_us(30, 50)), 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
                 (size * 0.05f) * 210000.0f, 0.00444444455f, 0);

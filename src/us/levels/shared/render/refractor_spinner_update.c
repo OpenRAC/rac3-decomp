@@ -28,7 +28,7 @@ void refractor_spinner_update_us(f32 *a, f32 *b, f32 *c, s32 index, s32 active) 
             if (*a < 0.1f) *a = 0.1f;
         }
     }
-    *b = angle_add_us(*b, *a * 0.31415927f);
+    *b = angle_add_us(*b, *a * DEG_TO_RAD(18.0f));
     c[index + 4] = fast_sin_us(*b * 0.5f);
     c[7] = fast_cos_us(*b * 0.5f);
 }

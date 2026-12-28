@@ -125,7 +125,10 @@ static __inline__ u8 isDead_00667B68(VehicleEventHero *g) {
 
 /* Returns 1 when the hero's encrypted float, probably health, is above zero. */
 static __inline__ u8 isAlive_00667B68(VehicleEventHero *g) {
-    f32 z = 0.0f; if (!(decF_00667B68(&g->unk_2476) > z)) return 0; return 1;
+    f32 z = 0.0f; if (decF_00667B68(&g->unk_2476) > z) {
+    } else {
+        return 0;
+    } return 1;
 }
 
 /* Handles a vehicle guber event, by type: seat requests, grants and cancellations (0, 1, 10-13),
@@ -258,7 +261,7 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
             if (o != 0 && o->gunner == 0) {
                 if (o->driver == (u8 *)g) {
                     if (g->is_local != 0) {
-                        camera_fov_set_us(g->local_player, 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+                        camera_fov_set_us(g->local_player, 30, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
                         o->unk_2F8 |= 2;
                     }
                     vehicle_remove_driver_us(o, g, 0);

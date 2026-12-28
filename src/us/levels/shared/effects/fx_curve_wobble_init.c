@@ -16,8 +16,8 @@ s32 vec_random_direction_length(s32, f32, f32);               /* extern */
 void fx_curve_wobble_init_us(s32 curve, struct FxCurveWobbleParams *arg1) {
     vec_random_direction_length(curve + 0x50, -3.1415927f, 3.1415927f);
     vec_random_direction_length(curve + 0x60, -3.1415927f, 3.1415927f);
-    vec_random_direction_length(curve + 0x70, (arg1->unk_08) * 0.017453292f * 0.0166666675f, (arg1->unk_0C) * 0.017453292f * 0.0166666675f);
-    vec_random_direction_length(curve + 0x80, (arg1->unk_08) * 0.017453292f * 0.0166666675f, (arg1->unk_0C) * 0.017453292f * 0.0166666675f);
+    vec_random_direction_length(curve + 0x70, (arg1->unk_08) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, (arg1->unk_0C) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    vec_random_direction_length(curve + 0x80, (arg1->unk_08) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, (arg1->unk_0C) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     vec_random_direction_length(curve + 0x90, (arg1->unk_10), (arg1->unk_14));
     vec_random_direction_length(curve + 0xA0, (arg1->unk_10), (arg1->unk_14));
 }

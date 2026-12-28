@@ -79,7 +79,8 @@ void strand_obstacle_build_points(struct Moby *moby) {
                 vec_sub_ab(&to_hero, &hero_position, &pvars->offset);
                 dist = vec_length(&to_hero);
                 vec_set_length(&to_hero, &to_hero, 1.1f);
-                if (!(pvars->unk_D4 + 1.1f < dist)) {
+                if (pvars->unk_D4 + 1.1f < dist) {
+                } else {
                     strength = 1.0f - (dist - 1.1f) / pvars->unk_D4;
                     for (point = 0; point < pvars->count; point++) {
                         *(vu0_q *)&relative = *(vu0_q *)&strand_point_rows[pvars->strand_row + strand][point];
@@ -136,12 +137,12 @@ void strand_obstacle_build_points(struct Moby *moby) {
         }
         if (!(pvars->flags & 0x80)) {
             fc = (f32)point;
-            first = pvars->unk_A0 * fast_sin(angle_wrap(pvars->angle + fc * -1.7802358f));
-            phase = angle_wrap(pvars->angle3 + fc * -1.5184364f);
+            first = pvars->unk_A0 * fast_sin(angle_wrap(pvars->angle + fc * -DEG_TO_RAD(102.0f)));
+            phase = angle_wrap(pvars->angle3 + fc * -DEG_TO_RAD(87.0f));
             vertical = segment_length * (first * fast_sin(phase));
         }
         if (!(pvars->flags & 0x100)) {
-            angle = angle_add(fast_atan2(tangent.x, tangent.y), 1.5707964f);
+            angle = angle_add(fast_atan2(tangent.x, tangent.y), DEG_TO_RAD(90.0f));
             mag = segment_length * pvars->unk_A4 * fast_cos(phase);
             radial.x = fast_cos(angle) * mag;
             radial.y = fast_sin(angle) * mag;

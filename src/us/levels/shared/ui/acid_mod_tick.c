@@ -70,7 +70,7 @@ void acid_mod_tick_us(struct Moby *m) {
         if (!acid_mod_slots_us[i].id) continue;
         a = (AcidSlot *)&acid_mod_slots_us[i];
         dead = 1;
-        a->phase = angle_add_us(a->phase, 0.209439531f);
+        a->phase = angle_add_us(a->phase, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         obj = a->owner;
         if (obj->state < 0) dead = 1; else dead = 0;
         if (obj->collision == 0) dead = 1;

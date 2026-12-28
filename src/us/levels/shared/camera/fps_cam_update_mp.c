@@ -62,7 +62,7 @@ void fps_cam_update_mp_us(struct CameraBoomCollideCam *o, struct FpsCamRecord *p
     } else {
         i = idx;
     }
-    scale = (&mp_game_cameras_us[o->mp_game_camera_index])->fov / 1.11002934f;
+    scale = (&mp_game_cameras_us[o->mp_game_camera_index])->fov / DEG_TO_RAD(63.6f);
     scale *= lerp_us(0.25f, 1.25f, (f32)net_camera_speeds_us[i][o->player] * 0.015625f);
     fps_cam_find_target_mp(o);
     timer_tick_short_us(&o->timer);
@@ -223,10 +223,10 @@ void fps_cam_update_mp_us(struct CameraBoomCollideCam *o, struct FpsCamRecord *p
         }
         dist = vec_distance_us(pos, (u8 *)o->target + 0x10);
         d = -(vec3_dot_us(&a, &o->unk_10) / dist) * o->unk_74 * o->target_weight * half;
-        if (0.01308997068554163f < d) {
-            d = 0.01308997068554163f;
-        } else if (d < -0.01308997068554163f) {
-            d = -0.01308997068554163f;
+        if ((DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME) < d) {
+            d = DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME;
+        } else if (d < -(DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME)) {
+            d = -(DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         }
         yawRate += fabs_asm(d);
         k = o->pitch_factor;

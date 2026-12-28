@@ -40,8 +40,8 @@ void launched_enemy_init_us(struct Moby *m) {
     p->walker.stop_distance = b;
     p->walker.step_up = 0.5f;
     p->walker.step_down = 1.0f;
-    p->walker.max_slope = 1.553343f;
-    p->walker.turn_limit = 0.17453292f;
+    p->walker.max_slope = DEG_TO_RAD(89.0f);
+    p->walker.turn_limit = DEG_TO_RAD(10.0f);
     p->walker.gravity = 0.00272222236f;
     p->probe_range = a;
     p->probe_offset = a;

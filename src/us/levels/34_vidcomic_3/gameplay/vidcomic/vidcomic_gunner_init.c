@@ -25,8 +25,8 @@ void vidcomic_gunner_init_us(struct Moby *obj)
     p->clearance = 0.5f;
     p->step_up = 0.5f;
     p->step_down = 1.0f;
-    p->max_slope = 0.785398185f;
-    p->turn_limit = 0.349065840f;
+    p->max_slope = DEG_TO_RAD(45.0f);
+    p->turn_limit = DEG_TO_RAD(20.0f);
     p->gravity = 0.0027222224f;
     obj->mode_flags |= 0x100;
     obj->position.y = D_001A4BE0_0034FB88.pos.y;

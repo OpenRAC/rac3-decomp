@@ -100,9 +100,9 @@ void shock_blaster_ray_end_us(vu0_v4 *origin) {
         type = rand_range_signed_us(1.0f, 2.0f);
         rand_range_us(0.05f, 0.2f);
         life = 210000.0f;
-        tilt = rand_range_us(0.0f, 1.3962634f);
-        yaw = angle_add_us(angle, rand_range_signed_us(0.0f, 1.3962634f));
-        dir_from_angles_us(&velocity, speed * 0.0166666675f, yaw, tilt);
+        tilt = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+        yaw = angle_add_us(angle, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        dir_from_angles_us(&velocity, speed * NTSC_FRAME_TIME, yaw, tilt);
         position.x = origin->x + rand_range_signed_us(0.0f, 0.1f);
         position.y = origin->y + rand_range_signed_us(0.0f, 0.1f);
         position.z = origin->z + rand_range_signed_us(0.0f, 0.1f);

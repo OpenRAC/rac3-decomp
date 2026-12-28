@@ -510,7 +510,7 @@ void miniturret_target_find(struct Moby *moby) {
             basis[3].z = 0.0f;
             basis[3].w = 1.0f;
             matrix_to_angles(&basis[0], &angles);
-            pitch = rand_range_signed(0.7853982f, 1.5707964f);
+            pitch = rand_range_signed(DEG_TO_RAD(45.0f), DEG_TO_RAD(90.0f));
             yaw = angle_add(angles.z, pitch);
             pitch = rand_range(-0.1f, 0.45f);
             dir_from_angles(&vars->unk_20, 1.0f, yaw, pitch);

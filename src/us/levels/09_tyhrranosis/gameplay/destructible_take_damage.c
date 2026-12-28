@@ -36,7 +36,7 @@ void destructible_take_damage_us(struct Moby *a0) {
             q->pulse.to[0] = 0xFF;
             q->health_8A -= (s32)dmg;
             func_003BF4F8(a0, &q->pulse);
-            q->angle2 = 0.2617994f;
+            q->angle2 = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
             if (q->health_8A <= 0) {
                 moby_set_state(a0, 2, -1);
             } else {

@@ -74,7 +74,7 @@ void hanging_prop_dust_draw_us(struct Moby *self)
         ang = fast_atan2_us(camera_state_holostar_us.unk_140 - self->position.x,
                             camera_state_holostar_us.unk_144 - self->position.y);
         b = angle_wrap_us((f32)i * 2 * 3.1415927f / (f32)n);
-        t = (f32)((frame_counter_holostar + i * 16) % 120) / 120.0f * 6.2831855f - 1.5707964f;
+        t = (f32)((frame_counter_holostar + i * 16) % 120) / 120.0f * DEG_TO_RAD(360.0f) - 1.5707964f;
         if (angle_wrap_us(ang - b) > 0.0f) {
             t = -t;
         }

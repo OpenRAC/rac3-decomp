@@ -60,11 +60,11 @@ s32 ranger_state0_init_us(struct Moby *m) {
     v->unk_78 = 1.0f;
     v->unk_7C = 1.0f;
     v->unk_80 = 1.9f;
-    v->unk_A0 = 0.34906584f;
+    v->unk_A0 = DEG_TO_RAD(20.0f);
     v->unk_9C = 0.00272222236f;
     v->unk_AC = -1;
     v->unk_A4 = 0.05f;
-    walker_set_params(m, 0.00166666671f, 0.100000009f, 0.00698131742f, 0.418879062f);
+    walker_set_params(m, 0.00166666671f, 0.100000009f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
     m->update_dist = 0xFF;
     m->draw_dist = 0xFF;
     t = v->torso;

@@ -69,18 +69,18 @@ void hero_joint_and_point_effects_us(void)
     m=hero_us.item_slots[1].moby2;
     if(m && m->oclass==0xAD) m->scale=m->pclass->scale*0.9f;
     if(hero_hand_blocks_firing()) return;
-    if(fabs_asm(hero_us.foot_height_left)>0.015f || fabs_asm(hero_us.foot_height_right)>0.015f || fabs_asm(hero_us.foot_pitch_left)>0.017453292f ||
-       fabs_asm(hero_us.foot_pitch_right)>0.017453292f || fabs_asm(hero_us.foot_roll_left)>0.017453292f || fabs_asm(hero_us.foot_roll_right)>0.017453292f) {
+    if(fabs_asm(hero_us.foot_height_left)>0.015f || fabs_asm(hero_us.foot_height_right)>0.015f || fabs_asm(hero_us.foot_pitch_left)>DEG_TO_RAD(1.0f) ||
+       fabs_asm(hero_us.foot_pitch_right)>DEG_TO_RAD(1.0f) || fabs_asm(hero_us.foot_roll_left)>DEG_TO_RAD(1.0f) || fabs_asm(hero_us.foot_roll_right)>DEG_TO_RAD(1.0f)) {
         if(hero_us.gravity_boots_on!=1) {
             HeroJointAndPointEffectsHeroJointSprings *d=&hero_joint_springs_us;
             d->outy=-hero_us.foot_pitch_left;
             d->outy1=-hero_us.foot_pitch_right;
             x=fast_atan2_us(0.2f,hero_us.foot_height_left)*1.2f;
             y=-fast_atan2_us(0.2f,hero_us.foot_height_right)*1.2f;
-            if(x>0.7853982f)x=0.7853982f;
-            if(x<-0.17453292f)x=-0.17453292f;
-            if(y>0.17453292f)y=0.17453292f;
-            if(y<-0.7853982f)y=-0.7853982f;
+            if(x>DEG_TO_RAD(45.0f))x=DEG_TO_RAD(45.0f);
+            if(x<-DEG_TO_RAD(10.0f))x=-DEG_TO_RAD(10.0f);
+            if(y>DEG_TO_RAD(10.0f))y=DEG_TO_RAD(10.0f);
+            if(y<-DEG_TO_RAD(45.0f))y=-DEG_TO_RAD(45.0f);
             d->target0=x;
             d->target1=y;
             d->outx=-angle_sub_us(hero_us.foot_roll_left,-x);

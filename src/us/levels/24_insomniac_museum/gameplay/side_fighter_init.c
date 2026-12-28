@@ -45,10 +45,10 @@ s32 side_fighter_init_us(struct Moby *obj) {
     s->walker.radius = 0.7f;
     s->walker.step_up = 0.5f;
     s->walker.step_down = 1.0f;
-    s->walker.max_slope = 0.7853982f;
-    s->walker.turn_limit = 0.34906584f;
+    s->walker.max_slope = DEG_TO_RAD(45.0f);
+    s->walker.turn_limit = DEG_TO_RAD(20.0f);
     s->walker.gravity = 0.00272222236f;
-    walker_set_params(obj, 0.00277777785f, 0.13333334f, 0.00698131742f, 0.209439531f);
+    walker_set_params(obj, 0.00277777785f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     if (s->damage.max_health == 0) {
         s->damage.max_health = 100;
         s->damage.health = 100.0f;

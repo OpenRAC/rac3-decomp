@@ -41,9 +41,9 @@ s32 splash_emitter_debris_spawn_us(struct Moby *a0, SplashEmitterVars *a1) {
     if (r == -1) {
         return 1;
     }
-    f21 = rand_range_us(0.7853982f, 1.5707964f);
+    f21 = rand_range_us(DEG_TO_RAD(45.0f), DEG_TO_RAD(90.0f));
     f20 = rand_angle_us();
-    dir_from_angles_us(w, rand_range_us(splash_emitter_debris_speed_min_us, splash_emitter_debris_speed_max_us) * 0.016666668f, f20, f21);
+    dir_from_angles_us(w, rand_range_us(splash_emitter_debris_speed_min_us, splash_emitter_debris_speed_max_us) * NTSC_FRAME_TIME, f20, f21);
     v[2] = v[2] + 0.1f;
     o = debris_piece_spawn_us(v, w, rand_int_us(D_L02_001DCFD0_00352288, splash_emitter_debris_life_max_us), 2, 0, 0);
     if (o != 0) {

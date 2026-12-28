@@ -60,9 +60,9 @@ void drop_target_marker_draw(struct Moby *moby) {
             blend = (progress - 0.0f) * 2.0f;
             quad_set_blended_color(&quad,0x20C03030,0x80C03030,blend);
             fade = 1.0f - blend;
-            quad_set_rotated_corners(pvars,&quad,drop_marker_size + fade * drop_marker_size * 0.5f,moby->rotation.x + fade * 0.7853981852531433f);
+            quad_set_rotated_corners(pvars,&quad,drop_marker_size + fade * drop_marker_size * 0.5f,moby->rotation.x + fade * DEG_TO_RAD(45.0f));
             fx_quad_draw(&quad,&matrix,0);
-            quad_set_rotated_corners(pvars,&quad,drop_marker_size - fade * drop_marker_size * 0.5f,moby->rotation.x + fade * -0.7853981852531433f);
+            quad_set_rotated_corners(pvars,&quad,drop_marker_size - fade * drop_marker_size * 0.5f,moby->rotation.x + fade * -DEG_TO_RAD(45.0f));
             fx_quad_draw(&quad,&matrix,0);
         }
         if (progress >= 0.5f && progress < 0.9f) {
@@ -74,9 +74,9 @@ void drop_target_marker_draw(struct Moby *moby) {
         if (progress >= 0.5f && progress < 1.0f) {
             blend = (progress - 0.5f) * 2.0f;
             quad_set_blended_color(&quad,0x80800080,0x04F00060,blend);
-            quad_set_rotated_corners(pvars,&quad,drop_marker_size + blend * drop_marker_size * 0.25f,moby->rotation.x + blend * 0.2617993950843811f);
+            quad_set_rotated_corners(pvars,&quad,drop_marker_size + blend * drop_marker_size * 0.25f,moby->rotation.x + blend * (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
             fx_quad_draw(&quad,&matrix,0);
-            quad_set_rotated_corners(pvars,&quad,drop_marker_size - blend * drop_marker_size * 0.25f,moby->rotation.x + blend * -0.2617993950843811f);
+            quad_set_rotated_corners(pvars,&quad,drop_marker_size - blend * drop_marker_size * 0.25f,moby->rotation.x + blend * -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME));
             fx_quad_draw(&quad,&matrix,0);
         }
         if (progress >= 0.5f && progress < 0.7f) {

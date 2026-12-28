@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/save/save_screen_enter.h"
 #include "structs/pad.h"
@@ -117,7 +118,7 @@ void save_screen_handle_input(s32 screen) {
         } while (tried < 4);
         save_slot_selected = i;
         ((s32 (*)(s32, s32, s32))level_sound_play)(3, 0, 0);
-    } else if (pressed & 0x40) {
+    } else if (pressed & ASIA_OR(0x20, 0x40)) {
         if (D_001D8A48_003B7C90[save_slot_selected].on) {
             if (save_slot_action_handlers[save_slot_selected].fn) {
                 save_slot_action_handlers[save_slot_selected].fn();

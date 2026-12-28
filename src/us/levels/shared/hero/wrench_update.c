@@ -169,12 +169,12 @@ void wrench_update_us(struct Moby *m) {
                         s0.y += rand_range_us(-0.02f, 0.02f);
                         s0.z += rand_range_us(-0.02f, 0.02f);
                         gravity_up(&*(vu0_q *)&m->position, &s1);
-                        vec_scale_us(&s1, &s1, rand_range_us(0.5f, 1.0f) * 0.016666668f);
+                        vec_scale_us(&s1, &s1, rand_range_us(0.5f, 1.0f) * NTSC_FRAME_TIME);
                         c = rand_int_us(0x40, 0x64) | 0x5F404000;
                         particle_spawn_sprite_us(&s0, &s1, rand_int_us(2, 5), c, 1, 0x5F, 0, 84000.0f, 42000.0f, 0.0f, 0);
                     }
                     gravity_up(&*(vu0_q *)&m->position, &s1);
-                    vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                    vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                     s0.x += rand_range_us(-0.02f, 0.02f);
                     s0.y += rand_range_us(-0.02f, 0.02f);
                     s0.z += rand_range_us(-0.02f, 0.02f);
@@ -199,12 +199,12 @@ void wrench_update_us(struct Moby *m) {
                             s2.y += rand_range_us(-0.02f, 0.02f);
                             s2.z += rand_range_us(-0.02f, 0.02f);
                             gravity_up(&*(vu0_q *)&m->position, &s3);
-                            vec_scale_us(&s3, &s3, rand_range_us(0.5f, 1.0f) * 0.016666668f);
+                            vec_scale_us(&s3, &s3, rand_range_us(0.5f, 1.0f) * NTSC_FRAME_TIME);
                             c = rand_int_us(0x40, 0x64) | 0x5F404000;
                             particle_spawn_sprite_us(&s2, &s3, rand_int_us(2, 5), c, 1, 0x5F, 0, 84000.0f, 42000.0f, 0.0f, 0);
                         }
                         gravity_up(&*(vu0_q *)&m->position, &s3);
-                        vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                        vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                         s2.x += rand_range_us(-0.02f, 0.02f);
                         s2.y += rand_range_us(-0.02f, 0.02f);
                         s2.z += rand_range_us(-0.02f, 0.02f);
@@ -229,7 +229,7 @@ void wrench_update_us(struct Moby *m) {
                         s0.y += rand_range_us(-0.02f, 0.02f);
                         s0.z += rand_range_us(-0.02f, 0.02f);
                         gravity_up(&*(vu0_q *)&m->position, &s1);
-                        vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                        vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                         if (rand_below_us(4) != 0) {
                             c = rand_int_us(0x40, 0x64) | 0x5F404000;
                         } else {
@@ -243,7 +243,7 @@ void wrench_update_us(struct Moby *m) {
                         }
                     }
                     gravity_up(&*(vu0_q *)&m->position, &s1);
-                    vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                    vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                     s0.x += rand_range_us(-0.02f, 0.02f);
                     s0.y += rand_range_us(-0.02f, 0.02f);
                     s0.z += rand_range_us(-0.02f, 0.02f);
@@ -268,7 +268,7 @@ void wrench_update_us(struct Moby *m) {
                             s2.y += rand_range_us(-0.02f, 0.02f);
                             s2.z += rand_range_us(-0.02f, 0.02f);
                             gravity_up(&*(vu0_q *)&m->position, &s3);
-                            vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                            vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                             if (rand_below_us(4) != 0) {
                                 c = rand_int_us(0x40, 0x64) | 0x5F404000;
                             } else {
@@ -280,7 +280,7 @@ void wrench_update_us(struct Moby *m) {
                             }
                         }
                         gravity_up(&*(vu0_q *)&m->position, &s3);
-                        vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                        vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                         s2.x += rand_range_us(-0.02f, 0.02f);
                         s2.y += rand_range_us(-0.02f, 0.02f);
                         s2.z += rand_range_us(-0.02f, 0.02f);
@@ -388,9 +388,9 @@ void wrench_update_us(struct Moby *m) {
             yaw = fast_atan2_us(hero_us.wrench_line_tip.x - hero_us.pos.x, hero_us.wrench_line_tip.y - hero_us.pos.y);
             {
                 if (hero_melee_attack_table_us[hero_us.attack_record].state == 1) {
-                    yaw = angle_add_us(yaw, -1.5707964f);
+                    yaw = angle_add_us(yaw, -DEG_TO_RAD(90.0f));
                 } else {
-                    yaw = angle_add_us(yaw, 1.5707964f);
+                    yaw = angle_add_us(yaw, DEG_TO_RAD(90.0f));
                 }
             }
         }
@@ -401,14 +401,14 @@ void wrench_update_us(struct Moby *m) {
             vec_set_length_us(&s0, &s0, vec_length_us(&s0) + 0.17f);
             if (hero_us.state_type != 0xF && (hs = hero_us.state) != 0x72 && hs != 0x14) {
                 d = angle_between_us(hero_us.rot.z, fast_atan2_us(hero_us.wrench_line_tip.x - hero_us.pos.x, hero_us.wrench_line_tip.y - hero_us.pos.y));
-                if (d > 1.5707964f) {
+                if (d > DEG_TO_RAD(90.0f)) {
                     ok = 0;
                 }
                 wrench_line_shorten(&s0);
             }
             vec_add_ba(&hero_us.wrench_line_tip, &hero_us.wrench_line_hand, &s0);
         }
-        if (hero_us.state != 0x2A && hero_us.state != 0x72 && d < 1.2217305f
+        if (hero_us.state != 0x2A && hero_us.state != 0x72 && d < DEG_TO_RAD(70.0f)
             && hero_us.state_timer >= 11) {
             f32 ang;
 
@@ -545,7 +545,7 @@ void wrench_update_us(struct Moby *m) {
                     s0.y += rand_range_us(-0.02f, 0.02f);
                     s0.z += rand_range_us(-0.02f, 0.02f);
                     gravity_up(&*(vu0_q *)&m->position, &s1);
-                    vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                    vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                     if (rand_below_us(4) != 0) {
                         c = rand_int_us(0x40, 0x64) | 0x5F404000;
                     } else {
@@ -557,7 +557,7 @@ void wrench_update_us(struct Moby *m) {
                     }
                 }
                 gravity_up(&*(vu0_q *)&m->position, &s1);
-                vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                vec_scale_us(&s1, &s1, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                 s0.x += rand_range_us(-0.02f, 0.02f);
                 s0.y += rand_range_us(-0.02f, 0.02f);
                 s0.z += rand_range_us(-0.02f, 0.02f);
@@ -582,7 +582,7 @@ void wrench_update_us(struct Moby *m) {
                         s2.y += rand_range_us(-0.02f, 0.02f);
                         s2.z += rand_range_us(-0.02f, 0.02f);
                         gravity_up(&*(vu0_q *)&m->position, &s3);
-                        vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                        vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                         if (rand_below_us(4) != 0) {
                             c = rand_int_us(0x40, 0x64) | 0x5F404000;
                         } else {
@@ -594,7 +594,7 @@ void wrench_update_us(struct Moby *m) {
                         }
                     }
                     gravity_up(&*(vu0_q *)&m->position, &s3);
-                    vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+                    vec_scale_us(&s3, &s3, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
                     s2.x += rand_range_us(-0.02f, 0.02f);
                     s2.y += rand_range_us(-0.02f, 0.02f);
                     s2.z += rand_range_us(-0.02f, 0.02f);
@@ -617,7 +617,7 @@ void wrench_update_us(struct Moby *m) {
                 hero_us.thrown_wrench_sound = moby_play_sound_us(0xB, 4, hero_us.body_moby);
             }
         }
-        moby_rotate_angles(m, 0.0f, 0.0f, 0.4072435f);
+        moby_rotate_angles(m, 0.0f, 0.0f, DEG_TO_RAD(1400.0f) * NTSC_FRAME_TIME);
         if (hero_us.wrench_hit_latch != 0 && timer_tick_us(&pv->timer) != 0) {
             hero_us.wrench_hit_latch = 0;
         }
@@ -629,7 +629,7 @@ void wrench_update_us(struct Moby *m) {
                 if (y < g) {
                     approach_float_us(&m->position.z, g, 0.06666667f);
                 } else {
-                    approach_float_us(&m->position.z, g, 0.016666668f);
+                    approach_float_us(&m->position.z, g, NTSC_FRAME_TIME);
                 }
             }
         }

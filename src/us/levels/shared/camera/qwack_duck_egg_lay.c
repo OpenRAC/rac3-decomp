@@ -46,10 +46,10 @@ void qwack_duck_egg_lay_us(struct Moby *obj)
     vec3_cross_us(&basis[1], &basis[0], &basis[2]);
     basis[0].w = basis[1].w = basis[2].w = 0.0f;
     speed = rand_range_us(160.0f, 200.0f);
-    heading = angle_add_us(obj->rotation.z, speed * 0.017453292f);
-    elevation = rand_range_us(0.17453292f, 0.87266463f);
+    heading = angle_add_us(obj->rotation.z, speed * DEG_TO_RAD(1.0f));
+    elevation = rand_range_us(DEG_TO_RAD(10.0f), DEG_TO_RAD(50.0f));
     speed = rand_range_us(2.0f, 5.0f);
-    dir_from_angles_us(&velocity, speed * 0.0166666675f, heading, elevation);
+    dir_from_angles_us(&velocity, speed * NTSC_FRAME_TIME, heading, elevation);
     velocity.w = 0.0f;
     vec_rotate_by_matrix_us(&velocity, &velocity, basis);
     state->unk_18C = (rand_int_us(60, 120));

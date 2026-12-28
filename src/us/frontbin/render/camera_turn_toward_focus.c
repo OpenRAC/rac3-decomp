@@ -42,7 +42,7 @@ void camera_turn_toward_focus(f32 *vel_x, s32 arg1)
     if (arg1 != 0) {
         quaternion_from_axis_sine(&d, &d, -v);
     } else {
-        approach_eased_speed(vel_x, v, 0.0005817764322273433f, 0.0005817764322273433f, 0.05235988274216652f);
+        approach_eased_speed(vel_x, v, DEG_TO_RAD(2.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(2.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         quaternion_from_axis_sine(&d, &d, -*vel_x);
     }
     front_mat3_from_quat(&d, &a);

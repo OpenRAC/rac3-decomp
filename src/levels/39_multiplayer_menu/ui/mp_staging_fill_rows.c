@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -298,7 +299,7 @@ void mp_staging_update_actions(struct MpStagingScreen *screen) {
             mp_menu_set_footer_left(screen, text_get(0x1254));
         }
     } else {
-        mp_menu_set_footer_left(screen, text_get(0x124));
+        mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     }
 
     ready = 0;

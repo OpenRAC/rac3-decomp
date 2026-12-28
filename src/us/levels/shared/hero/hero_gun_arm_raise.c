@@ -43,20 +43,20 @@ void hero_gun_arm_raise_us(void) {
         /* firing with a target that passes `moby_is_class_500_to_540_us`, the arm stays level but raised */
         if (!hero_us.firing || coll_hit_moby_us[0] == 0 || !moby_is_class_500_to_540_us(coll_hit_moby_us[0])) {
             f32 d = vec_distance_us((char *)&hero_position_us, coll_hit_point_us_l01) - hero_position_us.radius;
-            pitch = (1.29999995f - d) / 1.29999995f * 1.25f * -1.22173047f;
-            if (pitch > -0.52359879f) {
-                pitch = -0.52359879f;
+            pitch = (1.29999995f - d) / 1.29999995f * 1.25f * -DEG_TO_RAD(70.0f);
+            if (pitch > -DEG_TO_RAD(30.0f)) {
+                pitch = -DEG_TO_RAD(30.0f);
             }
-            if (pitch < -1.22173047f) {
-                pitch = -1.22173047f;
+            if (pitch < -DEG_TO_RAD(70.0f)) {
+                pitch = -DEG_TO_RAD(70.0f);
             }
         }
         hero_us.gun_points_up = 1;
     }
     /* lock-strafe: the camera's pitch, where it raises the arm more */
     if (hero_us.look_cam_mode == 1) {
-        f32 down = -1.39626336f;
-        f32 up = 0.785398185f;
+        f32 down = -DEG_TO_RAD(80.0f);
+        f32 up = DEG_TO_RAD(45.0f);
         f32 camera = hero_us.look_cam_pitch;
         if (hero_us.gun_points_up == 0 || camera < pitch) {
             pitch = camera;
@@ -72,11 +72,11 @@ void hero_gun_arm_raise_us(void) {
         return;
     }
     /* past 35 deg up the waist bends back for the rest */
-    if (pitch < -0.610865235f) {
+    if (pitch < -DEG_TO_RAD(35.0f)) {
         (*(HeroDamageFlashSprings *)hero_joint_springs_us).waist.gain = 0.05f;
         (*(HeroDamageFlashSprings *)hero_joint_springs_us).waist.damping = 0.3f;
-        (*(HeroDamageFlashSprings *)hero_joint_springs_us).waist.target_y = angle_sub_us(pitch, -0.610865235f);
-        pitch = -0.610865235f;
+        (*(HeroDamageFlashSprings *)hero_joint_springs_us).waist.target_y = angle_sub_us(pitch, -DEG_TO_RAD(35.0f));
+        pitch = -DEG_TO_RAD(35.0f);
     }
     (*(HeroDamageFlashSprings *)hero_joint_springs_us).gun_clavicle.gain = 0.05f;
     (*(HeroDamageFlashSprings *)hero_joint_springs_us).gun_clavicle.damping = 0.3f;
@@ -85,8 +85,8 @@ void hero_gun_arm_raise_us(void) {
     /* items 0x3F and 0x97 roll the arm too */
     if (item == 0x3F || item == 0x97) {
         roll = pitch * 0.00997330993f;
-        if (roll > 0.69813168f) {
-            roll = 0.69813168f;
+        if (roll > DEG_TO_RAD(40.0f)) {
+            roll = DEG_TO_RAD(40.0f);
         }
     }
     (*(HeroDamageFlashSprings *)hero_joint_springs_us).gun_clavicle.target_y = pitch;

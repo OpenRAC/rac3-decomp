@@ -52,12 +52,12 @@ void quick_select_camera_orbit(void) {
     }
     if (!quick_select_pause_active() || !cheat_big_clank_us[4] || quick_select_orbit_us.unk_50)
         return;
-    if (quick_select_orbit_us.unk_48 < 0.0261799414f)
-        quick_select_orbit_us.unk_48 += scale * 0.000145444108f;
+    if (quick_select_orbit_us.unk_48 < (DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME))
+        quick_select_orbit_us.unk_48 += scale * (DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME);
     else
-        quick_select_orbit_us.unk_48 = 0.0261799414f;
+        quick_select_orbit_us.unk_48 = DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME;
     s = &quick_select_orbit_us;
-    s->unk_4C = s->unk_48 / 0.0261799414f;
+    s->unk_4C = s->unk_48 / (DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
     {
         f32 d = s->unk_54 - s->unk_40;
         if (fabs_asm(d) > 0.1f) {

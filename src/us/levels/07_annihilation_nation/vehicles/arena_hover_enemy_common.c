@@ -56,7 +56,7 @@ void arena_hover_enemy_common_us(struct Moby *obj) {
         if (p->damage_record.health <= 0.0f) {
             if (t != 0 && 0.0f < vec3_dot_us(&t->momentum, &t->momentum)) {
                 g = -fast_atan2_us(vec_length_xy_us(&t->momentum), t->momentum.z);
-                lim = 0.34906584f;
+                lim = DEG_TO_RAD(20.0f);
                 if (lim < g) {
                     g = lim;
                 } else if (g < 0.0f) {

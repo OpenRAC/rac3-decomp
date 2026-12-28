@@ -39,8 +39,8 @@ void orbit_boss_death_glow_draw(struct Moby *moby) {
     alpha = (s32)((1.0f - fade) * 128.0f);
     second_scale = sin_progress * 0.6f + -0.3f + 1.0f;
     size = sin_progress * 10.0f + 5.0f;
-    orbit_boss_death_glow_square_draw(moby, size, 0.0f, -0.2617994f, alpha);
-    orbit_boss_death_glow_square_draw(moby, size * second_scale, 0.61086524f, -0.2617994f, alpha);
+    orbit_boss_death_glow_square_draw(moby, size, 0.0f, -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME), alpha);
+    orbit_boss_death_glow_square_draw(moby, size * second_scale, DEG_TO_RAD(35.0f), -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME), alpha);
 }
 /* localdecomp:end func_L05_003B2668 */
 
@@ -144,7 +144,7 @@ void orbit_boss_death_flash_draw(struct Moby *moby) {
     }
     vec_set_length(&offset, &moby->matrix[2], 1.0f);
     vec_add_ba(&pos, &moby->position, &offset);
-    pvars->angle = angle_add(pvars->angle, 0.05235988f);
+    pvars->angle = angle_add(pvars->angle, DEG_TO_RAD(3.0f));
     progress = pvars->progress;
     if (progress < 0.5f) {
         size = (progress + progress) * 45.0f + 5.0f;

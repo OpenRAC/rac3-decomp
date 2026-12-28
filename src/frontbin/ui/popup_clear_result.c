@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/popup_clear_result.h"
 #include "structs/ui_types.h"
@@ -33,11 +34,14 @@ extern s32 popup_cancel_buttons;
    cancel mask is always the second argument, so passing 0xFFFF there lets any other button
    cancel. */
 void popup_set_buttons(s32 confirm_mask, s32 cancel_mask) {
-    popup_confirm_buttons = 0x40;
+    popup_confirm_buttons = PAD_CONFIRM;
     popup_cancel_buttons = 0x10;
     if (confirm_mask != 0xFFFF) {
         popup_confirm_buttons = confirm_mask;
     }
+#ifdef VERSION_ASIA
+    if (cancel_mask != 0xFFFF)
+#endif
     popup_cancel_buttons = cancel_mask;
 }
 /* localdecomp:end func_003B96D8 */

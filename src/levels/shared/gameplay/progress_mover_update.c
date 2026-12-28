@@ -56,9 +56,9 @@ void progress_mover_update(struct Moby *moby) {
                 vec_add_ab(&moby->position, &step, &moby->position);
                 vec_scale(&step, &axes[2], progress * pvars->scale3);
                 vec_add_ab(&moby->position, &step, &moby->position);
-                moby->rotation.x = angle_add(pvars->start_angles.x, angle_wrap_front(progress * pvars->unk_1C * 0.017453292f));
-                moby->rotation.y = angle_add(pvars->start_angles.y, angle_wrap_front(progress * pvars->unk_20 * 0.017453292f));
-                moby->rotation.z = angle_add(pvars->start_angles.z, angle_wrap_front(progress * pvars->unk_24 * 0.017453292f));
+                moby->rotation.x = angle_add(pvars->start_angles.x, angle_wrap_front(progress * pvars->unk_1C * DEG_TO_RAD(1.0f)));
+                moby->rotation.y = angle_add(pvars->start_angles.y, angle_wrap_front(progress * pvars->unk_20 * DEG_TO_RAD(1.0f)));
+                moby->rotation.z = angle_add(pvars->start_angles.z, angle_wrap_front(progress * pvars->unk_24 * DEG_TO_RAD(1.0f)));
             } else {
                 moby->rotation = pvars->start_angles;
             }
@@ -102,9 +102,9 @@ void progress_mover_init(struct Moby *moby, struct ProgressMoverVars *pvars) {
         vec_add_ab(&moby->position, &step, &moby->position);
         vec_scale(&step, &axes[2], pvars->scale3);
         vec_add_ab(&moby->position, &step, &moby->position);
-        moby->rotation.x = angle_add(pvars->start_angles.x, angle_wrap_front(pvars->unk_1C * 0.017453292f));
-        moby->rotation.y = angle_add(pvars->start_angles.y, angle_wrap_front(pvars->unk_20 * 0.017453292f));
-        moby->rotation.z = angle_add(pvars->start_angles.z, angle_wrap_front(pvars->unk_24 * 0.017453292f));
+        moby->rotation.x = angle_add(pvars->start_angles.x, angle_wrap_front(pvars->unk_1C * DEG_TO_RAD(1.0f)));
+        moby->rotation.y = angle_add(pvars->start_angles.y, angle_wrap_front(pvars->unk_20 * DEG_TO_RAD(1.0f)));
+        moby->rotation.z = angle_add(pvars->start_angles.z, angle_wrap_front(pvars->unk_24 * DEG_TO_RAD(1.0f)));
         mat3_from_euler_vu0(moby->matrix, angles);
         moby_attachments_place(moby, pvars->links);
         pvars->new_progress = 1.0f;

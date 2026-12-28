@@ -89,7 +89,7 @@ void camera_l05_zone_update_us(struct Moby *o) {
             q->unk_00 = st->unk_18;
             f = st->angle;
             if (f != -1.0f) {
-                f = f * 0.017453292f;
+                f = f * DEG_TO_RAD(1.0f);
             }
             q->angle = f;
             q->unk_04 = st->unk_20;
@@ -101,7 +101,7 @@ void camera_l05_zone_update_us(struct Moby *o) {
             }
             f = st->angle2;
             if (f != -1.0f) {
-                f = f * 0.017453292f;
+                f = f * DEG_TO_RAD(1.0f);
             }
             q->angle2 = f;
             q->unk_1A = st->unk_30;
@@ -203,7 +203,7 @@ void camera_l05_zone_update_us(struct Moby *o) {
                     }
                 }
             }
-            pt->unk_10 = st->angle2 * 0.017453292f;
+            pt->unk_10 = st->angle2 * DEG_TO_RAD(1.0f);
         }
     } else {
         st->volume = 0;

@@ -704,7 +704,7 @@ void ride_held_moby_place(s32 unused, struct RideHeldMobyPlaceVars *vars) {
     if (vars->unk_60) {
         fill_words((s32)(vars->unk_70), 0, 0x40);
         joint_layer_hook((void *)D_0016C580[0], 0, (s32)(vars->unk_70));
-        quat_from_axis_rotation(&vars->unk_80, 1, -1.3962634f);
+        quat_from_axis_rotation(&vars->unk_80, 1, -DEG_TO_RAD(80.0f));
     }
     D_L01_001D9920 = ((struct ShipSetPoseTyhrranosisRecord *)D_0016C580[0])->unk_10.z;
     front_moby_wobble_init((void *)D_0016C580[0], D_L01_0023ACC0, 0, 0,
@@ -812,7 +812,7 @@ void ride_particles_draw(struct Moby *moby) {
         axis_a[0] = fast_cos(node->angle) * node->radius;
         axis_a[1] = fast_sin(node->angle) * node->radius;
         axis_a[2] = 0.0f;
-        angle = angle_add(node->angle, 1.5707964f);
+        angle = angle_add(node->angle, DEG_TO_RAD(90.0f));
         axis_b[0] = fast_cos(angle) * node->radius;
         axis_b[1] = fast_sin(angle) * node->radius;
         axis_b[2] = 0.0f;

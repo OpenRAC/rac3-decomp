@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -41,7 +42,7 @@ typedef struct {
     /* 0x04 */ u8 pad4[16];
 } GadgetTocEntry;
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x4590];
+    /* 0x0000 */ u8 pad0[0x4590 + DISC_TOC_SHIFT];
     /* 0x4590 */ GadgetTocEntry items[64];
 } GadgetTocView;
 extern GadgetTocView D_00160C40_004BDF78;

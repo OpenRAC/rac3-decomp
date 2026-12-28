@@ -114,7 +114,7 @@ void item_pickup_update_us(struct Moby *m) {
             moby_remove_us(m);
             return;
         }
-        ((f32 *)&*(vu0_q *)&m->rotation)[0] = angle_add_us(((f32 *)&*(vu0_q *)&m->rotation)[0], 0.069813177f);
+        ((f32 *)&*(vu0_q *)&m->rotation)[0] = angle_add_us(((f32 *)&*(vu0_q *)&m->rotation)[0], DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
         if (item_pickup_hero_in_range((u8 *)m)) {
             item_pickup_start_us((u8 *)m);
         }

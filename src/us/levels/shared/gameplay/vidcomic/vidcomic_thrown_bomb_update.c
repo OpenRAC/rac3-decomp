@@ -46,7 +46,7 @@ void vidcomic_thrown_bomb_update_us(struct Moby *o) {
 
     switch (o->state) {
     case 0:
-        o->rotation.y = angle_add_us(o->rotation.y, -0.1163552924990654f);
+        o->rotation.y = angle_add_us(o->rotation.y, -(DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME));
         h = p->sound_slot;
         if (h == -1 || (e = sound_slots_base_us + (h << 7), e->owner != o) || e->state == 0) {
             p->sound_slot = moby_play_sound_us(0, 4, o);
@@ -108,7 +108,7 @@ void vidcomic_thrown_bomb_update_us(struct Moby *o) {
             moby_play_sound_us(2, 0, o);
         }
         p->counter++;
-        o->rotation.y = angle_add_us(o->rotation.y, -0.16580629348754883f);
+        o->rotation.y = angle_add_us(o->rotation.y, -(DEG_TO_RAD(570.0f) * NTSC_FRAME_TIME));
         p->unk_04 -= 0.004166666883975267f;
         o->position.z += p->unk_04;
         q = damage_queue_get(o, 0x10000, 0);

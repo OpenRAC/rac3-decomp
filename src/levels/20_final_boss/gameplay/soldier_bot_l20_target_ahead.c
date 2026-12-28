@@ -28,7 +28,7 @@ s32 soldier_bot_l20_target_ahead(struct Moby *moby) {
         f32 angle_off = angle_between(moby->rotation.z,
                               fast_atan2(target->position.x - moby->position.x,
                                             target->position.y - moby->position.y));
-        if (angle_off < soldier_bot_l20_ahead_angle_degrees * 0.017453292f) {
+        if (angle_off < soldier_bot_l20_ahead_angle_degrees * DEG_TO_RAD(1.0f)) {
             result = 1;
         }
     }

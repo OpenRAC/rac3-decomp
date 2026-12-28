@@ -1,10 +1,13 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_save.h"
 
 /* NTSC-U version of `memcard_icon_draw_mp`. Constants changed from PAL to NTSC-U: 25 -> 30. */
 /* localdecomp:start func_L39_00575B88 */
+extern void pause_menu_request_close_none(void);
+extern s32 game_mode_stacked_mp(void);
 extern struct MpMemcardBlock mp_memcard_block_us;
 extern s32 D_001D5A18_sda_00575B88;
 extern s32 D_L39_00240578;
@@ -39,13 +42,25 @@ void memcard_icon_draw_mp_us(void) {
     if (mp_memcard_block_us.error != 0 || mp_memcard_block_us.result != 0) {
         mp_memcard_block_us.pending = 0;
         D_L39_00240578 = 0x18;
-        card_dialog_flags_mp_us = 0x40;
+        card_dialog_flags_mp_us = 0x40 ASIA_ONLY(| 0x400);
         memcard_icon_frames_mp_us = 0;
+#ifdef VERSION_ASIA
+        if (D_001D5A18_sda_00575B88 == 3) {
+            pause_menu_request_close_none();
+        } else if (D_001D5A18_sda_00575B88 != 6 && game_mode_stacked_mp() != 3) {
+            if (D_001D5A18_sda_00575B88 == 0) {
+                game_mode_push_mp(4, 1, 1, 0, 0);
+            } else if (D_001D5A18_sda_00575B88 != 5) {
+                game_mode_push_mp(4, 2, 1, 0, 0);
+            }
+        }
+#else
         if (D_001D5A18_sda_00575B88 == 0) {
             game_mode_push_mp(4, 1, 1, 0, 0);
         } else {
             game_mode_push_mp(4, 2, 1, 0, 0);
         }
+#endif
         return;
     }
     v = memcard_icon_frames_mp_us;
@@ -71,11 +86,16 @@ void memcard_icon_draw_mp_us(void) {
         }
         texture_paging_begin_mp(0);
         n = 0x37;
-        big = 272.0f;
         func_003A9440_00575B88(0x47, 0x2004B);
-        func_00396C60_00575B88(func_00396968_00575B88(0x755D, 0), 0x1A9, 0xFA, 0x40, 0x40, 0x80);
-        ang = (f32)(mp_menu_frame_count_us % n) * -6.2831855f / (f32)n;
-        func_00397638_00575B88(7312.0f, 4512.0f, big, big, ang, 0x40, 0x40, get_frame_texture(func_00396968_00575B88(0x755D, 1)));
+#ifdef VERSION_ASIA
+        if (mp_memcard_block_us.type == 2)
+#endif
+        {
+            big = 272.0f;
+            func_00396C60_00575B88(func_00396968_00575B88(0x755D, 0), 0x1A9, 0xFA, 0x40, 0x40, 0x80);
+            ang = (f32)(mp_menu_frame_count_us % n) * -6.2831855f / (f32)n;
+            func_00397638_00575B88(7312.0f, 4512.0f, big, big, ang, 0x40, 0x40, get_frame_texture(func_00396968_00575B88(0x755D, 1)));
+        }
         func_00389370_00575B88();
         if (D_L39_00240578 != 3) {
             return;

@@ -261,7 +261,7 @@ l4cc:
         suck_vortex_release(o);
         moby_point_position_us(o, 0, &s->muzzle);
         vec_set_length_us(&v00, D_001A4BE0_003619C8.moby + 0xC0, 1.0f);
-        r = gun_target(&s->muzzle, &v00, 0.122173049f, 0.139626339f, 35.0f, 0.785398185f, 0.610865235f, 0);
+        r = gun_target(&s->muzzle, &v00, DEG_TO_RAD(7.0f), DEG_TO_RAD(8.0f), 35.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(35.0f), 0);
         if (r != 0) {
             D_L01_001E1BA4_003619C8 = (s32)r;
             target_mark_draw(&v10, r, 0);
@@ -270,7 +270,7 @@ l4cc:
             vec_add_ab(&s->unk_40, &v00, &s->muzzle);
             if (D_001A4BE0_003619C8.st != 0x1D && D_001A4BE0_003619C8.w16b0 == 0) {
                 d = vec_distance_us(D_L01_001E2A40_003619C8, &v10) / 150.0f;
-                a = angle_add_us(s->reticle_angle, 0.0349065848f);
+                a = angle_add_us(s->reticle_angle, DEG_TO_RAD(2.0f));
                 s->reticle_angle = a;
                 reticle_marker_add(0, o, 0x600FFF0F, &v10, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -a, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
             }
@@ -323,7 +323,7 @@ l4cc:
     n = suck_held_count(o);
     D_L01_001DD7E8 = 1.0f - (f32)n / (f32)D_L01_001DD7D0;
     a = lerp_us(D_L01_001DD7E0, D_L01_001DD7E4_003619C8, D_L01_001DD7E8);
-    n = colour_pulse_step(s->phase, D_L01_001DD7D8, D_L01_001DD7DC_003619C8, a * 0.017453292f * 0.016666668f);
+    n = colour_pulse_step(s->phase, D_L01_001DD7D8, D_L01_001DD7DC_003619C8, a * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     screen_gauge_show(1, n, 0, 0, D_L01_001DD7E8);
     suck_cannon_reel_in_us(o);
 }

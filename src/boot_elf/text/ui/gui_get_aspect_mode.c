@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/gui_get_aspect_mode.h"
 #include "structs/boot_elf_records.h"
@@ -262,7 +263,7 @@ s32 widget3d_get_anim_time(struct Widget *widget) {
 
 /* localdecomp:start func_003AB750 */
 extern void widget3d_draw_scaled(s32, s32, f32, f32, f32, f32, f32);
-extern f32 gui_aspect_y_factor[];
+extern f32 gui_aspect_y_factor[GP_COUNT_IN_KOREA];
 extern s32 gui_aspect_mode_003AB750[];
 /* Draws a 3D model widget with its position, color, size (times the GUI vertical factor) and
    animation time, if it is visible and has a model. */

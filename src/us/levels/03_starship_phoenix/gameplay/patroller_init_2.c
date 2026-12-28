@@ -59,14 +59,14 @@ void patroller_init_us(struct Moby *self) {
             s->walker.step_up = 1.0f;
             s->walker.clearance = 0.4f;
             s->walker.step_down = 1.0f;
-            s->walker.accel = 0.0034906587f;
-            s->walker.max_slope = 1.4835298f;
-            s->walker.turn_limit = 0.34906584f;
+            s->walker.accel = DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME;
+            s->walker.max_slope = DEG_TO_RAD(85.0f);
+            s->walker.turn_limit = DEG_TO_RAD(20.0f);
             s->walker.gravity = 0.0027222224f;
             s->walker.stop_distance = 0.01f;
             s->walker.max_speed = 0.041666668f;
-            s->walker.max_turn_speed = 0.20943953f;
-            s->walker.brake = 0.0034906587f;
+            s->walker.max_turn_speed = DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME;
+            s->walker.brake = DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME;
             patroller_set_anim(self, 2, 0, 0);
             moby_set_state(self, 2, -1);
         } else {

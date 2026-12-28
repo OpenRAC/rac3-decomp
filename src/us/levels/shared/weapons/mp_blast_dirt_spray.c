@@ -36,9 +36,9 @@ void mp_blast_dirt_spray_us(u8 *a0, void *a1) {
     MpBlastDirtSprayData *g = particle_texture_table_mp_us;
 
     for (i = 0; i < 5; i++) {
-        speed = rand_range_mp_us(7.5f, 15.0f) * 0.0166666675f;
+        speed = rand_range_mp_us(7.5f, 15.0f) * NTSC_FRAME_TIME;
         yaw = func_L39_005B25C8_0051E930();
-        dir_from_angles_us((vu0_v4 *)v, speed, yaw, rand_range_mp_us(0.43633232f, 1.3962634f));
+        dir_from_angles_us((vu0_v4 *)v, speed, yaw, rand_range_mp_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(80.0f)));
         vec_rotate_by_matrix_us(v, v, a0 + 0xC0);
         size = rand_range_mp_us(0.06f, 0.22f);
         c = rand_below_mp_us(3) != 0 ? 0x605129 : 0x5A523E;

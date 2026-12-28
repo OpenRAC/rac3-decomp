@@ -28,7 +28,7 @@ s32 order_turn_to_face_us(struct Moby *m, struct OrderActorData *d, struct Order
         *(vu0_q *)&d->unk_4A0 = *(vu0_q *)&((struct Moby *)(moby_array_base_veldin_us + (cfg->moby_index << 8)))->position;
     else
         d->unk_4A0 = hero_us.body_moby->position;
-    if (angle_between_us(m->rotation.z,fast_atan2_us(d->unk_4A0.x-m->position.x,d->unk_4A0.y-m->position.y)) > 0.034906585f) {
+    if (angle_between_us(m->rotation.z,fast_atan2_us(d->unk_4A0.x-m->position.x,d->unk_4A0.y-m->position.y)) > DEG_TO_RAD(2.0f)) {
         if ((*(void (**)(u8 *, s32, s32))&vt->unk_2C))
             ((*(void (**)(u8 *, s32, s32))&vt->unk_2C))(m,0,(value));
         return 1;

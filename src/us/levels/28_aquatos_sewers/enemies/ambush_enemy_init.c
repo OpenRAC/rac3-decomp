@@ -49,10 +49,10 @@ s32 ambush_enemy_init_us(void *arg) {
     st->walker.clearance = 0.5f;
     st->walker.step_up = 0.5f;
     st->walker.step_down = 1.0f;
-    st->walker.max_slope = 0.7853982f;
-    st->walker.turn_limit = 0.34906584f;
+    st->walker.max_slope = DEG_TO_RAD(45.0f);
+    st->walker.turn_limit = DEG_TO_RAD(20.0f);
     st->walker.gravity = 0.00272222236f;
-    walker_set_params(a0, 0.0111111114f, 0.100000009f, 0.00698131742f, 0.209439531f);
+    walker_set_params(a0, 0.0111111114f, 0.100000009f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     st->damage.look_distance = 0x14;
     st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {

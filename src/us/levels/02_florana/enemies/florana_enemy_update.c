@@ -524,7 +524,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     }
     case 5:
         if (moby_state_entered(s)) {
-            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * 0.016666668f, 0.0069813174f, 0.41887906f);
+            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
             if (v->unk_B04 && s->cur_seq != 6) {
                 moby_anim_blend_us(s, 6, 0, 10);
             }
@@ -545,7 +545,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
                 v->unk_A00 = ((Cuboid *)((u8 *)cuboids_florana_us + (v->home_cuboid_index << 7)))->position;
             }
         }
-        walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * 0.016666668f, 0.0034906587f, 0.41887906f);
+        walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         if (vec_distance_xy_us(&s->position, &v->nav_goal.waypoint) < 0.75f) {
             v->nav_goal.searched_goal = v->nav_goal.waypoint = v->nav_goal.goal;
             nav_find_waypoint(s, &v->nav_goal.waypoint, 1, 0, 6.0f);
@@ -588,10 +588,10 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
             if (v->area_index != -1 && !point_in_shape_group(&v->unk_A10, v->area_index)) {
                 v->unk_A10 = v->unk_A00;
             }
-            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * 0.016666668f, 0.0012605157f, 0.104719765f);
+            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * NTSC_FRAME_TIME, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         }
         angle_approach(&s->angle, fast_atan2_us(v->unk_A10.x - s->position.x, v->unk_A10.y - s->position.y), v->unk_A24, 0,
-                          0.0012605157f, 0.0012605157f, 0.023271058f);
+                          (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME);
         walker_step(s, &v->unk_A10, s->angle);
         if (vec_distance_xy_us(&s->position, &v->unk_A10) < 0.75f) {
             ang = rand_angle_us();
@@ -612,7 +612,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     case 8: {
         if (moby_state_entered(s)) {
             nav_goal_set_moby(s, v->unk_230, &v->nav_goal.waypoint);
-            walker_set_params(s, 0.011111111f, florana_enemy_run_speed_us * 0.016666668f, 0.0069813174f, 0.20943953f);
+            walker_set_params(s, 0.011111111f, florana_enemy_run_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (v->unk_A5C && v->area_index2 != -1 && v->cuboid_index != -1 && point_in_shape_group(&v->unk_220, v->area_index2)) {
             moby_set_state(s, 0x1D, -1);
@@ -649,14 +649,14 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
             v->nav_goal.stuck_frames++;
         }
         if (drop_ahead_check(s) == 1 &&
-            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < 1.3962634f) {
+            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < DEG_TO_RAD(80.0f)) {
             moby_set_state(s, 0x1F, -1);
             if (s->cur_seq != 0xC) {
                 moby_anim_blend_us(s, 0xC, 5, 6);
             }
         }
         if (vec_distance_xy_us(&s->position, &v->unk_220) < 10.0f &&
-            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < 0.2617994f &&
+            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) &&
             v->unk_A5C == 0) {
             if (coll_line_us(&s->position, &v->unk_220, 2, s, 0) == 0) {
                 moby_set_state(s, 0xD, -1);
@@ -672,7 +672,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
             }
         }
         if (v->unk_A5C && vec_distance_xy_us(&s->position, &v->unk_220) < 3.0f &&
-            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < 0.2617994f) {
+            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
             moby_set_state(s, 0x14, -1);
             if (s->cur_seq != 0x16) {
                 moby_anim_blend_us(s, 0x16, 2, 7);
@@ -687,7 +687,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
             walker_step_facing_point(s, p);
         } else {
             walker_turn_towards(s, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y));
-            if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < 0.2617994f) {
+            if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
                 moby_set_state(s, 0xD, -1);
                 if (s->cur_seq != 0x11) {
                     moby_anim_blend_us(s, 0x11, 0, rand_int_us(6, 8));
@@ -704,9 +704,9 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     }
     case 9: {
         if (moby_state_entered(s)) {
-            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * 0.016666668f, 0.0069813174f, 0.20943953f);
+            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
-        walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * 0.016666668f, 0.0069813174f, 0.20943953f);
+        walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         walker_step_facing_point(s, &v->unk_220);
         if (drop_ahead_check(s) == 1) {
             moby_set_state(s, 0x1F, -1);
@@ -715,7 +715,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
             }
         }
         if (vec_distance_xy_us(&s->position, &v->unk_220) < 3.0f &&
-            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < 0.2617994f) {
+            angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
             moby_set_state(s, 0x14, -1);
             if (s->cur_seq != 0x16) {
                 moby_anim_blend_us(s, 0x16, 2, 7);
@@ -725,11 +725,11 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     }
     case 24:
         if (moby_state_entered(s)) {
-            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * 0.016666668f, 0.0012605157f, 0.104719765f);
+            walker_set_params(s, 0.0044444446f, florana_enemy_walk_speed_us * NTSC_FRAME_TIME, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
             v->unk_A8 |= 4;
             v->unk_7C = v->unk_78 = 0.7f;
             s->unk_34.H |= 0x100;
-            v->unk_80 = 12.566371f;
+            v->unk_80 = DEG_TO_RAD(720.0f);
             v->unk_A8 |= 1;
         }
         vec_set_length_us(&a, &s->unk_C0, 4.0f);
@@ -751,10 +751,10 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
             v->unk_A8 &= ~4;
             s->unk_34.H &= 0xFEFF;
             v->unk_A8 &= ~1;
-            v->unk_80 = 12.566371f;
+            v->unk_80 = DEG_TO_RAD(720.0f);
             s->unk_F0 = 0;
             s->unk_F4 = 0;
-            s->angle = angle_add_us(s->angle, 3.1415927f);
+            s->angle = angle_add_us(s->angle, DEG_TO_RAD(180.0f));
         }
         if (moby_anim_frame_number(s) > 3.0f && s->prev_seq == 0xF) {
             c = s->position;
@@ -779,16 +779,16 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
             v->unk_A8 &= ~4;
             s->unk_34.H &= 0xFEFF;
             v->unk_A8 &= ~1;
-            v->unk_80 = 12.566371f;
+            v->unk_80 = DEG_TO_RAD(720.0f);
             s->unk_F0 = 0;
             s->unk_F4 = 0;
-            s->angle = angle_add_us(s->angle, 3.1415927f);
+            s->angle = angle_add_us(s->angle, DEG_TO_RAD(180.0f));
         }
         break;
     case 11: {
         Cuboid *rec;
         if (moby_state_entered(s)) {
-            walker_set_params(s, 0.011111111f, florana_enemy_run_speed_us * 0.016666668f, 0.0069813174f, 0.20943953f);
+            walker_set_params(s, 0.011111111f, florana_enemy_run_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         rec = (Cuboid *)((u8 *)cuboids_florana_us + (v->jump_cuboid_index << 7));
         walker_step_facing_point(s, &rec->position);
@@ -805,7 +805,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     }
     case 12: {
         walker_turn_towards(s, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y));
-        if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < 0.2617994f) {
+        if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
             if (v->attack_shape_group == -1 && coll_line_us(&s->position, &v->unk_220, 2, s, 0) == 0) {
                 moby_set_state(s, 0xD, -1);
                 if (s->cur_seq != 0x11) {
@@ -865,7 +865,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     }
     case 10:
         if (moby_state_entered(s)) {
-            walker_set_params(s, 0.011111111f, florana_enemy_run_speed_us * 0.016666668f, 0.0069813174f, 0.20943953f);
+            walker_set_params(s, 0.011111111f, florana_enemy_run_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (walker_follow_path_by_index(s, v->patrol_path_index) ||
             (vec_distance_xy_us(&s->position, &v->unk_220) < 10.0f && v->unk_A5C == 0 && v->unk_A68 == 0) ||
@@ -921,7 +921,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     case 17: {
         struct Moby *m;
         f32 t;
-        walker_set_params(s, 0.0044444446f, 0.016666668f, 0.0012605157f, 0.104719765f);
+        walker_set_params(s, 0.0044444446f, NTSC_FRAME_TIME, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         m = v->unk_2E0;
         t = angle_sub_us(fast_atan2_us(m->position.x - s->position.x, m->position.y - s->position.y), s->angle) * 0.5f;
         v->unk_958 = v->unk_9D8 = t;
@@ -941,7 +941,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
     case 18: {
         struct Moby *m;
         f32 t;
-        walker_set_params(s, 0.0044444446f, 0.016666668f, 0.0012605157f, 0.104719765f);
+        walker_set_params(s, 0.0044444446f, NTSC_FRAME_TIME, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         m = v->unk_2E0;
         t = angle_sub_us(fast_atan2_us(m->position.x - s->position.x, m->position.y - s->position.y), s->angle) * 0.5f;
         v->unk_958 = v->unk_9D8 = t;
@@ -962,8 +962,8 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
         f32 ang;
         f32 r;
         if (moby_state_entered(s)) {
-            ang = rand_range_signed_us(0.0f, 30.0f) * 0.017453292f;
-            ang = angle_add_us(angle_add_us(s->angle, 3.1415927f), ang);
+            ang = rand_range_signed_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
+            ang = angle_add_us(angle_add_us(s->angle, DEG_TO_RAD(180.0f)), ang);
             r = rand_range_us(7.0f, 8.0f);
             qzero(&v->unk_9F0);
             v->unk_9F0.x = fast_cos_us(ang) * r;
@@ -981,7 +981,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
         struct Moby *m;
         m = v->unk_2E0;
         walker_turn_towards(s, fast_atan2_us(m->position.x - s->position.x, m->position.y - s->position.y));
-        if (angle_between_us(s->angle, fast_atan2_us(v->unk_2E0->position.x - s->position.x, v->unk_2E0->position.y - s->position.y)) < 0.61086524f) {
+        if (angle_between_us(s->angle, fast_atan2_us(v->unk_2E0->position.x - s->position.x, v->unk_2E0->position.y - s->position.y)) < DEG_TO_RAD(35.0f)) {
             moby_set_state(s, 0x10, -1);
             if (s->cur_seq != 0x12) {
                 moby_anim_blend_us(s, 0x12, 0, 10);
@@ -1250,7 +1250,7 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
                 moby_set_state(s, 0xA, -1);
             }
             if (v->unk_A4C == -1) {
-                if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < 0.34906584f &&
+                if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->position.x, v->unk_220.y - s->position.y)) < DEG_TO_RAD(20.0f) &&
                     v->unk_A5C == 0 && coll_line_us(&s->position, &v->unk_220, 2, s, 0) == 0) {
                     if (s->cur_seq != 0x11) {
                         moby_anim_blend_us(s, 0x11, 0, 6);

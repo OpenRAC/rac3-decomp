@@ -73,7 +73,7 @@ void ride_fire_shot_us(u8 *obj,struct RideFireRecord *state,void *target)
         vec_sub_ba(&delta,(void *)((state->unk_5C<<7)+level_cuboids_l01_us+0x30),&hero_us.pos);
         pitch=fast_atan2_us(vec_length_xy_us(&delta),delta.z);
         angle=angle_between_us(camera_transform_us[5],-pitch);
-        if(ride_aimed_shot_pitch_limit_us*0.017453292f<angle) {
+        if(ride_aimed_shot_pitch_limit_us*DEG_TO_RAD(1.0f)<angle) {
             qzero(&angles);
             angles.y=angle_add_us(camera_transform_us[5],ride_aimed_shot_pitch_limit_us);
             angles.z=fast_atan2_us(delta.x,delta.y);
@@ -82,8 +82,8 @@ void ride_fire_shot_us(u8 *obj,struct RideFireRecord *state,void *target)
         }
         vec_set_length_us(&delta,&delta,ride_aimed_shot_distance_us);
         vec_add_ba(&pos,&delta,&hero_us.pos);
-        spread=rand_range_us(ride_aimed_spread_min_us*0.017453292f,ride_aimed_spread_max_us*0.017453292f);
-        limit=ride_aimed_shot_pitch_limit_us*0.017453292f;
+        spread=rand_range_us(ride_aimed_spread_min_us*DEG_TO_RAD(1.0f),ride_aimed_spread_max_us*DEG_TO_RAD(1.0f));
+        limit=ride_aimed_shot_pitch_limit_us*DEG_TO_RAD(1.0f);
         if(limit*0.3f<angle) spread*= (angle-limit*0.3f)/(limit*0.7f);
     } else {
         vec_scale_us((f32 *)&pos,(f32 *)(obj+0xC0),rand_range_us(ride_stray_forward_min_us,ride_stray_forward_max_us));
@@ -96,8 +96,8 @@ void ride_fire_shot_us(u8 *obj,struct RideFireRecord *state,void *target)
             pos.z-=rand_range_us(ride_stray_drop_min_us,ride_stray_drop_max_us)*0.5f;
         else pos.z-=rand_range_us(ride_stray_drop_min_us,ride_stray_drop_max_us);
         if(target==hero_us.body_moby)
-            spread=rand_range_us(ride_aimed_spread_min_us*0.017453292f,ride_aimed_spread_max_us*0.017453292f);
-        else spread=rand_range_us(ride_stray_spread_min_us*0.017453292f,ride_stray_spread_max_us*0.017453292f);
+            spread=rand_range_us(ride_aimed_spread_min_us*DEG_TO_RAD(1.0f),ride_aimed_spread_max_us*DEG_TO_RAD(1.0f));
+        else spread=rand_range_us(ride_stray_spread_min_us*DEG_TO_RAD(1.0f),ride_stray_spread_max_us*DEG_TO_RAD(1.0f));
     }
     if(pos.z<floor) {
         if(hero_us.pos.z-floor<64.0f) return;
@@ -107,9 +107,9 @@ void ride_fire_shot_us(u8 *obj,struct RideFireRecord *state,void *target)
     qzero(&rot);
     rot.y=spread;
     if(target)
-        rot.z=angle_add_us(((RideFireShotObj *)obj)->angle,rand_range_us(ride_shot_yaw_spread_min_us*0.017453292f,ride_shot_yaw_spread_max_us*0.017453292f));
+        rot.z=angle_add_us(((RideFireShotObj *)obj)->angle,rand_range_us(ride_shot_yaw_spread_min_us*DEG_TO_RAD(1.0f),ride_shot_yaw_spread_max_us*DEG_TO_RAD(1.0f)));
     else
-        rot.z=angle_add_us(((RideFireShotObj *)obj)->angle,(rand_range_us(ride_shot_yaw_spread_min_us*0.017453292f,ride_shot_yaw_spread_max_us*0.017453292f)+3.1415927f)*0.5f);
+        rot.z=angle_add_us(((RideFireShotObj *)obj)->angle,(rand_range_us(ride_shot_yaw_spread_min_us*DEG_TO_RAD(1.0f),ride_shot_yaw_spread_max_us*DEG_TO_RAD(1.0f))+DEG_TO_RAD(180.0f))*0.5f);
     mat3_from_euler_vu0_us(matrix,&rot);
     vec_scale_us((f32 *)&vel,(f32 *)matrix,0.3f);
     (*(s32 (**)(void *,void *,void *,void *,f32))class_vtable_get(7556,0,4))(obj,target,&pos,&vel,(f32)state->shot_damage);

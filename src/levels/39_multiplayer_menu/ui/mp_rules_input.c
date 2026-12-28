@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "structs/mp_widgets.h"
 
@@ -101,7 +102,7 @@ s32 mp_rules_input(RulesScreen *screen, s32 event) {
         }
         return 1;
     }
-    if ((u32)(event - 5) < 2) {
+    if (ASIA_OR(event == 5, (u32)(event - 5) < 2)) {
         level_sound_play_now(0x17, 0, 0);
         mp_menu_manager[0x284 / 4] = 0x2C;
         return 1;

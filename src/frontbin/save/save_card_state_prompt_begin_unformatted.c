@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_card_state_prompt_begin_unformatted.h"
 #include "structs/frontbin_records.h"
@@ -32,7 +33,7 @@ void save_card_state_verify_card(void) {
     if (card->message != 0 || (card->type == 2 && card->unk_10 != 0)) {
         card->unk_17C = 0;
         overlay_message_id_0039BAD8_lui = 3;
-        overlay_message_flags_0039BAD8 = (overlay_message_flags_0039BAD8 & 0x40) | 1;
+        overlay_message_flags_0039BAD8 = (overlay_message_flags_0039BAD8 & 0x40) | ASIA_OR(0x401, 1);
     } else {
         memory_card_state_0039BAD8[0].unk_17C = 1;
         overlay_message_id_0039BAD8_lui = 1;
@@ -95,10 +96,23 @@ __asm__(".extern D_001D4CE8_0039BC10, 16");
    state, 'yes' (flag 0x2000) starts the save. */
 void save_card_state_prompt_overwrite(void) {
     s32 next_state;
+#ifdef VERSION_ASIA
+    extern struct MemoryCardState memory_card_state_overwrite[];
+    struct MemoryCardState *card = memory_card_state_overwrite;
+    if (card->type != 2) {
+#else
     if (memory_card_type_0039BC10[0] != 2) {
+#endif
+#ifdef VERSION_ASIA
+        if (card->unk_17C != 0) {
+            overlay_message_id_0039BC10 = 3;
+            overlay_message_flags_g |= 1;
+            return;
+        }
+#endif
         next_state = 4;
     } else {
-        u32 flags = overlay_message_flags_0039BC10;
+        u32 flags = ASIA_OR(overlay_message_flags_g, overlay_message_flags_0039BC10);
         if (flags & 0x20) {
             save_card_clear_answers();
             next_state = 0x12;

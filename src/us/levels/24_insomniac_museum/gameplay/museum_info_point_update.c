@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
@@ -26,6 +27,7 @@ extern struct Pad *hero_pad_us;
 __asm__(".extern D_001D52FC, 16");
 extern void museum_info_description_draw();
 extern void museum_info_title_draw();
+extern void museum_info_title_queue();
 
 extern f32 raycast_down_height_us(void *, s32, s32, f32);
 extern u8 *moby_spawn_us(s32, s32);
@@ -73,7 +75,7 @@ void museum_info_point_update_us(struct Moby *obj) {
             }
         }
         obj->position.z = obj->position.z + (rand_range_us(0.0f, 0.5f) * 2.0f + 3.0f);
-        obj->rotation.z = obj->rotation.z + (f32)rand_int_us(0, 0x5A) * 0.017453292f;
+        obj->rotation.z = obj->rotation.z + (f32)rand_int_us(0, 0x5A) * DEG_TO_RAD(1.0f);
         mat3_from_euler_vu0_us(obj->matrix, &obj->rotation);
         sub->base_z = obj->position.z;
         if ((u32)sub->variant >= 0x17) {
@@ -107,7 +109,7 @@ void museum_info_point_update_us(struct Moby *obj) {
                         moby_set_state(obj, 2, -1);
                     }
                 }
-                draw_callback_add(museum_info_title_draw, obj);
+                draw_callback_add(ASIA_OR(museum_info_title_queue, museum_info_title_draw), obj);
             }
         }
         break;
@@ -121,8 +123,8 @@ void museum_info_point_update_us(struct Moby *obj) {
         }
         break;
     }
-    moby_bob(obj, sub->phase, sub->offset, D_001DD38C_sda, D_001DD390_sda * 0.017453292f * 0.016666668f, sub->base_z);
-    obj->rotation.z = angle_add_us(obj->rotation.z, 0.017453292f);
+    moby_bob(obj, sub->phase, sub->offset, D_001DD38C_sda, D_001DD390_sda * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, sub->base_z);
+    obj->rotation.z = angle_add_us(obj->rotation.z, DEG_TO_RAD(1.0f));
     obj->state_time = 0;
     if (obj->in_view != 0) {
         n = 120;

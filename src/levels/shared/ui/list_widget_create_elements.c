@@ -1,9 +1,11 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/list_widget_create_elements.h"
 
 /* localdecomp:start func_L39_005E8108 */
+extern void gui_text_set_flag_by_id(s32, s32, s32);
 typedef struct ListWidget {
     u8 pad0[0x10];
     s32 visible_rows;
@@ -55,6 +57,9 @@ void list_widget_create_elements(ListWidget *list) {
         for (row = 0; row < list->visible_rows + 2; row++) {
             gui_text_create(list_widget_text_id(list, column, row), gui_text_table_cell(list, column, row), 0x8066CCFF, list->column_x[column],
                           list->top_y + (f32)row * list->row_height, list->text_scale, list->text_scale);
+#ifdef VERSION_ASIA
+            gui_text_set_flag_by_id(list_widget_text_id(list, column, row), 2, 0);
+#endif
             gui_element_set_flags(list_widget_text_id(list, column, row), 0x2000, 1);
             gui_element_set_shadow_enabled(list_widget_text_id(list, column, row), 1);
             gui_container_add(list_widget_column_container_id((s32)list, column), list_widget_text_id(list, column, row));

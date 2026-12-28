@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_network.h"
@@ -77,7 +78,7 @@ s32 mp_team_skin_input_us(S_006CBC70O *object, s32 mode)
     mp_team_skin_flush_updates_us(object);
     if (object->dev_index == 1) {
         sel = object->dev[1]->vt->unk_8C(object->dev[1]);
-        if (mode == 3 || mode == 4) {
+        if (mode == 3 || mode == 4 ASIA_ONLY(|| mode == 6)) {
             level_sound_play_now(3, 0, 0);
             if (mode == 3) {
                 sel--;
@@ -87,7 +88,7 @@ s32 mp_team_skin_input_us(S_006CBC70O *object, s32 mode)
                 if (sel == 0x12 && object->unlock_skin18 == 0) {
                     sel = 0x11;
                 }
-            } else if (mode == 4) {
+            } else if (mode == 4 ASIA_ONLY(|| mode == 6)) {
                 sel++;
                 if (sel == 0x12 && object->unlock_skin18 == 0) {
                     sel = 0x13;

@@ -133,9 +133,9 @@ void lunging_head_trap_update_us(struct Moby *o) {
                 hero_change_state_florana_us(0x31, 1);
                 ((LungingHeadTrapVars *)hero_us.body_moby)->unk_9C = -1;
                 if (0.0f < vec3_dot_us(&o->rotation, &hero_us.rot.x)) {
-                    hero_us.rot.z = angle_add_us(o->rotation.z, 1.5707964f);
+                    hero_us.rot.z = angle_add_us(o->rotation.z, DEG_TO_RAD(90.0f));
                 } else {
-                    hero_us.rot.z = angle_add_us(o->rotation.z, -1.5707964f);
+                    hero_us.rot.z = angle_add_us(o->rotation.z, -DEG_TO_RAD(90.0f));
                 }
                 hero_us.hero_glow = 0.2f;
                 hero_us.unk_22D8 = 1.3f;
@@ -210,11 +210,11 @@ void lunging_head_trap_update_us(struct Moby *o) {
                 struct Particle *r;
                 s32 k;
                 spd = rand_range_us(0.25f, 1.5f) * 210000.0f;
-                ang = rand_range_signed_us(0.0f, 0.06981317f);
-                quaternion_from_axis_angle_us(&u1, &o->matrix[0], angle_wrap((f32)i * 0.41887903f + ang));
+                ang = rand_range_signed_us(0.0f, DEG_TO_RAD(4.0f));
+                quaternion_from_axis_angle_us(&u1, &o->matrix[0], angle_wrap((f32)i * DEG_TO_RAD(24.0f) + ang));
                 quat_rotate_vec_us(&u0.v.c, &o->matrix[2], &u1);
                 vec_add_ab(&u0.v.b, &u0.v.a, &u0.v.c);
-                vec_scale_us(&u0.v.c, &u0.v.c, rand_range_us(3.0f, 5.0f) * 0.016666668f);
+                vec_scale_us(&u0.v.c, &u0.v.c, rand_range_us(3.0f, 5.0f) * NTSC_FRAME_TIME);
                 k = rand_below_us(3) - 1;
                 r = particle_spawn_flame(&u0.v.b, &u0.v.c, rand_int_us(40, 70), 0x7F7F7F, k, 0x40, 0, spd, spd, 0.0f, 0);
                 if (r != 0) {
@@ -290,9 +290,9 @@ void lunging_head_trap_update_us(struct Moby *o) {
                 hero_change_state_florana_us(0x31, 1);
                 ((LungingHeadTrapVars *)hero_us.body_moby)->unk_9C = -1;
                 if (0.0f < vec3_dot_us(&o->rotation, &hero_us.rot.x)) {
-                    hero_us.rot.z = angle_add_us(o->rotation.z, 1.5707964f);
+                    hero_us.rot.z = angle_add_us(o->rotation.z, DEG_TO_RAD(90.0f));
                 } else {
-                    hero_us.rot.z = angle_add_us(o->rotation.z, -1.5707964f);
+                    hero_us.rot.z = angle_add_us(o->rotation.z, -DEG_TO_RAD(90.0f));
                 }
                 hero_us.hero_glow = 0.2f;
                 hero_us.unk_22D8 = 1.3f;

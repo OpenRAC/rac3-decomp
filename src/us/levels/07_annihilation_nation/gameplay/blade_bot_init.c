@@ -63,11 +63,11 @@ void blade_bot_init_us(struct Moby *obj) {
     vars->unk_154 = 0.15f;
     vars->unk_158 = 0.5f;
     vars->unk_15C = 1.5f;
-    vars->unk_160 = 1.48352981f;
-    vars->unk_180 = 0.34906584f;
+    vars->unk_160 = DEG_TO_RAD(85.0f);
+    vars->unk_180 = DEG_TO_RAD(20.0f);
     vars->unk_17C = 0.0027222224f;
     vars->unk_184 = 0.2f;
-    walker_set_params(obj, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
+    walker_set_params(obj, 0.0022222223f, 0.041666668f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     vars->unk_400 = 0;
     vars->pos = *(vu0_q *)&obj->position;
     vars->unk_290 = *(vu0_q *)&obj->rotation;

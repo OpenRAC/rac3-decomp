@@ -209,7 +209,7 @@ void obani_boss_update_us(struct Moby *m) {
         }
         if (moby_substate_entered(m) != 0 || m->state == 1) {
             p->timer = 60;
-            p->unk_308 = 0.016666668f;
+            p->unk_308 = NTSC_FRAME_TIME;
             m->mode_flags |= 0x808;
             p->light_hit_sequence = 0xFF;
             p->heavy_hit_sequence = 0xFF;
@@ -320,13 +320,13 @@ void obani_boss_update_us(struct Moby *m) {
         break;
     case 12:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(0.0025f, 0.050000004f, 0.0069813174195587635f, 0.8377581238746643f, m);
+            walker_set_params(0.0025f, 0.050000004f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(2880.0f) * NTSC_FRAME_TIME, m);
             moby_anim_blend_us(m, 5, 0, 10);
         }
         break;
     case 13:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(0.007500000298023224f, 0.15f, 0.0069813174195587635f, 0.8377581238746643f, m);
+            walker_set_params(0.007500000298023224f, 0.15f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(2880.0f) * NTSC_FRAME_TIME, m);
             moby_anim_blend_us(m, 6, 0, 10);
         }
         break;
@@ -447,8 +447,8 @@ void obani_boss_update_us(struct Moby *m) {
     case 20:
         if (moby_state_entered(m) != 0) {
             p->walker_flags &= ~0x10;
-            walker_set_params(0.007500000298023224f, 0.15f, 0.0069813174195587635f, 0.8377581238746643f, m);
-            p->moby = rand_range_signed_us(10.0f, 35.0f) * 0.017453292f;
+            walker_set_params(0.007500000298023224f, 0.15f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(2880.0f) * NTSC_FRAME_TIME, m);
+            p->moby = rand_range_signed_us(10.0f, 35.0f) * DEG_TO_RAD(1.0f);
             p->unk_30C = 0;
             p->timer = 180;
             moby_anim_blend_us(m, 7, 0, 5);
@@ -522,7 +522,7 @@ void obani_boss_update_us(struct Moby *m) {
                 s32 life;
                 qzero(&b);
                 col = 0xFF4B2FFF;
-                b.z = rand_range_us(3.0f, 4.0f) * 0.016666668f;
+                b.z = rand_range_us(3.0f, 4.0f) * NTSC_FRAME_TIME;
                 ang = rand_angle_us();
                 r = rand_range_us(0.25f, 0.5f);
                 a.x = fast_cos_us(ang) * r;
@@ -555,7 +555,7 @@ void obani_boss_update_us(struct Moby *m) {
             r = enemy_knockback_update(m, &p->hit_block);
             if (p->damage_record.health <= 0.0f) {
                 angle_approach(&m->rotation.z,
-                                  angle_sub_us(fast_atan2_us(obani_arena_center_us - m->position.x, obani_arena_center_y_us - m->position.y), 0.5235988f),
+                                  angle_sub_us(fast_atan2_us(obani_arena_center_us - m->position.x, obani_arena_center_y_us - m->position.y), DEG_TO_RAD(30.0f)),
                                   &p->goal, p->turn_accel * 3.0f, p->turn_brake * 3.0f, p->max_turn_speed * 3.0f, 0);
             }
             if (r & 1) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -32,10 +33,10 @@ void mp_menu_update_step_us(void) {
     gui_sources_update();
     front_gui_update_context_us(0);
     sound_update_mp_us();
-    object = *(MenuObject **)0x0024D860;
+    object = *(MenuObject **)BY_VERSION(0x0024D860, 0x253CE0, 0x294060);
     if (object != 0) {
         mp_lobby_update_us(object);
-        object = *(MenuObject **)0x00247A74;
+        object = *(MenuObject **)BY_VERSION(0x00247A74, 0x24DEFC, 0x28E234);
     } else {
         object = D_001DC1E4_sda;
     }

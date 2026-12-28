@@ -261,7 +261,7 @@ void holo_shield_update_us(struct Moby *obj) {
             p10.x = obj->position.x + rand_range_signed_us(0.0f, 0.15f);
             p10.y = obj->position.y + rand_range_signed_us(0.0f, 0.15f);
             p10.z = obj->position.z;
-            a = angle_add_us(a, rand_range_signed_us(0.0f, -6.2831855f));
+            a = angle_add_us(a, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
             p20.x = fast_cos_us(a) * 0.0500000045f;
             p20.y = fast_sin_us(a) * 0.0500000045f;
             p20.z = 0.0f;
@@ -344,7 +344,7 @@ void holo_shield_update_us(struct Moby *obj) {
             p20.x = v->unk_70.x + rand_range_signed_us(0.0f, 0.15f);
             p20.y = v->unk_70.y + rand_range_signed_us(0.0f, 0.15f);
             p20.z = v->unk_70.z;
-            a = angle_add_us(a, rand_range_signed_us(0.0f, -6.2831855f));
+            a = angle_add_us(a, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
             p30.x = fast_cos_us(a) * 0.0833333358f;
             p30.y = fast_sin_us(a) * 0.0833333358f;
             p30.z = 0.0f;
@@ -372,7 +372,7 @@ void holo_shield_update_us(struct Moby *obj) {
                 vec3_lerp_us(&p20, &p40, &hit[0], rr_c3);
                 vec_sub_ab(&p30, &obj->position, &p20);
                 rr_c3 = rand_range_us(1.5f, 2.0f);
-                vec_set_length_us(rr_c3 * 0.0166666675f, &p30, &p30);
+                vec_set_length_us(rr_c3 * NTSC_FRAME_TIME, &p30, &p30);
                 life_c3 = rand_int_us(20, 25);
                 rr2_c3 = rand_range_us(0.04f, 0.06f);
                 particle_spawn_sprite_us(&p20, &p30, life_c3, col_c3, r1_c3, 0, 0x7F, 23100.0f, rr2_c3 * 210000.0f, 0.0f, 6);
@@ -419,20 +419,21 @@ void holo_shield_update_us(struct Moby *obj) {
                 if (!(o_b11->unk_34 & 0x1000)) continue;
                 if (target_claimed_free(obj, o_b11) == 0) continue;
                 if (hp_b29 == 0) continue;
-                if (!(0.0f < hp_b29->health)) continue;
-                if (o_b11->unk_34 & 2) continue;
-                gravity_up(&obj->position, &p10);
-                vec_set_length_us(hp_b29->aim_height, &p10, &p10);
-                vec_add_ab(&p10, &o_b11->unk_10, &p10);
-                vec_sub_ab(&p20, &p10, &obj->position);
-                vec_set_length_us(1.25f, &p20, &p20);
-                target_claim(obj, o_b11, 0x23);
-                pq = (u8 *)weapon_table_l01_us;
-                idx_d = item_weapon_rows_us[0x67];
-                *(vu0_q *)&p30 = *(vu0_q *)&obj->position;
-                holo_pulse_spawn(obj, &p30, &p20,
-                    0.25f * ((HoloShieldUpdateDataEntry2 *)pq)[idx_d].unk_6C);
-                break;
+                if (0.0f < hp_b29->health) {
+                    if (o_b11->unk_34 & 2) continue;
+                    gravity_up(&obj->position, &p10);
+                    vec_set_length_us(hp_b29->aim_height, &p10, &p10);
+                    vec_add_ab(&p10, &o_b11->unk_10, &p10);
+                    vec_sub_ab(&p20, &p10, &obj->position);
+                    vec_set_length_us(1.25f, &p20, &p20);
+                    target_claim(obj, o_b11, 0x23);
+                    pq = (u8 *)weapon_table_l01_us;
+                    idx_d = item_weapon_rows_us[0x67];
+                    *(vu0_q *)&p30 = *(vu0_q *)&obj->position;
+                    holo_pulse_spawn(obj, &p30, &p20,
+                        0.25f * ((HoloShieldUpdateDataEntry2 *)pq)[idx_d].unk_6C);
+                    break;
+                }
             }
         } else if ((u32)(wt - 2) < 2 && v->timer == 15) {
             hx = (struct Hero *)&hero_us;
@@ -450,16 +451,17 @@ void holo_shield_update_us(struct Moby *obj) {
                 if (cls[0x46] != 5) continue;
                 if (!(o->mode_flags & 0x1000)) continue;
                 if (hp == 0) continue;
-                if (!(0.0f < hp->health)) continue;
-                if (o->mode_flags & 2) continue;
-                gravity_up(&obj->position, &p10);
-                vec_set_length_us(hp->aim_height, &p10, &p10);
-                vec_add_ab(&p10, &o->position, &p10);
-                vec_sub_ab(&p20, &p10, &obj->position);
-                vec_set_length_us(1.0f, &p20, &p20);
-                lightning_bolt_spawn_us(o, 0x804020, &p10, obj, 0);
-                v->unk_24 = 0;
-                break;
+                if (0.0f < hp->health) {
+                    if (o->mode_flags & 2) continue;
+                    gravity_up(&obj->position, &p10);
+                    vec_set_length_us(hp->aim_height, &p10, &p10);
+                    vec_add_ab(&p10, &o->position, &p10);
+                    vec_sub_ab(&p20, &p10, &obj->position);
+                    vec_set_length_us(1.0f, &p20, &p20);
+                    lightning_bolt_spawn_us(o, 0x804020, &p10, obj, 0);
+                    v->unk_24 = 0;
+                    break;
+                }
             }
         }
         if (timer_tick_us(&v->timer) != 0) {
@@ -490,7 +492,7 @@ void holo_shield_update_us(struct Moby *obj) {
                 vec3_lerp_us(&p20, &p40, &hit[0], rr);
                 vec_sub_ab(&p30, &obj->position, &p20);
                 rr = rand_range_us(1.5f, 2.0f);
-                vec_set_length_us(rr * 0.0166666675f, &p30, &p30);
+                vec_set_length_us(rr * NTSC_FRAME_TIME, &p30, &p30);
                 life = rand_int_us(20, 25);
                 rr2 = rand_range_us(0.04f, 0.06f);
                 particle_spawn_sprite_us(&p20, &p30, life, col_c4, r1, 0, 0x7F, 23100.0f, rr2 * 210000.0f, 0.0f, 6);
@@ -527,7 +529,7 @@ void holo_shield_update_us(struct Moby *obj) {
     }
 tail:
     if (obj->state == 3 && v->n_c >= 0x295) {
-        v->angle = angle_add_us(v->angle, 0.069813177f);
+        v->angle = angle_add_us(v->angle, DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
         rr = fast_sin_us(v->angle) * 0.5f + 0.5f;
         col = colour_lerp_us(0x7F808080, 0x7F103080, rr);
         { s32 cb = (col >> 16) & 0xFF; s32 cg = (col >> 8) & 0xFF; moby_set_colour(obj, col & 0xFF, cg, cb); }

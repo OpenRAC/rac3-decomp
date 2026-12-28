@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005A3FC8 */
@@ -18,8 +19,8 @@ void save_card_state_warn_unformatted_us(void) {
     flags = D_001D4CEC_sda;
     if (flags & 0x2020) {
         s32 updated = flags & ~0x20;
-        *(s32 *)0x00240578 = 7;
-        *(s32 *)0x0024057C = updated & ~0x2000;
+        *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = 7;
+        *(s32 *)BY_VERSION(0x0024057C, 0x246AFC, 0x286D7C) = updated & ~0x2000;
     }
 }
 /* localdecomp:end func_L39_005A3FC8 */

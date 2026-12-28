@@ -143,7 +143,7 @@ void mecha_beam_update_us(struct Moby *obj)
         }
         if (got != 0) {
             e = (struct CollResult *)coll_result_us;
-            if (fast_atan2_us(e->normal.z, vec_length_xy_us(&e->normal)) < 0.43633232f) {
+            if (fast_atan2_us(e->normal.z, vec_length_xy_us(&e->normal)) < DEG_TO_RAD(25.0f)) {
                 approach_float_us(&pos.z, e->pos.z, 0.5f);
             } else {
                 pos = e->pos;

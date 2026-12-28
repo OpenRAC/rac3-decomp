@@ -53,7 +53,7 @@ void obani_shockwave_damage_us(void *moby, void *pvars) {
     for (i = 0; i < n; i++) {
         if (D_L21_001EC540[i] == s->owner) continue;
         if (s->age > 0) {
-            if (0.7417649f < angle_between_us(Angle_003B1B58(D_L21_001EC540[i], m),
+            if (DEG_TO_RAD(42.5f) < angle_between_us(Angle_003B1B58(D_L21_001EC540[i], m),
                                            m->rotation.z)) continue;
             dz = ((struct ObaniShockwaveDamageDL21 *)D_L21_001EC540[i])->unk_18 - m->position.z;
             if (0.2f < dz) continue;
@@ -80,8 +80,8 @@ void obani_shockwave_damage_us(void *moby, void *pvars) {
         j = 0;
         do {
             vu0_q qp, qv;
-            a0 = angle_wrap_us(j * sgn * 0.69813168f / 5.0f);
-            a1 = angle_wrap_us((j + 1) * sgn * 0.69813168f / 5.0f);
+            a0 = angle_wrap_us(j * sgn * DEG_TO_RAD(40.0f) / 5.0f);
+            a1 = angle_wrap_us((j + 1) * sgn * DEG_TO_RAD(40.0f) / 5.0f);
             dir_from_angles_us(&tmp.v[0], r, angle_add_us(a0, m->rotation.z), -m->rotation.y);
             dir_from_angles_us(&tmp.v[1], r, angle_add_us(a1, m->rotation.z), -m->rotation.y);
             __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(m->position));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/globals_ui.h"
 #include "structs/text_types.h"
@@ -34,6 +35,9 @@ static __inline__ s32 kern_0038FDF8(TextBoxDrawFontKerningPair *k, s32 c) {
     }
     return 0;
 }
+/* Set to 1, it keeps the last line short instead of wrapping again. */
+extern u8 text_box_keep_width;
+__asm__(".extern text_box_keep_width, 1");
 /* Word-wraps str into the text box and draws it, recording the widest line and total height in
    the box. Flags: 1 center horizontally, 2 center vertically, 4 measure only, 8 sub-pixel offset,
    0x10 no scissor, 0x20 drop shadow. `text_box_layout_cache_mode` 1 saves the layout and 2 reuses
@@ -65,7 +69,7 @@ void text_box_draw_us(s32 box, long color, s32 str, s32 len, unsigned long flags
     }
     lines = 0;
     style = 0;
-    keep = 0;
+    keep = ASIA_OR(text_box_keep_width, 0);
     squeezed = 0;
     last_x = 0.0f;
     w_full = w;

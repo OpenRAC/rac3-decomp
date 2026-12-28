@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/hero/gadget_buffers_init.h"
 #include "structs/hero.h"
@@ -55,7 +56,7 @@ void gadget_read_done(S_00395958 *request, s32 success) {
 /* localdecomp:end func_0039A748 */
 
 typedef struct {
-    /* 0x0000 */ u8 pad[0x458C];
+    /* 0x0000 */ u8 pad[0x458C + DISC_TOC_SHIFT];
     /* 0x458C */ s32 unk_458C;
     /* 0x4590 */ struct DiscTocGadgets el[0x30];
 } GadgetTocView;
@@ -149,7 +150,7 @@ s32 gadget_read(s32 gadget_index, s32 slot, s32 buffer, s32 skip_sounds) {
 
 /* localdecomp:start func_0039A9B0 */
 typedef struct {
-    /* 0x0000 */ u8 pad[0x4590];
+    /* 0x0000 */ u8 pad[0x4590 + DISC_TOC_SHIFT];
     /* 0x4590 */ struct DiscTocGadgets e[0x30];
 } S_395BC0;
 extern S_395BC0 disc_toc_0039A9B0;
@@ -174,7 +175,7 @@ void gadget_preload(s32 gadget_id, s32 slot) {
 extern s32 equipped_gun;
 __asm__(".extern D_001D4C40_0039AA38, 16");
 typedef struct {
-    /* 0x0000 */ u8 pad[0x4590];
+    /* 0x0000 */ u8 pad[0x4590 + DISC_TOC_SHIFT];
     /* 0x4590 */ struct DiscTocGadgets e[0x30];
 } S_395C48;
 extern struct Hero hero;

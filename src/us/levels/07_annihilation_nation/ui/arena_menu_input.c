@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
@@ -76,7 +77,7 @@ s32 arena_menu_input_us(void) {
         r = 1;
         arena_menu_close((s32)self);
         pad_reset_input_us(hero_pad_us);
-    } else if (buttons & 0x40) {
+    } else if (buttons & PAD_CONFIRM) {
         struct ArenaChallengeMenuTable *e = &arena_challenge_menu_table[st->challenge];
         if (e->kind == 0) {
             s32 idx = arena_challenge_weapon(e->challenge);
@@ -99,7 +100,11 @@ s32 arena_menu_input_us(void) {
     gui_element_get_position(id, &buf[0], &buf[1]);
     gui_element_set_position(0x470023, buf[0], buf[1]);
     t = st->next_phase;
-    u = (t <= 1.0f) ? t : 2.0f - t;
+    if (t <= 1.0f) {
+        u = t;
+    } else {
+        u = 2.0f - t;
+    }
     gui_element_set_colour(id, colour_lerp_us(0x66D6EEFA, 0x80FFFFFF, u));
     return r;
 }

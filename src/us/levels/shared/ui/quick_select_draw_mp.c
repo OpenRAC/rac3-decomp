@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -125,6 +126,9 @@ s32 quick_select_draw_mp_us(MpQuickSelectDrawRing *self) {
     s32 px, py;
     s32 w;
     s32 tx, ty;
+#ifdef VERSION_ASIA
+    s32 show_text; /* the name shows only for one local player */
+#endif
     u32 alpha, alpha2;
     s32 col;
     s32 col2, ok;
@@ -201,6 +205,9 @@ s32 quick_select_draw_mp_us(MpQuickSelectDrawRing *self) {
                     ok = 0;
                     break;
                 }
+#ifdef VERSION_ASIA
+                show_text = *mp_local_player_count_us == 1;
+#endif
                 if (ok && id > 0) {
                     e = &mp_weapon_table_us[id];
                     if ((e->unk_08 != 0 || id == 12) && e->enabled != 0) {
@@ -257,7 +264,7 @@ s32 quick_select_draw_mp_us(MpQuickSelectDrawRing *self) {
                             }
                         }
                         alpha = col & 0xFF000000;
-                        if (*mp_local_player_count_us >= 3) {
+                        if (*mp_local_player_count_us >= 3 ASIA_ONLY(&& show_text)) {
                             s32 yy = y1 + 0x64;
                             s32 xx = x1 + 0x69;
                             s32 xx2;
@@ -357,7 +364,10 @@ s32 quick_select_draw_mp_us(MpQuickSelectDrawRing *self) {
                                 s32 r1 = quick_select_xp_bar_bottom_mp_us + 0x86;
                                 s32 r2 = quick_select_xp_bar_left_mp_us + 0x69;
                                 s32 r3 = quick_select_xp_bar_right_mp_us + 0x69;
-                                fx_screen_rect_us(py + r0, py + r1, px + r2, px + r3 + (s32)(frac / 3.0f * 92.0f), alpha | 0x6EC8FF);
+                                {
+                                    f32 part = frac / 3.0f;
+                                    fx_screen_rect_us(py + r0, py + r1, px + r2, px + r3 + (s32)(part * 92.0f), alpha | 0x6EC8FF);
+                                }
                             }
                         }
                     }
@@ -435,7 +445,7 @@ s32 quick_select_draw_mp_us(MpQuickSelectDrawRing *self) {
                             }
                         }
                         alpha2 = col2 & 0xFF000000;
-                        if (split != 0) {
+                        if (split != 0 ASIA_ONLY(&& show_text)) {
                             {
                                 s32 x = tx + 0x69;
                                 func_L01_005103A8_00673838();
@@ -463,11 +473,17 @@ s32 quick_select_draw_mp_us(MpQuickSelectDrawRing *self) {
                                     dy = quick_select_name_y_two_players_mp_us;
                                 }
                             }
+#ifdef VERSION_ASIA
+                            if (show_text) {
+#endif
                             func_L01_005103A8_00673838();
                             x = tx + 0x69;
                             font_draw_centered_fitted_us(px + x + 2, y + ty + dy + 2, (u32)(alpha2 & 0x80000000), str, -1, wrap, scale);
                             font_color_codes_on_level();
                             font_draw_centered_fitted_us(px + x, y + ty + dy, col2, str, -1, wrap, scale);
+#ifdef VERSION_ASIA
+                            }
+#endif
                         }
                     }
                 }

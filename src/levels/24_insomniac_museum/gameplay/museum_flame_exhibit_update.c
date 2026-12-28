@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_24.h"
@@ -315,6 +316,8 @@ void museum_info_description_draw(struct Moby *moby) {
 /* localdecomp:end func_L24_0034AE40 */
 
 /* localdecomp:start func_L24_0034AF10 */
+extern struct Moby *museum_info_title_moby;
+__asm__(".extern museum_info_title_moby, 4");
 extern B28 museum_info_title_box;
 __asm__(".extern D_001DD310_sda, 8");
 extern s32 D_001DD310_sda[2];
@@ -322,7 +325,7 @@ extern s32 D_001DD310_sda[2];
 /* Draw callback of the museum info point: draws the title that belongs to its entry's category. */
 void museum_info_title_draw(struct Moby *moby) {
     s32 *title_ids = D_001DD310_sda;
-    s32 category = museum_info_categories[*(s32 *)moby->pvar];
+    s32 category = museum_info_categories[*(s32 *)ASIA_OR(museum_info_title_moby, moby)->pvar];
     B28 box = museum_info_title_box;
     s32 text = text_get(title_ids[category]);
     gui_draw_framed_message(&box, 0x80F0F0F0, text, 1, 0, -1, 0, 0, 0, 0);

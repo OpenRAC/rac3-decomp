@@ -55,7 +55,7 @@ s32 soldier_bot_init_us(u8 *a0) {
  s->reaction.probe_offset=0.9375f;
  s->reaction.repel=0.150000006f;
  s->reaction.hit_speed=0.25f;
- s->reaction.hit_up_speed=0.01666666754f;
+ s->reaction.hit_up_speed=NTSC_FRAME_TIME;
  s->reaction.hit_acceleration=0.004166666884f;
  s->reaction.hit_fall_acceleration=0.01805555634f;
  s->reaction.damping=0.000555555569f;
@@ -77,11 +77,11 @@ s32 soldier_bot_init_us(u8 *a0) {
  s->reaction.checks_ground=1;
  s->walker.step_up=1.25f;
  s->walker.step_down=2.1875f;
- s->walker.max_slope=1.658062816f;
- s->walker.turn_limit=0.8726646304f;
+ s->walker.max_slope=DEG_TO_RAD(95.0f);
+ s->walker.turn_limit=DEG_TO_RAD(50.0f);
  s->walker.gravity=0.002722222358f;
 
- walker_set_params(m,0.008333333768f,0.125f,0.01454441063f,0.14544411f);
+ walker_set_params(m,0.008333333768f,0.125f,(DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED),DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
  s->damage.look_distance=20;
  s->damage.look_height=14;
  if(!s->damage.max_health) {s->damage.max_health=10;s->damage.health=10.0f;}
@@ -166,7 +166,7 @@ configured:
   s->walker.step_up=0.7f;
   s->walker.step_down=0.7f;
   m->mode_flags|=0x100;
-  s->walker.max_slope=12.566371f;
+  s->walker.max_slope=DEG_TO_RAD(720.0f);
   s->walker.flags|=1;
  }
  if(s->flying) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -66,7 +67,7 @@ void pause_options_handle_buttons(s32 screen, s32 buttons) {
     PauseMenuRow *rows;
     s32 *selected_rows;
 
-    if (buttons & 0x40) {
+    if (buttons & PAD_CONFIRM) {
         selected_rows = pause_options_selected_row;
         rows = pause_options_rows_00491E68;
         if (rows[selected_rows[gui_context_index()]].unk_04 != 0 && pause_options_rows_00491E68[selected_rows[gui_context_index()]].fn != 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
@@ -31,7 +32,7 @@ s32 pause_menu_confirm_popup_update(void) {
     case 0:
         return 0;
     case 1:
-        left_label = text_get(2274);
+        left_label = text_get(ASIA_OR(0x1FEA, 0x8E2));
         right_label = text_get(2271);
         body_text = text_get(4145);
         popup_open(0, left_label, right_label, body_text, 0);

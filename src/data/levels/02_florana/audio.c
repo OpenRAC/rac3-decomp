@@ -14,6 +14,6 @@ f32 florana_breakable_blast_size_us[] = {
 #include "data_inc/D_L02_001DDFF0.inc"
 };
 
-f32 florana_breakable_debris_size_us[] = {
+u32 florana_breakable_debris_size_us[] = {
 #include "data_inc/D_L02_001DDFF4.inc"
 };

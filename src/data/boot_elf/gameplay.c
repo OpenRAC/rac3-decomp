@@ -78,6 +78,14 @@ s32 D_001D5BC4_003E5970[] = {
 #include "data_inc/D_001D5BC4_003E5970.inc"
 };
 
+s32 D_001D9110_003E5970[] = {
+#include "data_inc/D_001D9110_003E5970.inc"
+};
+
+s32 D_001D95C8_003E5970[] = {
+#include "data_inc/D_001D95C8_003E5970.inc"
+};
+
 s32 D_U_001D5BC4_003E5970[] = {
 #include "data_inc/D_U_001D5BC4_003E5970.inc"
 };
@@ -86,16 +94,8 @@ s32 game_mode_stack_depth_003A12C0[] = {
 #include "data_inc/D_001D6DA4_003A12C0.inc"
 };
 
-s32 D_001D9110_003E5970[] = {
-#include "data_inc/D_001D9110_003E5970.inc"
-};
-
 s32 D_U_001D9140_003E5970[] = {
 #include "data_inc/D_U_001D9140_003E5970.inc"
-};
-
-s32 D_001D95C8_003E5970[] = {
-#include "data_inc/D_001D95C8_003E5970.inc"
 };
 
 s32 D_U_001D9608_003E5970[] = {

@@ -32,18 +32,18 @@ void hero_walk_turn_us(void)
             first = 0.00999999978f;
     }
     if (hero_us.stick_mag == 1.0f) {
-        third = 0.093084231f;
+        third = DEG_TO_RAD(320.0f) * NTSC_FRAME_TIME;
     } else {
-        third = speed * 0.063995406f;
-        if (third > 0.093084231f)
-            third = 0.093084231f;
-        if (third < 0.031997703f)
-            third = 0.031997703f;
+        third = speed * (DEG_TO_RAD(220.0f) * NTSC_FRAME_TIME);
+        if (third > (DEG_TO_RAD(320.0f) * NTSC_FRAME_TIME))
+            third = DEG_TO_RAD(320.0f) * NTSC_FRAME_TIME;
+        if (third < (DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME))
+            third = DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME;
     }
     second = 0.270000011f;
     if (hero_us.skid) {
         first = 0.0350000001f;
-        third = 0.194895104f;
+        third = DEG_TO_RAD(670.0f) * NTSC_FRAME_TIME;
     }
     switch (hero_item_in_slot(0)) {
     case 16:
@@ -54,11 +54,11 @@ void hero_walk_turn_us(void)
             if (speed > 0.95f) {
                 first = 0.0170000009f;
                 second = 0.180000007f;
-                third = 0.14544411f;
+                third = DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME;
             } else {
                 first = speed * 0.00899999961f;
                 second = 0.150000006f;
-                third = speed * 0.0785398185f;
+                third = speed * DEG_TO_RAD(4.5f);
             }
         }
         break;

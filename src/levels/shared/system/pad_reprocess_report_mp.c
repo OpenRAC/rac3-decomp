@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "structs/shared_system_records.h"
@@ -162,6 +163,13 @@ void pad_update_mp(void *pad_ptr) {
     default:
         if (pad_bytes->set_up == 0) {
             pad_bytes->multitap = multitap_port_status(pad_bytes->port);
+#ifdef VERSION_ASIA
+            /* a multitap in the second port is not used */
+            if (pad_bytes->multitap != 0 && pad_bytes->port == 1) {
+                pad_bytes->multitap = 0;
+                break;
+            }
+#endif
         }
         pad_bytes->set_up = 1;
         if (pad_bytes->pad_state == 6 || pad_bytes->pad_state == 2) {

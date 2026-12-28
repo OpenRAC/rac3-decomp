@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -66,12 +67,14 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
                 screen->playersByPort[screen->padPorts[player]] = -1;
                 screen->padPorts[player] = -1;
             } else if (pad->pressed & 1) {
-                s32 hasSkin21 = 0;
-                s32 hasSkin18 = 0;
+                s32 hasSkin21 = ASIA_OR(1, 0);
+                s32 hasSkin18 = ASIA_OR(1, 0);
+#ifndef VERSION_ASIA
                 if (screen->profiles[player] >= 0) {
                     hasSkin18 = mp_player_profiles_006AE3D8[screen->profiles[player]].hasSkin18;
                     hasSkin21 = mp_player_profiles_006AE3D8[screen->profiles[player]].hasSkin21;
                 }
+#endif
                 screen->skins[player]--;
                 /* Skins 18 and 21 require separate unlocks in the selected profile. */
                 if (!hasSkin18 && screen->skins[player] == 0x12) {
@@ -85,12 +88,14 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
                     }
                 }
             } else if (pad->pressed & 2) {
-                s32 hasSkin21 = 0;
-                s32 hasSkin18 = 0;
+                s32 hasSkin21 = ASIA_OR(1, 0);
+                s32 hasSkin18 = ASIA_OR(1, 0);
+#ifndef VERSION_ASIA
                 if (screen->profiles[player] >= 0) {
                     hasSkin18 = mp_player_profiles_006AE3D8[screen->profiles[player]].hasSkin18;
                     hasSkin21 = mp_player_profiles_006AE3D8[screen->profiles[player]].hasSkin21;
                 }
+#endif
                 screen->skins[player]++;
                 if (!hasSkin18 && screen->skins[player] == 0x12) {
                     screen->skins[player]++;
@@ -134,7 +139,7 @@ void mp_local_players_poll_pads(LocalPlayersScreen *screen) {
         for (port = 0; port < 8; port++) {
             if (screen->playersByPort[port] < 0) {
                 struct MpControllers *pad = &mp_controllers[port];
-                if (pad->connected && (pad->pressed & 0x20)) {
+                if (pad->connected && (pad->pressed & ASIA_OR(0x80, 0x20))) {
                     for (slot = 0; slot < 4; slot++) {
                         if (!screen->active[slot]) {
                             break;
@@ -329,7 +334,7 @@ void mp_local_players_refresh_rows(void *page) {
         } else {
             items[0]->vtable->notify_state(items[0], 1, 0);
             widget = items[0];
-            widget->vtable->set_name(items[0], text_get(0xFF3));
+            widget->vtable->set_name(items[0], text_get(ASIA_OR(0x1FE8, 0xFF3)));
             items[8]->vtable->notify_state(items[8], 0, 0);
             items[4]->vtable->notify_state(items[4], 0, 0);
             items[12]->vtable->notify_state(items[12], 0, 0);

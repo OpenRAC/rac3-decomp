@@ -33,7 +33,7 @@ void splitter_medium_visuals_us(struct Moby *moby) {
             draw_callback2_add(splitter_medium_glows_draw, moby);
         }
     }
-    t = angle_add_us(m->random_angle, 0.1163552924990654f);
+    t = angle_add_us(m->random_angle, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
     m->random_angle = t;
     moby->glow_color = colour_lerp_us(0x8000B0B0, 0x80004040, (fast_sin_us(t) + 1.0f) * 0.5f);
     if (moby->state_time < 0xFFFF) {

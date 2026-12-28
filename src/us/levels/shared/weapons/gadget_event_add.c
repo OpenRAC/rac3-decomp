@@ -57,7 +57,7 @@ void gadget_event_add_us(GadgetEventQueue *g, u8 a1, s32 a2, s16 a3, u8 a4, Gadg
                 continue;
             }
             e = &g->evt[i];
-            e->time = (a2 == none) ? mp_network_state_us.time + (s32)((f32)g->ratchet->unk_2534->unk_568 * 16.6666667f) : a2;
+            e->time = (a2 == none) ? mp_network_state_us.time + (s32)((f32)g->ratchet->unk_2534->unk_568 * (1000.0f / 60.0f)) : a2;
             if (a3 == none) {
                 e->gadget_id = g->ratchet->slots[a4].gadget_id;
             } else {

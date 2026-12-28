@@ -234,7 +234,7 @@ void hero_update_state_mp_us(void *arg) {
             o->move_dir = o->forward_23C0;
             o->move_yaw = o->look_angles.z;
         }
-        hero_turn_towards_mp_us(o, 0, 0.037f, 0.13f, 0.20362175f);
+        hero_turn_towards_mp_us(o, 0, 0.037f, 0.13f, DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME);
         break;
     case 0x7D: {
         vu0_v4 vloc;
@@ -250,7 +250,7 @@ void hero_update_state_mp_us(void *arg) {
             hero_stick_move_mp(o, 0, 1.0f);
             o->target_speed = 0.19166668f;
             hero_smooth_stick_mp(o, &vloc, o->unk_1580, 0.17f);
-            f21 = o->stick_mag * 0.020362176f * vloc.x;
+            f21 = o->stick_mag * (DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME) * vloc.x;
             if (o->state_timer < 0x3c) {
                 o->target_speed = 0.5f;
             }
@@ -312,11 +312,11 @@ void hero_update_state_mp_us(void *arg) {
             {
                 fa = 0.0f;
                 if (4.0f < o->ground_distance) {
-                    fa = 0.43633232f;
+                    fa = DEG_TO_RAD(25.0f);
                 }
                 vloc = o->rotation;
-                angle_spring(&vloc.y, fa, &o->direction_C0.y, 0.02f, 0.3f, 0.043633234f, 0);
-                angle_spring(&vloc.x, 0.0f, &o->direction_C0.x, 0.02f, 0.3f, 0.043633234f, 0);
+                angle_spring(&vloc.y, fa, &o->direction_C0.y, 0.02f, 0.3f, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME, 0);
+                angle_spring(&vloc.x, 0.0f, &o->direction_C0.x, 0.02f, 0.3f, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME, 0);
                 hero_rotate_about_center_mp(o, o->direction_C0.x, o->direction_C0.y, 0.0f);
                 if (1.0f < o->ground_distance) {
                     Set32_00648C20(o->substate, 1);
@@ -340,7 +340,7 @@ void hero_update_state_mp_us(void *arg) {
         if ((x ^ 8) != 0) {
             u8 *v;
             f32 fa;
-            fa = 0.0024240685f;
+            fa = (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED);
             o->tilt_disabled = 1;
             approach_float_us(&o->unk_15C8, o->unk_15D0, fa);
             v = &o->velocity;
@@ -389,13 +389,13 @@ void hero_update_state_mp_us(void *arg) {
                 o->stick_mag = 1.0f;
                 o->move_yaw = fast_atan2_us(vloc.x, vloc.y);
                 o->target_speed = f20;
-                o->target_speed = (f20 < hero_gait_speeds_mp_us[0][2] ? hero_gait_speeds_mp_us[0][1] : hero_gait_speeds_mp_us[1][1]) * 0.016666668f;
+                o->target_speed = (f20 < hero_gait_speeds_mp_us[0][2] ? hero_gait_speeds_mp_us[0][1] : hero_gait_speeds_mp_us[1][1]) * NTSC_FRAME_TIME;
             } else {
                 o->stick_mag = 1.0f;
                 o->move_yaw = o->target_pose.w;
                 *(s32 *)&o->target_speed = 0;
             }
-            hero_turn_towards_mp_us(o, 0, 0.03f, 0.3f, 0.1308997f);
+            hero_turn_towards_mp_us(o, 0, 0.03f, 0.3f, DEG_TO_RAD(7.5f));
             hero_joint_lean_mp_us(o);
             hero_approach_speed_mp(o, 0.010277778f, 0.008333334f);
             hero_set_velocity_mp(o, 99999.0f);
@@ -518,7 +518,7 @@ void hero_update_state_mp_us(void *arg) {
                     f20 = angle_sub_us(o->attack_target_yaw, o->rotation.z);
                     f1 = angle_sub_directed(1, o->attack_target_yaw, o->rotation.z);
                 }
-                if (f1 < 4.363323f) {
+                if (f1 < DEG_TO_RAD(250.0f)) {
                     flag = 1;
                 }
                 if (0.0f < f20) {
@@ -527,9 +527,9 @@ void hero_update_state_mp_us(void *arg) {
                 o->move_yaw = o->attack_target_yaw;
                 o->move_dir = o->attack_dir;
                 if (flag != 0) {
-                    hero_turn_towards_mp_us(o, 1, 0.057f, 0.2f, 0.28216156f);
+                    hero_turn_towards_mp_us(o, 1, 0.057f, 0.2f, DEG_TO_RAD(970.0f) * NTSC_FRAME_TIME);
                 } else {
-                    hero_turn_towards_mp_us(o, 0, 0.057f, 0.2f, 0.28216156f);
+                    hero_turn_towards_mp_us(o, 0, 0.057f, 0.2f, DEG_TO_RAD(970.0f) * NTSC_FRAME_TIME);
                 }
             } else {
                 s32 g = 1;
@@ -542,7 +542,7 @@ void hero_update_state_mp_us(void *arg) {
                 if (g != 0) {
                     z = Dec_00648C20(&o->state);
                     if ((z ^ 0x15) == 0) {
-                        hero_auto_aim_mp(o, 14.0f, 0.5235988f, 0.7853982f);
+                        hero_auto_aim_mp(o, 14.0f, DEG_TO_RAD(30.0f), DEG_TO_RAD(45.0f));
                     }
                 }
             }
@@ -571,9 +571,9 @@ void hero_update_state_mp_us(void *arg) {
     case 0x17: case 0x18:
         vec_sub_ba(&o->move_dir, &o->ledge_lip, &o->ledge_hang);
         o->move_yaw = fast_atan2_us(o->move_dir.x, o->move_dir.y);
-        hero_turn_towards_mp_us(o, 0, 0.04f, 0.2f, 0.104719765f);
+        hero_turn_towards_mp_us(o, 0, 0.04f, 0.2f, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         if (o->gravity_mode != 2) {
-            StepAngleTowardTarget(&o->rotation.y, 0, 0.0f, 0.07853982f);
+            StepAngleTowardTarget(&o->rotation.y, 0, 0.0f, DEG_TO_RAD(4.5f));
         }
         vec_sub_ab(&o->velocity, &o->ledge_hang, &o->position);
         vec_clamp_length_us(&o->velocity.x, 0.06666667f);
@@ -587,7 +587,7 @@ void hero_update_state_mp_us(void *arg) {
         {
             vec_sub_ba(&o->move_dir, &o->ledge_lip, &o->ledge_hang);
             o->move_yaw = fast_atan2_us(o->move_dir.x, o->move_dir.y);
-            hero_turn_towards_mp_us(o, 0, 0.02f, 0.2f, 0.07853982f);
+            hero_turn_towards_mp_us(o, 0, 0.02f, 0.2f, DEG_TO_RAD(4.5f));
             vec_sub_ab(&dir, &o->ledge_lip, &o->ledge_hang);
             qzero(&o->velocity);
             x = Dec_00648C20(&o->state);
@@ -620,18 +620,18 @@ void hero_update_state_mp_us(void *arg) {
             o->velocity.z = f20;
         }
         o->move_yaw = angle_add_us(o->pushback_yaw, 3.1415927f);
-        hero_turn_towards_mp_us(o, 0, 0.05f, 0.2f, 0.28216156f);
+        hero_turn_towards_mp_us(o, 0, 0.05f, 0.2f, DEG_TO_RAD(970.0f) * NTSC_FRAME_TIME);
         break;
     }
     case 0x7A:
         qzero(&o->velocity);
-        o->velocity.z = -0.016666668f;
+        o->velocity.z = -NTSC_FRAME_TIME;
         break;
     case 0x37:
         if (o->body_moby->cur_seq == 0x33) {
-            hero_turn_towards_mp_us(o, 0, 0.137f, 0.25f, 0.20362175f);
+            hero_turn_towards_mp_us(o, 0, 0.137f, 0.25f, DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME);
         } else {
-            hero_turn_towards_mp_us(o, 0, 1.0f, 0.1f, 0.4072435f);
+            hero_turn_towards_mp_us(o, 0, 1.0f, 0.1f, DEG_TO_RAD(1400.0f) * NTSC_FRAME_TIME);
         }
         break;
     case 0x62: case 0x63:

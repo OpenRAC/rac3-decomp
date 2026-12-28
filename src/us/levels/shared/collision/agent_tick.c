@@ -138,7 +138,7 @@ s32 agent_tick_us(void *moby) {
         v->target = gun_aim_target(&m->position, &m->matrix[0], 6.2831855f, 6.2831855f, 20.0f, &out70, 0, 0, 0, 0.0f, 0.0f, 0, sc, 1, -1, 0);
     } else {
         q = m->position;
-        v->target = target_search_level(&q, 1, 0.34906584f, 30.0f, -1.0f, 0.0872664601f);
+        v->target = target_search_level(&q, 1, DEG_TO_RAD(20.0f), 30.0f, -1.0f, DEG_TO_RAD(5.0f));
     }
     t = &v->target->bsphere;
     if (t == 0) {
@@ -210,7 +210,7 @@ blockE:
     lvl = tbl[gs[0x57]].level;
     if ((u32)(lvl - 1) < 3 && ((s16)v->unk_15E > 0 || agent_shared_ammo_us > 0)) {
         q = m->position;
-        v->unk_300 = target_search_level(&q, 1, 1.5707964f, 25.0f, -1.0f, -1.0f);
+        v->unk_300 = target_search_level(&q, 1, DEG_TO_RAD(90.0f), 25.0f, -1.0f, -1.0f);
         ta = (u8 *)&v->unk_300->bsphere;
         if (ta == 0 || !timer_tick_us(&v->timer)) {
             goto blockF;
@@ -251,7 +251,7 @@ blockE:
     } else if (lvl >= 4 && agent_shared_ammo_us > 0 && m->state == 7) {
         f32 r1, r2, r3;
         q = m->position;
-        v->unk_300 = target_search_level(&q, 1, 1.5707964f, 25.0f, -1.0f, -1.0f);
+        v->unk_300 = target_search_level(&q, 1, DEG_TO_RAD(90.0f), 25.0f, -1.0f, -1.0f);
         tb = (u8 *)&v->unk_300->bsphere;
         if (tb == 0 || !timer_tick_us(&v->timer)) {
             goto blockF;
@@ -313,14 +313,14 @@ blockF:
         if (b == 2) {
             q = m->matrix[0];
             *(s32 *)&v->target2.x = 0;
-            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -1.39626336f;
+            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -DEG_TO_RAD(80.0f);
             *(s32 *)&v->target2.z = 0;
             *(s32 *)&v->target2.w = 0;
             v->layer.target = v->target2;
         } else if (b == 3) {
             q = m->matrix[0];
             *(s32 *)&v->target2.x = 0;
-            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -0.959931076f;
+            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -DEG_TO_RAD(55.0f);
             *(s32 *)&v->target2.z = 0;
             *(s32 *)&v->target2.w = 0;
             v->layer.target = v->target2;
@@ -339,13 +339,13 @@ blockF:
         if (b == 2) {
             q = m->matrix[0];
             *(s32 *)&v->target2.x = 0;
-            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -1.39626336f;
+            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -DEG_TO_RAD(80.0f);
             *(s32 *)&v->target2.z = 0;
             *(s32 *)&v->target2.w = 0;
         } else if (b == 3) {
             q = m->matrix[0];
             *(s32 *)&v->target2.x = 0;
-            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -0.959931076f;
+            v->target2.y = -fast_atan2_us(vec_length_xy_us(&q), q.z) + -DEG_TO_RAD(55.0f);
             *(s32 *)&v->target2.z = 0;
             *(s32 *)&v->target2.w = 0;
         }

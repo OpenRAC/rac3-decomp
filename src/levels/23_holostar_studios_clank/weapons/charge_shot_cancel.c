@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_23.h"
 #include "names/levels/shared.h"
@@ -42,8 +43,8 @@ void charge_shot_cancel(s32 owner)
         struct ChargeShotVars *vars = shot->pvar;
         s32 light;
 
-        *(u8 *)0x001D6160 = 0;
-        *(u8 *)0x001D6170 = 0;
+        *(u8 *)LEVEL_ADDRESS(0x001D6160) = 0;
+        *(u8 *)LEVEL_ADDRESS(0x001D6170) = 0;
         light = vars->light;
         if (light != -1)
             light_remove(light);

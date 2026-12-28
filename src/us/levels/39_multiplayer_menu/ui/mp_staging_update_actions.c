@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -107,12 +108,12 @@ void mp_staging_update_actions_us(struct MpStagingScreen *obj) {
     if ((u32)idx < 0x28) {
         struct MpMatchSettings *g;
         if (mp_network_state_us.host != 0 && (g = D_001D5F30_sda_006C0128) != 0 && g->clients[idx] == -1) {
-            mp_menu_set_footer_left(obj, text_get_us(0x1669));
+            mp_menu_set_footer_left(obj, text_get_us(BY_VERSION(0x1669, 0x1669, 0x1FEC)));
         } else {
-            mp_menu_set_footer_left(obj, text_get_us(0x1254));
+            mp_menu_set_footer_left(obj, text_get_us(BY_VERSION(0x1254, 0x1254, 0x1FE4)));
         }
     } else {
-        mp_menu_set_footer_left(obj, text_get_us(0x124));
+        mp_menu_set_footer_left(obj, text_get_us(MP_FOOTER_TEXT));
     }
 
     flag = 0;
@@ -129,10 +130,11 @@ void mp_staging_update_actions_us(struct MpStagingScreen *obj) {
         flag = t;
     }
 
-    mp_menu_footer_centre_set(obj, flag ? text_get_us(0x16D9) : text_get_us(0x1102), 0x706EC8FF, 1.0f, 1.0f);
+    mp_menu_footer_centre_set(obj, flag ? text_get_us(BY_VERSION(0x16D9, 0x16D9, 0x1FEE)) : text_get_us(BY_VERSION(0x1102, 0x1102, 0x1FED)), 0x706EC8FF, 1.0f, 1.0f);
 
     if (obj->unk_2BC > 0xF0 && !flag) {
-        f32 f = fast_sin_us((f32)((obj->unk_2BC - 0xF0) % 45) / 45.0f * 6.2831855f - 3.1415927f);
+        f32 t = (f32)((obj->unk_2BC - 0xF0) % 45) / 45.0f;
+        f32 f = fast_sin_us(t * 6.2831855f - 3.1415927f);
         s32 c = colour_lerp_us(f * 0.5f + 0.5f, 0x706EC8FF, -1);
         gui_element_set_colour(mp_footer_centre_element_us, c);
     } else if (obj->unk_2BC == 0) {

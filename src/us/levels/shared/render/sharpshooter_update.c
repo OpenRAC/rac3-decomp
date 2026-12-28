@@ -220,7 +220,7 @@ void sharpshooter_update_us(struct Moby *o) {
         }
         break;
     case 2:
-        func_L01_00458A70_0035A2B8(o, 0.002916666679f, 0.05000000447f, 0.00698131742f, 0.209439531f);
+        func_L01_00458A70_0035A2B8(o, 0.002916666679f, 0.05000000447f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         if (walker_follow_path(o, D_L05_0021EE00_0035A2B8[v->map_path_index]) != 0) {
             moby_set_state(o, 3, -1);
             if (o->cur_seq != 1) {
@@ -245,7 +245,7 @@ void sharpshooter_update_us(struct Moby *o) {
         break;
     case 5:
         if (func_L01_00452EC8_0035A2B8(o) != 0) {
-            func_L01_00458A70_0035A2B8(o, 0.006666666828f, 0.125f, 0.00698131742f, 0.209439531f);
+            func_L01_00458A70_0035A2B8(o, 0.006666666828f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             v->point = ((SharpshooterPointListsPts *)((SharpshooterPointLists *)v)->pts[0])->point;
             for (i = 0; i < v->unk_380; i++) {
                 fr = vec_distance_xy_us(&o->position, ((SharpshooterPointLists *)v)->pts[i] + 0x10);
@@ -289,7 +289,7 @@ void sharpshooter_update_us(struct Moby *o) {
     case 6:
         if (func_L01_00452EC8_0035A2B8(o) != 0) {
             v->unk_384 = 0;
-            func_L01_00458A70_0035A2B8(o, 0.006666666828f, 0.125f, 0.00698131742f, 0.209439531f);
+            func_L01_00458A70_0035A2B8(o, 0.006666666828f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             v->unk_310 = v->unk_2F0 = v->unk_300 = v->target_info.position;
             find_open_move_point(o, 15.0f);
         }
@@ -343,7 +343,7 @@ void sharpshooter_update_us(struct Moby *o) {
         e = D_L05_001DFD00_0035A2B8 + ((SharpshooterPointLists *)v)->ids[v->id_index] * 0x80;
         if (func_L01_00452EC8_0035A2B8(o) != 0) {
             v->unk_384 = 0;
-            func_L01_00458A70_0035A2B8(o, 0.006666666828f, 0.125f, 0.00698131742f, 0.209439531f);
+            func_L01_00458A70_0035A2B8(o, 0.006666666828f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             v->unk_300 = ((SharpshooterUpdateData *)e)->unk_30;
             v->unk_2F0 = ((SharpshooterUpdateData *)e)->unk_30;
             v->unk_310 = ((SharpshooterUpdateData *)e)->unk_30;
@@ -501,8 +501,8 @@ void sharpshooter_update_us(struct Moby *o) {
     case 11: {
         f32 fr;
         if (func_L01_00452EC8_0035A2B8(o) != 0) {
-            func_L01_00458A70_0035A2B8(o, D_L05_001DD764_0035A2B8 * 0.0002777777845f, D_L05_001DD760_0035A2B8 * 0.01666666754f, 0.00698131742f,
-                              0.209439531f);
+            func_L01_00458A70_0035A2B8(o, D_L05_001DD764_0035A2B8 * 0.0002777777845f, D_L05_001DD760_0035A2B8 * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,
+                              DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (o->anim_flags & 2) {
             moby_set_state(o, 6, -1);
@@ -530,9 +530,9 @@ void sharpshooter_update_us(struct Moby *o) {
         if (anim_frame_reached_us(o, 16.0f) != 0) {
             struct Moby *q;
             moby_point_position_us((s32)o, 5, &t);
-            vec_set_length_us(&a, o->matrix, vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) / 1.3f * 0.01666666754f);
+            vec_set_length_us(&a, o->matrix, vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) / 1.3f * NTSC_FRAME_TIME);
             a.z = ballistic_launch_vz(&t, &v->target_info.position, 0,
-                                    vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) * 0.01666666754f, -0.003055555746f);
+                                    vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) * NTSC_FRAME_TIME, -0.003055555746f);
             q = spawn_lobbed_projectile_us(&t, &a, o, (f32)v->damage_record.damage3);
             q->scale = q->scale * 1.5f;
         }

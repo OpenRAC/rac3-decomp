@@ -208,7 +208,7 @@ void splitter_medium_update_us(struct Moby *a) {
                     (st->walker.flags) |= 4;
                     (st->walker.step_down) = (st->walker.step_up) = 0.7f;
                     (a->mode_flags) |= 0x100;
-                    (st->walker.max_slope) = 12.566371f;
+                    (st->walker.max_slope) = DEG_TO_RAD(720.0f);
                     (st->walker.flags) |= 1;
                 }
         }
@@ -239,7 +239,7 @@ void splitter_medium_update_us(struct Moby *a) {
                 (st->walker.flags) |= 4;
                 (st->walker.step_down) = (st->walker.step_up) = 0.7f;
                 (a->mode_flags) |= 0x100;
-                (st->walker.max_slope) = 12.566371f;
+                (st->walker.max_slope) = DEG_TO_RAD(720.0f);
                 (st->walker.flags) |= 1;
             }
             ang = rand_angle_us();
@@ -249,22 +249,22 @@ void splitter_medium_update_us(struct Moby *a) {
             (st->yaw.y) = fast_sin_us(ang) * r;
             vec_add_ab(&st->yaw, &st->yaw, &st->unk_1A0);
             (st->timer_194) = rand_int_us(300, 530);
-            walker_set_params(0.002222222276031971f, 0.03333333507180214f, 0.0069813174195587635f, 0.20943953096866608f, a);
+            walker_set_params(0.002222222276031971f, 0.03333333507180214f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, a);
         }
         if (level_current_us == 0x1C) {
             vec_set_length_us(3.0f, &d, a->matrix);
             vec_add_ba(&v, &a->position, &d);
             walker_frame_move_to(a, &v);
-            if (angle_between_us((a->rotation.z), fast_atan2_us((st->yaw.x) - (a->position.x), (st->yaw.y) - (a->position.y))) > 0.17453292f) {
-                vec_rotate_axis_us(a->matrix, a->matrix, &a->matrix[2], 0.07563094049692154f);
-                vec_rotate_axis_us(&a->matrix[1], &a->matrix[1], &a->matrix[2], 0.07563094049692154f);
+            if (angle_between_us((a->rotation.z), fast_atan2_us((st->yaw.x) - (a->position.x), (st->yaw.y) - (a->position.y))) > DEG_TO_RAD(10.0f)) {
+                vec_rotate_axis_us(a->matrix, a->matrix, &a->matrix[2], DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME);
+                vec_rotate_axis_us(&a->matrix[1], &a->matrix[1], &a->matrix[2], DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME);
                 (a->rotation.z) = fast_atan2_us((a->matrix[0].x), (a->matrix[0].y));
             }
         } else {
             u8 *rot2;
             walker_step((a->rotation.z), a, &st->yaw);
             rot2 = &a->rotation.z;
-            angle_approach(rot2, fast_atan2_us((st->yaw.x) - (a->position.x), (st->yaw.y) - (a->position.y)), 0.0034906587097793818f, 0.0034906587097793818f, 0.10471976548433304f, st->top, 0);
+            angle_approach(rot2, fast_atan2_us((st->yaw.x) - (a->position.x), (st->yaw.y) - (a->position.y)), DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME, st->top, 0);
         }
         if (vec_distance_xy_us(&a->position, &st->yaw) < 0.75f) {
             ang = rand_angle_us();
@@ -284,7 +284,7 @@ void splitter_medium_update_us(struct Moby *a) {
         break;
     case 6:
         rot = &a->rotation.z;
-        angle_approach(rot, fast_atan2_us((st->target_info.position.x) - (a->position.x), (st->target_info.position.y) - (a->position.y)), 0.003393695689737797f, 0.0013089969288557768f, 0.0581776462495327f, st->top, 0);
+        angle_approach(rot, fast_atan2_us((st->target_info.position.x) - (a->position.x), (st->target_info.position.y) - (a->position.y)), (DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(0.075f), DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME, st->top, 0);
         if (moby_state_entered(a) != 0) {
             (st->unk_1C4) = 0;
             splitter_medium_burst_us(a);
@@ -310,7 +310,7 @@ void splitter_medium_update_us(struct Moby *a) {
             if (f > 14.0f && f < 18.0f) {
                 (a->anim_speed) = 0.7f;
                 pz = &v.z;
-                approach_eased_us(pz, raycast_down_height_us(0.5f, &a->position, 0, 0), 0.1875f, 2.25f, 0.1125f, &st->max_speed);
+                approach_eased_us(pz, raycast_down_height_us(0.5f, &a->position, 0, 0), 0.1875f, 2.25f, (6.75f / 60.0f), &st->max_speed);
             }
             if (f > 6.0f && f < 18.0f) {
                 vec_sub_ab(&d, &v, &a->position);
@@ -331,10 +331,10 @@ void splitter_medium_update_us(struct Moby *a) {
                 (st->walker.flags) |= 4;
                 (st->walker.step_down) = (st->walker.step_up) = 0.7f;
                 (a->mode_flags) |= 0x100;
-                (st->walker.max_slope) = 12.566371f;
+                (st->walker.max_slope) = DEG_TO_RAD(720.0f);
                 (st->walker.flags) |= 1;
             }
-            walker_set_params(0.004444444552063942f, 0.06666667014360428f, 0.0069813174195587635f, 0.20943953096866608f, a);
+            walker_set_params(0.004444444552063942f, 0.06666667014360428f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, a);
         }
         if (level_current_us == 0x1C) {
             walker_frame_move_to(a, &st->target_info.position);
@@ -343,7 +343,7 @@ void splitter_medium_update_us(struct Moby *a) {
             walker_step_facing_point(a, &st->target_info.position);
         }
         if (vec_distance_xy_us(&a->position, &st->target_info.position) < 1.5f
-            && angle_between_us((a->rotation.z), fast_atan2_us((st->target_info.position.x) - (a->position.x), (st->target_info.position.y) - (a->position.y))) < 0.43633232f) {
+            && angle_between_us((a->rotation.z), fast_atan2_us((st->target_info.position.x) - (a->position.x), (st->target_info.position.y) - (a->position.y))) < DEG_TO_RAD(25.0f)) {
             if ((a->cur_seq) != 4) {
                 moby_anim_blend_us(a, 4, 0, 10);
             }
@@ -357,10 +357,10 @@ void splitter_medium_update_us(struct Moby *a) {
                 (st->walker.flags) |= 4;
                 (st->walker.step_down) = (st->walker.step_up) = 0.7f;
                 (a->mode_flags) |= 0x100;
-                (st->walker.max_slope) = 12.566371f;
+                (st->walker.max_slope) = DEG_TO_RAD(720.0f);
                 (st->walker.flags) |= 1;
             }
-            walker_set_params(0.035555556416511536f, 0.46666669845581055f, 0.0069813174195587635f, 0.20943953096866608f, a);
+            walker_set_params(0.035555556416511536f, 0.46666669845581055f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, a);
         }
         if ((a->prev_seq) == 4 && anim_frame_reached_us(30.0f, a) != 0) {
             moby_set_state(a, 9, -1);
@@ -385,15 +385,15 @@ void splitter_medium_update_us(struct Moby *a) {
             h = &hero_us;
             q = fast_atan2_us((a->position.x) - (h->pos.x), (a->position.y) - (h->pos.y));
             if ((st->unk_1DC) != 0) {
-                g = angle_add_us(q, 0.17453292f);
+                g = angle_add_us(q, DEG_TO_RAD(10.0f));
             } else {
-                g = angle_add_us(q, -0.17453292f);
+                g = angle_add_us(q, -DEG_TO_RAD(10.0f));
             }
             f = g;
             launch_start_us(f, a, st->animation, 6, 3, 0);
         }
         rot3 = &a->rotation.z;
-        angle_approach(rot3, fast_atan2_us((st->target_info.position.x) - (a->position.x), (st->target_info.position.y) - (a->position.y)), 0.0037330654449760914f, 0.0013089969288557768f, 0.07853981852531433f, st->top, 0);
+        angle_approach(rot3, fast_atan2_us((st->target_info.position.x) - (a->position.x), (st->target_info.position.y) - (a->position.y)), (DEG_TO_RAD(770.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(0.075f), DEG_TO_RAD(4.5f), st->top, 0);
         if (launch_step_us(a, st->animation) & 1) {
             moby_set_state(a, 1, 1);
         }

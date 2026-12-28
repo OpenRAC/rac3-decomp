@@ -22,7 +22,7 @@ extern void func_003C2880_002F9760(void *);
 void explosion_dome_update_us(struct Moby *moby)
 {
     DomeVars *vars = moby->pvar;
-    f32 turn = 0.0523598827f; /* 2 pi / 100 rad (3.6 degrees) a frame: NTSC-U turns 3 degrees at 60 Hz */
+    f32 turn = DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME; /* 2 pi / 100 rad (3.6 degrees) a frame: NTSC-U turns 3 degrees at 60 Hz */
     s32 half;
 
     moby->scale = (f32)(vars->life - vars->timer) * vars->scale / (f32)vars->life;

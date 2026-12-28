@@ -101,7 +101,7 @@ void item_machine_update_us(struct Moby *o) {
     case 1:
         break;
     case 2:
-        r = angle_add_us(s->angle, 0.0523598827f);
+        r = angle_add_us(s->angle, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         s->angle = r;
         s->progress += 0.0250000004f;
         if (s->progress >= 1.0f) {

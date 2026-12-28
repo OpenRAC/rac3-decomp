@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/save/save_card_state_saving.h"
 #include "structs/hero.h"
@@ -6,6 +7,8 @@
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
 #include "structs/save_types.h"
+#include "structs/frontbin_records.h"
+#include "structs/boot_elf_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -17,6 +20,37 @@ extern union { s32 i; S_396538 b; } D_001D4CEC_0039B708;
 extern s32 save_screen_flags_g;
 
 /* localdecomp:start func_0039BE18 */
+#ifdef VERSION_ASIA
+extern struct MemoryCardState memory_card_state_0039BE18[];
+extern s32 overlay_message_flags_0039BE18;
+extern s32 overlay_message_id_0039BE18;
+extern void (*save_card_save_done_callback)();
+__asm__(".extern D_001D62F8, 4");
+void save_card_state_saving(void) {
+    struct MemoryCardState *card = memory_card_state_0039BE18;
+    s32 flags = overlay_message_flags_0039BE18 & ~2;
+    overlay_message_flags_0039BE18 = flags;
+    if (card->state == 2) {
+        if (card->timer < 0) {
+            if (card->message != 0 || card->unk_24 != 0) {
+                if (card->unk_17C != 0) {
+                    card->unk_17C = 0;
+                    overlay_message_flags_0039BE18 = flags | 0x400;
+                }
+                overlay_message_flags_0039BE18 |= 0x40;
+                overlay_message_id_0039BE18 = 0x18;
+            } else {
+                card->unk_17C = 1;
+                overlay_message_id_0039BE18 = 1;
+            }
+            if (save_card_save_done_callback != 0) {
+                save_card_save_done_callback();
+                save_card_save_done_callback = 0;
+            }
+        }
+    }
+}
+#else
 __asm__(".extern D_001D62F8, 4");
 extern struct MemoryCardState memory_card_state_0039BE18[];
 extern void (*save_card_save_done_callback)();
@@ -45,6 +79,7 @@ void save_card_state_saving(void) {
         }
     }
 }
+#endif
 /* localdecomp:end func_0039BE18 */
 
 /* localdecomp:start func_0039BEB8 */
@@ -55,7 +90,7 @@ extern s32 save_screen_flags_0039BEB8;
 /* Save screen state 28: when the card is free, shows the warning (state 3) on a card problem,
    otherwise returns to state 1. */
 void save_card_state_verify_card(void) {
-    if (P.unk_15C != 2) return; if (P.unk_164 >= 0) return; if (P.unk_16C != 0 || (P.unk_08 == 2 && P.unk_10 != 0)) { P.unk_17C = 0; save_card_step_0039BEB8 = 3; save_screen_flags_0039BEB8 = (save_screen_flags_0039BEB8 & 0x40) | 1; } else { P.unk_17C = 1; save_card_step_0039BEB8 = 1; }
+    if (P.unk_15C != 2) return; if (P.unk_164 >= 0) return; if (P.unk_16C != 0 || (P.unk_08 == 2 && P.unk_10 != 0)) { P.unk_17C = 0; save_card_step_0039BEB8 = 3; save_screen_flags_0039BEB8 = (save_screen_flags_0039BEB8 & 0x40) | ASIA_OR(0x401, 1); } else { P.unk_17C = 1; save_card_step_0039BEB8 = 1; }
 }
 /* localdecomp:end func_0039BEB8 */
 
@@ -92,6 +127,39 @@ void save_card_state_prompt_begin_no_save(void) {
 /* localdecomp:end func_0039BF98 */
 
 /* localdecomp:start func_0039BFF0 */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags_g;
+extern void func_0039C408(void);
+extern s32 memory_card_type_0039BFF0[];
+extern u32 overlay_message_flags_0039BFF0;
+extern s32 overlay_message_id_0039BFF0;
+__asm__(".extern overlay_message_flags_0039BFF0, 16");
+__asm__(".extern overlay_message_id_0039BFF0, 16");
+void save_card_state_prompt_overwrite(void) {
+    s32 next_state;
+    extern struct MemoryCardState memory_card_state_overwrite[];
+    struct MemoryCardState *card = memory_card_state_overwrite;
+    if (card->type != 2) {
+        if (card->unk_17C != 0) {
+            overlay_message_id_0039BFF0 = 3;
+            overlay_message_flags_g |= 1;
+            return;
+        }
+        next_state = 4;
+    } else {
+        u32 flags = ASIA_OR(overlay_message_flags_g, overlay_message_flags_0039BFF0);
+        if (flags & 0x20) {
+            func_0039C408();
+            next_state = 0x12;
+        } else if (flags & 0x2000) {
+            next_state = 0x1D;
+        } else {
+            return;
+        }
+    }
+    overlay_message_id_0039BFF0 = next_state;
+}
+#else
 extern u32 save_screen_flags_0039BFF0;
 extern s32 save_card_step_0039BFF0;
 /* Save screen state 33, asks before overwriting a slot: 'no' (flag 0x20) returns to the has-save
@@ -113,6 +181,7 @@ void save_card_state_prompt_overwrite(void) {
     }
     save_card_step_0039BFF0 = next_state;
 }
+#endif
 /* localdecomp:end func_0039BFF0 */
 
 /* localdecomp:start func_0039C050 */

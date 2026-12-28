@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -21,7 +22,14 @@ typedef struct {
     s32 wait;       /* 34 */
     s16 unk_38;
     s16 counter;
+#ifdef VERSION_ASIA
+    u8 unk_3C[0x8];
+    s32 unk_44;
+    s32 text_scale_timer;
+    f32 text_scale;
+#else
     u8 unk_3C[0xC];
+#endif
     s32 unk_48;
 } MpHelpBox;
 typedef struct {
@@ -38,6 +46,7 @@ extern struct MpStreamStateLevel mp_stream_state_level_us;
 extern struct Pad *mp_active_pad_us;
 extern HelpMessageMp *D_L39_0024BDC0_00599908;
 extern struct MpDiscDirectoryLevel mp_disc_directory_level_us;
+extern s32 *help_voice_list_get(void); /* Asia only: the list in the disc directory */
 extern s32 D_L39_00240508_00599908;
 extern s32 current_level_mp_us;
 extern s32 D_L39_002412A8;
@@ -52,6 +61,9 @@ extern void mp_request_slot_claim(s32, s32, s32, s32, s32, s32, s32);
  * the selection, pending request and player fields of a menu record. */
 void help_update_mp_us(void) {
     s32 v1, v2, v3, v4, v5, v6, v7;
+#ifdef VERSION_ASIA
+    s32 *voices;
+#endif
 
     if (D_L39_00498AA0_00599908.ready == 0) {
         if (current_level_mp_us >= 0) {
@@ -77,6 +89,9 @@ void help_update_mp_us(void) {
         D_L39_00498AA0_00599908.timer = 0;
     } else {
         D_L39_00498AA0_00599908.timer++;
+#ifdef VERSION_ASIA
+        voices = help_voice_list_get();
+#endif
         switch (D_L39_00498AA0_00599908.state) {
         case 8:
             if (D_L39_00498AA0_00599908.unk_38 != 0) {
@@ -101,7 +116,13 @@ void help_update_mp_us(void) {
             }
             D_L39_00498AA0_00599908.sel = -1;
             D_L39_00498AA0_00599908.state = 0;
+#ifdef VERSION_ASIA
+            D_L39_00498AA0_00599908.unk_44 = 0;
+#endif
             D_L39_00498AA0_00599908.counter = 0;
+#ifdef VERSION_ASIA
+            D_L39_00498AA0_00599908.text_scale_timer = 0;
+#endif
             help_message_records_mp_us[D_L39_00498AA0_00599908.player].level_mask = help_message_records_mp_us[D_L39_00498AA0_00599908.player].level_mask | (1 << current_level_mp_us) | 0x80000000;
             break;
         case 0:
@@ -139,7 +160,7 @@ void help_update_mp_us(void) {
             }
             if (!(mp_stream_state_level_us.unk_9E == 3 && mp_stream_state_level_us.unk_98 >= 0x1B58)) {
                 v7 = D_L39_0024BDC0_00599908[D_L39_00498AA0_00599908.sel].unk_08;
-                if (v7 != -1 && mp_disc_directory_level_us.list[v7] != 0) {
+                if (v7 != -1 && ASIA_OR(voices[v7], mp_disc_directory_level_us.list[v7]) != 0) {
                     if (v7 == mp_stream_state_level_us.unk_98 - 0x1B58) {
                         return;
                     }
@@ -234,6 +255,10 @@ void help_update_mp_us(void) {
                 D_L39_00498AA0_00599908.state = 8;
             } else {
                 D_L39_00498AA0_00599908.state = 0;
+#ifdef VERSION_ASIA
+                D_L39_00498AA0_00599908.unk_44 = 0;
+                D_L39_00498AA0_00599908.text_scale_timer = 0;
+#endif
                 D_L39_00498AA0_00599908.sel = -1;
             }
             D_L39_00498AA0_00599908.timer = 0;

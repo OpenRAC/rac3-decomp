@@ -37,15 +37,15 @@ void debris_burst_spawn_us(u8 *obj, vu0_v4 *position) {
     random.z = rand_range_us(-1.0f, 1.0f);
     direction.z += distance * 0.5f;
     velocity = random;
-    vec_set_length_us(&velocity, &velocity, distance / 5.0f * 0.01666666753590107f);
-    vec_set_length_us(d, d, distance * 2.0f * 0.01666666753590107f);
+    vec_set_length_us(&velocity, &velocity, distance / 5.0f * NTSC_FRAME_TIME);
+    vec_set_length_us(d, d, distance * 2.0f * NTSC_FRAME_TIME);
     vec_add_ab(&velocity, &velocity, &direction);
     clamp_vector_length(&velocity, &velocity, 0.1666666716337204f);
     debris_spawn_us(position, &velocity, rand_int_us(60,90), 3, 0, 0x80808080, 0, 1, 50, 120, 1.6f, 14.6f);
     for (i = 6; i >= 0; --i) {
-        a = rand_range_us(0.2617993950843811f, 1.3089969158172607f);
+        a = rand_range_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(75.0f));
         b = rand_angle_us();
-        dir_from_angles_us(&random, rand_range_us(8.0f, 12.0f) * 0.01666666753590107f, b, a);
+        dir_from_angles_us(&random, rand_range_us(8.0f, 12.0f) * NTSC_FRAME_TIME, b, a);
         random.z += 0.05000000447034836f;
         if (random_next_us() % 3 == 0) {
             kind = 1;

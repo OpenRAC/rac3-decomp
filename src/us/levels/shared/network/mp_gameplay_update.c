@@ -3,12 +3,14 @@
 #include "names/us/levels/shared.h"
 #include "structs/mp_hero.h"
 #include "common.h"
+#include "version.h"
 #include "structs/shared_audio_records.h"
 #include "structs/globals_network.h"
 #include "structs/network_types.h"
 #include "structs/mp_match.h"
 
 /* localdecomp:start func_L39_005F9780 */
+extern s32 game_mode_update_count_get_mp(void);
 #include "vu0.h"
 extern s32 D_L39_002412A8;
 extern s32 *mp_local_player_count_us;
@@ -71,7 +73,8 @@ void mp_gameplay_update_us(void) {
     s32 k;
     s32 m;
 
-    if (D_L39_002412A8 == 0 && D_L39_00242B2D == 0 && (card_dialog_flags_mp_us & 1)) {
+    if (D_L39_002412A8 == 0 && D_L39_00242B2D == 0 && (card_dialog_flags_mp_us & 1)
+        ASIA_ONLY(&& game_mode_update_count_get_mp() >= 0xB)) {
         game_mode_push_mp(4, 1, 1, 0, 0);
         return;
     }

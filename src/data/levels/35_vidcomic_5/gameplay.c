@@ -2,6 +2,50 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+f32 vidcomic_block_break_emitter_rate[] = {
+#include "data_inc/D_L35_001DE990.inc"
+};
+
+s32 vidcomic_block_break_frames[] = {
+#include "data_inc/D_L35_001DE9A8.inc"
+};
+
+f32 vidcomic_block_solid_fraction[] = {
+#include "data_inc/D_L35_001DE9AC.inc"
+};
+
+s32 vidcomic_block_chain_delay_frames[] = {
+#include "data_inc/D_L35_001DE9B8.inc"
+};
+
+s32 vidcomic_block_regrow_frames[] = {
+#include "data_inc/D_L35_001DE9C0.inc"
+};
+
+s32 vidcomic_block_gone_frames[] = {
+#include "data_inc/D_L35_001DE9C4.inc"
+};
+
+s32 vidcomic_rocket_shooter_level_fire_anim_blend[] = {
+#include "data_inc/D_L35_001DE9F4.inc"
+};
+
+f32 vidcomic_rocket_shooter_fire_frame[] = {
+#include "data_inc/D_L35_001DEA10.inc"
+};
+
+f32 vidcomic_rocket_shooter_aim_hold_frame[] = {
+#include "data_inc/D_L35_001DEA18.inc"
+};
+
+f32 vidcomic_falling_piece_view_radius[] = {
+#include "data_inc/D_L35_001DEE90.inc"
+};
+
+f32 vidcomic_falling_piece_hit_radius[] = {
+#include "data_inc/D_L35_001DEE94.inc"
+};
+
 f32 aim_cone_search_angle_l35_us[] = {
 #include "data_inc/D_L35_001DE0C0.inc"
 };
@@ -54,8 +98,8 @@ f32 vidcomic_block_hit_emitter_rate[] = {
 #include "data_inc/D_L35_001DE98C.inc"
 };
 
-f32 vidcomic_block_break_emitter_rate[] = {
-#include "data_inc/D_L35_001DE990.inc"
+f32 D_L35_001DE9D0_003A1480[] = {
+#include "data_inc/D_L35_001DE9D0_003A1480.inc"
 };
 
 f32 vidcomic_block_stand_end_emitter_rate[] = {
@@ -78,12 +122,12 @@ f32 vidcomic_block_half_size[] = {
 #include "data_inc/D_L35_001DE9A4.inc"
 };
 
-s32 vidcomic_block_break_frames[] = {
-#include "data_inc/D_L35_001DE9A8.inc"
+s32 D_L35_001DE9E8_003A1480[] = {
+#include "data_inc/D_L35_001DE9E8_003A1480.inc"
 };
 
-f32 vidcomic_block_solid_fraction[] = {
-#include "data_inc/D_L35_001DE9AC.inc"
+f32 D_L35_001DE9EC_003A1480[] = {
+#include "data_inc/D_L35_001DE9EC_003A1480.inc"
 };
 
 s32 vidcomic_block_emitter_ready[] = {
@@ -94,20 +138,20 @@ f32 vidcomic_block_health_regrowing[] = {
 #include "data_inc/D_L35_001DE9B4.inc"
 };
 
-s32 vidcomic_block_chain_delay_frames[] = {
-#include "data_inc/D_L35_001DE9B8.inc"
+s32 D_L35_001DE9F8_003A1480[] = {
+#include "data_inc/D_L35_001DE9F8_003A1480.inc"
 };
 
 f32 vidcomic_block_health_permanent[] = {
 #include "data_inc/D_L35_001DE9BC.inc"
 };
 
-s32 vidcomic_block_regrow_frames[] = {
-#include "data_inc/D_L35_001DE9C0.inc"
+s32 D_L35_001DEA00_003A1480[] = {
+#include "data_inc/D_L35_001DEA00_003A1480.inc"
 };
 
-s32 vidcomic_block_gone_frames[] = {
-#include "data_inc/D_L35_001DE9C4.inc"
+s32 D_L35_001DEA04_003A1480[] = {
+#include "data_inc/D_L35_001DEA04_003A1480.inc"
 };
 
 s32 vidcomic_block_spark_count[] = {
@@ -120,10 +164,6 @@ f32 vidcomic_block_spark_speed[] = {
 
 f32 vidcomic_spark_y_spread[] = {
 #include "data_inc/D_L35_001DE9D0.inc"
-};
-
-f32 D_L35_001DE9D0_003A1480[] = {
-#include "data_inc/D_L35_001DE9D0_003A1480.inc"
 };
 
 f32 vidcomic_spark_z_speed_max[] = {
@@ -150,32 +190,20 @@ f32 vidcomic_rocket_shooter_left_yaw[] = {
 #include "data_inc/D_L35_001DE9E8.inc"
 };
 
-s32 D_L35_001DE9E8_003A1480[] = {
-#include "data_inc/D_L35_001DE9E8_003A1480.inc"
-};
-
 f32 vidcomic_rocket_shooter_right_yaw[] = {
 #include "data_inc/D_L35_001DE9EC.inc"
-};
-
-f32 D_L35_001DE9EC_003A1480[] = {
-#include "data_inc/D_L35_001DE9EC_003A1480.inc"
 };
 
 s32 vidcomic_rocket_shooter_anim_blend[] = {
 #include "data_inc/D_L35_001DE9F0.inc"
 };
 
-s32 vidcomic_rocket_shooter_level_fire_anim_blend[] = {
-#include "data_inc/D_L35_001DE9F4.inc"
+s32 D_L35_001DEA34_003A2CA0[] = {
+#include "data_inc/D_L35_001DEA34_003A2CA0.inc"
 };
 
 f32 vidcomic_rocket_shooter_post_reach[] = {
 #include "data_inc/D_L35_001DE9F8.inc"
-};
-
-s32 D_L35_001DE9F8_003A1480[] = {
-#include "data_inc/D_L35_001DE9F8_003A1480.inc"
 };
 
 f32 vidcomic_rocket_shooter_debris_speed_scale[] = {
@@ -186,16 +214,8 @@ f32 vidcomic_rocket_shooter_explosion_scale[] = {
 #include "data_inc/D_L35_001DEA00.inc"
 };
 
-s32 D_L35_001DEA00_003A1480[] = {
-#include "data_inc/D_L35_001DEA00_003A1480.inc"
-};
-
 f32 vidcomic_rocket_shooter_death_knockback[] = {
 #include "data_inc/D_L35_001DEA04.inc"
-};
-
-s32 D_L35_001DEA04_003A1480[] = {
-#include "data_inc/D_L35_001DEA04_003A1480.inc"
 };
 
 f32 vidcomic_rocket_shooter_facing_tolerance[] = {
@@ -206,16 +226,20 @@ f32 vidcomic_rocket_shooter_aim_anim_speed[] = {
 #include "data_inc/D_L35_001DEA0C.inc"
 };
 
-f32 vidcomic_rocket_shooter_fire_frame[] = {
-#include "data_inc/D_L35_001DEA10.inc"
+f32 vidcomic_rocket_shooter_aim_anim_speed_us[] = {
+#include "data_inc/D_L35_001DEA4C.inc"
+};
+
+f32 D_L35_001DEA50[] = {
+#include "data_inc/D_L35_001DEA50.inc"
 };
 
 f32 vidcomic_rocket_shooter_aim_anim_start_frame[] = {
 #include "data_inc/D_L35_001DEA14.inc"
 };
 
-f32 vidcomic_rocket_shooter_aim_hold_frame[] = {
-#include "data_inc/D_L35_001DEA18.inc"
+f32 D_L35_001DEA58[] = {
+#include "data_inc/D_L35_001DEA58.inc"
 };
 
 f32 vidcomic_rocket_shooter_gravity_z[] = {
@@ -246,10 +270,6 @@ s32 vidcomic_rocket_shooter_flinch_anim_blend[] = {
 #include "data_inc/D_L35_001DEA34.inc"
 };
 
-s32 D_L35_001DEA34_003A2CA0[] = {
-#include "data_inc/D_L35_001DEA34_003A2CA0.inc"
-};
-
 s32 vidcomic_rocket_shooter_gravity_ready[] = {
 #include "data_inc/D_L35_001DEA38.inc"
 };
@@ -270,16 +290,8 @@ f32 D_L35_001DEA48_003A4BD8[] = {
 #include "data_inc/D_L35_001DEA48_003A4BD8.inc"
 };
 
-f32 vidcomic_rocket_shooter_aim_anim_speed_us[] = {
-#include "data_inc/D_L35_001DEA4C.inc"
-};
-
 f32 D_L35_001DEA8C[] = {
 #include "data_inc/D_L35_001DEA8C.inc"
-};
-
-f32 D_L35_001DEA50[] = {
-#include "data_inc/D_L35_001DEA50.inc"
 };
 
 f32 D_L35_001DEA50_003A4A88[] = {
@@ -288,10 +300,6 @@ f32 D_L35_001DEA50_003A4A88[] = {
 
 f32 vidcomic_rocket_shooter_hero_block_size[] = {
 #include "data_inc/D_L35_001DEA54.inc"
-};
-
-f32 D_L35_001DEA58[] = {
-#include "data_inc/D_L35_001DEA58.inc"
 };
 
 f32 D_L35_001DEA98[] = {
@@ -424,14 +432,6 @@ f32 D_001DEC0C_sda[] = {
 
 f32 D_001DEC10_sda[] = {
 #include "data_inc/D_001DEC10_sda.inc"
-};
-
-f32 vidcomic_falling_piece_view_radius[] = {
-#include "data_inc/D_L35_001DEE90.inc"
-};
-
-f32 vidcomic_falling_piece_hit_radius[] = {
-#include "data_inc/D_L35_001DEE94.inc"
 };
 
 f32 vidcomic_falling_piece_view_radius_us[] = {

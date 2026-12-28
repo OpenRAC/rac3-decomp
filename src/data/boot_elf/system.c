@@ -34,12 +34,12 @@ s32 bloom_composite_packet_size[] = {
 #include "data_inc/D_001D55F4.inc"
 };
 
-u8 D_001D5F08[] = {
-#include "data_inc/D_001D5F08.inc"
-};
-
 s32 D_001D5F30_003BBDC0[] = {
 #include "data_inc/D_001D5F30_003BBDC0.inc"
+};
+
+u8 D_001D5F08[] = {
+#include "data_inc/D_001D5F08.inc"
 };
 
 s32 armor_texture_remap[] = {
@@ -52,4 +52,8 @@ u32 D_001D6DC0_003A19D0[] = {
 
 s32 stream_sound_requests_blocked[] = {
 #include "data_inc/D_001D6DE8_003A2F68.inc"
+};
+
+u8 pad_raw_packet[] = {
+#include "data_inc/pad_raw_packet.inc"
 };

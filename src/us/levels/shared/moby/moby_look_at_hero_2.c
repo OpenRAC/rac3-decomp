@@ -58,7 +58,7 @@ void moby_look_at_hero_us(void *arg) {
         } else {
             if (vec_distance_xy_us(&s->position, &hero_us.pos) < 8.0f) {
                 ang = fast_atan2_us(hero_us.pickup_point.x - s->position.x, hero_us.pickup_point.y - s->position.y);
-                if (angle_between_us(s->rotation.z, ang) < 1.5707964f) {
+                if (angle_between_us(s->rotation.z, ang) < DEG_TO_RAD(90.0f)) {
                     if (vec_length_us(&hero_us.vel) > 0.01f) {
                         t->timer = 120;
                     } else {
@@ -91,15 +91,15 @@ void moby_look_at_hero_us(void *arg) {
         yaw = angle_sub_us(fast_atan2_us(dir[0], dir[1]), s->rotation.z);
         pitch = -fast_atan2_us(vec_length_xy_us(dir), dir[2]);
     }
-    if (yaw > 1.2217305f) {
-        yaw = 1.2217305f;
-    } else if (yaw < -1.2217305f) {
-        yaw = -1.2217305f;
+    if (yaw > DEG_TO_RAD(70.0f)) {
+        yaw = DEG_TO_RAD(70.0f);
+    } else if (yaw < -DEG_TO_RAD(70.0f)) {
+        yaw = -DEG_TO_RAD(70.0f);
     }
-    if (pitch > 0.5235988f) {
-        pitch = 0.5235988f;
-    } else if (pitch < -0.5235988f) {
-        pitch = -0.5235988f;
+    if (pitch > DEG_TO_RAD(30.0f)) {
+        pitch = DEG_TO_RAD(30.0f);
+    } else if (pitch < -DEG_TO_RAD(30.0f)) {
+        pitch = -DEG_TO_RAD(30.0f);
     }
     t->layer_0.target.z = yaw * 0.8f;
     t->layer_80.target.z = yaw * 0.2f;

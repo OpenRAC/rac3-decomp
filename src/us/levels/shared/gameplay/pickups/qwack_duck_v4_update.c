@@ -91,7 +91,7 @@ void qwack_duck_v4_update_us(struct Moby *self) {
             if (20.0f <= ang && ang < 40.0f) moby_anim_blend_us(self, 2, 0, 10);
             if (40.0f <= ang && ang < 100.0f && D_L01_001D6740_0039DB60 == 0 && D_L01_001D673C_0039DB60_b == 0) {
                 L.c = self->position;
-                t = target_search_level(&L.c, 0, 1.57079637f, 999.0f, -1.0f, -1.0f);
+                t = target_search_level(&L.c, 0, DEG_TO_RAD(90.0f), 999.0f, -1.0f, -1.0f);
                 rec->target = t;
                 if (t != 0) {
                     moby_set_state(self, 8, -1);
@@ -123,14 +123,14 @@ void qwack_duck_v4_update_us(struct Moby *self) {
     case 8:
         t = rec->target;
         d = fast_atan2_us(t->position.x - self->position.x, t->position.y - self->position.y);
-        moby_yaw_turn_towards(self, d, 0.00021816617f, rec->accel, 0.00043633234f, 0.017453294f);
+        moby_yaw_turn_towards(self, d, DEG_TO_RAD(0.75f) * NTSC_FRAME_TIME, rec->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
         vec_set_length_us(&L.b, self->matrix, 0.041666668f);
         vec_add_ba(&L.a, &self->position, &L.b);
         if (timer_tick_us(&rec->timer_A0)) {
             moby_play_sound_us(0, 0, self);
             qwack_duck_v4_egg_lay_us(self);
         }
-        if (!coll_sphere_sweep(self, &self->position, &L.a, 0.5f, 0.6f, 0.25f, 0.52359879f, 0))
+        if (!coll_sphere_sweep(self, &self->position, &L.a, 0.5f, 0.6f, 0.25f, DEG_TO_RAD(30.0f), 0))
             qwack_duck_v4_explode_us(self);
         break;
     case 6:
@@ -152,28 +152,28 @@ void qwack_duck_v4_update_us(struct Moby *self) {
             rec->timer_90 = rand_int_us(400, 600);
         }
         f = rand_range_us(-30.0f, 30.0f);
-        moby_yaw_turn_towards(self, angle_add_us(self->rotation.z, f * 0.0174532924f), 0.00014544411f, rec->accel, 0.00043633234f, 0.013089971f);
+        moby_yaw_turn_towards(self, angle_add_us(self->rotation.z, f * DEG_TO_RAD(1.0f)), DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME, rec->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         vec_set_length_us(&L.b, self->matrix, 0.004166667f);
         vec_add_ba(&L.a, &self->position, &L.b);
-        if (!coll_sphere_sweep(self, &self->position, &L.a, 0.1f, 0.5f, 0.25f, 0.52359879f, 0)) {
+        if (!coll_sphere_sweep(self, &self->position, &L.a, 0.1f, 0.5f, 0.25f, DEG_TO_RAD(30.0f), 0)) {
             f = rand_range_us(20.0f, 135.0f);
-            moby_yaw_turn_towards(self, angle_add_us(self->rotation.z, f * 0.0174532924f), 4.8481368e-05f, rec->accel, 0.00043633234f, 0.013089971f);
+            moby_yaw_turn_towards(self, angle_add_us(self->rotation.z, f * DEG_TO_RAD(1.0f)), (DEG_TO_RAD(10.0f) * NTSC_FRAME_TIME_SQUARED), rec->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         }
         break;
     case 2:
         L.c = self->position;
-        t = target_search_level(&L.c, 0, 1.57079637f, 999.0f, -1.0f, -1.0f);
+        t = target_search_level(&L.c, 0, DEG_TO_RAD(90.0f), 999.0f, -1.0f, -1.0f);
         rec->target = t;
         if (t != 0) {
             d = fast_atan2_us(t->position.x - self->position.x, t->position.y - self->position.y);
-            moby_yaw_turn_towards(self, d, 0.00021816617f, rec->accel, 0.00043633234f, 0.017453294f);
+            moby_yaw_turn_towards(self, d, DEG_TO_RAD(0.75f) * NTSC_FRAME_TIME, rec->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME);
             vec_set_length_us(&L.b, self->matrix, 0.041666668f);
             vec_add_ba(&L.a, &self->position, &L.b);
         }
-        if (!coll_sphere_sweep(self, &self->position, &L.a, 0.5f, 0.6f, 0.25f, 0.52359879f, 0)) {
+        if (!coll_sphere_sweep(self, &self->position, &L.a, 0.5f, 0.6f, 0.25f, DEG_TO_RAD(30.0f), 0)) {
             qwack_duck_v4_explode_us(self);
-        } else if (angle_between_us(ang, self->rotation.z) > 0.52359879f) {
-            moby_yaw_turn_towards(self, ang, 0.00038785095f, rec->accel, 0.00043633234f, 0.013089971f);
+        } else if (angle_between_us(ang, self->rotation.z) > DEG_TO_RAD(30.0f)) {
+            moby_yaw_turn_towards(self, ang, (DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME_SQUARED), rec->accel, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         }
         break;
     case 10:

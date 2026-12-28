@@ -195,7 +195,7 @@ void flux_rifle_update_mp_us(u8 *moby) {
             D_L39_0024B830[idx] = D_L39_0024B1C8_0054D6F8[idx];
             D_L39_0024B840_0054D6F8[idx] = D_L39_0024B1D8[idx];
             D_L39_0024B810_0054D6F8[idx] = D_L39_0024B1E8_0054D6F8[idx];
-            camera_fov_set_us(idx, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+            camera_fov_set_us(idx, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
             D_001D7AA8_sda = 0xE0;
             zoom_scaled_distances_set(1);
         }
@@ -254,7 +254,7 @@ void flux_rifle_update_mp_us(u8 *moby) {
             f32 t = fast_atan2_us(1.0f, view_fov_tangent_mp_us[0]) * 2.0f;
 
             m->fov = t;
-            m->fov2 = t + (0.17453292f - t) * 0.25f;
+            m->fov2 = t + (DEG_TO_RAD(10.0f) - t) * 0.25f;
         }
         mp_player_find_by_moby(moby, (u8 **)&m->o);
         o = m->o;
@@ -315,7 +315,7 @@ void flux_rifle_update_mp_us(u8 *moby) {
             if (fabs_asm(x) >= 1.0f) {
                 x += x;
             }
-            if (x > 0.0f && m->fov2 > 0.17453292f) {
+            if (x > 0.0f && m->fov2 > DEG_TO_RAD(10.0f)) {
                 s32 snd = m->snd;
 
                 if (snd == -1 || ((struct SoundSlot *)(mp_sound_state_us + (snd << 7)))->owner != self ||
@@ -343,8 +343,8 @@ void flux_rifle_update_mp_us(u8 *moby) {
             }
             if (m->fov2 > m->fov) {
                 m->fov2 = m->fov;
-            } else if (m->fov2 < 0.17453292f) {
-                m->fov2 = 0.17453292f;
+            } else if (m->fov2 < DEG_TO_RAD(10.0f)) {
+                m->fov2 = DEG_TO_RAD(10.0f);
             }
             camera_0054E010(o, m->fov2, 0.02f, 0.2f);
             if (isLocal_0054E010(o)) {
@@ -362,7 +362,7 @@ void flux_rifle_update_mp_us(u8 *moby) {
             }
             m->snd = -1;
             if (m->unk_00 != 0) {
-                m->fov2 = m->fov + (0.17453292f - m->fov) * 0.25f;
+                m->fov2 = m->fov + (DEG_TO_RAD(10.0f) - m->fov) * 0.25f;
                 camera_0054E010(o, m->fov, 0.005f, 0.2f);
                 m->unk_00 = 0;
                 if (isLocal_0054E010(o)) {
@@ -373,11 +373,11 @@ void flux_rifle_update_mp_us(u8 *moby) {
             m->o->look_cam_range = 75.0f;
             m->o->look_cam_flags &= ~0x20;
         }
-        k = (m->fov2 - 0.17453292f) / (m->fov - 0.17453292f);
+        k = (m->fov2 - DEG_TO_RAD(10.0f)) / (m->fov - DEG_TO_RAD(10.0f));
         if (isLocal_0054E010(o)) {
             D_L39_0024B820[o->player] = (D_L39_0024B1B8[o->player] - 0.03f) * k + 0.03f;
             D_L39_0024B830[o->player] = (D_L39_0024B1C8_0054D6F8[o->player] - 0.4f) * k + 0.4f;
-            D_L39_0024B810_0054D6F8[o->player] = (D_L39_0024B1E8_0054D6F8[o->player] - 0.010471975f) * k + 0.010471975f;
+            D_L39_0024B810_0054D6F8[o->player] = (D_L39_0024B1E8_0054D6F8[o->player] - DEG_TO_RAD(0.6f)) * k + DEG_TO_RAD(0.6f);
         }
         {
         vu0_v4 pos;

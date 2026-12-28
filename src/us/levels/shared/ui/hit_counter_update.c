@@ -90,7 +90,7 @@ void hit_counter_update_us(struct Moby *self) {
         if (v->target_b != -1) {
             moby_set_triggered(D_L19_001DF71C_003543A8 + (v->target_b << 8), 1);
         }
-        approach_float_us(&v->timer, 0.0f, 0.0166666675f);
+        approach_float_us(&v->timer, 0.0f, NTSC_FRAME_TIME);
         if (v->timer <= 0.0f) {
             func_L01_00441FB8_003543A8(self, 4, -1);
         }
@@ -111,7 +111,7 @@ void hit_counter_update_us(struct Moby *self) {
         }
     }
     if (self->in_view != 0) {
-        moby_colour_pulse(self, v->phase, 0x80909090, 0x80404040, 0.061086528f);
+        moby_colour_pulse(self, v->phase, 0x80909090, 0x80404040, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
     }
 }
 /* localdecomp:end func_L19_003543A8 */

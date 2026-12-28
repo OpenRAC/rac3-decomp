@@ -85,10 +85,10 @@ void blast_pieces_spawn_us(struct Moby *owner, void *direction, f32 *position, f
             s32 c1;
             s32 c2;
             s32 life;
-            angle = rand_range_us(0.2617994f, 1.39626336f);
+            angle = rand_range_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
             azimuth = rand_angle_us();
             speed = rand_range_us(7.0f, 10.5f);
-            dir_from_angles_us(&vector, scale * (speed * 0.0166666675f), azimuth, angle);
+            dir_from_angles_us(&vector, scale * (speed * NTSC_FRAME_TIME), azimuth, angle);
             vector.z += 0.0500000045f;
             c1 = colour_swap_channels(0x4F007FFF, channels);
             c2 = colour_swap_channels(0x1F00007F, channels);
@@ -110,8 +110,8 @@ void blast_pieces_spawn_us(struct Moby *owner, void *direction, f32 *position, f
         *(vu0_q *)v.vector = *(vu0_q *)v.random;
         if (distance < 14.0f) {
             delta.z += distance * 0.5f;
-            vec_set_length_us(v.vector, v.vector, distance / 5.0f * 0.0166666675f);
-            vec_set_length_us(&delta, &delta, (distance + distance) * 0.0166666675f);
+            vec_set_length_us(v.vector, v.vector, distance / 5.0f * NTSC_FRAME_TIME);
+            vec_set_length_us(&delta, &delta, (distance + distance) * NTSC_FRAME_TIME);
             vec_add_ab(v.vector, v.vector, &delta);
             clamp_vector_length(v.vector, v.vector, 0.166666672f);
             debris_piece_spawn_us(position, v.vector, rand_int_us(60, 90), 0, 0, 0);
@@ -123,10 +123,10 @@ void blast_pieces_spawn_us(struct Moby *owner, void *direction, f32 *position, f
             f32 azimuth;
             f32 speed;
             s32 life;
-            angle = rand_range_us(0.2617994f, 1.30899692f);
+            angle = rand_range_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(75.0f));
             azimuth = rand_angle_us();
             speed = rand_range_us(7.0f, 10.5f);
-            dir_from_angles_us(v.random, scale * (speed * 0.0166666675f), azimuth, angle);
+            dir_from_angles_us(v.random, scale * (speed * NTSC_FRAME_TIME), azimuth, angle);
             v.random[2] += 0.0333333351f;
             {
                 s32 rem = i % 3;
@@ -163,10 +163,10 @@ void blast_pieces_spawn_us(struct Moby *owner, void *direction, f32 *position, f
             f32 big;
             s32 c1;
             s32 c2;
-            size = rand_range_us(8.0f, 10.0f) * 0.0166666675f;
+            size = rand_range_us(8.0f, 10.0f) * NTSC_FRAME_TIME;
             colors1 = small_blast_start_colors_us;
             colors2 = small_blast_end_colors_us;
-            size = size - under * 0.0166666675f;
+            size = size - under * NTSC_FRAME_TIME;
             c1 = rand_below_us(6);
             size *= scale;
             c1 = colour_swap_channels(colors1.v[c1], channels);
@@ -203,7 +203,7 @@ void blast_pieces_spawn_us(struct Moby *owner, void *direction, f32 *position, f
             v.random[2] = rand_range_us(-1.0f, 1.0f);
             *(vu0_q *)v.vector = *(vu0_q *)v.random;
             speed = rand_range_us(0.0f, 3.0f);
-            vec_set_length_us(v.vector, v.vector, scale * (speed * 0.0166666675f));
+            vec_set_length_us(v.vector, v.vector, scale * (speed * NTSC_FRAME_TIME));
             c1 = colour_swap_channels(colors1.v[rand_below_us(6)], channels);
             c2 = colour_swap_channels(colors2.v[rand_below_us(6)], channels);
             particle_spawn_animated_puff(position, v.vector, c1, c2, rand_int_us(30, 45) - quality * 5, 200000.0f);

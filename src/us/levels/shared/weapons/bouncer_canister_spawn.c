@@ -40,7 +40,7 @@ struct Moby *bouncer_canister_spawn_us(vu0_q *pos, vu0_q *vel, s32 a2) {
         o->rotation.y = rand_angle_us();
         o->rotation.z = rand_angle_us();
         mat3_from_euler_vu0_us(o->matrix, &o->rotation);
-        f = rand_range_us(0.0523598827f, 0.104719765f);
+        f = rand_range_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         quaternion_from_axis_angle_us(&vars->unk_10, &o->matrix[1], f);
         if (a2 != 0) {
             o->scale = o->scale * D_001DC8C8_sda;

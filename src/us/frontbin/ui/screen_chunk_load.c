@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -23,7 +24,7 @@ typedef struct {
     /* 0x24 */ f32 fog_far_int;
 } SceneFogSettings;
 typedef struct { u8 pad[0x18]; s32 unk_18; s32 unk_1C; u8 pad20[0x2E - 0x20]; s16 unk_2E; s32 unk_30; u8 pad34[4]; unsigned long unk_38; } P_003B6528;
-typedef struct { u8 pad[0x1284]; s32 unk_1284; u8 pad1288[0x12B8 - 0x1288]; struct { s32 a, b; } t[1]; } L_003B6528;
+typedef struct { u8 pad[0x1284 + DISC_TOC_SHIFT]; s32 unk_1284; u8 pad1288[0x12B8 - 0x1288]; struct { s32 a, b; } t[1]; } L_003B6528;
 typedef struct {
     /* 0x00 */ u8 pad[0x20];
     /* 0x20 */ u32 unk_20;

@@ -112,7 +112,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
             struct ArenaHoverEnemyRecord *q = &v->walker.radius;
             q->unk_20 = v->unk_2A0 * 0.00027777778f;
             q->unk_24 = v->unk_2A0 * 0.00027777778f;
-            q->unk_28 = v->unk_2A0 * 0.016666668f;
+            q->unk_28 = v->unk_2A0 * NTSC_FRAME_TIME;
             walker_set_spline_index(m, v->spline_index, 1, -1);
         }
         arena_hover_enemy_remove_bob(m);
@@ -128,7 +128,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
             u8 *t;
             q->unk_20 = v->unk_2A4 * 0.00027777778f;
             q->unk_24 = v->unk_2A4 * 0.00027777778f;
-            q->unk_28 = v->unk_2A4 * 0.016666668f;
+            q->unk_28 = v->unk_2A4 * NTSC_FRAME_TIME;
             t = D_L07_0021D2C0_003BA2B8[v->path_index];
             q->unk_C4 = t;
             tmp = m->position;
@@ -165,7 +165,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
             u8 *t;
             q->unk_20 = v->unk_2A4 * 0.00027777778f;
             q->unk_24 = v->unk_2A4 * 0.00027777778f;
-            q->unk_28 = v->unk_2A4 * 0.016666668f;
+            q->unk_28 = v->unk_2A4 * NTSC_FRAME_TIME;
             t = D_L07_0021D2C0_003BA2B8[v->path_index];
             q->unk_C4 = t;
             tmp = m->position;
@@ -188,9 +188,9 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
     case 10:
         if (moby_state_entered(m)) {
             struct ArenaHoverEnemyRecord *q = &v->walker.radius;
-            q->unk_20 = 0.016666668f;
+            q->unk_20 = NTSC_FRAME_TIME;
             q->unk_28 = 0.5f;
-            q->unk_24 = 0.016666668f;
+            q->unk_24 = NTSC_FRAME_TIME;
         }
         vec_sub_ba(&tmp, &m->position, &v->target_info.position);
         tmp.z = 0.0f;
@@ -248,7 +248,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
             v->timer = 0x1E;
         }
         pos = &m->position;
-        m->rotation.z = angle_add_us(m->rotation.z, 0.41887906f);
+        m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
         p = &tmp;
         vec_add_ba(&m->position, &m->position, &v->walker.velocity);
         *(vu0_q *)p = *(vu0_q *)&m->position;

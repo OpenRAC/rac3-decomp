@@ -185,9 +185,9 @@ void force_field_update(struct Moby *moby) {
         }
         break;
     }
-    pvars->phase = pvars->phase + 0.05235988f;
-    if (3.1415927f <= pvars->phase) {
-        pvars->phase = pvars->phase - 6.2831855f;
+    pvars->phase = pvars->phase + DEG_TO_RAD(3.0f);
+    if (DEG_TO_RAD(180.0f) <= pvars->phase) {
+        pvars->phase = pvars->phase - DEG_TO_RAD(360.0f);
     }
     if (0.0f < pvars->strength) {
         if (pvars->silent == 0) {

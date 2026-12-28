@@ -31,7 +31,7 @@ u32 crosshair_colour_us(f32 threshold, f32 deg_per_s) {
     }
     /* degrees a second to radians a frame */
     (*(HeroCrosshairView *)&(*(struct Hero *)&hero_us)).crosshair_pulse =
-        angle_add_us((*(HeroCrosshairView *)&(*(struct Hero *)&hero_us)).crosshair_pulse, deg_per_s * 0.0174532924f * 0.0166666675f);
+        angle_add_us((*(HeroCrosshairView *)&(*(struct Hero *)&hero_us)).crosshair_pulse, deg_per_s * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     alpha = ((*(HeroCrosshairView *)&(*(struct Hero *)&hero_us)).crosshair_fade * 5) << 24;
     /* green (0x0F, 0xFF, 0x00) to white, by 0.5 + 0.5 sin */
     colour = colour_lerp_us(alpha | 0xFF0F, alpha | 0xFFFFFF,

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
@@ -321,7 +322,7 @@ s32 mp_toggle_row_input(u8 *widget, s32 event) {
     u8 *self = widget;
     s32 handled = 0;
 
-    if ((event >= 3 && event < 5) || event == 7) {
+    if ((event >= 3 && event < 5) || event == 7 ASIA_ONLY(|| event == 6)) {
         level_sound_play_now(3, 0, 0);
         self[0xC] = 1;
         self[0x64] = self[0x64] ^ 1;

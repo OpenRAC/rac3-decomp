@@ -67,8 +67,8 @@ void storm_gun_glow_draw_us(struct Moby *self) {
     storm_gun_glow_offsets_us[4] = fast_sin_us(storm_gun_glow_angle_a_us) * 0.015f + 0.4f;
     storm_gun_glow_offsets_us[6] = fast_cos_us(storm_gun_glow_angle_a_us) * 0.0149f;
     storm_gun_glow_offsets_us[5] = -fast_cos_us(D_L01_001DC650_003075F8) * 0.0151f;
-    storm_gun_glow_angle_a_us = angle_add_us(storm_gun_glow_angle_a_us, 0.418879062f);
-    D_L01_001DC650_003075F8 = angle_add_us(D_L01_001DC650_003075F8, 0.413061261f);
+    storm_gun_glow_angle_a_us = angle_add_us(storm_gun_glow_angle_a_us, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
+    D_L01_001DC650_003075F8 = angle_add_us(D_L01_001DC650_003075F8, DEG_TO_RAD(1420.0f) * NTSC_FRAME_TIME);
     for (i = 0; i < 5; i++) {
         vec4_transform_us((f32 *)&pts[i], &storm_gun_glow_offsets_us[i * 4], (f32 *)m);
     }

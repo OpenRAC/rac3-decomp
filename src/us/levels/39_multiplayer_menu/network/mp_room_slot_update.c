@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/mp_match.h"
@@ -63,11 +64,18 @@ s32 mp_room_slot_update_us(void *game, s32 n, char *name, s32 a3, s32 a4, s32 a5
     if (net_world_reporting_enabled_us() != 0) {
         mp_strncpy_us(mp_match_settings_ptr_us->names[idx], name, 0x10);
         mp_match_settings_ptr_us->names[idx][15] = 0;
+#ifndef VERSION_ASIA
         mp_match_settings_ptr_us->clan_tags[idx][0] = 0;
+#endif
         if (tag != 0) {
             mp_strncpy_us(mp_match_settings_ptr_us->clan_tags[idx], tag, 4);
             mp_match_settings_ptr_us->clan_tags[idx][4] = 0;
         }
+#ifdef VERSION_ASIA
+        else {
+            mp_match_settings_ptr_us->clan_tags[idx][0] = 0;
+        }
+#endif
         mp_match_settings_ptr_us->teams[idx] = a4;
         mp_match_settings_ptr_us->skins[idx] = a3;
         mp_match_settings_ptr_us->slot_states[idx] = a5;

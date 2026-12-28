@@ -138,7 +138,7 @@ void mp_staging_fill_rows_us(void *self) {
                 obj->first_update = 0;
             }
             if (obj->highlight_local[cnt]) {
-                f32 t = fast_sin_us((f32)(D_001E03B4_sda % 45) / 45.0f * 6.2831855f - 3.1415927f);
+                f32 t = fast_sin_us((f32)(D_001E03B4_sda % 45) / 45.0f * DEG_TO_RAD(360.0f) - 3.1415927f);
                 s32 c = colour_lerp_us(t * 0.5f + 0.5f, 0x706EC8FF, -1);
                 obj->w[cnt + 0xD]->vt->unk_50(obj->w[cnt + 0xD], c);
                 obj->w[cnt + 0xD]->vt->unk_1C(obj->w[cnt + 0xD], 1, 0);

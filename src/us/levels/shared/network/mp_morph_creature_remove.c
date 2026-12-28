@@ -135,7 +135,7 @@ void mp_morph_creature_remove_us(void *m0, s32 a1, s32 a2) {
                 dir_from_angles_us(&a, ra, rb, rc);
                 a.f.z += rand_range_mp_us(0.35f, 0.6f);
                 vec_add_ba(&a, &a, &m->position);
-                ra = rand_range_mp_us(0.0016666668f, 0.016666668f);
+                ra = rand_range_mp_us(0.0016666668f, NTSC_FRAME_TIME);
                 rb = func_L39_005B25C8_0051D918();
                 rc = func_L39_005B25C8_0051D918();
                 dir_from_angles_us(&b, ra, rb, rc);
@@ -147,7 +147,7 @@ void mp_morph_creature_remove_us(void *m0, s32 a1, s32 a2) {
                 b.f.x = m->position.x + rand_range_signed_mp_us(0.0f, 0.15f);
                 b.f.y = m->position.y + rand_range_signed_mp_us(0.0f, 0.15f);
                 b.f.z = m->position.z + rand_range_signed_mp_us(0.0f, 0.15f);
-                p2 = angle_add_us(p1, rand_range_signed_mp_us(0.0f, -1.5707964f));
+                p2 = angle_add_us(p1, rand_range_signed_mp_us(0.0f, -DEG_TO_RAD(90.0f)));
                 a.f.x = fast_cos_us(p2) * 0.13333334f;
                 a.f.y = fast_sin_us(p2) * 0.13333334f;
                 a.f.z = 0.15f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -41,7 +42,10 @@ void mp_card_dialog_draw_us(void) {
         c = text_get_us(0x8DF);
         a = text_get_us(0x19F);
         break;
-    case 12: case 13: case 31: case 32:
+    case 12: case 13:
+#ifndef VERSION_ASIA
+    case 31: case 32:
+#endif
         a = text_get_us(0x1AF);
         break;
     case 9: case 10:
@@ -58,11 +62,11 @@ void mp_card_dialog_draw_us(void) {
         break;
     case 19:
         a = text_get_us(0x1B0);
-        b = text_get_us(0x8DE);
+        b = text_get_us(ASIA_OR(0x8DD, 0x8DE));
         break;
     case 20:
         a = text_get_us(0x1B2);
-        b = text_get_us(0x8DE);
+        b = text_get_us(ASIA_OR(0x8DD, 0x8DE));
         break;
     case 3:
         a = text_get_us(0x194);
@@ -76,7 +80,7 @@ void mp_card_dialog_draw_us(void) {
         if (D_L39_00242B2C != 0) {
             mp_sprintf_us(D_L39_002B5D70, card_dialog_message_format_mp_us, card_dialog_message_buffer_mp_us, 1, 1, text_get_us(0x19A));
             a = D_L39_002B5D70;
-            b = text_get_us(0x8E2);
+            b = text_get_us(ASIA_OR(0x8E3, 0x8E2));
             c = text_get_us(0x8DF);
         } else {
             a = text_get_us(0x198);
@@ -85,30 +89,30 @@ void mp_card_dialog_draw_us(void) {
         break;
     case 24:
         a = text_get_us(0x1B2);
-        b = text_get_us(0x8DE);
+        b = text_get_us(ASIA_OR(0x8DD, 0x8DE));
         break;
     case 22:
         a = text_get_us(0x1B1);
-        b = text_get_us(0x8DE);
+        b = text_get_us(ASIA_OR(0x8DD, 0x8DE));
         break;
     case 27:
-        b = text_get_us(0x8E2);
+        b = text_get_us(ASIA_OR(0x8E3, 0x8E2));
         c = text_get_us(0x8DF);
         mp_sprintf_us(D_L39_002B5D70, card_dialog_message_format_mp_us, D_L39_00243B68, 1, 1, text_get_us(0x11E8));
         a = D_L39_002B5D70;
         break;
     case 26:
-        b = text_get_us(0x8E2);
+        b = text_get_us(ASIA_OR(0x8E3, 0x8E2));
         c = text_get_us(0x8DF);
         a = text_get_us(0x1A5);
         break;
     case 4: case 5: case 6:
         if (D_L39_00242B2C != 0 && D_L39_0024BF70_005E0C70 == 0) {
-            b = text_get_us(0x8E2);
+            b = text_get_us(ASIA_OR(0x8E3, 0x8E2));
             c = text_get_us(0x8DF);
             a = text_get_us(0x19B);
         } else if (D_L39_00242B2D != 0) {
-            b = text_get_us(0x8E2);
+            b = text_get_us(ASIA_OR(0x8E3, 0x8E2));
             a = text_get_us(0x19B);
         } else {
             if (D_L39_0024BF70_005E0C70 != 0) {

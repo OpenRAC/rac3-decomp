@@ -3,8 +3,8 @@
 #include "structs/multiplayer_menu_records.h"
 
 /* localdecomp:start func_L39_0069E5C0 */
-extern u8 mp_two_choice_methods[];
-extern u8 mp_two_choice_empty_text[];
+extern u8 D_L39_0047D310[];
+extern u8 D_L39_002483F0[];
 extern f32 D_001DCCB8_sda;
 extern f32 D_001DCCBC_sda;
 extern f32 D_001DCCC0_sda;
@@ -15,9 +15,9 @@ __asm__(".extern D_001DCCBC_sda, 4");
 __asm__(".extern D_001DCCC0_sda, 4");
 __asm__(".extern D_001DCCC4_sda, 4");
 __asm__(".extern D_001DCCC8_sda, 4");
-void *mp_menu_init(void *);
-void mp_menu_item_init(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-void mp_menu_build_items(void *, void *);
+void *func_L39_00688388(void *);
+void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+void func_L39_00689670(void *, void *);
 
 typedef struct TwoChoiceItem {
     s32 type;
@@ -41,34 +41,34 @@ typedef struct TwoChoicePage {
 static __inline__ void H_0069E5C0(struct MpMenuItemRecord *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
     item->item = 0;
-    mp_menu_item_init((u8 *)item, text, x, y, width, height);
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
 }
 
 /*
  * Screen 41 (two-choice popup). Build two centered actions whose captions are supplied by the
  * caller. Return the initialized screen.
  */
-void *mp_two_choice_init(struct MpStatsScreen *screen) {
+void *func_L39_0069E5C0(struct MpStatsScreen *screen) {
     TwoChoiceItem top;
     TwoChoiceItem bottom;
     TwoChoicePage page;
     TwoChoiceItem *second;
     TwoChoicePage *description;
-    f32 half = 0.5f;
+    f32 half;
 
-    mp_menu_init(screen);
+    func_L39_00688388(screen);
     {
-        f32 x = D_001DCCB8_sda;
-        f32 y = D_001DCCBC_sda + (D_001DCCC4_sda - D_001DCCC8_sda) * -0.5f * half;
-        f32 width = D_001DCCC0_sda - (D_001DCCC8_sda + D_001DCCC8_sda);
-        screen->unk_60 = mp_two_choice_methods;
+        f32 x;
+        f32 y;
+        f32 width;
+        screen->unk_60 = D_L39_0047D310;
         screen->unk_2A4 = &screen->unk_2B0;
-        H_0069E5C0(&top, (s32)mp_two_choice_empty_text, x, y, width, 0.05f);
+        H_0069E5C0(&top, (s32)D_L39_002483F0, D_001DCCB8_sda, D_001DCCBC_sda + (D_001DCCC4_sda - D_001DCCC8_sda) * -0.5f * 0.5f, D_001DCCC0_sda - (D_001DCCC8_sda + D_001DCCC8_sda), 0.05f);
     }
     top.type = 1;
     second = &bottom;
-    H_0069E5C0(second, (s32)mp_two_choice_empty_text, D_001DCCB8_sda,
-                      D_001DCCBC_sda + (D_001DCCC4_sda - D_001DCCC8_sda) * half * half,
+    H_0069E5C0(second, (s32)D_L39_002483F0, D_001DCCB8_sda,
+                      D_001DCCBC_sda + (D_001DCCC4_sda - D_001DCCC8_sda) * 0.5f * 0.5f,
                       D_001DCCC0_sda - (D_001DCCC8_sda + D_001DCCC8_sda), 0.05f);
     bottom.type = 1;
     description = &page;
@@ -82,7 +82,7 @@ void *mp_two_choice_init(struct MpStatsScreen *screen) {
     page.second = second;
     page.header.itemCount = 2;
     page.first = &top;
-    mp_menu_build_items(screen, description);
+    func_L39_00689670(screen, description);
     return screen;
 }
 /* localdecomp:end func_L39_0069E5C0 */

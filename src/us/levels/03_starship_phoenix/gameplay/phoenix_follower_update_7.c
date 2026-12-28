@@ -37,9 +37,9 @@ void phoenix_follower_path_start_us(struct Moby *a0, struct PhoenixFollowerVars 
     *(vu0_q *)&a0->position = ((MapPathTablePhoenixData *)map_path_table_phoenix_us[a1->map_path_index])->unk_10;
     if (a0->cur_seq != 1) moby_anim_blend_us(a0, 1, 0, 0);
     a1->max_speed = 0.0500000045f;
-    a1->max_turn_speed = 0.104719765f;
-    a1->accel = 0.00174532935f;
-    a1->brake = 0.00174532935f;
+    a1->max_turn_speed = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+    a1->accel = DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME;
+    a1->brake = DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME;
     a1->unk_344 = 0xFF;
     a1->unk_338 = 1;
     a1->unk_33A = 1;

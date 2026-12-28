@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_10.h"
 #include "names/us/levels/shared.h"
@@ -38,6 +39,9 @@ void cutscene_burst_emitters_update_us(void *arg) {
     extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
     extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec_jitter_us(void *, f32);
+#ifdef VERSION_ASIA
+    extern void class_sound_play(s32, s32, void *, s32);
+#endif
 
     s32 st;
     s32 i;
@@ -163,6 +167,9 @@ void cutscene_burst_emitters_update_us(void *arg) {
                     }
                 }
             }
+#ifdef VERSION_ASIA
+            class_sound_play(0, 0, arg, 0x1F7B);
+#endif
         } else if (D_L10_002A1FA0_003B3B38[i].life > 0) {
             D_L10_002A1FA0_003B3B38[i].life--;
             if (D_L10_002A1FA0_003B3B38[i].life >= 11) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/system/pads_init.h"
 #include "structs/boot_elf_records.h"
@@ -305,6 +306,144 @@ extern s32 mtap_get_connection_short(s32);
 extern s32 sce_pad_read(s32, s32, u8 *);
 extern s32 sce_pad_set_actuators(s32, s32, u8 *);
 /* localdecomp:start func_003A3B40 */
+#ifdef VERSION_ASIA
+extern struct Pad *pad_player;
+extern u8 pad_player_not_ready;
+extern u8 pad_raw_packet[8];
+extern void func_003A3088(struct Pad *, u8 *, s32);
+extern s32 sce_pad_get_state(s32, s32);
+extern s32 sce_pad_info_mode(s32, s32, s32, s32);
+extern s32 sce_pad_set_main_mode(s32, s32, s32, s32);
+extern s32 sce_pad_get_req_state(s32, s32);
+extern s32 sce_pad_info_act(s32, s32, s32, s32);
+extern s32 sce_pad_set_actuator_align(s32, s32, u8 *);
+extern s32 sce_pad_has_full_button_mask(s32, s32);
+extern s32 sce_pad_enter_press_mode(s32, s32);
+extern s32 mtap_get_connection(s32);
+extern s32 sce_pad_read(s32, s32, u8 *);
+extern s32 sce_pad_set_actuators(s32, s32, u8 *);
+__asm__(".extern pad_raw_packet, 8");
+void pad_device_update(struct Pad *pad) {
+    s32 port, slot, t, result;
+    pad->held = 0;
+    t = pad->raw_held;
+    port = pad->port;
+    slot = pad->slot;
+    pad->raw_held = 0;
+    pad->previous_held = pad->latest_held;
+    pad->previous_raw_held = t;
+    result = sce_pad_get_state(port, slot);
+    pad->pad_state = result;
+    if (result == 0) pad->setup_step = 0;
+    if (pad == pad_player) pad_player_not_ready = 0;
+    switch (pad->setup_step) {
+    case 0:
+        if (pad == pad_player) {
+            pad_player_not_ready = 1;
+            pad->multitap = mtap_get_connection(pad->port);
+        }
+        if (pad->pad_state != 6 && pad->pad_state != 2) {
+            if (pad->input_filter) pad->input_filter(pad, pad_raw_packet, 0x20, pad->input_filter_arg);
+            func_003A3088((struct Pad *)pad, pad_raw_packet, 0x20);
+            pad->set_up = 0;
+            break;
+        }
+        result = sce_pad_info_mode(port, slot, 1, 0);
+        pad->mode_id = result;
+        if (result == 0) break;
+        result = sce_pad_info_mode(port, slot, 2, 0);
+        pad->extended_mode_id = result;
+        if (result > 0) pad->mode_id = result;
+        pad->last_terminal_id = 0;
+        switch (pad->mode_id) {
+        case 4: pad->setup_step = 0x28; break;
+        case 7: pad->setup_step = 0x46; break;
+        default: pad->setup_step = 0x63; break;
+        }
+        break;
+    case 40:
+        if (sce_pad_info_mode(port, slot, 2, 0) == 0) {
+            pad->setup_step = 0x63;
+            break;
+        }
+        pad->setup_step++;
+    case 41:
+        if (sce_pad_set_main_mode(port, slot, 1, 3) != 1) break;
+        pad->setup_step++;
+        break;
+    case 42:
+        if (sce_pad_get_req_state(port, slot) == 1) pad->setup_step--;
+        if (sce_pad_get_req_state(port, slot) == 0) pad->setup_step = 0;
+        break;
+    case 70: {
+        s32 i;
+        if (sce_pad_info_act(port, slot, -1, 0) == 0) pad->setup_step = 0x63;
+        pad->motor_map[1] = 1;
+        pad->motor_map[0] = 0;
+        for (i = 2; i < 6; i++) pad->motor_map[i] = 0xFF;
+        if (sce_pad_set_actuator_align(port, slot, pad->motor_map) == 0) break;
+        pad->setup_step++;
+        break;
+    }
+    case 72:
+        if (sce_pad_has_full_button_mask(port, slot) == 0) {
+            pad->last_terminal_id = 0;
+            pad->setup_step = 0x63;
+        } else {
+            pad->setup_step = 0x4C;
+        }
+        break;
+    case 76:
+        if (sce_pad_enter_press_mode(port, slot) != 0) {
+            pad->setup_step++;
+            break;
+        }
+        pad->setup_step = 0x48;
+        break;
+    case 71:
+    case 77:
+        if (sce_pad_get_req_state(port, slot) == 1) pad->setup_step--;
+        if (sce_pad_get_req_state(port, slot) != 0) break;
+        pad->setup_step++;
+        break;
+    case 78:
+        pad->setup_step = 0x63;
+        break;
+    default:
+                if (pad->set_up == 0) {
+            pad->multitap = mtap_get_connection(pad->port);
+            if (pad->multitap != 0 && pad->port == 1) {
+                pad->multitap = 0;
+                break;
+            }
+        }
+        pad->set_up = 1;
+        if (pad->pad_state == 6 || pad->pad_state == 2) {
+            u8 *buf = &pad->report_status;
+            s32 v;
+            if (sce_pad_read(port, slot, buf) == 0) break;
+            if (pad->report_status == 0) {
+                s32 n = (pad->report_type & 0xF) * 2 + 2;
+                if (n >= 21) n = 20;
+                if (pad->input_filter) pad->input_filter(pad, buf, n, pad->input_filter_arg);
+                func_003A3088((struct Pad *)pad, buf, n);
+                pad->terminal_id = pad->report_type;
+            }
+            v = pad->terminal_id;
+            if (v > 0 && pad->last_terminal_id != 0 && v != pad->last_terminal_id) {
+                pad->last_terminal_id = 0;
+                pad->setup_step = 0;
+            } else if (v > 0) {
+                pad->last_terminal_id = v;
+            }
+            sce_pad_set_actuators(port, slot, &pad->small_motor);
+            pad->small_motor = 0;
+            pad->large_motor = 0;
+        }
+        break;
+    }
+}
+#else
 __asm__(".extern D_001D6DF0, 8");
 /* Per-frame service of one controller. It steps the pad's set-up state machine (switching
    analog, actuator and pressure modes on as supported) and, once set up, reads the report,
@@ -420,6 +559,7 @@ void pad_device_update(struct Pad *pad) {
         break;
     }
 }
+#endif
 /* localdecomp:end func_003A3B40 */
 
 /* localdecomp:start func_003A3F70 */

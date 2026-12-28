@@ -209,8 +209,8 @@ void hydra_update_us(struct Moby *m)
     } else {
         *(vu0_q *)&vars->aim = *(vu0_q *)&((struct Moby *)hero_us.body_moby)->matrix;
     }
-    beam = gun_target(&vars->muzzle, &vars->aim, 0.34906584f, 0.95993108f, 10.0f, 0.78539819f,
-                             0.61086524f, 1);
+    beam = gun_target(&vars->muzzle, &vars->aim, DEG_TO_RAD(20.0f), DEG_TO_RAD(55.0f), 10.0f, DEG_TO_RAD(45.0f),
+                             DEG_TO_RAD(35.0f), 1);
     if (D_L01_001E1830_0031FB90 == 0) {
         if (vars->rumble >= 0) {
             rumble_stop(vars->rumble, 0);
@@ -260,7 +260,7 @@ void hydra_update_us(struct Moby *m)
                     for (i = 0; i < 2; i++) {
                         *(vu0_q *)&a = *(vu0_q *)&((struct Moby *)hero_us.body_moby)->matrix[2];
                         vec_rotate_axis_us(&a, &a, &vars->aim,
-                                         rand_range_us(-180.0f, 180.0f) * 0.017453292f);
+                                         rand_range_us(-180.0f, 180.0f) * DEG_TO_RAD(1.0f));
                         vec_set_length_us(&a, (s32)&a, rand_range_us(1.0f, 4.0f) + grow);
                         vec_add_ab(&a, &vars->muzzle, &a);
                         if (hero_us.state == 0x1D || hero_us.look_cam_mode != 0) {
@@ -287,7 +287,7 @@ void hydra_update_us(struct Moby *m)
                     for (i = 0; i < 2; i++) {
                         *(vu0_q *)&a = *(vu0_q *)&((struct Moby *)hero_us.body_moby)->matrix[2];
                         vec_rotate_axis_us(&a, &a, &vars->aim,
-                                         rand_range_us(-180.0f, 180.0f) * 0.017453292f);
+                                         rand_range_us(-180.0f, 180.0f) * DEG_TO_RAD(1.0f));
                         vec_set_length_us(&a, (s32)&a, rand_range_us(1.0f, 4.0f) + grow);
                         vec_add_ab(&a, &vars->muzzle, &a);
                         if (fe_func_0038CAD0((s32)&D_L01_001E1878_0031FB90[i]) && hero_us.state != 7 &&
@@ -301,10 +301,10 @@ void hydra_update_us(struct Moby *m)
                                 f32 r = rand_range_us(-70.0f, 70.0f);
                                 if (hero_us.state == 0x1D || hero_us.look_cam_mode != 0) {
                                     vec_rotate_axis_us(cp, D_L01_001E2A60_0031FB90, D_L01_001E2A60_0031FB90 + 2,
-                                                     r * 0.017453292f);
+                                                     r * DEG_TO_RAD(1.0f));
                                 } else {
                                     vec_rotate_axis_us(cp, hero_us.body_moby->matrix, &hero_us.body_moby->matrix[2],
-                                                     r * 0.017453292f);
+                                                     r * DEG_TO_RAD(1.0f));
                                 }
                                 vec_set_length_us((f32 *)&c, (s32)&c, 3.0f);
                                 vec_add_ab(&D_L01_001E1880_0031FB90[i], &hero_position_us, &c);
@@ -341,8 +341,8 @@ void hydra_update_us(struct Moby *m)
                 vec_set_length_us((f32 *)&vars->aim, (s32)(hero_us.body_moby->matrix), 32.0f);
             }
             vec_set_length_us((f32 *)&vars->aim, (s32)&vars->aim, 1.0f);
-            gun_aim_target(&vars->muzzle, &vars->aim, 0.34906584f, 0.34906584f, 32.0f, &count, (s32)list, 8,
-                              0, 0.34906584f, 0.34906584f, 0, &c, 1, -1, 0);
+            gun_aim_target(&vars->muzzle, &vars->aim, DEG_TO_RAD(20.0f), DEG_TO_RAD(20.0f), 32.0f, &count, (s32)list, 8,
+                              0, DEG_TO_RAD(20.0f), DEG_TO_RAD(20.0f), 0, &c, 1, -1, 0);
             n = 15;
             if ((u32)(level - 2) < 2) {
                 n = 12;
@@ -402,7 +402,7 @@ void hydra_update_us(struct Moby *m)
             } else {
                 ang = -60.0f;
             }
-            vec_rotate_axis_us(&vars->unk_20, &vars->unk_20, &vars->aim, ang * 0.017453292f);
+            vec_rotate_axis_us(&vars->unk_20, &vars->unk_20, &vars->aim, ang * DEG_TO_RAD(1.0f));
             len = vec_length_us(&vars->unk_20);
             D_L01_001E18A0_0031FB90 = 0.2f;
             if (hydra_has_target()) {
@@ -422,7 +422,7 @@ void hydra_update_us(struct Moby *m)
                     ang += 30.0f;
                 }
                 vec_set_length_us((f32 *)&vars->unk_20, (s32)&vars->unk_20, s);
-                vec_rotate_axis_us(&D_L01_00276A40_0031FB90[i], &vars->unk_20, &vars->aim, ang * 0.017453292f);
+                vec_rotate_axis_us(&D_L01_00276A40_0031FB90[i], &vars->unk_20, &vars->aim, ang * DEG_TO_RAD(1.0f));
                 vec_add_ba(&D_L01_00276A40_0031FB90[i], &vars->muzzle, &D_L01_00276A40_0031FB90[i]);
             }
             for (k4 = 0; k4 < hydra_arc_count_us; k4++) {

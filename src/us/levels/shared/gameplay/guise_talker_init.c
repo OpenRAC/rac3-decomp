@@ -36,13 +36,13 @@ s32 guise_talker_init_us(struct Moby *m) {
     }
     p->start_position = m->position;
     p->unk_4F0 = m->position;
-    p->unk_448 = rand_range_signed_us(0.0f, 20.0f) * 0.017453292f;
+    p->unk_448 = rand_range_signed_us(0.0f, 20.0f) * DEG_TO_RAD(1.0f);
     p->reaction.state = 17;
     p->unk_390 = 120;
     p->unk_394 = 200;
-    p->unk_35C = 2.7925267f;
-    p->unk_358 = -2.7925267f;
-    p->unk_354 = 1.5707964f;
+    p->unk_35C = DEG_TO_RAD(160.0f);
+    p->unk_358 = -DEG_TO_RAD(160.0f);
+    p->unk_354 = DEG_TO_RAD(90.0f);
     p->reaction.behavior = 4;
     p->reaction.probe_range = 0.5f;
     p->reaction.probe_offset = 0.5f;
@@ -58,7 +58,7 @@ s32 guise_talker_init_us(struct Moby *m) {
         p->reaction.death_stop_frame = 10;
     }
     p->reaction.hit_speed = 0.25f;
-    p->reaction.hit_up_speed = 0.016666668f;
+    p->reaction.hit_up_speed = NTSC_FRAME_TIME;
     p->reaction.hit_acceleration = 0.0069444445f;
     p->reaction.hit_fall_acceleration = 0.0097222226f;
     p->reaction.damping = 0.00055555557f;
@@ -72,11 +72,11 @@ s32 guise_talker_init_us(struct Moby *m) {
     p->walker.radius = 0.5f;
     p->walker.clearance = 0.25f;
     p->walker.step_up = 0.65f;
-    p->walker.max_slope = 1.553343f;
-    p->walker.turn_limit = 0.17453292f;
+    p->walker.max_slope = DEG_TO_RAD(89.0f);
+    p->walker.turn_limit = DEG_TO_RAD(10.0f);
     p->walker.gravity = 0.0013888889f;
     p->walker.stop_distance = 0.3f;
-    walker_set_params(m, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
+    walker_set_params(m, 0.0022222223f, 0.041666668f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance = 20;
     p->damage.look_height = 14;
     if (p->damage.max_health == 0) {

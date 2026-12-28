@@ -65,10 +65,10 @@ struct Moby *mine_spawn_held_us(s32 a0, struct MineSpawnHeldRecord *a1, vu0_q *a
         p->mode_flags |= 0x10;
         p->glow_color = D_L39_0024AEC0_0053B370[idx];
         *(vu0_q *)&p->position = *a2;
-        q->unk_38 = rand_range_mp_us(0.0174532942f, 0.0523598827f);
+        q->unk_38 = rand_range_mp_us(DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         {
             s32 d;
-            f32 t = rand_range_mp_us(0.0174532942f, 0.0523598827f);
+            f32 t = rand_range_mp_us(DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
             f32 z = 0.0f;
             d = frame_count_mp_us;
             q->unk_64 = z;

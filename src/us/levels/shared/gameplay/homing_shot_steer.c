@@ -56,7 +56,7 @@ void homing_shot_steer_us(void *object, struct HomingShotVars *data) {
 
     if (tracked == 0) {
         rate = hero_moby[0] ? homing_shot_turn_rate_us : homing_shot_turn_rate_hero_us;
-        StepAngleTowardTarget(&obj->rotation.y, 0, -1.5707964f, rate * 0.5f);
+        StepAngleTowardTarget(&obj->rotation.y, 0, -DEG_TO_RAD(90.0f), rate * 0.5f);
         mat3_from_euler_vu0_us(&obj->matrix[0], &obj->rotation);
         vec_scale_us(vars, &obj->matrix[0], vars->speed);
         return;

@@ -60,7 +60,7 @@ void laser_receiver_mount_update(struct Moby *moby) {
     if (pvars->unk_88 != 0.0f) {
         stretch = pvars->unk_88 / 5000.0f * 1024.0f;
         moby->bsphere.w += fabs_asm(stretch) * 0.55f;
-        if (moby->rotation.x == 3.1415927f) {
+        if (moby->rotation.x == DEG_TO_RAD(180.0f)) {
             stretch = -stretch;
         }
         moby->bsphere.z += stretch * 0.5f;
@@ -101,7 +101,7 @@ struct Moby *laser_receiver_mount_spawn(struct Moby *receiver) {
         qzero(&mount->rotation);
         mount->rotation.z = receiver->rotation.z;
         if (receiver_pvars->mount_a < 0) {
-            mount->rotation.x = 3.1415927f;
+            mount->rotation.x = DEG_TO_RAD(180.0f);
             pvars->unk_08 = -pvars->unk_08;
         }
         mat3_from_euler_vu0(mount->matrix, angles);
@@ -144,7 +144,7 @@ void laser_receiver_mount_stretch_strut(struct Moby *moby, struct LaserReceiverV
     if (vec_distance_squared(&moby->position, &pvars->position) < 0.001f) {
         return;
     }
-    if (moby->rotation.x == 3.1415927f) {
+    if (moby->rotation.x == DEG_TO_RAD(180.0f)) {
         gap = moby->position.z - ground_l04_height_below(&moby->position) - pvars->unk_08;
     } else {
         gap = raycast_down_height_front(&moby->position, 0, 0, 0.5f) - moby->position.z - pvars->unk_08;
@@ -199,7 +199,7 @@ void laser_receiver_second_mount_update(struct Moby *moby) {
     if (pvars->unk_88 != 0.0f) {
         stretch = pvars->unk_88 / 5000.0f * 1024.0f;
         moby->bsphere.w += fabs_asm(stretch) * 0.55f;
-        if (moby->rotation.x == 3.1415927f) {
+        if (moby->rotation.x == DEG_TO_RAD(180.0f)) {
             stretch = -stretch;
         }
         moby->bsphere.z += stretch * 0.5f;
@@ -238,7 +238,7 @@ struct Moby *laser_receiver_second_mount_spawn(struct Moby *receiver) {
         qzero(&mount->rotation);
         mount->rotation.z = receiver->rotation.z;
         if (receiver_pvars->unk_08 < 0) {
-            mount->rotation.x = 3.1415927f;
+            mount->rotation.x = DEG_TO_RAD(180.0f);
             pvars->unk_08 = -pvars->unk_08;
         }
         mat3_from_euler_vu0(mount->matrix, angles);
@@ -273,7 +273,7 @@ void laser_receiver_second_mount_stretch_strut(struct Moby *moby, struct LaserRe
     if (vec_distance_squared(&moby->position, &pvars->position) < 0.001f) {
         return;
     }
-    if (moby->rotation.x == 3.1415927f) {
+    if (moby->rotation.x == DEG_TO_RAD(180.0f)) {
         gap = moby->position.z - ground_l04_height_below(&moby->position) - pvars->unk_08;
     } else {
         gap = raycast_down_height_front(&moby->position, 0, 0, 0.5f) - moby->position.z - pvars->unk_08;

@@ -15,13 +15,13 @@ f32 angle_sub_directed(f32 target, f32 angle, u8 *direction) {
     if (direction == 0 || difference * (f32)(s32)direction > 0.0f) {
         return difference;
     }
-    if (fabs_asm(difference) <= 0.0017453292f) {
+    if (fabs_asm(difference) <= DEG_TO_RAD(0.1f)) {
         return 0.0f;
     }
     if (difference > 0.0f) {
-        return difference - 6.2831855f;
+        return difference - DEG_TO_RAD(360.0f);
     }
-    return difference + 6.2831855f;
+    return difference + DEG_TO_RAD(360.0f);
 }
 /* localdecomp:end func_L01_004485E0 */
 

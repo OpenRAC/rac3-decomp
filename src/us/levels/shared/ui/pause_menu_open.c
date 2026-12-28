@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "structs/pad.h"
@@ -43,7 +44,7 @@ void pause_menu_frame_update_us(void) {
     } else {
         D_L01_001D672E_0047AED8b = 0;
     }
-    if (save_screen_flags_us & 1) {
+    if (save_screen_flags_us & ASIA_OR(0x401, 1)) {
         func_L01_0047A240_0047AED8();
     }
 }

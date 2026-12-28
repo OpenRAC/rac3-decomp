@@ -92,6 +92,10 @@ compiler; this repository uses SN's):
 
 Never shorten or lengthen a type to steer `-G`; give the real type and the attribute.
 
+Korea has another layout, so some globals are read through `$gp` only there. Their declaration takes its size from
+`GP_IN_KOREA` (in an `.extern` line) or `GP_COUNT_IN_KOREA` (an array's count), both in `include/version.h`: a size
+within `-G8` in Korea, 16 on the other discs.
+
 #### Small data at an offset stays out of delay slots
 
 A global the compiler takes for small data (8 bytes or less, or `section(".sdata")`) is

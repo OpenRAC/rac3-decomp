@@ -68,15 +68,15 @@ void crank_platform_update_us(struct Moby *a0) {
         dst = (u8 *)&obj->start_point;
         pos = &a0->position;
         *(vu0_q *)dst = *(vu0_q *)pos;
-        ang = angle_add_us(a0->rotation.z, obj->turn_left != 0 ? 4.712389f : 1.5707964f);
+        ang = angle_add_us(a0->rotation.z, obj->turn_left != 0 ? DEG_TO_RAD(270.0f) : DEG_TO_RAD(90.0f));
         v.x = fast_cos_us(ang) * obj->length;
         v.y = fast_sin_us(ang) * obj->length;
         v.z = 0.0f;
         prev = (u8 *)&obj->from;
         vec_add_ab(&a0->position, &a0->position, &v);
         *(vu0_q *)prev = *(vu0_q *)&a0->position;
-        obj->max_speed = obj->max_speed * 0.01666666753590107f;
-        obj->acceleration = obj->acceleration * 0.01666666753590107f;
+        obj->max_speed = obj->max_speed * NTSC_FRAME_TIME;
+        obj->acceleration = obj->acceleration * NTSC_FRAME_TIME;
         a0->update_dist = 0xFF;
         obj->travel = 0.0f;
         if (obj->crank_index >= 0) {

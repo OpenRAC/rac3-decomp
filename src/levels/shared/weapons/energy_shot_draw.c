@@ -24,7 +24,7 @@ extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 void energy_shot_draw(struct Moby *moby)
 {
     struct EnergyShotVars *vars = moby->pvar;
-    vars->angle = angle_add(vars->angle, energy_shot_glow_spin_rate * 0.017453292f);
+    vars->angle = angle_add(vars->angle, energy_shot_glow_spin_rate * DEG_TO_RAD(1.0f));
     fx_billboard(&moby->position, energy_shot_glow_texture, energy_shot_glow_color, 1, energy_shot_glow_size, 0.08f, rand_angle());
     fx_billboard(&moby->position, energy_shot_glow_texture, energy_shot_glow_color, 1, energy_shot_glow_size, 0.08f, vars->angle * 1.5f);
     fx_billboard(&moby->position, energy_shot_glow_texture, energy_shot_glow_color, 1, energy_shot_glow_size, 0.08f, angle_add(vars->angle * 2.5f, 0.0f));

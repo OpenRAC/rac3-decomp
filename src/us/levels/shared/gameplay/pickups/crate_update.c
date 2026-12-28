@@ -96,7 +96,10 @@ void crate_update_us(struct Moby *m) {
             m->state = 5;
             return;
         }
-        if (!h || !(h->unk_2C > 0.0f)) return;
+        if (h && h->unk_2C > 0.0f) {
+        } else {
+            return;
+        }
         ok = 1;
         if (m->oclass == 0x1F6 && !(h->unk_24 & 0x20000) &&
             ((struct Moby *)h->unk_20)->oclass != 0x1F9)
@@ -179,8 +182,8 @@ void crate_update_us(struct Moby *m) {
         }
         GetFirstMobyInGroup(&other, m->group, 0, 0);
         while (other) {
-            if (m != other && !(vec_distance_xy_us(&m->position, &other->position) > 0.1f) && other->state == 1 &&
-                !((CrateUpdatePvar *)(op = other->pvar))->unk_D0) {
+            if (m == other || vec_distance_xy_us(&m->position, &other->position) > 0.1f || other->state != 1 || ((CrateUpdatePvar *)(op = other->pvar))->unk_D0) {
+            } else {
                 m->position = other->position;
                 m->position.z += 1.0f;
                 op->moby = m;

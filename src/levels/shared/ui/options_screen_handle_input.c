@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -66,7 +67,7 @@ extern void gui_screen_set_stopped(void *);
 /* Handles the options list's buttons: left, right or Cross run the row's handler, Triangle
    returns to the pause options menu, Start or Select closes the pause menu. */
 void options_screen_handle_input(void *screen, u32 buttons) {
-    if (buttons & 0xA040) {
+    if (buttons & (0xA000 | PAD_CONFIRM)) {
         if (options_screen_rows[options_screen_selected_row].fn != 0) {
             (options_screen_selected_row)[options_screen_rows].fn(buttons);
         }

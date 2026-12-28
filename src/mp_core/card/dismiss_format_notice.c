@@ -1,5 +1,10 @@
 #include "common.h"
+#include "version.h"
 #include "structs/mp_card_dismiss_format_notice.h"
+#include "structs/frontbin_records.h"
+#include "structs/boot_elf_records.h"
+#include "structs/globals_save.h"
+#include "structs/save_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -44,6 +49,38 @@ void mp_dismiss_creation_notice(void) {
 /* localdecomp:end mp_dismiss_creation_notice */
 
 /* localdecomp:start mp_handle_overwrite_choice */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags_g;
+extern s32 memory_card_type_00288828[];
+extern u32 overlay_message_flags_00288828;
+extern s32 overlay_message_id_00288828;
+__asm__(".extern overlay_message_flags_00288828, 16");
+__asm__(".extern overlay_message_id_00288828, 16");
+void mp_handle_overwrite_choice(void) {
+    s32 next_state;
+    extern struct MemoryCardState memory_card_state_overwrite[];
+    struct MemoryCardState *card = memory_card_state_overwrite;
+    if (card->type != 2) {
+        if (card->unk_17C != 0) {
+            overlay_message_id_00288828 = 3;
+            overlay_message_flags_g |= 1;
+            return;
+        }
+        next_state = 4;
+    } else {
+        u32 flags = ASIA_OR(overlay_message_flags_g, overlay_message_flags_00288828);
+        if (flags & 0x20) {
+            mp_clear_card_response();
+            next_state = 0x12;
+        } else if (flags & 0x2000) {
+            next_state = 0x1D;
+        } else {
+            return;
+        }
+    }
+    overlay_message_id_00288828 = next_state;
+}
+#else
 extern u32 mp_card_dialog_flags_00288828;
 extern s32 mp_card_dialog_state_00288828;
 extern void mp_clear_card_response(void);
@@ -68,6 +105,7 @@ void mp_handle_overwrite_choice(void) {
     }
     mp_card_dialog_state_00288828 = nextState;
 }
+#endif
 /* localdecomp:end mp_handle_overwrite_choice */
 
 /* localdecomp:start mp_request_slot_probe */

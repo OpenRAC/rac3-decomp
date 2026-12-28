@@ -57,10 +57,10 @@ void miniturret_hit_sparkles_us(u8 *pos, s32 count) {
             size = rand_range_us(miniturret_sparkle_size_min_us, miniturret_sparkle_size_max_us);
             spin = rand_below_us(2);
             if (spin == 0) spin--;
-            vec_rotate_axis_us(&velocity, &delta, &axis, rand_range_us(-1.0471976f, 1.0471976f));
-            speed = rand_range_us(miniturret_sparkle_speed_min_us, miniturret_sparkle_speed_max_us) * 0.016666668f;
+            vec_rotate_axis_us(&velocity, &delta, &axis, rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f)));
+            speed = rand_range_us(miniturret_sparkle_speed_min_us, miniturret_sparkle_speed_max_us) * NTSC_FRAME_TIME;
             vec_set_length_us(&velocity, &velocity, speed);
-            velocity.z = rand_range_us(miniturret_sparkle_rise_min_us, miniturret_sparkle_rise_max_us) * 0.016666668f;
+            velocity.z = rand_range_us(miniturret_sparkle_rise_min_us, miniturret_sparkle_rise_max_us) * NTSC_FRAME_TIME;
             *(vu0_q *)&at = *(vu0_q *)pos;
             at.x += rand_range_signed_us(0.0f, 0.15f);
             at.y += rand_range_signed_us(0.0f, 0.15f);

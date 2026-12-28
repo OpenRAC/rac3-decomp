@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -35,7 +36,7 @@ void mp_menu_net_wait_frame_us(void) {
     func_00195AE8();
     mp_card_poll_us();
     mp_lobby_update_us(saved);
-    object = *(T **)0x00247A74;
+    object = *(T **)BY_VERSION(0x00247A74, 0x24DEFC, 0x28E234);
     if (object != 0) {
         object->state->callback(object);
     }

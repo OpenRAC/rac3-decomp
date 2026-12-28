@@ -348,7 +348,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         hero_us.skid = 0;
         hero_stick_move(0, 1.0f);
         value_18 = angle_between_us(hero_us.rot.z, hero_us.move_angle);
-        if (value_18 > 1.5707964f &&
+        if (value_18 > DEG_TO_RAD(90.0f) &&
             (hero_us.prev_state_type == 0x4 || hero_us.prev_state == 0x3 || hero_us.prev_state2 == 0x3)) hero_us.speed = 0;
         hero_us.blink_delay_range = 0x68;
         if (hero_us.on_no_jump_ground) {
@@ -503,7 +503,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         s32 count;
         f32 value;
         f32 start;
-        hero_us.state_type = 15; hero_us.camera_request = 3; hero_us.blink_delay_range = 0x68; hero_us.delta = 1; hero_us.grind_yaw_offset = -1.5707964f; hero_us.rail_off_frames = 0; hero_us.grind_high_frames = 0; hero_us.grind_anim_variant = 0;
+        hero_us.state_type = 15; hero_us.camera_request = 3; hero_us.blink_delay_range = 0x68; hero_us.delta = 1; hero_us.grind_yaw_offset = -DEG_TO_RAD(90.0f); hero_us.rail_off_frames = 0; hero_us.grind_high_frames = 0; hero_us.grind_anim_variant = 0;
         if (hero_us.prev_state_type != 0xf) { *(s32 *)&hero_us.grind_slope_term = 0; hero_us.grind_pose = -1; hero_us.grind_base_speed = 0.0f; }
         start = hero_us.rail_segment_distance; *(s32 *)&hero_us.unk_650 = 0; hero_us.unk_654 = 0; hero_us.unk_65E = 0; hero_us.unk_624 = 0; hero_us.rail_gap_ahead = 0; hero_us.grind_auto_a = 0; hero_us.grind_auto_b = 0; count = hero_us.rail_segment; value = start;
         spline_advance(hero_us.rail_spline, pos, &count, &value, hero_us.rail_spline_loops, 1.0f);
@@ -514,8 +514,8 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         }
         if (hero_us.grind_look_moby) {
             f32 toward = fast_atan2_us(((struct HeroChangeStateThranGrindStanceObject *)hero_us.grind_look_moby)->unk_10 - hero_us.pos.x, ((struct HeroChangeStateThranGrindStanceObject *)hero_us.grind_look_moby)->unk_14 - hero_us.pos.y);
-            if (angle_between_us(toward, angle_add_us(hero_us.grind_yaw_offset, fast_atan2_us(dir[0], dir[1]))) > 1.5707964f) {
-                hero_us.grind_yaw_offset = 1.5707964f; hero_us.grind_anim_variant = 1;
+            if (angle_between_us(toward, angle_add_us(hero_us.grind_yaw_offset, fast_atan2_us(dir[0], dir[1]))) > DEG_TO_RAD(90.0f)) {
+                hero_us.grind_yaw_offset = DEG_TO_RAD(90.0f); hero_us.grind_anim_variant = 1;
             }
         }
         if (!animate) goto finish;
@@ -568,8 +568,8 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         hero_us.fall_stickless_decel = 0.0019444445f;
         if (hero_us.state == 0x79) {
             if (!hero_us.body_kind) hero_us.unk_285A = hero_play_sound(14, 0x20);
-            hero_us.fatal_fall_roll_target = rand_range_signed_us(0.052359883f, 0.072722055f);
-            hero_us.fatal_fall_pitch_target = rand_range_signed_us(0.052359883f, 0.072722055f);
+            hero_us.fatal_fall_roll_target = rand_range_signed_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
+            hero_us.fatal_fall_pitch_target = rand_range_signed_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
         }
         hero_us.blink_delay_range = 0x68; hero_us.substate = 0;
         (*(vu0_q *)&hero_us.intended_vel = *(vu0_q *)&hero_us.resolved_velocity);
@@ -617,7 +617,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         if (hero_us.state != 0x12 && hero_us.in_puddle && hero_us.pos.z < hero_us.water_height + 0.5f)
             hero_water_splash_us(3, 0x10, 0);
         if (hero_us.state == 0x6b) hero_play_sound(8, 0);
-        hero_us.smoothed_ground_z = hero_us.pos.z; hero_us.air_gravity = 0.00825f; hero_us.velocity_key = -1; hero_us.jump_air_accel = 0.0055555557f; hero_us.past_jump_apex = 0; hero_us.landed_frames = 0; *(u32 *)&hero_us.jump_pending = 0; *(u32 *)&hero_us.jump_given = 0; hero_us.velocity_keys_active = 0; hero_us.jump_air_decel = 0.0030555557f; hero_us.fall_start_distance = 2.5f; hero_us.strafe_flag_wade2 = hero_us.strafe_flag_wade; hero_us.jump_max_frames = 0x50; hero_us.jump_blocked_ahead = 0; hero_us.jump_allows_items = 0; hero_us.can_chain_flip = 0; hero_us.can_double_jump = 0; hero_us.fall_delay_frames = 0x46; hero_us.glide_min_frames = 0; hero_us.jump_anim_retime_scale = 0.5f; hero_us.jump_air_max = 0.10283334f; hero_us.jump_air_turn_cap = 0.25016388f; hero_us.jump_max_fall = 0.8333334f; hero_us.jump_apex_gravity = 0.0f; hero_us.unk_46F[0] = 0; hero_us.unk_285C = 0;
+        hero_us.smoothed_ground_z = hero_us.pos.z; hero_us.air_gravity = 0.00825f; hero_us.velocity_key = -1; hero_us.jump_air_accel = 0.0055555557f; hero_us.past_jump_apex = 0; hero_us.landed_frames = 0; *(u32 *)&hero_us.jump_pending = 0; *(u32 *)&hero_us.jump_given = 0; hero_us.velocity_keys_active = 0; hero_us.jump_air_decel = 0.0030555557f; hero_us.fall_start_distance = 2.5f; hero_us.strafe_flag_wade2 = hero_us.strafe_flag_wade; hero_us.jump_max_frames = 0x50; hero_us.jump_blocked_ahead = 0; hero_us.jump_allows_items = 0; hero_us.can_chain_flip = 0; hero_us.can_double_jump = 0; hero_us.fall_delay_frames = 0x46; hero_us.glide_min_frames = 0; hero_us.jump_anim_retime_scale = 0.5f; hero_us.jump_air_max = 0.10283334f; hero_us.jump_air_turn_cap = DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME; hero_us.jump_max_fall = 0.8333334f; hero_us.jump_apex_gravity = 0.0f; hero_us.unk_46F[0] = 0; hero_us.unk_285C = 0;
         if (hero_us.state == 0x7 || hero_us.state == 0x69) {
             hero_us.jump_height = 1.42f; hero_us.jump_capsule_bottom = 0.6f; hero_us.jump_peak_frame = 18.0f; hero_us.jump_land_frame = 30.0f;
             hero_us.jump_land_key = 12.0f; hero_us.jump_max_height = 2.7f; hero_us.jump_min_height = 1.42f; hero_us.jump_up_frames = 17; hero_us.jump_push_frames = 1;
@@ -707,7 +707,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         else if (hero_us.state == 0x5f) {
             hero_us.jump_height = 11.25f; hero_us.jump_push_frames = 12; hero_us.jump_capsule_bottom = 0.6f; hero_us.jump_peak_frame = 17.0f;
             hero_us.jump_land_frame = 20.0f; hero_us.jump_land_key = 40.0f; hero_us.jump_max_height = 11.625f; hero_us.jump_min_height = 11.25f;
-            hero_us.jump_up_frames = 5; hero_us.air_gravity = 0.010277778f; hero_us.jump_air_turn_cap = 0.07853982f;
+            hero_us.jump_up_frames = 5; hero_us.air_gravity = 0.010277778f; hero_us.jump_air_turn_cap = DEG_TO_RAD(4.5f);
             hero_us.jump_apex_gravity = 0.019444445f; hero_us.jump_max_fall = fabs_asm(-0.95000005f); hero_us.jump_anim_retime_scale = 2.0f;
             hero_us.jump_air_max = 0.29500002f;
         }
@@ -838,7 +838,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         else if (hero_us.state == 0x28) hero_anim_set(0x48, 4, 5.0f);
         else if (hero_us.state == 0x29) {
             s32 turn = 0x1e;
-            if (angle_between_us(hero_us.rot.z, fast_atan2_us(hero_us.rail_point.x - hero_us.prev_rail_point.x, hero_us.rail_point.y - hero_us.prev_rail_point.y)) > 1.5707964f) turn = 0x1f;
+            if (angle_between_us(hero_us.rot.z, fast_atan2_us(hero_us.rail_point.x - hero_us.prev_rail_point.x, hero_us.rail_point.y - hero_us.prev_rail_point.y)) > DEG_TO_RAD(90.0f)) turn = 0x1f;
             hero_anim_set(turn, 0, 5.0f);
         }
         else if (hero_us.state == 0x9) {
@@ -900,7 +900,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
             if (play_time_ticks_us > usage_records_us[0].maximum) usage_records_us[0].maximum = play_time_ticks_us;
             usage_records_us[0].levels = (usage_records_us[0].levels | (1u << level_current_us)) | 0x80000000u;
             hero_us.camera_request = 0x50; hero_us.attack_record = 4; hero_us.remembered_gun = 0;
-            hero_auto_aim(8.0f, 1.0471976f, -1.0f); *(u32 *)&hero_us.unk_BE0 = 0;
+            hero_auto_aim(8.0f, DEG_TO_RAD(60.0f), -1.0f); *(u32 *)&hero_us.unk_BE0 = 0;
             if (animate) {
                 selected_14 = hero_us.prev_state == 0xb && hero_us.prev_state_timer < 42 ? 17 : 11;
                 ammo_use(-1, 1);
@@ -915,7 +915,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
             if (play_time_ticks_us > usage_records_us[1].maximum) usage_records_us[1].maximum = play_time_ticks_us;
             usage_records_us[1].levels = (usage_records_us[1].levels | (1u << level_current_us)) | 0x80000000u;
             hero_us.attack_record = 3; hero_us.remembered_gun = 0;
-            hero_auto_aim(14.0f, 0.5235988f, -1.0f);
+            hero_auto_aim(14.0f, DEG_TO_RAD(30.0f), -1.0f);
             hero_us.wrench_throw_flip = hero_us.wrench_throw_flip == 0;
             if (hero_us.lockon_strafing || (hero_us.look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, 0))) {
                 hero_us.heading_locked = 1; hero_us.attack_target_yaw = hero_us.rot.z;
@@ -942,7 +942,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
             (hero_us.prev_state2 == 0x13 && hero_us.state_timer + hero_us.prev_state_timer < 27)) mode = (entry[1] + 1) % 3;
         }
         hero_us.attack_record = mode;
-        hero_auto_aim(5.0f, 0.7853982f, 0.7853982f);
+        hero_auto_aim(5.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
         if (animate) {
             current = 0;
             if (mode == 0) { ammo_use(-1, 1); selected_13 = 5; D_L23_001DD2DC = 1; }
@@ -966,7 +966,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
             if ((hero_us.prev_state_type == 0x6 || (hero_us.prev_state_type2 == 0x6 && (u32)(hero_us.body_moby->cur_seq - 15) < 2)) &&
                 row->unk_00 == 0 && (f32)row->unk_08 > hero_us.anim_frame) m4d = (row->unk_04 + 1) % 2;
             hero_us.attack_record = m4d + 7;
-            hero_auto_aim(5.0f, 0.7853982f, 0.7853982f);
+            hero_auto_aim(5.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
             if (animate) hero_anim_set(m4d + 0xF, 2, 4.0f);
             goto finish; }
         case 0x22:
@@ -1001,7 +1001,7 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         goto finish;
     case 0x7c:
         hero_us.state_type = 10; hero_us.camera_request = 0;
-        hero_us.pushback_yaw = angle_add_us(hero_us.rot.z, 3.1415927f);
+        hero_us.pushback_yaw = angle_add_us(hero_us.rot.z, DEG_TO_RAD(180.0f));
         vec_scale_us((&hero_us.unk_BB0[0]), (&hero_us.facing_dir), -1.0f); hero_us.speed = 0.15f;
         if (!animate) goto finish;
         hero_anim_set(0x27, 5, 8.0f); goto finish;
@@ -1217,8 +1217,8 @@ s32 hero_change_state_holostar_clank_us(s32 action, s32 animate) {
         }
         hero_play_sound(20, 0);
         if (hero_us.health < 1) {
-            angle_53 = angle_add_us(fast_atan2_us(hero_us.intended_vel.x, hero_us.intended_vel.y), 3.1415927f);
-            angle_53 = angle_add_us(angle_53, rand_range_signed_us(0.5235988f, 0.61086524f));
+            angle_53 = angle_add_us(fast_atan2_us(hero_us.intended_vel.x, hero_us.intended_vel.y), DEG_TO_RAD(180.0f));
+            angle_53 = angle_add_us(angle_53, rand_range_signed_us(DEG_TO_RAD(30.0f), DEG_TO_RAD(35.0f)));
             hero_us.resolved_velocity.x = fast_cos_us(angle_53) * (hero_us.grind_rail_speed * 0.7f);
             hero_us.resolved_velocity.y = fast_sin_us(angle_53) * (hero_us.grind_rail_speed * 0.7f); hero_us.resolved_velocity.z = 0.075f;
             if (hero_us.rail_off_frames > 15 && hero_us.health < 2) hero_us.health = 2;

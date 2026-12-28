@@ -40,7 +40,7 @@ void splitter_small_visuals_us(struct Moby *moby) {
             draw_callback2_add(splitter_small_glows_draw, moby);
         }
     }
-    r = angle_add_us(v17->phase, 0.116355292f);
+    r = angle_add_us(v17->phase, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
     v17->phase = r;
     r = fast_sin_us(r);
     moby->glow_color = colour_lerp_us((r + 1.0f) * 0.5f, 0x8000B0B0, 0x80004040);

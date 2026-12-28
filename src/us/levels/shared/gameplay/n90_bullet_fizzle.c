@@ -39,10 +39,10 @@ void n90_bullet_fizzle_us(struct Moby *obj, vu0_v4 *pos) {
         f32 yaw;
         f32 duration;
         duration = rand_range_us(0.05f, 0.2f) * 210000.0f;
-        spread = rand_range_us(0.0f, 1.39626336f);
-        yaw = rand_range_signed_us(0.0f, 1.39626336f);
+        spread = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+        yaw = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
         yaw = angle_add_us(angle, yaw);
-        dir_from_angles_us(&velocity, speed * 0.0166666675f, yaw, spread);
+        dir_from_angles_us(&velocity, speed * NTSC_FRAME_TIME, yaw, spread);
         origin.x = pos->x + rand_range_signed_us(0.0f, 0.1f);
         origin.y = pos->y + rand_range_signed_us(0.0f, 0.1f);
         origin.z = pos->z + rand_range_signed_us(0.0f, 0.1f);

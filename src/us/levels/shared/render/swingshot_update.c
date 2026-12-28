@@ -195,7 +195,7 @@ void swingshot_update_us(SwingshotMoby *self) {
         case 11:
             draw_callback2_add(swingshot_cable_draw_us, self);
             obj->unk_20 *= 0.4000000059604645f;
-            obj->unk_18 += 0.69813168f;
+            obj->unk_18 += DEG_TO_RAD(40.0f);
             if (obj->unk_20 < 0.16800001f) {
                 g->swing_hooked = 1;
                 self->state = 0xC;
@@ -206,7 +206,7 @@ void swingshot_update_us(SwingshotMoby *self) {
                 obj->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)g->swing_target_moby)->unk_10;
             }
             obj->unk_20 *= 0.4000000059604645f;
-            obj->unk_18 += 0.69813168f;
+            obj->unk_18 += DEG_TO_RAD(40.0f);
             draw_callback2_add(swingshot_cable_draw_us, self);
             if ((DecQ_0052AA00(&g->scrambled, &b.buf) ^ 0x2B) != 0) {
                 self->state = 0xD;

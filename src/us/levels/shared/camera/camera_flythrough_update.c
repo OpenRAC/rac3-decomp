@@ -242,7 +242,7 @@ void camera_flythrough_update_us(struct Moby *moby) {
 
         path = map_path_table_veldin_us[cam_def->map_path_index];
         *(vu0_q *)va = *(vu0_q *)&moby->update_dist;
-        finished = spline_advance(path, &moby->update_dist, (s32 *)motion, &motion->offset, 0, cam_def->unk_3C * 0.0166666675f);
+        finished = spline_advance(path, &moby->update_dist, (s32 *)motion, &motion->offset, 0, cam_def->unk_3C * NTSC_FRAME_TIME);
         if (motion->timer != 0) {
             if (timer_tick_short_us(&motion->timer) != 0) {
                 finished = 1;
@@ -284,7 +284,7 @@ void camera_flythrough_update_us(struct Moby *moby) {
                     total = total + ((CameraFlythroughUpdatePath *)(path + j2 * 16))->unk_1C;
                 }
                 r = cosine_ease_us(keys->vals[i], keys->vals[i + 1], sum / total);
-                m = r * 0.017453292f;
+                m = r * DEG_TO_RAD(1.0f);
                 m = m * 0.5f;
                 aa = fast_sin_us(m);
                 bb = fast_cos_us(m);

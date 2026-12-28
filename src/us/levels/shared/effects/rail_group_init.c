@@ -94,7 +94,7 @@ void rail_group_init_us(struct Moby *self, s32 idx) {
     inv = 1.0f / len;
     len = vec_distance_us(t + 0x10, t + *(s32 *)t * 16);
     w->loop = len < 5.0f;
-    w->speed = w->unk_08 * 0.0166666675f * inv;
+    w->speed = w->unk_08 * NTSC_FRAME_TIME * inv;
     w->spline = t;
     fp = moby_groups_us[idx];
     i = 0;
@@ -141,7 +141,7 @@ void rail_group_init_us(struct Moby *self, s32 idx) {
         *(f32 *)&w->unk_20.z = w->unk_04 * rand_range_signed_us(0.5f, 1.0f);
         w->unk_86 = rand_int_us(D_L01_001DE7C0, D_L01_001DE7C0_003B7640[1]);
         w->unk_78 = rand_angle_us();
-        w->unk_7C = rand_range_signed_us(rail_member_bob_rate_range_us, D_L01_001DE7C8_003B7640[1]) * 0.0174532924f * 0.0166666675f;
+        w->unk_7C = rand_range_signed_us(rail_member_bob_rate_range_us, D_L01_001DE7C8_003B7640[1]) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         w->scale = m->scale / m->pclass->scale;
         w->unk_18 = -1;
         w->unk_1C = 0;

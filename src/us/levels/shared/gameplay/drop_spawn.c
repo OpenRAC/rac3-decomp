@@ -80,7 +80,7 @@ struct Moby *debris_moby_spawn_us(struct Moby *parent, s32 kind, s32 id, s32 cou
         }
         obj->collision = 0;
         ((DebrisMobySpawnVars *)obj->pvar)->parent = parent;
-        sa = fast_sin_us(sa * 0.017453292f * 0.0166666675f * 0.5f);
+        sa = fast_sin_us(sa * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME * 0.5f);
         vec_random_direction_length(&q.x, sa, sa);
         sa = sa * sa;
         q.w = sqrt_asm(1.0f - sa);

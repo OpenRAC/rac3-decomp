@@ -96,7 +96,7 @@ void reticle_marker_add(s32 player, s32 owner, f32 scale, u32 rgba, vu0_q *world
     }
     if (kind == -1) {
         m->kind = 2;
-        m->step = 1.5707964f; /* pi / 2 */
+        m->step = DEG_TO_RAD(90.0f); /* pi / 2 */
         m->shrink = 0;
     } else {
         m->kind = kind;

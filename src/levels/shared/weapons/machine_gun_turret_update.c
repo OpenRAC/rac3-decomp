@@ -408,9 +408,9 @@ s32 turret_l12_init(void *moby_arg, void *pvars_arg) {
     cuboid = &cuboids[pvars->cuboid_index];
     rotation = cuboid->angles;
     if (pvars->unk_184 != 0) {
-        rotation.z = angle_add(rotation.z, 1.5707964f);
+        rotation.z = angle_add(rotation.z, DEG_TO_RAD(90.0f));
     } else {
-        rotation.z = angle_sub(rotation.z, 1.5707964f);
+        rotation.z = angle_sub(rotation.z, DEG_TO_RAD(90.0f));
     }
     if (pvars->cuboid_index != -1) {
         pvars->group = -1;

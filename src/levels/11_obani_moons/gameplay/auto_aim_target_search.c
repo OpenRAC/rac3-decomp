@@ -111,13 +111,13 @@ u8 *auto_aim_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
                             f20 = vec3_dot(&t250, hero.body_moby->matrix);
                             len = vec_length(&t250);
                             if (len != 0.0f) {
-                                if (1.5707964f - fast_asin(f20 / len) < 1.0471976f) hit = 1;
+                                if (1.5707964f - fast_asin(f20 / len) < DEG_TO_RAD(60.0f)) hit = 1;
                             }
                         }
                     }
                 } else {
                     if (dist < 2.5f) {
-                        if (angle_between(hero.body_moby->rotation.z, fast_atan2(e->position.x - hero.pos.x, e->position.y - hero.pos.y)) < 1.0471976f) {
+                        if (angle_between(hero.body_moby->rotation.z, fast_atan2(e->position.x - hero.pos.x, e->position.y - hero.pos.y)) < DEG_TO_RAD(60.0f)) {
                             if (fabs_asm(pp->z - t230.z) < 2.0f) hit = 1;
                         }
                     }
@@ -136,7 +136,7 @@ u8 *auto_aim_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
                 vec_add_ab(&t240, &t240, pp);
                 f21 = fast_asin(vec_distance(&t240, &t230) / (dist + dist));
                 f21 = f21 + f21;
-                if (D_001DD8C0_sda * 0.017453292f < f21) {
+                if (D_001DD8C0_sda * DEG_TO_RAD(1.0f) < f21) {
                     r = moby_damage_record(e);
                     if (r != 0) {
                         f20 = r->radius;
@@ -148,7 +148,7 @@ u8 *auto_aim_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
                         }
                     }
                 }
-                if (f21 < D_001DD8C0_sda * 0.017453292f) {
+                if (f21 < D_001DD8C0_sda * DEG_TO_RAD(1.0f)) {
                     hit = 1;
                     t250 = *pp;
                     i = 0;
@@ -173,7 +173,7 @@ u8 *auto_aim_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
                     if (hit != 0) {
                         best_distance = dist;
                         *pitch = -ang_a;
-                        if (ang_c < 0.17453292f) *yaw = ang_b;
+                        if (ang_c < DEG_TO_RAD(10.0f)) *yaw = ang_b;
                         ret = e;
                         if (e == pvars->unk_10) return ret;
                     }

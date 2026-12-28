@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_04.h"
 #include "names/us/levels/shared.h"
@@ -181,7 +182,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
         f = fast_atan2_us(s->target_info.position.x - a0->position.x, s->target_info.position.y - a0->position.y);
         walker_turn_towards(a0, f);
         f = fast_atan2_us(s->target_info.position.x - a0->position.x, s->target_info.position.y - a0->position.y);
-        if (angle_between_us(a0->rotation.z, f) < 0.05235988f) {
+        if (angle_between_us(a0->rotation.z, f) < DEG_TO_RAD(3.0f)) {
             moby_set_state(a0, 2, -1);
         }
         break;
@@ -221,8 +222,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
             }
             f = rand_range_us(8.0f, 10.0f);
             particle_spawn_ember_us(&v90, D_L04_001D66B0_003CB450, 0x14, 0x50, 0xDD0040, 0, f * 0.25f * 210000.0f, 600.0f, 0.95f, 0.0f, 0.0f);
-            f = f * 0.15f;
-            particle_spawn_ember_us(&v90, D_L04_001D66B0_003CB450, 0x14, 0x50, 0xDDDDDD, 0, f * 210000.0f, 600.0f, 0.95f, 0.0f, 0.0f);
+            particle_spawn_ember_us(&v90, D_L04_001D66B0_003CB450, 0x14, 0x50, 0xDDDDDD, 0, f * 0.15f * 210000.0f, 600.0f, 0.95f, 0.0f, 0.0f);
         }
         if (a0->anim_flags & 2) {
             moby_set_state(a0, 2, -1);
@@ -254,7 +254,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
         break;
     case 14:
         if (moby_state_entered(a0) != 0) {
-            walker_set_params(a0, galactic_ranger_solo_runup_accel_us * 0.00027777778f, galactic_ranger_solo_runup_speed_us * 0.016666668f, 0.0069813174f, 0.20943953f);
+            walker_set_params(a0, galactic_ranger_solo_runup_accel_us * 0.00027777778f, galactic_ranger_solo_runup_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             s->walker.flags |= 1;
             galactic_ranger_solo_set_sequence(a0, 7, rand_int_us(0, 6), 10);
         }
@@ -272,7 +272,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
         break;
     case 15:
         if (moby_state_entered(a0) != 0) {
-            s->yaw += rand_range_us(-0.08726646f, 0.08726646f);
+            s->yaw += rand_range_us(-DEG_TO_RAD(5.0f), DEG_TO_RAD(5.0f));
             s->walker.velocity.x = fast_cos_us(s->yaw) * 0.16666667f;
             s->walker.velocity.y = fast_sin_us(s->yaw) * 0.16666667f;
             s->walker.velocity.z = 0.13333334f;

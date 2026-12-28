@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
@@ -70,7 +71,7 @@ void mp_city_open_us(struct MpMenu *menu) {
 
     mp_menu_slot_push(0x3F0000);
     mp_menu_frame_reset(0);
-    mp_menu_set_footer_left(menu, text_get_us(0x124));
+    mp_menu_set_footer_left(menu, text_get_us(MP_FOOTER_TEXT));
     mp_menu_footer_centre_set(menu, text_get_us(0x1924), 0.7f, 1.0f, 0x706EC8FF);
     mp_menu_set_footer_right(menu, text_get_us(0xCD5));
     mp_menu_scroll_arrow_set(menu, 0, 0.311f, 0.404f, 0.443f, 0.53f, 0x332299DE);
@@ -100,6 +101,9 @@ void mp_city_open_us(struct MpMenu *menu) {
     self->objs[11]->vtable->set_flags(self->objs[11], 0x40, 1);
     self->objs[11]->vtable->set_position(self->objs[11], 0.885f, 0.173f);
     self->objs[11]->vtable->set_scale(self->objs[11], 0.3f, 0.05f);
+#ifdef VERSION_ASIA
+    self->objs[11]->vtable->set_shrink_to_fit(self->objs[11], 1, 0.120000005f, 0.0f);
+#endif
     self->objs[11]->vtable->on_state_change(self->objs[11], 1, 0);
     self->objs[7]->vtable->set_anchor(self->objs[7], 1, 3);
     self->objs[7]->vtable->set_flags(self->objs[7], 0x40, 1);

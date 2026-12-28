@@ -49,7 +49,7 @@ struct Moby *energy_l04_bolt_spawn_us(EnergyL04BoltSpawnSource *source, vu0_v4 *
         speed = vec_length_us(velocity) * 0.8f;
         d->phase_step = speed;
         d->unk_38 = -speed;
-        m->rotation.z = angle_add_us(fast_atan2_us(velocity->x, velocity->y), 1.5707963705062866f);
+        m->rotation.z = angle_add_us(fast_atan2_us(velocity->x, velocity->y), DEG_TO_RAD(90.0f));
         m->rotation.x = -fast_atan2_us(vec_length_xy_us(velocity), velocity->z);
         mat3_from_euler_vu0_us(m->matrix, &m->rotation);
         m->mode_flags |= 0x100;

@@ -276,7 +276,7 @@ void actor_script_update_us(struct Moby *m)
                 ang = fast_atan2_us(((struct OrderActorData *)work)->unk_4A0.x - ((struct Moby *)tgt)->position.x,
                                     ((struct OrderActorData *)work)->unk_4A0.y - ((struct Moby *)tgt)->position.y);
                 ang = angle_between_us(((struct Moby *)tgt)->rotation.z, ang);
-                if (1.3089969f < ang) moby_set_phase(m, 1);
+                if (DEG_TO_RAD(75.0f) < ang) moby_set_phase(m, 1);
             }
         } else if (s18 == 1) {
             if (order_turn_to_face_us(tgt, work, cfg, vt, 10) == 0) moby_set_phase(m, 0);

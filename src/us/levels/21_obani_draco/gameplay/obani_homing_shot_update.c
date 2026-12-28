@@ -53,10 +53,10 @@ void obani_homing_shot_update_us(struct Moby *self) {
         f = angle_sub_us(fast_atan2_us(((struct Moby *)p->target)->position.x - self->position.x,
                                         ((struct Moby *)p->target)->position.y - self->position.y),
                           self->rotation.z);
-        if (f > 0.00436332356f) {
-            f = 0.00436332356f;
-        } else if (f < -0.00436332356f) {
-            f = -0.00436332356f;
+        if (f > (DEG_TO_RAD(15.0f) * NTSC_FRAME_TIME)) {
+            f = DEG_TO_RAD(15.0f) * NTSC_FRAME_TIME;
+        } else if (f < -(DEG_TO_RAD(15.0f) * NTSC_FRAME_TIME)) {
+            f = -(DEG_TO_RAD(15.0f) * NTSC_FRAME_TIME);
         }
         self->rotation.z = angle_add_us(self->rotation.z, f);
     }

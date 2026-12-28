@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -52,7 +53,7 @@ void save_card_state_start_save_us(void) {
                 D_L39_00240578 = 0x19;
                 *(u16 *)&base->file_status = h;
             } else {
-                D_L39_00240578 = 0x21;
+                D_L39_00240578 = ASIA_OR(0x1F, 0x21);
             }
         }
     }

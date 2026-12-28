@@ -45,14 +45,14 @@ void sniper_trail_add_point_mp_us(struct Moby *a0, vu0_q *a1) {
 
     off = b * 0x12C0 + i * 0x30;
     *(vu0_q *)&((SniperTrailAddPointMpOff *)(sniper_trail_points_mp_us + off))->unk_10 = *a1;
-    v = angle_wrap((f32)i * 0.69813168f);
+    v = angle_wrap((f32)i * DEG_TO_RAD(40.0f));
     off = b * 0x12C0;
     r = (R_005516B0 *)(sniper_trail_points_mp_us + (i * 0x30 + off));
     r->angle = v;
     /* BUG: both limits are the same, so this is always 3.0. */
-    r->unk_28 = rand_range_mp_us(3.0f, 3.0f) * 0.017453292f;
+    r->unk_28 = rand_range_mp_us(3.0f, 3.0f) * DEG_TO_RAD(1.0f);
     r->unk_24 = 0.25f;
-    r->unk_2C = rand_range_signed_mp_us(0.01f, 0.2f) * 0.0166666675f;
+    r->unk_2C = rand_range_signed_mp_us(0.01f, 0.2f) * NTSC_FRAME_TIME;
     sniper_trail_place_point_mp(sniper_trail_points_mp_us + off, i);
     st->counter += 1;
 }

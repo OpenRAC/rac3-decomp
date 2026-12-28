@@ -189,7 +189,7 @@ void pad_process_report_mp_us(struct Pad *a0, u8 *a1, s32 n) {
         }
         if (!(s->pressed & 0x10000)) {
             for (k = 1; k < 5; k++) {
-                if (0.9599311f < angle_between_us(s->angle_ring[(s->ring_index - k + 30) % 30], ang)) {
+                if (DEG_TO_RAD(55.0f) < angle_between_us(s->angle_ring[(s->ring_index - k + 30) % 30], ang)) {
                     s->pressed |= 0x10000;
                     break;
                 }

@@ -47,10 +47,10 @@ s32 swamp_monster_init_us(struct Moby *a0)
     p->gravity = zero;
     p->step_up = 1.0f;
     p->step_down = 1.0f;
-    p->max_slope = 1.5707964f;
-    p->turn_limit = 0.34906584f;
+    p->max_slope = DEG_TO_RAD(90.0f);
+    p->turn_limit = DEG_TO_RAD(20.0f);
     p->heavy_hit_sequence = 3;
-    walker_set_params(a0, 0.00166666671f, 0.0333333351f, 0.00174532935f, 0.0349065885f);
+    walker_set_params(a0, 0.00166666671f, 0.0333333351f, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance = 0x14;
     p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {

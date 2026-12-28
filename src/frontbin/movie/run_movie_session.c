@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/movie/run_movie_session.h"
 #include "structs/globals_render.h"
@@ -54,6 +55,8 @@ extern s32 game_mode_pop(s32, s32);
 extern s32 popup_queue_pop(void *, s32 *, s32 *);
 extern void tie_draw_state_reset(void);
 extern s32 game_mode_push(s32, s32, s32, s32, u8 *);
+extern s32 movie_without_subtitles;
+__asm__(".extern movie_without_subtitles, 4");
 /* Plays the queued movie and any that should follow it in one session. While the counter at
    `popup_queue` is set it rotates through movies 0x1D or 0x1F, 0x1E and 0 (probably an attract
    loop); otherwise it takes further requests from that object's queue, and leaves when there are
@@ -90,7 +93,11 @@ void run_movie_session(void)
     next_movie = 0;
     quit = 0;
     do {
+#ifdef VERSION_ASIA
+        if (queued_movie_entry && queued_movie_entry->unk_00 && movie_without_subtitles == 0) {
+#else
         if (queued_movie_entry && queued_movie_entry->unk_00) {
+#endif
             read_mode[0] = 100;
             read_mode[1] = disc_read_spindle_mode;
             read_mode[2] = 0;
@@ -102,6 +109,9 @@ void run_movie_session(void)
             cutscene_playback.subtitles = 0;
         }
         cutscene_playback.frame = 0;
+#ifdef VERSION_ASIA
+        movie_without_subtitles = 0;
+#endif
         init_movie_buffers(buffer_a, packet_buffer_size << 1, buffer_b, 0xF8000);
         result = movie_play(queued_movie_sector, queued_movie_size, (s32 (*)(s32, s32))movie_buffer_alloc, queued_movie_language, queued_movie_special);
         {

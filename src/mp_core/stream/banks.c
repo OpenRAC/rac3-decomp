@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -73,7 +74,7 @@ typedef struct {
     /* 0x04 */ s32 size;
 } BankEntry;
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x79A4];
+    /* 0x0000 */ u8 pad0[0x79A4 + DISC_TOC_SHIFT];
     /* 0x79A4 */ s32 baseSector;
     /* 0x79A8 */ u8 pad1[0x79E8 - 0x79A8];
     /* 0x79E8 */ BankEntry entries[1];

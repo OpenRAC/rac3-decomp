@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -157,7 +158,7 @@ void vidcomic_menu_start(void) {
     D_L01_001D90D4 = 0;
     text = text_get(0x14EC);
     gui_frame_build(0xD, 0x110000, 0x110001, 0x110002, 0x110003, 0x110004, 0x110005, 0x110007,
-                  D_L01_001D90B8, 0x110006, text, 0x110008, 0x124, 0x110009, 0xCD5);
+                  D_L01_001D90B8, 0x110006, text, 0x110008, ASIA_OR(0x1FE1, 0x124), 0x110009, 0xCD5);
     gui_l01_container_create(0x11000B);
     gui_container_add(0x110000, 0x11000B);
     gui_l01_container_create(0x11001C);

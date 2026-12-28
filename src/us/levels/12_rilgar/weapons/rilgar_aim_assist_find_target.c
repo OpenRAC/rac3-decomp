@@ -128,7 +128,7 @@ u8 *rilgar_aim_assist_find_target_us(struct Moby *m, vu0_v4 *in, f32 *yaw, f32 *
                     f = vec3_dot_us(&u, hero_us.body_moby->matrix);
                     {
                         f32 d1 = vec_length_us(&u);
-                        if (d1 != 0.0f && 1.5707964f - fast_asin_us(f / d1) < 1.0471976f) {
+                        if (d1 != 0.0f && 1.5707964f - fast_asin_us(f / d1) < DEG_TO_RAD(60.0f)) {
                             ok = 1;
                         }
                     }
@@ -137,7 +137,7 @@ u8 *rilgar_aim_assist_find_target_us(struct Moby *m, vu0_v4 *in, f32 *yaw, f32 *
         } else if (dist < 2.5f) {
             struct Moby *c = (u8 *)hero_us.body_moby;
             a = fast_atan2_us(e->position.x - hero_us.pos.x, e->position.y - hero_us.pos.y);
-            if (angle_between_us(c->rotation.z, a) < 1.0471976f && __builtin_fabsf(pp->z - q.z) < 2.0f) {
+            if (angle_between_us(c->rotation.z, a) < DEG_TO_RAD(60.0f) && __builtin_fabsf(pp->z - q.z) < 2.0f) {
                 ok = 1;
             }
         }
@@ -157,7 +157,7 @@ u8 *rilgar_aim_assist_find_target_us(struct Moby *m, vu0_v4 *in, f32 *yaw, f32 *
         vec_add_ab(&o, &o, pp);
         a = fast_asin_us(vec_distance_us(&o, &q) / (dist + dist));
         a = a + a;
-        if (D_L12_001DDAE0 * 0.017453292f < a) {
+        if (D_L12_001DDAE0 * DEG_TO_RAD(1.0f) < a) {
             t = moby_damage_record_us(e);
             if (t != 0) {
                 f = (f32)((struct DamageRecord *)t)->radius;
@@ -171,7 +171,7 @@ u8 *rilgar_aim_assist_find_target_us(struct Moby *m, vu0_v4 *in, f32 *yaw, f32 *
                 }
             }
         }
-        if (a < D_L12_001DDAE0 * 0.017453292f) {
+        if (a < D_L12_001DDAE0 * DEG_TO_RAD(1.0f)) {
             ok = 1;
             u = *pp;
             for (n = 0; coll_line_us(&u, &q, 6, m, 0) != 0; ) {
@@ -199,7 +199,7 @@ u8 *rilgar_aim_assist_find_target_us(struct Moby *m, vu0_v4 *in, f32 *yaw, f32 *
             if (ok != 0) {
                 *pitch = -ap;
                 range = dist;
-                if (dy < 0.17453292f) {
+                if (dy < DEG_TO_RAD(10.0f)) {
                     *yaw = ay;
                 }
                 res = e;

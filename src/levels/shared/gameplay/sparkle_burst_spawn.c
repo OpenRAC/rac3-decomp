@@ -247,7 +247,7 @@ void glow_collectible_florana_sequence_camera(struct Moby *moby) {
     progress = anim_frame / 170.0f;
     if (vars->cuboid_index == -1 || vars->cuboid_index2 == -1) {
         struct Hero *ratchet = &hero;
-        f32 bearing = angle_add(progress * 0.6981317f - 0.34906584f, ratchet->rot.z);
+        f32 bearing = angle_add(progress * DEG_TO_RAD(40.0f) - DEG_TO_RAD(20.0f), ratchet->rot.z);
         camera_pos[0] = fast_cos(bearing) * 5.0f;
         camera_pos[1] = fast_sin(bearing) * 5.0f;
         camera_pos[2] = 0.0f;

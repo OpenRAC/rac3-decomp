@@ -180,7 +180,7 @@ void ranger_net_update_us(struct Moby *m) {
             {
                 struct RangerNetTorso *t = (u8 *)v->torso + 0xF8;
                 angle_spring(t, fast_atan2_us(v->target_pos.x - m->position.x, v->target_pos.y - m->position.y),
-                                  v->direction, 0.0069813174f, 0.00058177643f, 0.41887906f, 0);
+                                  v->direction, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(2.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, 0);
             }
             if (anim_frame_reached_us(v->torso, ranger_fire_anim_frame_us) != 0) {
                 moby_point_position_us(v->torso, ranger_muzzle_point_us, &A);
@@ -244,7 +244,7 @@ void ranger_net_update_us(struct Moby *m) {
         {
             struct RangerNetTorso *t = (u8 *)v->torso + 0xF8;
             angle_spring(t, fast_atan2_us(v->target_pos.x - m->position.x, v->target_pos.y - m->position.y),
-                              v->direction, 0.0069813174f, 0.00058177643f, 0.41887906f, 0);
+                              v->direction, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(2.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME, 0);
         }
         if (ranger_fire_state_ticks_us < m->state_time) {
             moby_set_state(m, 2, -1);

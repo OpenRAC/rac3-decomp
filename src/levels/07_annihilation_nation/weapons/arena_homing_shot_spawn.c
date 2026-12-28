@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
 #include "names/levels/shared.h"
@@ -260,7 +261,7 @@ void arena_homing_shot_draw(void *moby_arg) {
     if (strength > 1.0f) strength = 1.0f;
     view_angle = fast_atan2(camera_position_floats[0] - moby->position.x, camera_position_floats[1] - moby->position.y);
     view_angle = angle_sub(view_angle, moby->rotation.z);
-    if (__builtin_fabsf(view_angle) < 0.34906584f) {
+    if (__builtin_fabsf(view_angle) < DEG_TO_RAD(20.0f)) {
         for (j = 0; j < count; i--, j++) {
             f32 t = vars->phase - i * 0.15f;
             arena_homing_shot_draw_ribbon(moby, t, strength, 0);
@@ -320,8 +321,8 @@ void arena_homing_shot_draw_ribbon(void *moby_arg, f32 age, f32 strength, u8 sid
     height = lerp(12.0f, 8.0f, age) * strength;
     r0 = lerp(1.8f, 1.0f, age);
     r1 = lerp(3.0f, 6.0f, age);
-    a0 = lerp(1.5707964f, 1.3089969f, blend);
-    a1 = lerp(1.5707964f, 0.0f, blend);
+    a0 = lerp(DEG_TO_RAD(90.0f), DEG_TO_RAD(75.0f), blend);
+    a1 = lerp(DEG_TO_RAD(90.0f), 0.0f, blend);
     position = 0.0f;
     f1 = lerp(-0.5f, 4.0f, age);
     if (age < 0.5f) {

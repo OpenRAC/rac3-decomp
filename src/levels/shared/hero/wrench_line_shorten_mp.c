@@ -12,9 +12,9 @@ extern void vec_set_length(void *, void *, f32);
    falling evenly to 70% at 105 degrees and beyond. */
 void wrench_line_shorten_mp(struct MpHero *ratchet, f32 *offset) {
     f32 angle_off = angle_between(ratchet->rotation.z, fast_atan2(offset[0], offset[1]));
-    if (1.8325957f < angle_off) {
-        angle_off = 1.8325957f;
+    if (DEG_TO_RAD(105.0f) < angle_off) {
+        angle_off = DEG_TO_RAD(105.0f);
     }
-    vec_set_length(offset, offset, vec_length(offset) * ((1.8325957f - angle_off) / 1.8325957f * 0.3f + 0.7f));
+    vec_set_length(offset, offset, vec_length(offset) * ((DEG_TO_RAD(105.0f) - angle_off) / DEG_TO_RAD(105.0f) * 0.3f + 0.7f));
 }
 /* localdecomp:end func_L39_0055B418 */

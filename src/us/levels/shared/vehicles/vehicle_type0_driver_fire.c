@@ -99,7 +99,7 @@ void vehicle_type0_driver_fire_us(struct Moby *a0)
     v20 = ((struct Moby *)c->vehicle_moby)->matrix[0];
     vec_scale_us(&v0, (u8 *)c->vehicle_moby + 0xE0, 0.5f);
     vec_add_ab(&v0, &v0, (u8 *)c->vehicle_moby + 0x10);
-    r = hero_aim_target_mp(pl, (s32)&v0, (s32)&v20, 0.08726646f, 0.17453292f, 70.0f, 0.6981317f, 0.2617994f, 1);
+    r = hero_aim_target_mp(pl, (s32)&v0, (s32)&v20, DEG_TO_RAD(5.0f), DEG_TO_RAD(10.0f), 70.0f, DEG_TO_RAD(40.0f), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, 1);
     ((struct Moby *)c->vehicle_moby)->collision = ((struct MobyClass *)((struct Moby *)c->vehicle_moby)->pclass)->collision;
     vec_rotate_by_matrix_us(&v0, &D_L39_0024AD00_0052D4E8[c->unk_2FE], a0->matrix);
     vec_add_ab(&v0, &v0, &a0->position);
@@ -159,7 +159,7 @@ void vehicle_type0_driver_fire_us(struct Moby *a0)
             st = shot_event_send_us(pl, 6, (s32)hit, (s32)r, 0);
             ((struct VehicleType0DriverFireVars2 *)hit->pvar)->unk_44 = st;
             ((struct VehicleType0DriverFireVars2 *)hit->pvar)->unk_24 = 60;
-            ((struct VehicleType0DriverFireVars2 *)hit->pvar)->unk_28 = 0.016666668f;
+            ((struct VehicleType0DriverFireVars2 *)hit->pvar)->unk_28 = NTSC_FRAME_TIME;
             c->unk_2FE ^= 1;
             g->timer = D_L39_0024ACE0_0052D4E8;
         }

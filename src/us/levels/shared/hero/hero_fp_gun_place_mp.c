@@ -97,8 +97,8 @@ void hero_fp_gun_place_mp_us(struct MpHero *a) {
     pos.x += a->unk_1318;
     pos.z -= k;
     pos.y += 0.05f;
-    t = (0.02f < a->flat_speed ? D_L39_002462C4 : D_001DAA30_sda) * 0.017453292f * 0.016666668f;
-    approach_float_us(&a->unk_1324, t, 0.0069813174f);
+    t = (0.02f < a->flat_speed ? D_L39_002462C4 : D_001DAA30_sda) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
+    approach_float_us(&a->unk_1324, t, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME);
     a->unk_1320 = angle_add_us(a->unk_1320, a->unk_1324);
     pos.z += fast_sin_us(a->unk_1320) * 0.02f;
     vec4_transform_us(&m->position, &pos, mtx);

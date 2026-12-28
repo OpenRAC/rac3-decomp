@@ -3,10 +3,11 @@
 
 /* Types that several mp transition files use. */
 
+#include "version.h"
 #include "common.h"
 
 typedef struct {
-    u8 unk_00[0x1284];
+    u8 unk_00[0x1284 + DISC_TOC_SHIFT];
     s32 unk_1284;
     u8 unk_1288[0x30];
     struct {

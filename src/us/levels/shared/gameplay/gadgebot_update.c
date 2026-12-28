@@ -134,42 +134,42 @@ void gadgebot_update_us(struct Moby *m) {
             }
         }
         if (moby_substate_entered(m)) {
-            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
+            walker_set_params(m, 0.0016666667f, 0.050000004f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
             pv->walker.brake = 0.0055555557f;
             pv->walker.stop_distance = 0.5f;
         }
         break;
     case 2:
         if (moby_substate_entered(m)) {
-            walker_set_params(m, 0.0027777778f, 0.083333336f, 0.0069813174f, 0.20943953f);
+            walker_set_params(m, 0.0027777778f, 0.083333336f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             pv->walker.brake = 0.0055555557f;
             pv->walker.stop_distance = 0.0f;
         }
         break;
     case 3:
         if (moby_substate_entered(m)) {
-            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
+            walker_set_params(m, 0.0016666667f, 0.050000004f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             pv->walker.brake = 0.0055555557f;
             pv->walker.stop_distance = 0.1f;
         }
         break;
     case 4:
         if (moby_substate_entered(m)) {
-            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
+            walker_set_params(m, 0.0016666667f, 0.050000004f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
             pv->walker.brake = 0.0016666667f;
             pv->walker.stop_distance = 0.4f;
         }
         break;
     case 5:
         if (moby_substate_entered(m)) {
-            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
+            walker_set_params(m, 0.0016666667f, 0.050000004f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
             pv->walker.brake = 0.0016666667f;
             pv->walker.stop_distance = 0.05f;
         }
         break;
     case 6:
         if (moby_substate_entered(m)) {
-            walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
+            walker_set_params(m, 0.0016666667f, 0.050000004f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             pv->walker.brake = 0.005f;
             pv->walker.stop_distance = 0.05f;
         }
@@ -355,7 +355,7 @@ void gadgebot_update_us(struct Moby *m) {
     case 12:
         if (moby_state_entered(m)) {
             gadgebot_socket_accept_bot(pv->moby2, m);
-            pv->walker.turn_limit = 0.17453292f;
+            pv->walker.turn_limit = DEG_TO_RAD(10.0f);
             pv->walker.stop_distance = 0.0f;
             vec_to_moby_space_us((u8 *)pv->moby2, (float *)&pv->walker.velocity, (float *)&pv->walker.velocity, 0);
             pv->walker.velocity.y = 0.0f;
@@ -612,9 +612,9 @@ void gadgebot_update_us(struct Moby *m) {
             if (pv->walker.velocity.z < 0.0f) {
                 pv->walker.velocity.z = pv->walker.velocity.z - pv->unk_388;
                 if (0.0f < m->rotation.y) {
-                    approach_eased_us(&m->rotation.y, pv->vel, 0.0f, 0.0069813174f, 0.0069813174f, 0.41887906f);
+                    approach_eased_us(&m->rotation.y, pv->vel, 0.0f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
                 } else {
-                    m->rotation.y = angle_sub_us(m->rotation.y, 0.41887906f);
+                    m->rotation.y = angle_sub_us(m->rotation.y, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
                 }
                 if (m->position.z < pv->unk_3A0) {
                     f32 g = raycast_down_height_us(&m->position, 0, 0, 0.5f);
@@ -625,7 +625,7 @@ void gadgebot_update_us(struct Moby *m) {
                 }
             } else {
                 pv->walker.velocity.z = pv->walker.velocity.z - pv->unk_384;
-                m->rotation.y = angle_sub_us(m->rotation.y, 0.41887906f);
+                m->rotation.y = angle_sub_us(m->rotation.y, DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME);
             }
             mat3_from_euler_vu0_us(m->matrix, &m->rotation.x);
             vec_rotate_by_matrix_us(&b, &b, m->matrix);

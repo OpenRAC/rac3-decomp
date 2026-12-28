@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L39_005A37F0 */
@@ -14,7 +15,7 @@ void save_card_state_check_existing_save_us(void) {
         return;
     }
     if (D_001D4CEC_sda & 0x806) {
-        *(s32 *)0x00240578 = 12;
+        *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = 12;
     }
 }
 /* localdecomp:end func_L39_005A37F0 */

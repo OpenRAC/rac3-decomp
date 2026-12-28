@@ -60,8 +60,8 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
     }
 
     for (i = 0; i < count * 4 + 2; i++) {
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-2.0f, 1.0f) * 0.017453292f);
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-3.0f, 3.0f) * 0.017453292f);
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-2.0f, 1.0f) * DEG_TO_RAD(1.0f));
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-3.0f, 3.0f) * DEG_TO_RAD(1.0f));
         vec_set_length_us(vel, vel, rand_range_us(D_L33_001DD7F8_0034C5D0 * 0.25f, D_L33_001DD7F8_0034C5D0));
         r = particle_spawn_sprite_us(pos, vel, rand_int_us(30, 50), 0x5A182, rand_int_us(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.0013888889225199819f, 0);
         if (r != 0) {
@@ -71,8 +71,8 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
     }
 
     for (i = 0; i < count * 4; i++) {
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-0.5f, 1.0f) * 0.017453292f);
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-1.0f, 1.0f) * 0.017453292f);
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-0.5f, 1.0f) * DEG_TO_RAD(1.0f));
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-1.0f, 1.0f) * DEG_TO_RAD(1.0f));
         f = D_L33_001DD7F8_0034C5D0;
         vec_set_length_us(vel, vel, rand_range_us(f * 0.25f, f - 0.1f));
         /* BUG: the limits are the wrong way round, so this is always -1. */
@@ -84,8 +84,8 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
     }
 
     for (i = 0; i < count * 2 + 2; i++) {
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-2.0f, 1.0f) * 0.017453292f);
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-3.0f, 3.0f) * 0.017453292f);
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-2.0f, 1.0f) * DEG_TO_RAD(1.0f));
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-3.0f, 3.0f) * DEG_TO_RAD(1.0f));
         vec_set_length_us(vel, vel, rand_range_us(D_L33_001DD7F8_0034C5D0 * 0.25f, D_L33_001DD7F8_0034C5D0));
         r = particle_spawn_sprite_us(pos, vel, rand_int_us(30, 50), 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.0011111111380159855f, 0);
         if (r != 0) {
@@ -97,8 +97,8 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
     }
 
     for (k = 0; k < count * 2 + 2; k++) {
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-2.0f, 1.0f) * 0.017453292f);
-        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-3.0f, 3.0f) * 0.017453292f);
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780, rand_range_us(-2.0f, 1.0f) * DEG_TO_RAD(1.0f));
+        vec_rotate_axis_us(vel, vel, D_L33_001E2780 + 0x20, rand_range_us(-3.0f, 3.0f) * DEG_TO_RAD(1.0f));
         vec_set_length_us(vel, vel, rand_range_us(D_L33_001DD7F8_0034C5D0 * 0.25f, D_L33_001DD7F8_0034C5D0 - 0.1f));
         particle_spawn_spark_us(pos, vel, 0x4005A182, -1.0f, -0.0055555556900799274f);
     }

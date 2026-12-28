@@ -212,7 +212,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
         vec_scale_us(&b, (u8 *)g->body_moby + 0xE0, 0.75f);
         vec_add_ab(&b, &g->position, &b);
         dir = &a;
-        target = aim_00549510(g, &b, dir, 0.31415927f, 0.29670596f, 75.0f, 0.31415927f, 0.31415927f);
+        target = aim_00549510(g, &b, dir, DEG_TO_RAD(18.0f), DEG_TO_RAD(17.0f), 75.0f, DEG_TO_RAD(18.0f), DEG_TO_RAD(18.0f));
         v->lock_strength = 0.5f;
     }
     if (g->wading != 0) {

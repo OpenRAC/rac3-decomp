@@ -58,8 +58,8 @@ void obani_path_enemy_update_us(struct Moby *a0)
         if (moby_substate_entered(a0) != 0) {
             v->react_delay = rand_int_us(0, 0x1E);
         }
-        vec_rotate_axis_us(&a0->matrix[1], &a0->matrix[1], &a0->matrix[2], 0.03490658849477768f);
-        vec_rotate_axis_us(a0->matrix, a0->matrix, &a0->matrix[2], 0.03490658849477768f);
+        vec_rotate_axis_us(&a0->matrix[1], &a0->matrix[1], &a0->matrix[2], DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
+        vec_rotate_axis_us(a0->matrix, a0->matrix, &a0->matrix[2], DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
         if (v->target_info.valid == 1) {
             if (timer_tick_short_us(&v->react_delay) != 0) {
                 break;
@@ -132,7 +132,7 @@ void obani_path_enemy_update_us(struct Moby *a0)
         if (v->map_path_index != -1) {
             p = D_L11_0021CB80_003A75F8[v->map_path_index];
             vec_sub_ba(&d, p + 0x10 + v->counter * 0x10, &a0->position);
-            vec_set_length_us(&d, &d, v->map_path_index * 0.0166666675f);
+            vec_set_length_us(&d, &d, v->map_path_index * NTSC_FRAME_TIME);
             if (vec_distance_us(&a0->position, p + 0x10 + v->counter * 0x10) < 1.0f) {
                 v->counter += 1;
                 if (v->counter >= *(s32 *)p) {
@@ -151,8 +151,8 @@ void obani_path_enemy_update_us(struct Moby *a0)
         if (a0->prev_seq == 1 && (a0->anim_flags & 2) != 0 && a0->cur_seq != 2) {
             moby_anim_blend_us(a0, 2, 0, 3);
         }
-        vec_rotate_axis_us(&a0->matrix[1], &a0->matrix[1], &a0->matrix[2], 0.03490658849477768f);
-        vec_rotate_axis_us(a0->matrix, a0->matrix, &a0->matrix[2], 0.03490658849477768f);
+        vec_rotate_axis_us(&a0->matrix[1], &a0->matrix[1], &a0->matrix[2], DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
+        vec_rotate_axis_us(a0->matrix, a0->matrix, &a0->matrix[2], DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
         if (a0->state_time >= 0x3D) {
             moby_set_state(a0, 3, -1);
         }

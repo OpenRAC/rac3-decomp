@@ -114,7 +114,7 @@ void suck_cannon_shot_update_us(struct Moby *m) {
         a.x = 0.0f;
         a.y = 0.0f;
         a.z = 0.5f;
-        moby_rotate_about_point(m, &a, 0.14544411f, 0.174532935f, 0.209439531f);
+        moby_rotate_about_point(m, &a, DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         qcopy_00382CF8(&b, &m->position);
         projectile_curve_update(w->shadow, w, 0);
         vec_add_ab(&c, &m->position, &w->vel);
@@ -201,10 +201,10 @@ void suck_cannon_shot_update_us(struct Moby *m) {
                     r = rand_range_us(1.0f, 8.0f);
                     h = rand_range_us(2.0f, 6.0f);
                     /* BUG: both limits are the same, so this is always 0.0. */
-                    vec_scale_us(&b, w, rand_range_us(0.0f, 0.0f) * 0.0166666675f);
-                    b.x += fast_cos_us(ang) * (r * 0.0166666675f);
-                    b.y += fast_sin_us(ang) * (r * 0.0166666675f);
-                    b.z += h * 0.0166666675f;
+                    vec_scale_us(&b, w, rand_range_us(0.0f, 0.0f) * NTSC_FRAME_TIME);
+                    b.x += fast_cos_us(ang) * (r * NTSC_FRAME_TIME);
+                    b.y += fast_sin_us(ang) * (r * NTSC_FRAME_TIME);
+                    b.z += h * NTSC_FRAME_TIME;
                     qcopy_00382CF8(&c, &b);
                     c.z -= 0.1666666716f;
                     for (j = 9; j >= 0; j--) {

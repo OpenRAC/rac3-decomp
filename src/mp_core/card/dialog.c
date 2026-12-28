@@ -1,7 +1,10 @@
 #include "common.h"
+#include "version.h"
 #include "structs/mp_card_dialog.h"
 #include "structs/mp_core_records.h"
 #include "structs/globals_save.h"
+#include "structs/frontbin_records.h"
+#include "structs/save_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
@@ -31,6 +34,47 @@ void mp_retry_card_dialog_request(void) {
 /* localdecomp:end mp_retry_card_dialog_request */
 
 /* localdecomp:start mp_check_card_format */
+#ifdef VERSION_ASIA
+extern s32 save_card_settle_frames;
+__asm__(".extern save_card_settle_frames, 4");
+extern s32 overlay_message_id_00287DC8;
+extern s32 overlay_message_id_g;
+extern s32 overlay_message_flags_g;
+extern volatile s32 overlay_message_flags_00287DC8;
+__asm__(".extern overlay_message_flags_00287DC8, 16");
+__asm__(".extern overlay_message_id_00287DC8, 16");
+
+void mp_check_card_format(void) {
+    extern s32 save_card_settle_frames;
+    extern struct MemoryCardState memory_card_state_check[];
+    struct MemoryCardState *card;
+    struct MemoryCardState *state;
+    s32 none; s32 zero;
+    overlay_message_flags_g = overlay_message_flags_00287DC8 & ~0x20;
+    card = memory_card_state_check;
+    none = 0;
+    if (card->type != 2) return;
+    if (card->unk_10 != 0 && card->held == 0) {
+        card->unk_10 = 0;
+        overlay_message_id_00287DC8 = 7;
+    }
+    zero = 0;
+    if (card->held == none) {
+        overlay_message_id_g = 7;
+        return;
+    }
+    if (memory_card_state_check->type == 2) {
+        if (memory_card_state_check->unk_10 != 0 && memory_card_state_check->held != 0) {
+            memory_card_state_check->unk_10 = zero;
+            overlay_message_id_g = 0xB;
+            return;
+        }
+        state = memory_card_state_check;
+        if (state->type == 2 && state->unk_10 != zero) return;
+    }
+    if (save_card_settle_frames > zero) overlay_message_id_00287DC8 = 0xB;
+}
+#else
 extern s32 mp_memcard_block_00287DC8[];
 extern s32 mp_card_dialog_state_00287DC8;
 extern s32 mp_card_dialog_flags_00287DC8;
@@ -54,9 +98,32 @@ void mp_check_card_format(void) {
         mp_card_dialog_state_00287DC8 = 0xB;
     }
 }
+#endif
 /* localdecomp:end mp_check_card_format */
 
 /* localdecomp:start mp_wait_format_prompt */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_id_g;
+extern s32 overlay_message_flags_00287E30;
+extern s32 overlay_message_id_00287E30;
+__asm__(".extern overlay_message_flags_00287E30, 16");
+__asm__(".extern overlay_message_id_00287E30, 16");
+extern s32 memory_card_type[];
+extern u8 D_001D5BDD;
+void mp_wait_format_prompt(void) {
+    extern struct MemoryCardState memory_card_state_unformatted[];
+    struct MemoryCardState *card = memory_card_state_unformatted;
+    if (card->type != 2) {
+        overlay_message_id_g = 4;
+        return;
+    }
+    if (card->unk_10 != 0) {
+        overlay_message_id_g = 5;
+        return;
+    }
+    if (D_001D5BDD != 0 || (overlay_message_flags_00287E30 & 0x12)) overlay_message_id_00287E30 = 8;
+}
+#else
 typedef struct { u32 active:1, saveRequested:1, loadRequested:1, formatConfirmed:1, probeRequested:1, cancel:1, messageActive:1, showSaveError:1, showLoadError:1, transition:1, reserved10:1, rescan:1, restoreSlot:1, confirm:1, overwrite:1, rest:17; } DialogFlags;
 extern DialogFlags mp_card_dialog_flags_00287E30;
 extern s32 mp_first_card_type[];
@@ -73,9 +140,41 @@ void mp_wait_format_prompt(void) {
     }
     if (mp_card_return_on_cancel != 0 || (*(s32 *)&mp_card_dialog_flags_00287E30 & 0x12)) mp_card_dialog_state_00287E30 = 8;
 }
+#endif
 /* localdecomp:end mp_wait_format_prompt */
 
 /* localdecomp:start mp_handle_format_choice */
+#ifdef VERSION_ASIA
+extern s32 overlay_message_flags_00287E80;
+extern u8 front_end_active_00287E80;
+extern s32 overlay_message_id_00287E80_lui;
+__asm__(".extern overlay_message_flags_00287E80, 16");
+__asm__(".extern front_end_active_00287E80, 16");
+__asm__(".extern overlay_message_id_00287E80_lui, 16");
+extern s32 memory_card_state_00287E80[];
+extern s32 overlay_message_id_00287E80;
+extern void mp_clear_card_response(void);
+void mp_handle_format_choice(void) {
+    s32 flags;
+    if (memory_card_state_00287E80[2] != 2) {
+        overlay_message_id_00287E80 = 4;
+        return;
+    }
+    if (memory_card_state_00287E80[4] != 0) {
+        overlay_message_id_00287E80 = 5;
+        return;
+    }
+    flags = overlay_message_flags_00287E80;
+    if (flags & 0x20) {
+        mp_clear_card_response();
+        if (front_end_active_00287E80) overlay_message_id_00287E80 = 0x1A;
+        else overlay_message_id_00287E80 = 7;
+    } else if (flags & 8) {
+        overlay_message_flags_00287E80 = flags ^ 8;
+        overlay_message_id_00287E80_lui = 9;
+    }
+}
+#else
 extern s32 mp_memcard_block_00287E80[];
 extern s32 mp_card_dialog_state_00287E80;
 extern s32 mp_card_dialog_flags_00287E80;
@@ -101,6 +200,7 @@ void mp_handle_format_choice(void) {
         mp_card_dialog_state_00287E80 = 9;
     }
 }
+#endif
 /* localdecomp:end mp_handle_format_choice */
 
 /* localdecomp:start mp_request_card_format */
@@ -176,6 +276,31 @@ card->unk_168 = 0;
 /* localdecomp:end mp_start_card_scan */
 
 /* localdecomp:start mp_poll_card_scan */
+#ifdef VERSION_ASIA
+extern void mp_card_dialog_flags_clear(void);
+extern s32 overlay_message_id_00288038_lui;
+__asm__(".extern overlay_message_id_00288038_lui, 16");
+extern struct MemoryCardState memory_card_state_00288038[];
+extern s32 overlay_message_id_00288038;
+void mp_poll_card_scan(void) {
+    struct MemoryCardState *card = memory_card_state_00288038;
+    if (card->state != 2) return;
+    if (card->timer >= 0) return;
+    {
+        if (card->message != 0) {
+            mp_card_dialog_flags_clear();
+            overlay_message_id_00288038_lui = 4;
+        } else if (card->type != 2) {
+            overlay_message_id_00288038_lui = 4;
+        } else if (card->save_slot == -2) {
+            if (card->unk_0C + card->unk_20 >= 0x258) overlay_message_id_00288038_lui = 0xE;
+            else overlay_message_id_00288038_lui = 0x15;
+        } else if (card->save_slot >= -1) {
+            overlay_message_id_00288038_lui = 0x12;
+        }
+    }
+}
+#else
 extern struct MpMemcardBlock mp_memcard_block_00288038[];
 extern s32 mp_card_dialog_state_00288038;
 /*
@@ -207,6 +332,7 @@ void mp_poll_card_scan(void) {
         mp_card_dialog_state_00288038 = 0x12;
     }
 }
+#endif
 /* localdecomp:end mp_poll_card_scan */
 
 /* localdecomp:start mp_start_card_rescan */

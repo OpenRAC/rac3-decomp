@@ -55,7 +55,7 @@ void trailed_projectile_trail_emit_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         s32 size;
         s32 color;
         struct Particle *p;
-        f32 s = rand_range_us(0.1f, 0.2f) * 0.0166666675359f;
+        f32 s = rand_range_us(0.1f, 0.2f) * NTSC_FRAME_TIME;
         vec_scale_us(&v30, &v60, -s);
         r = rand_int_us(2, 4);
         if (random_next_us() & 2) {

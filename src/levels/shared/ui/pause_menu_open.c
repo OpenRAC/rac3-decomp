@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -432,7 +433,7 @@ void pause_menu_root_update(s32 screen) {
         gui_screen_set_next(menu_1c3_screen_get());
         break;
     case 21:
-        gui_screen_set_next(unlock_menu_screen_get());
+        gui_screen_set_next(ASIA_OR(pause_menu_exit_screen, unlock_menu_screen_get)());
         break;
     case 22:
         gui_screen_set_next(pause_list_menu_get());
@@ -886,6 +887,10 @@ extern void func_L01_0047ECB0_0047EC88();
  
 /* Calls two empty functions. */
 void pause_menu_call_empty_hooks(void) {
+#ifdef VERSION_ASIA
+    cheat_skin_first_check();
+    cheat_skin_second_check();
+#endif
     func_L01_0047ECB0_0047EC88();
     func_L01_0047ECB8_0047EC88();
 }

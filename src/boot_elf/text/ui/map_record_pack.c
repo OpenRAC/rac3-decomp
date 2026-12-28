@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/map_record_pack.h"
 #include "structs/globals_gameplay.h"
@@ -21,6 +22,7 @@ extern void map_coverage_downsample();
    object is active: zeroes if it has no data, otherwise a compressed copy, or a 128x128 bit mask
    if compressing returns -1. Also marks the level visited and keeps the largest compressed size
    per level in `map_record_max_sizes`. */
+extern u8 D_001D5BDD;
 void map_mask_store(void *out) {
     struct MapScreenState *map = &map_screen_state;
     s32 size;
@@ -29,6 +31,9 @@ void map_mask_store(void *out) {
             fill_words(out, 0, 0x800);
             return;
         }
+#ifdef VERSION_ASIA
+        if (D_001D5BDD != 0) return;
+#endif
         game_bit_set(level_current);
         size = compress_map_coverage(out, 0x800, map->unk_14, map->unk_0C);
         if (size == -1) {

@@ -152,10 +152,10 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
                 ang = angle_between_us(fast_atan2_us(m->position.x - o->unk_A0,
                                                 m->position.y - o->unk_A4),
                                   o->angle);
-                if (1.919862151145935f < ang) {
+                if (DEG_TO_RAD(110.0f) < ang) {
                     continue;
                 }
-                if (1.0471975803375244f < fabs_asm(fast_atan2_us(vec_distance_xy_us(&m->position.x, &o->unk_A0),
+                if (DEG_TO_RAD(60.0f) < fabs_asm(fast_atan2_us(vec_distance_xy_us(&m->position.x, &o->unk_A0),
                                                                  o->unk_A8 - m->position.z))) {
                     continue;
                 }
@@ -204,22 +204,22 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
     }
     a = angle_sub_us(fast_atan2_us(pos.x - tmp.x, pos.y - tmp.y), o->angle);
     b = fast_atan2_us(vec_distance_xy_us(&pos, &tmp), tmp.z - pos.z);
-    if (1.029744267463684f < a) {
-        a = 1.029744267463684f;
-    } else if (a < -1.029744267463684f) {
-        a = -1.029744267463684f;
+    if (DEG_TO_RAD(59.0f) < a) {
+        a = DEG_TO_RAD(59.0f);
+    } else if (a < -DEG_TO_RAD(59.0f)) {
+        a = -DEG_TO_RAD(59.0f);
     }
-    if (0.6108652353286743f < b) {
-        b = 0.6108652353286743f;
+    if (DEG_TO_RAD(35.0f) < b) {
+        b = DEG_TO_RAD(35.0f);
     }
-    if (b < -0.4363323152065277f) {
-        b = -0.4363323152065277f;
+    if (b < -DEG_TO_RAD(25.0f)) {
+        b = -DEG_TO_RAD(25.0f);
     }
     if (Gt16_0063C840(o->unk_311, -3)) {
-        if (0.296705961227417f < a) {
-            a = 0.296705961227417f;
-        } else if (a < -0.296705961227417f) {
-            a = -0.296705961227417f;
+        if (DEG_TO_RAD(17.0f) < a) {
+            a = DEG_TO_RAD(17.0f);
+        } else if (a < -DEG_TO_RAD(17.0f)) {
+            a = -DEG_TO_RAD(17.0f);
         }
         b = 0.0f;
     }

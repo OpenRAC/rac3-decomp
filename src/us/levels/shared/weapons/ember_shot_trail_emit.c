@@ -68,7 +68,7 @@ void ember_shot_trail_emit_us(struct Moby *self, vu0_v4 *a1, vu0_v4 *a2) {
             spin = (s32)sf;
         }
         {
-            f32 sp = -(RANDF(0.1f, 0.2f) * 0.016666668f);
+            f32 sp = -(RANDF(0.1f, 0.2f) * NTSC_FRAME_TIME);
             vec_scale_us(&v20, &v50, sp);
         }
         {

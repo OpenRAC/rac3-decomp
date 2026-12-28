@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -48,6 +49,9 @@ void mp_clan_lobby_screen_refresh_us(MpClanLobbyHeaderScreen *this) {
         name = mp_clan_find_by_id_us(net, b, a);
         if (name != 0) {
             this->unk_130->vtbl->unk_B8(this->unk_130, name + 0x20);
+#ifdef VERSION_ASIA
+            this->unk_130->vtbl->unk_E4(this->unk_130, 0.25f);
+#endif
             this->unk_140->vtbl->unk_1C(this->unk_140, 0, 0);
             this->unk_144->vtbl->unk_1C(this->unk_144, 3, 0);
             this->unk_148->vtbl->unk_1C(this->unk_148, 3, 0);

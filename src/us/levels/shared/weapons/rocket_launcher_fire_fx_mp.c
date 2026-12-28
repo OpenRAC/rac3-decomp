@@ -89,10 +89,10 @@ void rocket_launcher_fire_fx_mp_us(struct Moby *a0) {
     ang = 0.0f;
     vec_add_ab(&v30, &a0->position, &v20);
     a0->class_byte = 6;
-    vec_rotate_axis_us(&v20, s + 0x380, s + 0x390, 0.34906584f);
+    vec_rotate_axis_us(&v20, s + 0x380, s + 0x390, DEG_TO_RAD(20.0f));
     v10 = v20;
     for (i = 19; i >= 0; i--) {
-        ang = angle_add_us(ang, rand_range_mp_us(0.0f, 0.62831855f));
+        ang = angle_add_us(ang, rand_range_mp_us(0.0f, DEG_TO_RAD(36.0f)));
         vec_scale_us(&v40, &v10, rand_range_mp_us(0.10000001f, 0.3f));
         p = particle_spawn_fire_streak(&v30, &v40);
         if (p != 0) {
@@ -111,7 +111,7 @@ void rocket_launcher_fire_fx_mp_us(struct Moby *a0) {
             quat_rotate_vec_us(&v10, &v20, &q);
         }
     }
-    vec_rotate_axis_us(&v20, s + 0x380, s + 0x390, rocket_ember_cone_angle_us * 0.017453292f);
+    vec_rotate_axis_us(&v20, s + 0x380, s + 0x390, rocket_ember_cone_angle_us * DEG_TO_RAD(1.0f));
     ang = 0.0f;
     v10 = v20;
     qzero(&v60);
@@ -119,8 +119,8 @@ void rocket_launcher_fire_fx_mp_us(struct Moby *a0) {
         vec_scale_us(&v60, s + 0x140, 1.7f);
     }
     for (i = 0; i < 20; i++) {
-        ang = angle_add_us(ang, rand_range_mp_us(0.0f, 0.62831855f));
-        vec_scale_us(&v40, &v10, rand_range_mp_us(rocket_ember_min_speed_us * 0.0166666675f, rocket_ember_max_speed_us * 0.0166666675f));
+        ang = angle_add_us(ang, rand_range_mp_us(0.0f, DEG_TO_RAD(36.0f)));
+        vec_scale_us(&v40, &v10, rand_range_mp_us(rocket_ember_min_speed_us * NTSC_FRAME_TIME, rocket_ember_max_speed_us * NTSC_FRAME_TIME));
         vec_add_ab(&v40, &v40, &v60);
         life = rocket_ember_life_us;
         spin = rand_range_signed_mp_us(1.0f, 2.0f);

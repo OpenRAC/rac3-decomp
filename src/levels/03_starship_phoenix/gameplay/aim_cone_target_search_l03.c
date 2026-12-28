@@ -126,7 +126,7 @@ struct Moby *aim_cone_target_search_l03(struct Moby *shooter, vu0_v4 *from, f32 
                     w = vec3_dot(&v250, &h3->body_moby->matrix[0]);
                     len = vec_length(&v250);
                     if (len != 0.0f) {
-                        if (1.5707964f - fast_asin(w / len) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(w / len) < DEG_TO_RAD(60.0f)) {
                             flag = 1;
                         }
                     }
@@ -136,7 +136,7 @@ struct Moby *aim_cone_target_search_l03(struct Moby *shooter, vu0_v4 *from, f32 
             if (distance < 2.5f) {
                 if (angle_between(h2->body_moby->rotation.z,
                                   fast_atan2(candidate->position.x - h2->pos.x,
-                                                candidate->position.y - h2->pos.y)) < 1.0471976f) {
+                                                candidate->position.y - h2->pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (__builtin_fabsf(pp->z - mpos.z) < 2.0f) {
                         flag = 1;
                     }
@@ -160,7 +160,7 @@ struct Moby *aim_cone_target_search_l03(struct Moby *shooter, vu0_v4 *from, f32 
         vec_add_ab(&v240, &v240, pp);
         a = fast_asin(vec_distance(&v240, &mpos) / (distance + distance));
         a = a + a;
-        if (aim_search_cone_degrees_l03 * 0.017453292f < a) {
+        if (aim_search_cone_degrees_l03 * DEG_TO_RAD(1.0f) < a) {
             damage = moby_damage_record(candidate);
             if (damage != 0) {
                 w = damage->radius;
@@ -174,40 +174,39 @@ struct Moby *aim_cone_target_search_l03(struct Moby *shooter, vu0_v4 *from, f32 
                 }
             }
         }
-        if (!(a < aim_search_cone_degrees_l03 * 0.017453292f)) {
-            continue;
-        }
-        flag = 1;
-        v250 = *pp;
-        j = 0;
-        while (coll_line(&v250, &mpos, 6, shooter, 0) != 0 && ++j < 7) {
-            blocker = coll_hit_moby[0];
-            if (blocker != 0) {
-                if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
-                    skipped[skipped_count++] = blocker;
-                    blocker->collision = 0;
-                    if (skipped_count >= 0x80) {
+        if (a < aim_search_cone_degrees_l03 * DEG_TO_RAD(1.0f)) {
+            flag = 1;
+            v250 = *pp;
+            j = 0;
+            while (coll_line(&v250, &mpos, 6, shooter, 0) != 0 && ++j < 7) {
+                blocker = coll_hit_moby[0];
+                if (blocker != 0) {
+                    if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
+                        skipped[skipped_count++] = blocker;
+                        blocker->collision = 0;
+                        if (skipped_count >= 0x80) {
+                            break;
+                        }
+                        v250 = *hit;
+                        continue;
+                    }
+                    if (blocker == candidate) {
                         break;
                     }
-                    v250 = *hit;
-                    continue;
                 }
-                if (blocker == candidate) {
-                    break;
+                flag = 0;
+                break;
+            }
+            if (flag != 0) {
+                *pitch = -pitch_to;
+                best_distance = distance;
+                if (yaw_error < DEG_TO_RAD(10.0f)) {
+                    *yaw = yaw_to;
                 }
-            }
-            flag = 0;
-            break;
-        }
-        if (flag != 0) {
-            *pitch = -pitch_to;
-            best_distance = distance;
-            if (yaw_error < 0.17453292f) {
-                *yaw = yaw_to;
-            }
-            target = candidate;
-            if (candidate == ((struct Moby **)shooter_pvars)[4]) {
-                return target;
+                target = candidate;
+                if (candidate == ((struct Moby **)shooter_pvars)[4]) {
+                    return target;
+                }
             }
         }
     }

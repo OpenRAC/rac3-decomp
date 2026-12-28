@@ -30,42 +30,42 @@ s32 annihilation_screen_picture_c[] = {
 #include "data_inc/D_L07_001D6BA0.inc"
 };
 
-u32 D_L07_002E85B0[] = {
-#include "data_inc/D_L07_002E85B0.inc"
-};
-
 u8 annihilation_screen_corners[] = {
 #include "data_inc/D_L07_002E85F0.inc"
-};
-
-u32 D_L07_002E8620[] = {
-#include "data_inc/D_L07_002E8620.inc"
 };
 
 u8 annihilation_screen_scene1[] = {
 #include "data_inc/D_L07_002E8660.inc"
 };
 
-u32 D_L07_002E8680[] = {
-#include "data_inc/D_L07_002E8680.inc"
-};
-
 u8 annihilation_screen_scene2[] = {
 #include "data_inc/D_L07_002E86C0.inc"
-};
-
-u32 D_L07_002E86E0[] = {
-#include "data_inc/D_L07_002E86E0.inc"
 };
 
 u8 annihilation_screen_scene4_buffer[] = {
 #include "data_inc/D_L07_002E8720.inc"
 };
 
-u32 D_L07_002E88A0[] = {
-#include "data_inc/D_L07_002E88A0.inc"
-};
-
 u32 annihilation_screen_scene4[] = {
 #include "data_inc/D_L07_002E88E0.inc"
+};
+
+u32 D_L07_002E85B0[] = {
+#include "data_inc/D_L07_002E85B0.inc"
+};
+
+u32 D_L07_002E8620[] = {
+#include "data_inc/D_L07_002E8620.inc"
+};
+
+u32 D_L07_002E8680[] = {
+#include "data_inc/D_L07_002E8680.inc"
+};
+
+u32 D_L07_002E86E0[] = {
+#include "data_inc/D_L07_002E86E0.inc"
+};
+
+u32 D_L07_002E88A0[] = {
+#include "data_inc/D_L07_002E88A0.inc"
 };

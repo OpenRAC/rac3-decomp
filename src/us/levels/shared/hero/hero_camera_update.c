@@ -82,9 +82,9 @@ void hero_camera_update_us(void) {
         option = display_is_50hz_us[0xA4];
         if (!option && (hero_us.state == 1 || hero_us.state == 29)) hero_us.look_cam_flags |= 8;
         if (hero_us.state_type == 3 || hero_us.state_type == 20) {
-            if (hero_us.look_cam_limit_up != -0.7853982f) approach_float_us(&hero_us.look_cam_limit_up, -0.7853982f, 0.0349065885f);
+            if (hero_us.look_cam_limit_up != -DEG_TO_RAD(45.0f)) approach_float_us(&hero_us.look_cam_limit_up, -DEG_TO_RAD(45.0f), DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
         } else {
-            if (hero_us.look_cam_limit_up != -1.0471976f) approach_float_us(&hero_us.look_cam_limit_up, -1.0471976f, 0.0349065885f);
+            if (hero_us.look_cam_limit_up != -DEG_TO_RAD(60.0f)) approach_float_us(&hero_us.look_cam_limit_up, -DEG_TO_RAD(60.0f), DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
         }
         m = (struct FpsCamCamState *)hero_us.look_cam_matrix;
         fps_cam_update_us(m, hero_pad_us, (u8 *)m - 0x20, (u8 *)m - 0x30, &target, option, 1.0f);

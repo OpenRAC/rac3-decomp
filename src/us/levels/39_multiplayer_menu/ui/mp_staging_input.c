@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -225,7 +226,7 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
             return 1;
         }
     }
-    if (event == 7 && mp_match_settings_ptr_us != 0) {
+    if ((event == 7 ASIA_ONLY(|| event == 6)) && mp_match_settings_ptr_us != 0) {
         level_sound_play_now(4, 0, 0);
         idx = obj->focus - 15;
         if ((u32)idx < 0x28 && obj->pending_action == 0) {
@@ -323,7 +324,7 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
             return 1;
         }
     }
-    if (event == 8) {
+    if (event == BY_VERSION(8, 8, 9)) {
         S_006C1730_G *g3 = D_L39_00247A74_006BEC18;
         mp_menu_run_ctf_options(g3, obj->mode, obj->minutes, obj->kill_limit, obj->nodes, obj->captures, obj->style, obj->weapons,
                           obj->rule_four, obj->rule_two, obj->rule_three, obj->rule_six, obj->teams);

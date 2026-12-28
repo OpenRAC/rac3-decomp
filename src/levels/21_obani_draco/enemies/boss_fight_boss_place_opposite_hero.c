@@ -53,9 +53,9 @@ void boss_fight_boss_place_opposite_hero(struct Moby *moby) {
     }
     hero_data = &hero;
     position.x = fast_cos(angle_add(fast_atan2(hero_data->pos.x - obani_arena_center,
-                                                      hero_data->pos.y - obani_arena_center_y), 3.1415927f)) * 9.0f;
+                                                      hero_data->pos.y - obani_arena_center_y), DEG_TO_RAD(180.0f))) * 9.0f;
     position.y = fast_sin(angle_add(fast_atan2(hero_data->pos.x - obani_arena_center,
-                                                      hero_data->pos.y - obani_arena_center_y), 3.1415927f)) * 9.0f;
+                                                      hero_data->pos.y - obani_arena_center_y), DEG_TO_RAD(180.0f))) * 9.0f;
     position.z = 0.0f;
     vec_add_ab(&position, &obani_arena_center, &position);
     position.z = raycast_down_height_front(&position, 0, 0, 0.5f);

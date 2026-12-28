@@ -68,16 +68,16 @@ void florana_enemy_projectile_update_us(struct Moby *self) {
         v50 = st.v2;
         math_lerp_vec4_us(&self->matrix[2], &t40, &v50, 0.25f);
         vec_set_length_us(&self->matrix[2], &self->matrix[2], 1.0f);
-        vec_rotate_axis_us(self->matrix, self->matrix, &self->matrix[2], -0.63995409f);
-        vec_rotate_axis_us(&self->matrix[1], &self->matrix[1], &self->matrix[2], -0.63995409f);
+        vec_rotate_axis_us(self->matrix, self->matrix, &self->matrix[2], -(DEG_TO_RAD(2200.0f) * NTSC_FRAME_TIME));
+        vec_rotate_axis_us(&self->matrix[1], &self->matrix[1], &self->matrix[2], -(DEG_TO_RAD(2200.0f) * NTSC_FRAME_TIME));
     } else {
         st.unk_00 = *(vu0_v4 *)zero_vector_florana_us;
         st.unk_00.z = 1.0f;
         st.push = self->matrix[2];
         math_lerp_vec4_us(&self->matrix[2], &st.push, &st.unk_00, 0.041f);
         vec_set_length_us(&self->matrix[2], &self->matrix[2], 1.0f);
-        vec_rotate_axis_us(self->matrix, self->matrix, &self->matrix[2], -0.63995409f);
-        vec_rotate_axis_us(&self->matrix[1], &self->matrix[1], &self->matrix[2], -0.63995409f);
+        vec_rotate_axis_us(self->matrix, self->matrix, &self->matrix[2], -(DEG_TO_RAD(2200.0f) * NTSC_FRAME_TIME));
+        vec_rotate_axis_us(&self->matrix[1], &self->matrix[1], &self->matrix[2], -(DEG_TO_RAD(2200.0f) * NTSC_FRAME_TIME));
     }
     {
         s32 id = m->sound;

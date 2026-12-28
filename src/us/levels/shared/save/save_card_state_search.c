@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_save.h"
 
@@ -15,8 +16,8 @@ void save_card_state_search_us(void) {
         state->result = 0;
         state->request = 7;
         state->request_card = 0;
-        *(s32 *)0x00240578 = 13;
-        *(s32 *)0x0024057C = D_001D4CEC_sda & ~0x800;
+        *(s32 *)BY_VERSION(0x00240578, 0x246AF8, 0x286D78) = 13;
+        *(s32 *)BY_VERSION(0x0024057C, 0x246AFC, 0x286D7C) = D_001D4CEC_sda & ~0x800;
     }
 }
 /* localdecomp:end func_L39_005A3830 */

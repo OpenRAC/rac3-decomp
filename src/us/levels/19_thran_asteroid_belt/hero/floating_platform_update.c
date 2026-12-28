@@ -155,7 +155,7 @@ void floating_platform_update_us(struct Moby *m) {
                     dir_from_angles_us(&d, 1.0f, rnd, rand_angle_us());
                     vec_add_ab(&d, &d, &m->position);
                     qzero(&a);
-                    a.z = -0.016666668f;
+                    a.z = -NTSC_FRAME_TIME;
                     a.w = 1.0f;
                     particle_spawn_snowflake_us(&d, 0, &a, 10.0f);
                 }
@@ -182,7 +182,7 @@ void floating_platform_update_us(struct Moby *m) {
                     d.z = 0.0f;
                     vec_add_ab(&d, &d, &m->position);
                     d.z = s->unk_74;
-                    ang = ang + rand_range_us(-0.17453292f, 0.17453292f);
+                    ang = ang + rand_range_us(-DEG_TO_RAD(10.0f), DEG_TO_RAD(10.0f));
                     sc = -s->vel_x * rand_range_us(0.2f, 0.5f);
                     a.x = fast_cos_us(ang) * sc;
                     a.y = fast_sin_us(ang) * sc;

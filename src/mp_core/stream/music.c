@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/mp_stream_music.h"
 #include "structs/globals_ui.h"
 #include "structs/globals_movie.h"
@@ -13,7 +14,7 @@ typedef struct {
     /* 0x148 */ s32 pad;
 } LocalizedStreams;
 typedef struct {
-    u8 pad0[0x1284];
+    u8 pad0[0x1284 + DISC_TOC_SHIFT];
     s32 voiceBase;
     u8 pad1288[0x1E78 - 0x1288];
     struct MpDiscDirectoryEntries voiceFiles[1];
@@ -340,7 +341,7 @@ void mp_queue_music_pair(int index, int mode, int volume)
 
 /* localdecomp:start mp_start_transition_track */
 typedef struct {
-    u8 pad0[0x7A04];
+    u8 pad0[0x7A04 + DISC_TOC_SHIFT];
     s32 base;
     struct MpDiscDirectoryEntries entries[1];
 } TransitionFiles;

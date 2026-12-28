@@ -35,7 +35,7 @@ void weapon_upgrade_fx_strand_spawn_us(struct Moby *m) {
         if(p->owner == 0) {
             p->owner=m;
             p->angle=func_L01_00440978();
-            p->speed=rand_range_signed_us(1200.0f,1400.0f)*0.017453292f*0.0166666675f;
+            p->speed=rand_range_signed_us(1200.0f,1400.0f)*DEG_TO_RAD(1.0f)*NTSC_FRAME_TIME;
             p->life=37;
             p->scale=func_L01_004408C0(0.3f,0.4f);
             func_L01_0040C0F0(&forward,(u8 *)v->moby3+0xD0,1.0f);

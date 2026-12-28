@@ -48,8 +48,8 @@ s32 aquatos_scripted_actor_init_us(struct Moby *a) {
     p->unk_194 = 0.3f;
     p->unk_198 = 2.2f;
     p->unk_19C = 2.0f;
-    p->unk_1A0 = 1.3089969f;
-    p->unk_1C0 = 3.1415927f;
+    p->unk_1A0 = DEG_TO_RAD(75.0f);
+    p->unk_1C0 = DEG_TO_RAD(180.0f);
     p->unk_1BC = 0.0027222223579883575f;
     p->unk_1C4 = 1.0f;
     p->unk_1C8 |= 2;

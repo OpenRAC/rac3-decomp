@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -186,7 +187,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
         screen->requestClan = 1;
     }
 
-    if (event == 6) {
+    if (event == BY_VERSION(6, 6, 8)) {
         mp_clan_refresh(mp_lobby_context->clan, 0);
         level_sound_play_now(4, 0, 0);
         screen->requestBuddies = 1;
@@ -194,7 +195,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
         screen->requestClan = 1;
         screen->requestAccount = 1;
         screen->requestStats = 1;
-    } else if (event == 7) {
+    } else if (event == 7 KOREA_ONLY(|| event == 6)) {
         level_sound_play_now(4, 0, 0);
         buddies = (struct PlayerDetailsList *)mp_lobby_context->buddies;
         ignored = (struct PlayerDetailsList *)mp_lobby_context->ignore_list;
@@ -339,8 +340,10 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             target = mp_menu_manager;
             game = mp_menu_message_box(target, settings, text_get(0x1031), 3, 0.6f, 0);
             if (game == 1) {
+#ifndef VERSION_ASIA
                 mp_sprintf(message, mp_details_clan_notice_format, 0x4D, text_get(0x1732));
                 mp_player_lookup_send_private(mp_lobby_context->accounts, screen->accountId, message, 1);
+#endif
                 screen->items[10]->vtable->notify_state(screen->items[10], 0, 0);
                 screen->items[8]->vtable->notify_state(screen->items[8], 2, 0);
                 mp_clan_remove_member(clanService, screen->accountId);

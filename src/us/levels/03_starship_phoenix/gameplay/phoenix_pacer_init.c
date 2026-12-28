@@ -16,10 +16,10 @@ void phoenix_pacer_init_us(struct Moby *object) {
     vars->walker.clearance = vars->walker.radius = 0.3f;
     vars->walker.stop_distance = 0.2f;
     vars->walker.step_down = vars->walker.step_up = 0.8f;
-    vars->walker.max_slope = 1.48352981f;
-    vars->walker.turn_limit = 0.0872664626f;
+    vars->walker.max_slope = DEG_TO_RAD(85.0f);
+    vars->walker.turn_limit = DEG_TO_RAD(5.0f);
     vars->walker.gravity = 0.00272222236f;
     vars->walker.flags = flags;
-    func_L03_00445E50(object, 0.0444444455f, 0.166666672f, 0.0104719754f, 0.279252708f);
+    func_L03_00445E50(object, 0.0444444455f, 0.166666672f, DEG_TO_RAD(0.6f), DEG_TO_RAD(960.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L03_003CEE58 */

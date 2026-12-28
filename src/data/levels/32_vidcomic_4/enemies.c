@@ -2,6 +2,62 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+f32 vidcomic4_ring_boss_max_speed_x[] = {
+#include "data_inc/D_L32_001DE6FC.inc"
+};
+
+f32 vidcomic4_ring_boss_collision_radius[] = {
+#include "data_inc/D_L32_001DE700.inc"
+};
+
+f32 ring_spark_flash_speed[] = {
+#include "data_inc/D_L32_001DE81C.inc"
+};
+
+s32 D_L32_001DE820[] = {
+#include "data_inc/D_L32_001DE820.inc"
+};
+
+s32 D_L32_001DE824[] = {
+#include "data_inc/D_L32_001DE824.inc"
+};
+
+f32 D_L32_001DE828[] = {
+#include "data_inc/D_L32_001DE828.inc"
+};
+
+f32 ring_spark_speed[] = {
+#include "data_inc/D_L32_001DE82C.inc"
+};
+
+f32 ring_spark_size[] = {
+#include "data_inc/D_L32_001DE834.inc"
+};
+
+s32 ring_spark_life[] = {
+#include "data_inc/D_L32_001DE838.inc"
+};
+
+f32 D_L32_001DE840[] = {
+#include "data_inc/D_L32_001DE840.inc"
+};
+
+s32 ring_spark_blend_odds[] = {
+#include "data_inc/D_L32_001DE848.inc"
+};
+
+f32 ring_strike_particle_radius[] = {
+#include "data_inc/D_L32_001DE898.inc"
+};
+
+f32 ring_strike_particle_speed[] = {
+#include "data_inc/D_L32_001DE89C.inc"
+};
+
+s32 ring_strike_particle_count[] = {
+#include "data_inc/D_L32_001DE8A0.inc"
+};
+
 u32 vidcomic4_ring_boss_fly_speed[] = {
 #include "data_inc/D_L32_001DE614.inc"
 };
@@ -150,12 +206,12 @@ s32 vidcomic4_ring_boss_brake_frames[] = {
 #include "data_inc/D_L32_001DE6F8.inc"
 };
 
-f32 vidcomic4_ring_boss_max_speed_x[] = {
-#include "data_inc/D_L32_001DE6FC.inc"
+f32 vidcomic4_ring_boss_max_speed_x_us[] = {
+#include "data_inc/D_L32_001DE73C.inc"
 };
 
-f32 vidcomic4_ring_boss_collision_radius[] = {
-#include "data_inc/D_L32_001DE700.inc"
+f32 vidcomic4_ring_boss_collision_radius_us[] = {
+#include "data_inc/D_L32_001DE740.inc"
 };
 
 s32 vidcomic4_ring_boss_emitters_registered[] = {
@@ -206,14 +262,6 @@ s32 ring_glow_particle_texture_index[] = {
 #include "data_inc/D_L32_001DE730.inc"
 };
 
-f32 vidcomic4_ring_boss_max_speed_x_us[] = {
-#include "data_inc/D_L32_001DE73C.inc"
-};
-
-f32 vidcomic4_ring_boss_collision_radius_us[] = {
-#include "data_inc/D_L32_001DE740.inc"
-};
-
 s32 ring_particle_even_color_from[] = {
 #include "data_inc/D_L32_001DE744.inc"
 };
@@ -258,7 +306,7 @@ f32 D_L32_001DE784[] = {
 #include "data_inc/D_L32_001DE784.inc"
 };
 
-f32 D_L32_001DE788[] = {
+u32 D_L32_001DE788[] = {
 #include "data_inc/D_L32_001DE788.inc"
 };
 
@@ -314,7 +362,7 @@ f32 ring_beam_glow_start_length[] = {
 #include "data_inc/D_L32_001DE7C0.inc"
 };
 
-f32 ring_beam_glow_start_radius[] = {
+u32 ring_beam_glow_start_radius[] = {
 #include "data_inc/D_L32_001DE7C4.inc"
 };
 
@@ -382,40 +430,40 @@ f32 ring_beam_glow_max_radius[] = {
 #include "data_inc/D_L32_001DE810.inc"
 };
 
-f32 ring_spark_flash_speed[] = {
-#include "data_inc/D_L32_001DE81C.inc"
+f32 D_L32_001DE85C_003A13D8[] = {
+#include "data_inc/D_L32_001DE85C_003A13D8.inc"
 };
 
-s32 D_L32_001DE820[] = {
-#include "data_inc/D_L32_001DE820.inc"
+s32 D_L32_001DE860_003A13D8[] = {
+#include "data_inc/D_L32_001DE860_003A13D8.inc"
 };
 
-s32 D_L32_001DE824[] = {
-#include "data_inc/D_L32_001DE824.inc"
+s32 D_L32_001DE864_003A13D8[] = {
+#include "data_inc/D_L32_001DE864_003A13D8.inc"
 };
 
-f32 D_L32_001DE828[] = {
-#include "data_inc/D_L32_001DE828.inc"
+f32 D_L32_001DE868_003A13D8[] = {
+#include "data_inc/D_L32_001DE868_003A13D8.inc"
 };
 
-f32 ring_spark_speed[] = {
-#include "data_inc/D_L32_001DE82C.inc"
+f32 D_L32_001DE86C_003A13D8[] = {
+#include "data_inc/D_L32_001DE86C_003A13D8.inc"
 };
 
-f32 ring_spark_size[] = {
-#include "data_inc/D_L32_001DE834.inc"
+f32 ring_spark_size_us[] = {
+#include "data_inc/D_L32_001DE874.inc"
 };
 
-s32 ring_spark_life[] = {
-#include "data_inc/D_L32_001DE838.inc"
+s32 D_L32_001DE878_003A13D8[] = {
+#include "data_inc/D_L32_001DE878_003A13D8.inc"
 };
 
-f32 D_L32_001DE840[] = {
-#include "data_inc/D_L32_001DE840.inc"
+f32 D_L32_001DE880_003A13D8[] = {
+#include "data_inc/D_L32_001DE880_003A13D8.inc"
 };
 
-s32 ring_spark_blend_odds[] = {
-#include "data_inc/D_L32_001DE848.inc"
+s32 D_L32_001DE888_003A13D8[] = {
+#include "data_inc/D_L32_001DE888_003A13D8.inc"
 };
 
 f32 ring_wave_spark_spread[] = {
@@ -438,56 +486,28 @@ f32 ring_wave_spark_height[] = {
 #include "data_inc/D_L32_001DE85C.inc"
 };
 
-f32 D_L32_001DE85C_003A13D8[] = {
-#include "data_inc/D_L32_001DE85C_003A13D8.inc"
-};
-
 s32 ring_wave_damage[] = {
 #include "data_inc/D_L32_001DE860.inc"
-};
-
-s32 D_L32_001DE860_003A13D8[] = {
-#include "data_inc/D_L32_001DE860_003A13D8.inc"
 };
 
 f32 ring_wave_damage_radius[] = {
 #include "data_inc/D_L32_001DE864.inc"
 };
 
-s32 D_L32_001DE864_003A13D8[] = {
-#include "data_inc/D_L32_001DE864_003A13D8.inc"
-};
-
 f32 ring_wave_damage_offset[] = {
 #include "data_inc/D_L32_001DE868.inc"
-};
-
-f32 D_L32_001DE868_003A13D8[] = {
-#include "data_inc/D_L32_001DE868_003A13D8.inc"
 };
 
 f32 ring_wave_speed[] = {
 #include "data_inc/D_L32_001DE86C.inc"
 };
 
-f32 D_L32_001DE86C_003A13D8[] = {
-#include "data_inc/D_L32_001DE86C_003A13D8.inc"
-};
-
 s32 ring_glow_fade_start[] = {
 #include "data_inc/D_L32_001DE870.inc"
 };
 
-f32 ring_spark_size_us[] = {
-#include "data_inc/D_L32_001DE874.inc"
-};
-
 f32 ring_wave_spark_scale[] = {
 #include "data_inc/D_L32_001DE878.inc"
-};
-
-s32 D_L32_001DE878_003A13D8[] = {
-#include "data_inc/D_L32_001DE878_003A13D8.inc"
 };
 
 f32 ring_wave_glow_offset[] = {
@@ -498,16 +518,8 @@ u32 ring_wave_height_offset[] = {
 #include "data_inc/D_L32_001DE880.inc"
 };
 
-f32 D_L32_001DE880_003A13D8[] = {
-#include "data_inc/D_L32_001DE880_003A13D8.inc"
-};
-
 u8 D_L32_001DE888[] = {
 #include "data_inc/D_L32_001DE888.inc"
-};
-
-s32 D_L32_001DE888_003A13D8[] = {
-#include "data_inc/D_L32_001DE888_003A13D8.inc"
 };
 
 f32 D_L32_001DE88C[] = {
@@ -518,20 +530,20 @@ f32 D_L32_001DE890[] = {
 #include "data_inc/D_L32_001DE890.inc"
 };
 
-f32 D_L32_001DE894[] = {
+u32 D_L32_001DE894[] = {
 #include "data_inc/D_L32_001DE894.inc"
 };
 
-f32 ring_strike_particle_radius[] = {
-#include "data_inc/D_L32_001DE898.inc"
+f32 ring_strike_particle_radius_us[] = {
+#include "data_inc/D_L32_001DE8D8.inc"
 };
 
-f32 ring_strike_particle_speed[] = {
-#include "data_inc/D_L32_001DE89C.inc"
+f32 D_L32_001DE8DC_003A2428[] = {
+#include "data_inc/D_L32_001DE8DC_003A2428.inc"
 };
 
-s32 ring_strike_particle_count[] = {
-#include "data_inc/D_L32_001DE8A0.inc"
+s32 D_L32_001DE8E0_003A2428[] = {
+#include "data_inc/D_L32_001DE8E0_003A2428.inc"
 };
 
 s32 vidcomic4_boss_particle_color_a[] = {
@@ -582,10 +594,6 @@ f32 vidcomic4_boss_particle_velocity_scale[] = {
 #include "data_inc/D_L32_001DE8D4.inc"
 };
 
-f32 ring_strike_particle_radius_us[] = {
-#include "data_inc/D_L32_001DE8D8.inc"
-};
-
 f32 D_L32_001DE8D8_003A7F48[] = {
 #include "data_inc/D_L32_001DE8D8_003A7F48.inc"
 };
@@ -594,16 +602,8 @@ f32 vidcomic4_boss_walk_acceleration[] = {
 #include "data_inc/D_L32_001DE8DC.inc"
 };
 
-f32 D_L32_001DE8DC_003A2428[] = {
-#include "data_inc/D_L32_001DE8DC_003A2428.inc"
-};
-
 s32 vidcomic4_boss_intro_delay_frames[] = {
 #include "data_inc/D_L32_001DE8E0.inc"
-};
-
-s32 D_L32_001DE8E0_003A2428[] = {
-#include "data_inc/D_L32_001DE8E0_003A2428.inc"
 };
 
 f32 vidcomic4_boss_yaw_facing_neg_x[] = {
@@ -622,7 +622,7 @@ f32 vidcomic4_boss_backward_walk_anim_rate[] = {
 #include "data_inc/D_L32_001DE8F0.inc"
 };
 
-f32 vidcomic4_boss_arrive_distance[] = {
+u32 vidcomic4_boss_arrive_distance[] = {
 #include "data_inc/D_L32_001DE8F4.inc"
 };
 
@@ -714,7 +714,7 @@ f32 vidcomic4_boss_gravity[] = {
 #include "data_inc/D_L32_001DE94C.inc"
 };
 
-f32 vidcomic4_boss_jump_gravity[] = {
+u32 vidcomic4_boss_jump_gravity[] = {
 #include "data_inc/D_L32_001DE950.inc"
 };
 

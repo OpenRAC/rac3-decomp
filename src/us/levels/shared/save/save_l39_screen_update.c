@@ -1,9 +1,12 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_save.h"
 
 /* localdecomp:start func_L39_005A33A0 */
+__asm__(".extern save_card_settle_frames, 4");
+extern s32 save_card_settle_frames;
 __asm__(".extern D_L39_0024BF78, 16");
 __asm__(".extern D_L39_0024BF74, 16");
 __asm__(".extern D_L39_0024057C, 16");
@@ -20,6 +23,9 @@ extern void (*save_state_handlers_mp_us[])(void);
  * to 24 or 22 when flag 0x80 or 0x100 is set, and resets a frame counter when the mode changes. */
 void save_l39_screen_update_us(void) {
     int old;
+#ifdef VERSION_ASIA
+    save_card_settle_frames = save_card_settle_frames - 1 >= 0 ? save_card_settle_frames - 1 : 0;
+#endif
     if (mp_memcard_block_us.error != 0 || (mp_memcard_block_us.type == 2 && mp_memcard_block_us.result != 0) || mp_memcard_block_us.load_errors > 0)
         save_card_trouble_mp_us = 1;
     old = D_001D4CE8_sda_005A33A0;

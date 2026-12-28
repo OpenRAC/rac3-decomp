@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_card_run_state.h"
 #include "structs/frontbin_records.h"
@@ -30,10 +31,33 @@ __asm__(".extern D_001D4CEC_l_0039ADE0, 16");
 __asm__(".extern D_001D4CE8_l_0039ADE0, 16");
 __asm__(".extern D_001D9FA4_l_0039ADE0, 16");
 __asm__(".extern D_001D9FA8_0039ADE0, 16");
+/* Frames left in which the save screen does not yet report a missing card. */
+extern s32 save_card_settle_frames;
+extern s32 overlay_message_flags_g;
 /* Runs the save screen once per frame: notes card trouble, moves to the failure states when a
    save or load has failed, calls the current state's handler and counts the frames spent in that
    state. */
 void save_card_run_state(void) {
+#ifdef VERSION_ASIA
+    s32 previous_state;
+    s32 flags;
+    s32 frames = save_card_settle_frames - 1;
+    save_card_settle_frames = frames >= 0 ? frames : 0;
+    if (memory_card_state_0039ADE0->message != 0 ||
+        (memory_card_state_0039ADE0->type == 2 && memory_card_state_0039ADE0->unk_10 != 0) ||
+        memory_card_state_0039ADE0->unk_24 > 0) {
+        do { save_card_trouble = 1; } while (0);
+
+        flags = overlay_message_flags_l_0039ADE0;
+    } else {
+        flags = overlay_message_flags_g;
+    }
+    previous_state = overlay_message_id_g_0039ADE0;
+    if (flags & 0x80) {
+        overlay_message_id_l_0039ADE0 = 0x18;
+        overlay_message_flags_l_0039ADE0 = (flags & ~0x80) | 0x40;
+    }
+#else
     struct MemoryCardState *card = memory_card_state_0039ADE0;
     s32 previous_state;
     if (card->message != 0 || (card->type == 2 && card->unk_10 != 0) || card->unk_24 > 0) {
@@ -44,6 +68,7 @@ void save_card_run_state(void) {
         overlay_message_id_l_0039ADE0 = 0x18;
         overlay_message_flags_l_0039ADE0 = (overlay_message_flags_l_0039ADE0 & ~0x80) | 0x40;
     }
+#endif
     if (overlay_message_flags_l_0039ADE0 & 0x100) {
         overlay_message_id_l_0039ADE0 = 0x16;
         overlay_message_flags_l_0039ADE0 = (overlay_message_flags_l_0039ADE0 & ~0x100) | 0x40;
@@ -59,15 +84,24 @@ void save_card_run_state(void) {
 extern struct MemoryCardState memory_card_state;
 extern s32 overlay_message_id_g;
 /* localdecomp:start func_0039AEF0 */
+extern s32 save_card_settle_frames;
+__asm__(".extern save_card_settle_frames, 4");
 /* Adapted from the NTSC decomp draft (GPL-3.0; THIRD_PARTY_NOTICES.md).
  * The fixed-address flag store must remain a full-address assembler macro. */
 void save_card_state_init(void)
 {
     /* Save screen state 0: resets the card fields it uses and goes to state 4. */
     struct MemoryCardState *card = &memory_card_state;
-    *(s32 *)0x001D4CE8 = 4;
+#ifdef VERSION_ASIA
     card->unk_17C = 0;
     card->unk_10 = 0;
+    *(s32 *)CORE_ADDRESS(0x001D4CE8) = 4;
+    save_card_settle_frames = 5;
+#else
+    *(s32 *)CORE_ADDRESS(0x001D4CE8) = 4;
+    card->unk_17C = 0;
+    card->unk_10 = 0;
+#endif
 }
 /* localdecomp:end func_0039AEF0 */
 
@@ -144,13 +178,26 @@ void save_card_state_after_load(void) {
 /* localdecomp:end func_0039B038 */
 
 /* localdecomp:start func_0039B088 */
+extern s32 overlay_message_id_warning;
+extern u8 overlay_message_flags_warning;
+__asm__(".extern overlay_message_id_warning, 16");
+__asm__(".extern overlay_message_flags_warning, 16");
 /* Fixed addresses preserve the two independent assembler address macros. */
 void save_card_state_warning_front(void)
 {
     /* Save screen state 3, a warning is showing: goes to state 4 once flag bit 0 is cleared. */
-    if ((*(u8 *)0x001D4CEC ^ 1) & 1) {
-        *(s32 *)0x001D4CE8 = 4;
+#ifdef VERSION_ASIA
+    extern void save_card_clear_requests(void);
+
+    if ((overlay_message_flags_warning ^ 1) & 1) {
+        save_card_clear_requests();
+        overlay_message_id_warning = 4;
     }
+#else
+    if ((*(u8 *)CORE_ADDRESS(0x001D4CEC) ^ 1) & 1) {
+        *(s32 *)CORE_ADDRESS(0x001D4CE8) = 4;
+    }
+#endif
 }
 /* localdecomp:end func_0039B088 */
 
@@ -210,6 +257,36 @@ __asm__(".extern D_001D4CE8_0039B100, 16");
 /* Save screen state 6: once a card is ready, goes to the unformatted state when it is not
    formatted, otherwise to the formatted state. */
 void save_card_state_check_card(void) {
+#ifdef VERSION_ASIA
+    extern s32 save_card_settle_frames;
+    extern struct MemoryCardState memory_card_state_check[];
+    struct MemoryCardState *card;
+    struct MemoryCardState *state;
+    s32 none; s32 zero;
+    overlay_message_flags_g = overlay_message_flags_0039B100 & ~0x20;
+    card = memory_card_state_check;
+    none = 0;
+    if (card->type != 2) return;
+    if (card->unk_10 != 0 && card->held == 0) {
+        card->unk_10 = 0;
+        overlay_message_id_0039B100 = 7;
+    }
+    zero = 0;
+    if (card->held == none) {
+        overlay_message_id_g = 7;
+        return;
+    }
+    if (memory_card_state_check->type == 2) {
+        if (memory_card_state_check->unk_10 != 0 && memory_card_state_check->held != 0) {
+            memory_card_state_check->unk_10 = zero;
+            overlay_message_id_g = 0xB;
+            return;
+        }
+        state = memory_card_state_check;
+        if (state->type == 2 && state->unk_10 != zero) return;
+    }
+    if (save_card_settle_frames > zero) overlay_message_id_0039B100 = 0xB;
+#else
     s32 *card;
     overlay_message_flags_g = overlay_message_flags_0039B100 & ~0x20;
     card = memory_card_state_0039B100;
@@ -225,6 +302,7 @@ void save_card_state_check_card(void) {
         }
         overlay_message_id_0039B100 = 0xB;
     }
+#endif
 }
 /* localdecomp:end func_0039B100 */
 
@@ -244,10 +322,22 @@ extern s32 memory_card_type[];
 extern u8 D_001D5BDD;
 /* Save screen state 7, unformatted card: offers to format it when the player wants to save. */
 void save_card_state_unformatted_front(void) {
+#ifdef VERSION_ASIA
+    extern struct MemoryCardState memory_card_state_unformatted[];
+    struct MemoryCardState *card = memory_card_state_unformatted;
+    if (card->type != 2) {
+#else
     if (memory_card_type[0] != 2) {
+#endif
         overlay_message_id_g = 4;
         return;
     }
+#ifdef VERSION_ASIA
+    if (card->unk_10 != 0) {
+        overlay_message_id_g = 5;
+        return;
+    }
+#endif
     if (D_001D5BDD != 0 || (overlay_message_flags_0039B168 & 0x12)) overlay_message_id_0039B168 = 8;
 }
 /* localdecomp:end func_0039B168 */
@@ -280,6 +370,12 @@ void save_card_state_prompt_format_front(void) {
         overlay_message_id_0039B1B8 = 4;
         return;
     }
+#ifdef VERSION_ASIA
+    if (memory_card_state_0039B1B8[4] != 0) {
+        overlay_message_id_0039B1B8 = 5;
+        return;
+    }
+#endif
     flags = overlay_message_flags_0039B1B8;
     if (flags & 0x20) {
         save_card_clear_answers();
@@ -404,6 +500,23 @@ void save_card_state_looking(void) {
     struct MemoryCardState *card = memory_card_state_0039B380;
     if (card->state != 2) return;
     if (card->timer >= 0) return;
+#ifdef VERSION_ASIA
+    {
+        extern void save_card_clear_requests(void);
+
+        if (card->message != 0) {
+            save_card_clear_requests();
+            overlay_message_id_0039B380_lui = 4;
+        } else if (card->type != 2) {
+            overlay_message_id_0039B380_lui = 4;
+        } else if (card->save_slot == -2) {
+            if (card->unk_0C + card->unk_20 >= 0x258) overlay_message_id_0039B380_lui = 0xE;
+            else overlay_message_id_0039B380_lui = 0x15;
+        } else if (card->save_slot >= -1) {
+            overlay_message_id_0039B380_lui = 0x12;
+        }
+    }
+#else
     if (card->message != 0) {
         overlay_message_id_0039B380 = 0xE;
         return;
@@ -423,6 +536,7 @@ void save_card_state_looking(void) {
     if (card->save_slot >= -1) {
         overlay_message_id_0039B380_lui = 0x12;
     }
+#endif
 }
 /* localdecomp:end func_0039B380 */
 
@@ -529,10 +643,24 @@ __asm__(".extern D_001D4CE8_0039B570, 16");
 /* Save screen state 14, formatted card without a save: offers to create one when the player
    wants to save. */
 void save_card_state_no_save(void) {
+#ifdef VERSION_ASIA
+    extern struct MemoryCardState memory_card_state_no_save[];
+    struct MemoryCardState *card = memory_card_state_no_save;
+    if (card->state != 2 || card->timer >= 0) return;
+    if (card->type != 2) {
+        overlay_message_id_g = 4;
+        return;
+    }
+    if (card->unk_10 != 0) {
+        overlay_message_id_g = 5;
+        return;
+    }
+#else
     if (memory_card_type[0] != 2) {
         overlay_message_id_g = 4;
         return;
     }
+#endif
     if (overlay_message_flags_g & 0x12) overlay_message_id_0039B570 = 15;
 }
 /* localdecomp:end func_0039B570 */
@@ -597,19 +725,41 @@ extern s32 overlay_message_flags_0039B680_lui;
 extern s32 overlay_message_id_0039B680_lui;
 __asm__(".extern D_001D4CEC_0039B680_lui, 16");
 __asm__(".extern D_001D4CE8_0039B680_lui, 16");
+extern void (*D_001D6304)(void);
+__asm__(".extern D_001D6304, 4");
+extern s32 save_card_slot_to_keep;
+__asm__(".extern save_card_slot_to_keep, 4");
 
 /* Save screen state 17: waits for the new save file. Shows the failure message on an error,
    otherwise selects slot 0 and searches again. */
 void save_card_state_creating_save(void) {
+#ifdef VERSION_ASIA
+    /* It also runs the after-create callback, and keeps the slot that was asked for. */
+#endif
     struct MemoryCardState *card = &memory_card_state_0039B680;
     if (card->state == 2 && card->timer < 0) {
         if (card->message != 0) {
             overlay_message_id_0039B680_lui = 0x14;
-            overlay_message_flags_0039B680 = overlay_message_flags_0039B680_lui | 0x40;
+            overlay_message_flags_0039B680 = ASIA_OR(overlay_message_flags_0039B680, overlay_message_flags_0039B680_lui) | 0x40;
         } else {
+#ifdef VERSION_ASIA
+            card->job_card2 = 0;
+            card->save_slot = 0;
+            if (overlay_message_flags_0039B680_lui & 0x1000) {
+                card->save_slot = save_card_slot_to_keep;
+                overlay_message_flags_0039B680_lui = overlay_message_flags_0039B680_lui & ~0x1000;
+                save_card_slot_to_keep = -1;
+            }
+            overlay_message_id_0039B680_lui = 0x12;
+        }
+        if (D_001D6304 != 0) {
+            D_001D6304();
+            D_001D6304 = 0;
+#else
             card->save_slot = 0;
             overlay_message_id_0039B680_lui = 0x1F;
             do { card->job_card2 = 0; } while (0);
+#endif
         }
     }
 }
@@ -653,7 +803,7 @@ void save_card_state_save_pending(void) {
             *(u16 *)&card->save_slot = save_card_request_slot;
             overlay_message_id_0039B6E8_lui = 0x19;
         } else {
-            overlay_message_id_0039B6E8_lui = 0x21;
+            overlay_message_id_0039B6E8_lui = ASIA_OR(0x1F, 0x21);
         }
     }
 }
@@ -736,6 +886,12 @@ void save_card_state_has_save(void) {
         overlay_message_id_g = 4;
         return;
     }
+#ifdef VERSION_ASIA
+    if (memory_card_state_0039B818.unk_10 != 0) {
+        overlay_message_id_g = 5;
+        return;
+    }
+#endif
     if (memory_card_state_0039B818.unk_17C) overlay_message_id_0039B818 = 1;
 }
 /* localdecomp:end func_0039B818 */
@@ -805,9 +961,19 @@ extern s32 overlay_message_id_0039B940;
 __asm__(".extern D_001D4CE8_0039B940, 16");
 /* Save screen state 21, not enough room: returns to state 4 when the card is no longer ready. */
 void save_card_state_no_room(void) {
+#ifdef VERSION_ASIA
+    extern struct MemoryCardState memory_card_state_no_room[];
+    struct MemoryCardState *card = memory_card_state_no_room;
+    if (card->type != 2) {
+        overlay_message_id_g = 4;
+        return;
+    }
+    if (card->unk_10 != 0) overlay_message_id_0039B940 = 5;
+#else
     if (memory_card_type[0] != 2) {
         overlay_message_id_0039B940 = 4;
     }
+#endif
 }
 /* localdecomp:end func_0039B940 */
 

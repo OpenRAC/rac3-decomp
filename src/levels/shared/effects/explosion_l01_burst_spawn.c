@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -297,7 +298,7 @@ void rail_group_update(struct Moby *self) {
     if (self->mode_flags & 2) {
         return;
     }
-    if (self->oclass != 0x1D3E && *(u8 *)0x1D5476 != 0) {
+    if (self->oclass != 0x1D3E && *(u8 *)LEVEL_ADDRESS(0x1D5476) != 0) {
         moby_set_class(self, 0x1D3E);
         self->scale = self->pclass->scale * 1.5f;
         moby_anim_blend(self, 5, 0, 0);
@@ -335,8 +336,10 @@ void rail_group_update(struct Moby *self) {
             moby_set_state(self, 2, -1);
         }
         rail_group_move_members(self);
-        if (level_current != 13 || !(89.0f < hero_position_z[0]))
+        if (level_current == 13 && 89.0f < hero_position_z[0]) {
+        } else {
             draw_callback2_add(rail_group_draw_exhaust, self);
+        }
         break;
     case 2:
         if (point_in_shape_group(camera_position, vars->area_index) == 0) {

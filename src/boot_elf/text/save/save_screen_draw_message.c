@@ -1,13 +1,16 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/boot_elf/single/d_001d4bc4.h"
 #include "names/variants/boot_elf/text/save/save_screen_draw_message.h"
 #include "structs/pad.h"
 #include "structs/save_types.h"
 #include "structs/render_types.h"
+#include "structs/globals_ui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void game_reset_to_new(void);
+extern void save_screen_restore(s32);
 extern void challenge_mode_reset(s32);
 extern void save_screen_handle_card_dialog(void);
 /* --- end of declarations from other files --- */
@@ -127,6 +130,277 @@ void save_screen_draw_card_dialog(void) {
 /* localdecomp:end func_003B8390 */
 
 /* localdecomp:start func_003B87E8 */
+#ifdef VERSION_ASIA
+extern void func_003B8DF0(s32);
+extern void func_003B6C40(void);
+extern void func_0039C6E0(void);
+__asm__(".extern D_001D8A40, 4");
+__asm__(".extern D_001D8A18, 4");
+extern void func_003A5748(s32, s32, s32);
+extern s32 save_card_next_step;
+extern SaveScreenFlagBits overlay_message_flags;
+extern u8 save_card_is_load_003B87E8;
+extern s32 save_backup_buffer;
+extern u8 front_end_active_003B87E8;
+extern s32 overlay_message_id_003B87E8;
+extern struct PadPlayer *pad_player;
+extern void func_0039C3B8(void);
+extern void func_0039C3D0(void);
+extern void func_0039C270(void);
+extern void save_data_restore(s32);
+extern void func_003C1078(void);
+extern u8 func_0039C288(void);
+extern void func_0039C440(void);
+extern s32 func_0039C050(s32, s32);
+extern void func_003A9308(void);
+extern void func_003B68C8();
+extern s32 memory_card_type[];
+extern s32 save_screen_restore_slot;
+extern s32 save_screen_restore_state;
+__asm__(".extern save_screen_restore_slot, 4");
+extern void save_screen_restore(s32);
+
+void save_screen_handle_card_dialog(void) {
+    s32 t1, t2, t3, t4, t5, t6;
+
+    if (pad_player->pressed2 & ASIA_OR(0x30, 0x50)) {
+        func_003A5748(4, 0, 0);
+    }
+    switch (overlay_message_id_003B87E8) {
+    case 3:
+        if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
+            overlay_message_flags.unk_00 = 0;
+            overlay_message_flags.b10 = 0;
+            save_card_next_step = 5;
+        }
+        break;
+    case 8:
+        t1 = pad_player->pressed2;
+        if (t1 & 0x20) {
+            overlay_message_flags.b3 = 1;
+            break;
+        }
+        if (t1 & 0x10) {
+            if (D_001D5BDD != 0) {
+                overlay_message_flags.b6 = 0;
+                overlay_message_flags.b10 = 0;
+                overlay_message_flags.b1 = 0;
+                overlay_message_flags.b2 = 0;
+                save_card_next_step = 6;
+                break;
+            }
+            func_0039C3B8();
+            func_0039C3D0();
+            overlay_message_flags.b1 = 0;
+            overlay_message_flags.b2 = 0;
+            if (front_end_active_003B87E8 != 0) {
+                save_card_next_step = 2;
+            } else {
+                save_card_next_step = 6;
+            }
+        }
+        break;
+    case 15:
+        t2 = pad_player->pressed2;
+        if (t2 & 0x20) {
+            func_0039C270();
+            return;
+        }
+        if (!(t2 & 0x10)) break;
+        if (D_001D5BDD != 0) {
+            if (memory_card_type[0] != 2) {
+                func_003B8DF0(-1);
+                func_003A9308();
+                return;
+            }
+            save_card_next_step = 6;
+            break;
+        }
+        if (front_end_active_003B87E8 != 0) {
+            save_card_next_step = 5;
+        } else {
+            save_card_next_step = 6;
+            func_0039C3D0();
+        }
+        func_0039C3B8();
+        return;
+    case ASIA_OR(31, 33):
+        t3 = pad_player->pressed2;
+        if (t3 & 0x20) {
+            func_0039C270();
+            return;
+        }
+        if (!(t3 & 0x10)) return;
+        func_0039C3B8();
+        func_0039C3D0();
+        if (D_001D5BDD != 0) {
+            save_screen_restore(save_screen_restore_slot);
+            func_003C1078();
+            func_003B6C40();
+        }
+        return;
+    case 22:
+        if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
+            func_0039C3B8();
+            func_0039C3D0();
+            func_0039C288();
+            overlay_message_flags.b6 = 0;
+            overlay_message_flags.b10 = 0;
+            if (front_end_active_003B87E8 != 0) {
+                save_card_next_step = save_card_next_step + 1;
+            }
+        }
+        break;
+    case 19:
+    case 20:
+    case 24:
+        if (!(pad_player->pressed2 & ASIA_OR(0x20, 0x40))) break;
+        if (D_001D5BDD != 0) {
+            overlay_message_flags.b6 = 0;
+            overlay_message_flags.b10 = 0;
+            overlay_message_flags.b1 = 0;
+            overlay_message_flags.b2 = 0;
+            save_card_next_step = 6;
+            break;
+        }
+        if (front_end_active_003B87E8 != 0) {
+            save_card_next_step = 6;
+            func_0039C3D0();
+            func_0039C440();
+            return;
+        }
+        overlay_message_flags.b6 = 0;
+        overlay_message_flags.b10 = 0;
+        overlay_message_flags.b1 = 0;
+        overlay_message_flags.b2 = 0;
+        save_card_next_step = 5;
+        break;
+    case 1:
+        if (*(s32 *)&overlay_message_flags & 6) return;
+        if (D_001D5BDD != 0) {
+            save_card_next_step = 6;
+        } else {
+            save_card_next_step = 4;
+        }
+        break;
+    case 18:
+        if (*(s32 *)&overlay_message_flags & 6) return;
+                if (D_001D5BDD != 0) {
+            save_card_next_step = 4;
+        } else {
+            save_card_next_step = 4;
+        }
+        break;
+    case 14:
+        if (save_screen_mode == 2) {
+            func_0039C050(0, 0);
+        } else if (save_card_is_load_003B87E8 == 0) {
+            save_card_next_step = 4;
+            break;
+        }
+    case 4:
+#ifdef VERSION_ASIA
+        if (D_001D5BDD != 0) func_0039C3D0();
+#endif
+    case 5:
+    case 7:
+#ifndef VERSION_ASIA
+        if (D_001D5BDD != 0) func_0039C3D0();
+#endif
+        if ((save_screen_mode == 2 || save_screen_mode == 0) && overlay_message_id_003B87E8 != 4) {
+            func_003B6C68();
+        }
+        if (!(pad_player->pressed2 & 0x10)) return;
+        func_0039C3B8();
+        func_0039C3D0();
+        save_card_next_step = 6;
+        break;
+    case 21:
+        if (front_end_active_003B87E8 != 0 && save_card_is_load_003B87E8 == 0) {
+            t4 = pad_player->pressed2;
+            if (t4 & ASIA_OR(0x20, 0x40)) {
+                func_0039C6E0();
+                func_0039C270();
+                func_0039C3D0();
+                func_003A9308();
+                return;
+            }
+            if (t4 & 0x10) {
+                overlay_message_flags.b1 = 0;
+                overlay_message_flags.b2 = 0;
+                func_0039C3B8();
+                save_card_next_step = 6;
+            }
+            break;
+        }
+        if (D_001D5BDD != 0) {
+            if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
+                func_003B8DF0(-1);
+                func_003A9308();
+            }
+            return;
+        }
+        t5 = pad_player->pressed2;
+        if (((t5 & ASIA_OR(0x20, 0x40)) && save_card_is_load_003B87E8 == 0) || ((t5 & 0x10) && save_card_is_load_003B87E8 != 0)) {
+            overlay_message_flags.b1 = 0;
+            overlay_message_flags.b2 = 0;
+            save_card_next_step = 6;
+        }
+        break;
+    case 26:
+    case 27:
+        t6 = pad_player->pressed2;
+        if (t6 & ASIA_OR(0x20, 0x40)) {
+            func_0039C6E0();
+            func_0039C270();
+            func_0039C3D0();
+            func_003A9308();
+            return;
+        }
+        if (!(t6 & 0x10)) return;
+        func_0039C3B8();
+        func_0039C3D0();
+        save_card_next_step = 6;
+        break;
+    case 6:
+        if (front_end_active_003B87E8 != 0) {
+            if (save_card_is_load_003B87E8 == 0) {
+                if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
+                    func_0039C6E0();
+                    overlay_message_flags.b1 = 0;
+                    overlay_message_flags.b2 = 0;
+                    func_003B68C8();
+                }
+                if (!(pad_player->pressed2 & 0x10)) return;
+                func_0039C3B8();
+                func_0039C3D0();
+                save_card_next_step = 6;
+                break;
+            }
+            if (!(pad_player->pressed2 & 0x10)) return;
+            func_0039C3B8();
+            func_0039C3D0();
+            save_card_next_step = 6;
+            break;
+        }
+        if (D_001D5BDD != 0) {
+            if (!(pad_player->pressed2 & 0x20)) return;
+            func_003B8DF0(-1);
+            func_003A9308();
+            return;
+        }
+        if (!(pad_player->pressed2 & 0x10)) return;
+        func_0039C3B8();
+        func_0039C3D0();
+        save_card_next_step = 6;
+        break;
+    case 11:
+        if (*(s32 *)&overlay_message_flags & 6) return;
+        save_card_next_step = 5;
+        break;
+    }
+}
+#else
 __asm__(".extern D_001D8A40, 4");
 __asm__(".extern D_001D8A18, 4");
 extern SaveScreenFlagBits save_screen_flags;
@@ -373,4 +647,5 @@ void save_screen_handle_card_dialog(void) {
         break;
     }
 }
+#endif
 /* localdecomp:end func_003B87E8 */

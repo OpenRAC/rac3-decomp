@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_04.h"
 #include "names/us/levels/shared.h"
@@ -106,6 +107,7 @@ typedef struct {
     /* 0x4F4 */ u8  pad4F4[0x18];
     /* 0x50C */ s32  unk_50C;
 } State;
+extern s32 frame_counter_marcadia_us;
 extern s32 D_001DD708_sda,level_current_us,D_001D545C_sda_003601F8;
 extern u8 *moby_array_base_marcadia_us,*moby_array_end_marcadia_us,*D_001DFF00_sda;
 extern vu0_q D_L04_001E9620;
@@ -127,14 +129,22 @@ __asm__(".extern D_001DFF00_sda, 4");
  * 1, or 0 when it hands over to another class (0x19E1). */
 s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
     vu0_q a,b;
-    s32 count=0;
+    s32 count;
     State *p=m->pvar;
     struct TyhrranoidThreeEyedRecord3 *q; u8 *r;
     void **iface;
     s32 i;
     vu0_q *basis;
     u8 **objects;
+#ifdef VERSION_ASIA
+    if (frame_counter_marcadia_us == 0) {
+        D_001DD708_sda = 0;
+    }
+    count = 0;
+#else
+    count=0;
     D_001DD708_sda=0;
+#endif
     p->unk_50C=0;
     if(p->unk_4E4) p->unk_4A4=1;
     p->unk_4D8=0;
@@ -173,7 +183,7 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
     if(p->unk_4E4) p->unk_318=1;
     p->state=25;p->behavior=5;p->light_hit_sequence=15;p->light_hit_key=0;p->finish_frame=20;p->heavy_hit_sequence=17;p->unk_1CE=6;p->unk_1CF=12;p->death_sequence=18;
     p->unk_1CC=0;p->unk_1CD=0;p->heavy_hit_key=0;p->death_key=0;p->no_flinch=1;p->checks_ground=1;
-    p->hit_speed=0.25f;p->hit_up_speed=0.0166666675f;p->hit_acceleration=0.0069444445f;
+    p->hit_speed=0.25f;p->hit_up_speed=NTSC_FRAME_TIME;p->hit_acceleration=0.0069444445f;
     p->hit_fall_acceleration=0.00972222257406f;p->damping=0.000555555569f;p->probe_range=2.5f;
     p->probe_offset=0.75f;p->repel=0.35f;
     if(level_current_us==12) p->lethal_materials=0x280B;
@@ -184,12 +194,12 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
     if(level_current_us==13) p->minimum_height=m->position.z-30;
     p->basis=basis;
     p->walker_radius=0.7f;p->clearance=0.3f;p->step_up=1;p->step_down=2;
-    p->max_slope=1.48352980614f;p->turn_limit=0.349065840244f;p->gravity=0.00555555569f;
-    walker_set_params(m,0.00444444455f,0.100000009f,0.00698131741956f,0.209439530969f);
+    p->max_slope=DEG_TO_RAD(85.0f);p->turn_limit=DEG_TO_RAD(20.0f);p->gravity=0.00555555569f;
+    walker_set_params(m,0.00444444455f,0.100000009f,DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->damage.look_distance=20;p->damage.look_height=14;
     if(p->unk_4E4) {
         p->step_up=0.7f;p->step_down=0.7f;p->walker_flags|=4;
-        m->mode_flags|=0x100;p->max_slope=12.566371f;
+        m->mode_flags|=0x100;p->max_slope=DEG_TO_RAD(720.0f);
         p->unk_318=1;p->walker_flags|=1;
     }
     if(!p->damage.max_health) {p->damage.max_health=20;p->damage.health=20;}

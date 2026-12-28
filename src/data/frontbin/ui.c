@@ -26,6 +26,46 @@ u32 D_U_001D5758[] = {
 #include "data_inc/D_U_001D5758.inc"
 };
 
+s32 D_001D5BC4_003E55B8[] = {
+#include "data_inc/D_001D5BC4_003E55B8.inc"
+};
+
+s32 D_001D5CF8_00393C40[] = {
+#include "data_inc/D_001D5CF8_00393C40.inc"
+};
+
+f32 D_001D8434_003AC948[] = {
+#include "data_inc/D_001D8434_003AC948.inc"
+};
+
+u32 D_001D8438_003AC948[] = {
+#include "data_inc/D_001D8438_003AC948.inc"
+};
+
+u8 front_gui_draw_blocked[] = {
+#include "data_inc/D_001D8881.inc"
+};
+
+s32 D_001D9110_003E55B8[] = {
+#include "data_inc/D_001D9110_003E55B8.inc"
+};
+
+u8 D_001D9554_003E4588[] = {
+#include "data_inc/D_001D9554_003E4588.inc"
+};
+
+u8 hud_health_layout_changed[] = {
+#include "data_inc/D_001D955C.inc"
+};
+
+u8 hud_health_layout_current[] = {
+#include "data_inc/D_001D955D_003E4588.inc"
+};
+
+s32 D_001D95C8_003E55B8[] = {
+#include "data_inc/D_001D95C8_003E55B8.inc"
+};
+
 f32 reticle_ring_start_scales_us[] = {
 #include "data_inc/D_U_001D57F8.inc"
 };
@@ -58,20 +98,12 @@ s32 screen_glint_rgba_us[] = {
 #include "data_inc/D_U_001D59B8.inc"
 };
 
-s32 D_001D5BC4_003E55B8[] = {
-#include "data_inc/D_001D5BC4_003E55B8.inc"
-};
-
 s32 D_U_001D5BC4_003E55B8[] = {
 #include "data_inc/D_U_001D5BC4_003E55B8.inc"
 };
 
 s32 frame_counter_60hz_us[] = {
 #include "data_inc/D_U_001D5C98.inc"
-};
-
-s32 D_001D5CF8_00393C40[] = {
-#include "data_inc/D_001D5CF8_00393C40.inc"
 };
 
 s32 D_U_001D5CF8_0038F3F8[] = {
@@ -266,16 +298,8 @@ s32 widget_vtable[] = {
 #include "data_inc/D_001D8218.inc"
 };
 
-f32 D_001D8434_003AC948[] = {
-#include "data_inc/D_001D8434_003AC948.inc"
-};
-
 f32 D_U_001D8434_003AC948[] = {
 #include "data_inc/D_U_001D8434_003AC948.inc"
-};
-
-u32 D_001D8438_003AC948[] = {
-#include "data_inc/D_001D8438_003AC948.inc"
 };
 
 f32 D_U_001D8438_003AC948[] = {
@@ -300,10 +324,6 @@ u8 D_001D8790[] = {
 
 u8 front_gui_update_blocked[] = {
 #include "data_inc/D_001D8880.inc"
-};
-
-u8 front_gui_draw_blocked[] = {
-#include "data_inc/D_001D8881.inc"
 };
 
 u8 D_001D8918_003B42C0[] = {
@@ -362,10 +382,6 @@ f32 menu_highlight_y[] = {
 #include "data_inc/D_001D8980.inc"
 };
 
-s32 options_selected_row[] = {
-#include "data_inc/D_001D89B8.inc"
-};
-
 f32 menu_highlight_height[] = {
 #include "data_inc/D_001D8998.inc"
 };
@@ -378,8 +394,8 @@ s32 progressive_confirm_frames_per_second[] = {
 #include "data_inc/D_001D89B4.inc"
 };
 
-s32 options_screen_state[] = {
-#include "data_inc/D_001D89E4.inc"
+s32 options_selected_row[] = {
+#include "data_inc/D_001D89B8.inc"
 };
 
 s32 options_preview_row[] = {
@@ -420,6 +436,22 @@ f32 options_value_column_x_us[] = {
 
 f32 options_label_column_width_us[] = {
 #include "data_inc/D_U_001D8A10.inc"
+};
+
+s32 options_screen_state[] = {
+#include "data_inc/D_001D89E4.inc"
+};
+
+s32 options_list_rows_near[] = {
+#include "data_inc/options_list_rows_near.inc"
+};
+
+u32 options_list_row_actions[] = {
+#include "data_inc/options_list_row_actions.inc"
+};
+
+s32 options_list_row_images[] = {
+#include "data_inc/options_list_row_images.inc"
 };
 
 s32 options_confirm_frame_timer[] = {
@@ -470,24 +502,24 @@ u8 menu_close_requested_003BB0B0[] = {
 #include "data_inc/D_001D8BE8_003BB0B0.inc"
 };
 
-s32 travel_screen_exit_scene_first[] = {
-#include "data_inc/D_001D8D28_003BE448.inc"
+u8 screen_message_preset[] = {
+#include "data_inc/D_001D8D20.inc"
+};
+
+s32 travel_screen_exit_scene_first_us[] = {
+#include "data_inc/D_U_001D8D58.inc"
 };
 
 u8 D_001D8D2C_003BE448[] = {
 #include "data_inc/D_001D8D2C_003BE448.inc"
 };
 
-s32 travel_screen_exit_scene_second[] = {
-#include "data_inc/D_001D8D40_003BE448.inc"
+s32 travel_screen_exit_scene_second_us[] = {
+#include "data_inc/D_U_001D8D70.inc"
 };
 
 u8 D_001D8D44_003BE448[] = {
 #include "data_inc/D_001D8D44_003BE448.inc"
-};
-
-u8 screen_message_preset[] = {
-#include "data_inc/D_001D8D20.inc"
 };
 
 s32 streak_screen_scene_pool[] = {
@@ -514,24 +546,8 @@ s32 results_tally_sound_interval_us[] = {
 #include "data_inc/D_U_001D90C4.inc"
 };
 
-s32 D_001D9110_003E55B8[] = {
-#include "data_inc/D_001D9110_003E55B8.inc"
-};
-
 s32 D_U_001D9140_003E55B8[] = {
 #include "data_inc/D_U_001D9140_003E55B8.inc"
-};
-
-u8 D_001D9554_003E4588[] = {
-#include "data_inc/D_001D9554_003E4588.inc"
-};
-
-u8 hud_health_layout_changed[] = {
-#include "data_inc/D_001D955C.inc"
-};
-
-u8 hud_health_layout_current[] = {
-#include "data_inc/D_001D955D_003E4588.inc"
 };
 
 s32 hud_health_pulse_frames[] = {
@@ -574,20 +590,28 @@ u8 hud_bolts_available_boot[] = {
 #include "data_inc/D_001D9580.inc"
 };
 
-s32 D_001D95C8_003E55B8[] = {
-#include "data_inc/D_001D95C8_003E55B8.inc"
-};
-
 s32 D_U_001D9608_003E55B8[] = {
 #include "data_inc/D_U_001D9608_003E55B8.inc"
+};
+
+u32 gui_context_default_header[] = {
+#include "data_inc/D_001D9640.inc"
 };
 
 s32 D_001D9650_003E6518[] = {
 #include "data_inc/D_001D9650_003E6518.inc"
 };
 
-u32 gui_context_default_header[] = {
-#include "data_inc/D_001D9640.inc"
+s32 D_001D9668[] = {
+#include "data_inc/D_001D9668.inc"
+};
+
+f32 gui_draw_scale_x[] = {
+#include "data_inc/D_001D9688.inc"
+};
+
+f32 gui_draw_scale_y[] = {
+#include "data_inc/D_001D968C.inc"
 };
 
 s32 gui_draw_offset_x[] = {
@@ -600,22 +624,6 @@ s32 gui_draw_offset_y[] = {
 
 f32 gui_screen_height[] = {
 #include "data_inc/D_001D969C.inc"
-};
-
-s32 D_001D9668[] = {
-#include "data_inc/D_001D9668.inc"
-};
-
-u32 gui_root_rect[] = {
-#include "data_inc/D_001D96C0.inc"
-};
-
-f32 gui_draw_scale_x[] = {
-#include "data_inc/D_001D9688.inc"
-};
-
-f32 gui_draw_scale_y[] = {
-#include "data_inc/D_001D968C.inc"
 };
 
 f32 gui_layout_width[] = {
@@ -646,8 +654,8 @@ u8 gui_handlers_registered[] = {
 #include "data_inc/D_001D96BC.inc"
 };
 
-s32 gui_container_type_id[] = {
-#include "data_inc/D_001D9700.inc"
+u32 gui_root_rect[] = {
+#include "data_inc/D_001D96C0.inc"
 };
 
 s32 gui_element_type_id[] = {
@@ -658,36 +666,40 @@ u8 gui_element_vtable[] = {
 #include "data_inc/D_001D96D8.inc"
 };
 
-s32 gui_outline_type_id[] = {
-#include "data_inc/D_001D9730.inc"
+s32 gui_container_type_id[] = {
+#include "data_inc/D_001D9700.inc"
 };
 
 u8 gui_container_vtable[] = {
 #include "data_inc/D_001D9708.inc"
 };
 
-s32 gui_sprite_type_id[] = {
-#include "data_inc/D_001D9760.inc"
+s32 gui_outline_type_id[] = {
+#include "data_inc/D_001D9730.inc"
 };
 
 u8 gui_frame_vtable[] = {
 #include "data_inc/D_001D9738.inc"
 };
 
-s32 gui_text_type_id[] = {
-#include "data_inc/D_001D9790.inc"
+s32 gui_sprite_type_id[] = {
+#include "data_inc/D_001D9760.inc"
 };
 
 u8 gui_sprite_vtable[] = {
 #include "data_inc/D_001D9768.inc"
 };
 
-s32 gui_text_box_type_id[] = {
-#include "data_inc/D_001D97C0.inc"
+s32 gui_text_type_id[] = {
+#include "data_inc/D_001D9790.inc"
 };
 
 u8 gui_text_vtable[] = {
 #include "data_inc/D_001D9798.inc"
+};
+
+s32 gui_text_box_type_id[] = {
+#include "data_inc/D_001D97C0.inc"
 };
 
 u8 block_pool_vtable_boot[] = {
@@ -750,6 +762,10 @@ u8 menu_screen_buffers[] = {
 #include "data_inc/D_00337690.inc"
 };
 
+u8 options_list_rows[] = {
+#include "data_inc/D_0037F830.inc"
+};
+
 u8 D_U_0037B7D0[] = {
 #include "data_inc/D_U_0037B7D0.inc"
 };
@@ -760,10 +776,6 @@ u8 D_U_0037B8D0[] = {
 
 u8 options_popup_text[] = {
 #include "data_inc/D_0037F690.inc"
-};
-
-u8 options_list_rows[] = {
-#include "data_inc/D_0037F830.inc"
 };
 
 s32 message_screen_fallback_text_id[] = {

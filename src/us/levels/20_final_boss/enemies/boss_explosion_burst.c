@@ -106,13 +106,13 @@ void boss_explosion_burst_us(struct Moby *a0, void *a1, vu0_v4 *a2, f32 f12) {
         v1.z = a0->position.z + D_L20_002C51D0_003ED568[random_offset_index_final_boss_us] * 0.1f * s->scale;
         a = rand_range_us(0.6f, 1.0f) * s->scale;
         b = rand_range_us(9.0f, 12.0f) * s->scale;
-        c = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        b *= 0.016666668f;
+        c = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        b *= NTSC_FRAME_TIME;
         v2.x = fast_cos_us(c) * b;
         v2.y = fast_sin_us(c) * b;
         v2.z = 0.0f;
         b = rand_range_us(0.0f, 12.0f) * s->scale;
-        v2.z = b * 0.016666668f;
+        v2.z = b * NTSC_FRAME_TIME;
         vec_add_ba(&v2, &v2, a2);
         q = particle_spawn_sprite_us(&v1, &v2, rand_int_us(30, 50), s->color_48, n, 0x7F,
                               0x7F, a * 210000.0f, s->scale * 0.01f * 210000.0f, 0.004055556f, 1);
@@ -142,13 +142,13 @@ void boss_explosion_burst_us(struct Moby *a0, void *a1, vu0_v4 *a2, f32 f12) {
         v1.z = a0->position.z + D_L20_002C51D0_003ED568[random_offset_index_final_boss_us] * 0.1f * s->scale;
         a = rand_range_us(0.75f, 1.5f) * s->scale;
         b = rand_range_us(9.0f, 12.0f) * s->scale;
-        c = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        b *= 0.016666668f;
+        c = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        b *= NTSC_FRAME_TIME;
         v2.x = fast_cos_us(c) * b;
         v2.y = fast_sin_us(c) * b;
         v2.z = 0.0f;
         b = rand_range_us(0.0f, 12.0f) * s->scale;
-        v2.z = b * 0.016666668f;
+        v2.z = b * NTSC_FRAME_TIME;
         vec_add_ba(&v2, &v2, a2);
         particle_spawn_sprite_us(&v1, &v2, rand_int_us(30, 50), s->color_50, n, 0x7F,
                           0x7F, a * 210000.0f, s->scale * 0.01f * 210000.0f, 0.004055556f, 5);
@@ -165,13 +165,13 @@ void boss_explosion_burst_us(struct Moby *a0, void *a1, vu0_v4 *a2, f32 f12) {
         v1.z = a0->position.z + D_L20_002C51D0_003ED568[random_offset_index_final_boss_us] * 0.1f * s->scale;
         a = rand_range_us(0.6f, 1.0f) * s->scale;
         b = rand_range_us(9.0f, 12.0f) * s->scale;
-        c = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        b *= 0.016666668f;
+        c = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        b *= NTSC_FRAME_TIME;
         v2.x = fast_cos_us(c) * b;
         v2.y = fast_sin_us(c) * b;
         v2.z = 0.0f;
         b = rand_range_us(0.0f, 12.0f) * s->scale;
-        v2.z = b * 0.016666668f;
+        v2.z = b * NTSC_FRAME_TIME;
         vec_add_ba(&v2, &v2, a2);
         particle_spawn_sprite_us(&v1, &v2, rand_int_us(30, 50), s->color_54, n, 0x7F,
                           0x7F, a * 210000.0f, s->scale * 2100.0f, 0.004055556f, 3);

@@ -42,7 +42,10 @@ void rift_open_draw_us(struct Moby *obj) {
     } else if (t < 0.0f) {
         s->openness = 0.0f;
     }
-    shrink = (1.0f - fast_cos_us(t * 3.1415927f)) * 0.5f * 0.6f;
+    {
+        f32 ease = (1.0f - fast_cos_us(t * 3.1415927f)) * 0.5f;
+        shrink = ease * 0.6f;
+    }
     vec_sub_ab(&dir, &obj->position, &camera_transform_us);
     vec_set_length_us(&dir, &dir, s->openness + 0.5f);
     vec_set_length_us(&up, &hero_gravity_down_us, 1.0f);
@@ -55,7 +58,7 @@ void rift_open_draw_us(struct Moby *obj) {
     vec_add_ba(&start, &base, &dir);
     vec_scale_us(&v0, &dir, -0.05f);
     vec_add_ab(&base, &base, &dir);
-    ang = s->spin = angle_add_us(s->spin, 0.0116355289f);
+    ang = s->spin = angle_add_us(s->spin, DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME);
     {
         s32 i;
 
@@ -118,8 +121,8 @@ void rift_open_draw_us(struct Moby *obj) {
     if (s->b <= 0.1f) {
         s->b = s->scale * 2.25f;
     }
-    s->angle = angle_add_us(s->angle, 0.0436332338f);
-    s->angle2 = angle_add_us(s->angle, 0.072722055f);
+    s->angle = angle_add_us(s->angle, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME);
+    s->angle2 = angle_add_us(s->angle, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
     rift_ring_draw(&obj->position, 54, s->a, 0.5f, s->angle, 0.8f);
     rift_ring_draw(&obj->position, 54, s->b, 0.5f, s->angle2, 0.8f);
     rift_ring_draw(&obj->position, 54, s->scale * 2.27f, 0.5f, -s->angle, 0.8f);

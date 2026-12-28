@@ -55,7 +55,7 @@ void flux_rifle_shot_us(void *arg) {
     s32 mode, w, tier;
     s32 c16, c17;
 
-    f20 = (((struct WeaponRow *)D_L01_002C5640_00345350)[item_weapon_rows_us[0x6F]]).shot_speed * 0.0166666675f;
+    f20 = (((struct WeaponRow *)D_L01_002C5640_00345350)[item_weapon_rows_us[0x6F]]).shot_speed * NTSC_FRAME_TIME;
     if (hero_us.gun_points_up == 1) {
         moby_point_position_us((s32)self, 1, &q10);
         vec_set_length_us(&q20, &self->matrix[1], -f20);
@@ -74,7 +74,7 @@ void flux_rifle_shot_us(void *arg) {
     if (w == 1 || w == 0x1D) {
         if (hero_us.look_cam_ready != 0) {
             mode = 2;
-            aim_bend_to_point(fp, &q10, f20, 128.0f, 0.3490658402442932f);
+            aim_bend_to_point(fp, &q10, f20, 128.0f, DEG_TO_RAD(20.0f));
             goto have_flag;
         }
     }

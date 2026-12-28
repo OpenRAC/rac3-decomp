@@ -57,7 +57,7 @@ void wrench_spark_burst_us(f32 *position, s32 count)
             spin--;
         }
         yaw = rand_angle_us();
-        pitch = rand_range_us(0.34906584f, 1.5358897f); /* 20 to 88 degrees up */
+        pitch = rand_range_us(DEG_TO_RAD(20.0f), DEG_TO_RAD(88.0f)); /* 20 to 88 degrees up */
         func_00382760(&velocity, rand_range_us(0.05f, 0.1f), yaw, pitch);
         at = *(vu0_v4 *)position; /* a copy retail makes and never reads */
         position[0] += rand_range_signed_us(0.0f, 0.15f);

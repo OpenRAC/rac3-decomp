@@ -8663,7 +8663,7 @@
 #define func_L01_00335F28 controller_set_pending_order
 #define func_L01_00335F38 controller_set_action_done
 #define func_L01_00335F48 controller_spawn_actor
-#define func_L01_00335F80 vendor_draw
+#define func_L01_00335F80 func_L01_003365C0
 #define func_L01_003361D8 controller_release_actor
 #define func_L01_00336270 controller_get_interface
 #define func_L01_003362B0 controller_retire
@@ -8672,7 +8672,6 @@
 #define func_L01_003363E8 controller_retire_unflagged
 #define func_L01_00336408 chase_moby_set_byte_78
 #define func_L01_00336418 controller_set_entry_move
-#define func_L01_003365C0 vendor_draw
 #define func_L01_00336750 vendor_update_us
 #define func_L01_00336D90 vendor_update
 #define func_L01_00337228 wrench_trail_draw
@@ -8887,7 +8886,7 @@
 #define func_L01_0034C438 shock_mod_tables_init
 #define func_L01_0034C4E0 moby_empty_update_6
 #define func_L01_0034C4E8 shock_mod_tick
-#define func_L01_0034C508 shock_mod_draw
+#define func_L01_0034C508 func_L01_0034CF88
 #define func_L01_0034C5F8 shock_arc_add
 #define func_L01_0034C870 shock_arcs_update_us
 #define func_L01_0034C910 shock_slot_restore_color
@@ -8899,7 +8898,6 @@
 #define func_L01_0034CE70 shock_mod_moby_spawn
 #define func_L01_0034CEB8 shock_mod_tables_init
 #define func_L01_0034CF60 shock_arc_draw_us
-#define func_L01_0034CF88 shock_mod_draw
 #define func_L01_0034D078 shock_arc_add
 #define func_L01_0034D128 extrapolate_last_point
 #define func_L01_0034D168 shock_ribbon_draw
@@ -9131,7 +9129,7 @@
 #define func_L01_0035FEC8 nitro_blast_smoke
 #define func_L01_00360170 nitro_blast_ring_strip
 #define func_L01_00360398 ribbon_strip_draw
-#define func_L01_00360550 sphere_band_draw
+#define func_L01_00360550 func_L01_003612E0
 #define func_L01_003607D8 sphere_band_draw_at
 #define func_L01_00360900 nitro_blast_bands_draw
 #define func_L01_003609D0 nitro_blast_dome_draw
@@ -9140,7 +9138,6 @@
 #define func_L01_00360D30 nitro_blast_dome_outer_draw
 #define func_L01_00360FD0 nitro_blast_dome_inner_draw
 #define func_L01_00361218 nitro_charge_update_us
-#define func_L01_003612E0 sphere_band_draw
 #define func_L01_00361568 sphere_band_draw_at
 #define func_L01_00361690 nitro_blast_bands_draw
 #define func_L01_00361870 nitro_charge_dismiss
@@ -9179,13 +9176,12 @@
 #define func_L01_00364180 suck_vortex_tube_draw
 #define func_L01_003649E8 suck_vortex_start
 #define func_L01_00364C20 suck_vortex_update
-#define func_L01_003650A0 suck_arc_strip_draw
+#define func_L01_003650A0 func_L01_00365E28
 #define func_L01_00365328 suck_arc_draw
 #define func_L01_00365450 suck_vortex_fade
 #define func_L01_003654B8 suck_vortex_release
 #define func_L01_00365668 func_L01_003663F0
 #define func_L01_00365678 refractor_update_us
-#define func_L01_00365E28 suck_arc_strip_draw
 #define func_L01_00365E58 refractor_muzzle_update
 #define func_L01_00365F48 refractor_sphere_update
 #define func_L01_00366058 refractor_blend_update_us
@@ -9509,7 +9505,7 @@
 #define func_L01_0038AD40 nitro_v5_arc
 #define func_L01_0038B280 infector_v5_update
 #define func_L01_0038B618 eruptor_blast_end
-#define func_L01_0038B628 eruptor_band
+#define func_L01_0038B628 func_L01_0038C9B0
 #define func_L01_0038B8B0 eruptor_draw_dome
 #define func_L01_0038B950 infector_v5_marker_draw
 #define func_L01_0038B988 annihilator_v5_update
@@ -9523,7 +9519,6 @@
 #define func_L01_0038C110 eruptor_band_place
 #define func_L01_0038C238 eruptor_draw_gather
 #define func_L01_0038C9A0 eruptor_blast_end
-#define func_L01_0038C9B0 eruptor_band
 #define func_L01_0038CB78 eruptor_draw_grow
 #define func_L01_0038CC38 eruptor_draw_dome
 #define func_L01_0038CDC8 eruptor_warp
@@ -9648,7 +9643,7 @@
 #define func_L01_003956F0 func_L01_00396B68
 #define func_L01_00395700 comet_end_fx_us
 #define func_L01_00395970 func_L01_00396DE8
-#define func_L01_00395990 agent_comet_draw_callback
+#define func_L01_00395990 func_L01_00396E08
 #define func_L01_00395B60 glow_quad_init
 #define func_L01_00395BE8 glow_quad_scale
 #define func_L01_00395C50 glow_billboard_draw
@@ -9659,7 +9654,6 @@
 #define func_L01_003968F8 agent_comet_spawn
 #define func_L01_00396A20 annihilator_missile_update_us
 #define func_L01_00396B78 comet_end_fx
-#define func_L01_00396E08 agent_comet_draw_callback
 #define func_L01_00396FD8 glow_quad_init
 #define func_L01_00397060 glow_quad_scale
 #define func_L01_003970C8 glow_billboard_draw
@@ -11261,10 +11255,10 @@
 #define func_L01_00407950 pixel_queries_read_back
 #define func_L01_00407A60 fx_arc_glow
 #define func_L01_00407B38 sky_draw_pass
-#define func_L01_00408090 fx_moby_quad
+#define func_L01_00408090 func_L01_0040A4A0
 #define func_L01_004084A8 func_003D3420
-#define func_L01_004084B0 fx_beam
-#define func_L01_004086B8 fx_masked_disc
+#define func_L01_004084B0 func_L01_0040A8C0
+#define func_L01_004086B8 func_L01_0040AAC8
 #define func_L01_00408B40 func_L01_0040AF50
 #define func_L01_00408B50 game_mode_is_normal
 #define func_L01_00408B60 beam_piece_corners
@@ -11287,11 +11281,8 @@
 #define func_L01_0040A2D0 fx_curve_wobble_init_us
 #define func_L01_0040A3D0 curve_handles_wobble
 #define func_L01_0040A478 jagged_curve_draw
-#define func_L01_0040A4A0 fx_moby_quad
 #define func_L01_0040A590 jagged_curve_points
 #define func_L01_0040A760 ribbon_draw_two_layer
-#define func_L01_0040A8C0 fx_beam
-#define func_L01_0040AAC8 fx_masked_disc
 #define func_L01_0040ACC8 fx_quad_set_unit
 #define func_L01_0040AD50 cubic_interpolate
 #define func_L01_0040AE68 moby_points_smoke_and_explode
@@ -12368,7 +12359,7 @@
 #define func_L01_00454440 func_L01_00457730
 #define func_L01_00454728 moby_knockback_step
 #define func_L01_00454C10 func_L01_00457F00
-#define func_L01_00454C30 nav_find_waypoint
+#define func_L01_00454C30 func_L01_00457F20
 #define func_L01_00455550 moby_knockback_step_gravity
 #define func_L01_004559A8 nav_try_direct_goal
 #define func_L01_00455A60 nav_check_drop_ahead
@@ -12428,7 +12419,6 @@
 #define func_L01_004577D0 walker_move_to_us
 #define func_L01_00457C20 walker_apply_velocity
 #define func_L01_00457E08 walker_check_ground_us
-#define func_L01_00457F20 nav_find_waypoint
 #define func_L01_00458230 walker_check_ground_short
 #define func_L01_004583C0 walker_probe_ground
 #define func_L01_004585D0 walker_save_position
@@ -15572,11 +15562,10 @@
 #define func_L02_0030FC10 water_surface_build_gs_packet
 #define func_L02_0030FC68 water_waves_init
 #define func_L02_0030FF48 water_surface_build_gs_packet
-#define func_L02_0030FF70 water_surface_calc_reflection_scale
+#define func_L02_0030FF70 func_L02_003102A8
 #define func_L02_00310030 water_surface_calc_fog_ramp
 #define func_L02_003100F0 water_surface_init
 #define func_L02_00310170 water_waves_fill_table
-#define func_L02_003102A8 water_surface_calc_reflection_scale
 #define func_L02_00310368 water_surface_calc_fog_ramp
 #define func_L02_003103F8 line_plane_intersect
 #define func_L02_00310428 water_surface_init
@@ -21082,7 +21071,7 @@
 #define func_L19_003546B8 gadgebot_socket_bots_needed
 #define func_L19_003546D8 gadgebot_socket_front_point
 #define func_L19_00354728 gadgebot_socket_accept_bot
-#define func_L19_003547B8 hit_counter_draw
+#define func_L19_003547B8 func_L19_003557B0
 #define func_L19_00354ED8 route_network_init
 #define func_L19_00354F48 route_node_set_enabled
 #define func_L19_00354FF8 func_L19_00355FF0
@@ -21093,7 +21082,6 @@
 #define func_L19_003556B0 gadgebot_socket_bots_needed
 #define func_L19_003556D0 gadgebot_socket_front_point
 #define func_L19_00355720 gadgebot_socket_accept_bot
-#define func_L19_003557B0 hit_counter_draw
 #define func_L19_00355ED0 route_network_init
 #define func_L19_00355F40 route_node_set_enabled
 #define func_L19_00356008 route_check_points_by_index
@@ -23062,7 +23050,7 @@
 #define func_L30_0034D808 velocity_limit_damp
 #define func_L30_0034D828 vidcomic_weapon_pickup_init_us
 #define func_L30_0034D8D8 vidcomic_point_in_view
-#define func_L30_0034D998 vidcomic_pickup_streak_update
+#define func_L30_0034D998 func_L30_0034E8A8
 #define func_L30_0034DA70 range_fraction_clamped
 #define func_L30_0034DAC0 light_release
 #define func_L30_0034DB30 vidcomic_moby_behind_wall
@@ -23079,7 +23067,6 @@
 #define func_L30_0034E548 vidcomic_pickup_sparkle_update
 #define func_L30_0034E6C8 vidcomic_bomb_ember_update
 #define func_L30_0034E710 vidcomic_weapon_pickup_init
-#define func_L30_0034E8A8 vidcomic_pickup_streak_update
 #define func_L30_0034EA88 vidcomic_bomb_arc_update
 #define func_L30_0034EB98 vidcomic_bomb_update
 #define func_L30_0034ED20 vidcomic_bomb_spoke_update
@@ -24188,7 +24175,7 @@
 #define func_L36_00352878 vidcomic_l36_boss_body_update
 #define func_L36_00353238 vidcomic_body_piece_spawn
 #define func_L36_003533B8 vidcomic_body_piece_update
-#define func_L36_00353568 vidcomic_body_piece_physics
+#define func_L36_00353568 func_L36_00354288
 #define func_L36_00353598 vidcomic_l36_boss_body_update
 #define func_L36_00353928 vidcomic_body_piece_physics_pair
 #define func_L36_00353CD0 vidcomic_boss_body_burst
@@ -24196,7 +24183,6 @@
 #define func_L36_00353F58 vidcomic_body_piece_spawn
 #define func_L36_00354068 vidcomic_boss_body_damage_update
 #define func_L36_003540D8 vidcomic_body_piece_update
-#define func_L36_00354288 vidcomic_body_piece_physics
 #define func_L36_003544F0 vidcomic_boss_body_reset
 #define func_L36_00354570 vidcomic_body_piece_joint
 #define func_L36_00354610 vidcomic_body_grab_piece
@@ -29411,7 +29397,7 @@
 #define func_L39_006044E0 quick_select_init_mp
 #define func_L39_00604628 hud_gui_construct_mp
 #define func_L39_00604740 hud_gui_init_mp
-#define func_L39_006049C0 mp_radial_menu_draw
+#define func_L39_006049C0 func_L39_006070C0
 #define func_L39_00604C30 hud_gui_update_mp
 #define func_L39_00604CC8 hud_gui_update_message_box_mp
 #define func_L39_00604CF0 hud_gui_draw_message_box_mp
@@ -29447,7 +29433,6 @@
 #define func_L39_00606EC8 dma_ipu_from_set_chcr_mp
 #define func_L39_00606F38 dma_ipu_to_set_chcr_mp
 #define func_L39_00606FD0 vi_buf_create_mp
-#define func_L39_006070C0 mp_radial_menu_draw
 #define func_L39_006071A8 vi_buf_begin_put_mp
 #define func_L39_00607298 vi_buf_end_put_mp
 #define func_L39_006072F0 vi_buf_add_dma_mp
@@ -30532,7 +30517,7 @@
 #define func_L39_0066FED8 weapon_override_int
 #define func_L39_0066FF08 mp_match_result_banner_draw
 #define func_L39_0066FF48 weapon_override_float
-#define func_L39_0066FFE0 tuning_override_float
+#define func_L39_0066FFE0 func_L39_00672930
 #define func_L39_00670060 mp_tuning_apply_us
 #define func_L39_006702A0 mp_status_messages_draw
 #define func_L39_006702B0 gadget_events_init
@@ -30567,7 +30552,6 @@
 #define func_L39_00672800 sce_sif_exit_rpc
 #define func_L39_00672828 weapon_override_int
 #define func_L39_00672898 weapon_override_float
-#define func_L39_00672930 tuning_override_float
 #define func_L39_006729B0 mp_tuning_apply
 #define func_L39_00672C00 gadget_events_init
 #define func_L39_00672C30 gadget_events_update
@@ -31578,7 +31562,7 @@
 #define func_L39_0069B9A0 mp_controls_refresh_diagram
 #define func_L39_0069BA50 mp_create_restore
 #define func_L39_0069BDA8 func_L39_0069E5B8
-#define func_L39_0069BDB0 mp_two_choice_init
+#define func_L39_0069BDB0 func_L39_0069E5C0
 #define func_L39_0069BED8 mp_create_update_map
 #define func_L39_0069BF30 mp_two_choice_destroy
 #define func_L39_0069BF58 mp_two_choice_frame
@@ -31630,7 +31614,6 @@
 #define func_L39_0069E2B0 mp_error_dialog_open
 #define func_L39_0069E3B8 mp_error_dialog_close
 #define func_L39_0069E3E8 mp_error_dialog_input_us
-#define func_L39_0069E5C0 mp_two_choice_init
 #define func_L39_0069E658 func_L39_006A0E68
 #define func_L39_0069E670 mp_find_game_init
 #define func_L39_0069E740 mp_two_choice_destroy

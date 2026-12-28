@@ -79,7 +79,7 @@ void n60_bullet_ember_trail_us(struct Moby *m, vu0_q *from, vu0_q *to) {
     for (i=0;i<pieces;i++) {
         tex=(s32)rand_range_signed_us(1.0f,3.0f);
         scale=rand_range_us(0.1f,0.3f);
-        vec_scale_us(&vel,hero_gravity_down_us,-(scale*0.0166666675f));
+        vec_scale_us(&vel,hero_gravity_down_us,-(scale*NTSC_FRAME_TIME));
         life=rand_int_us(3,6);
         if (random_next_us()&2) {
             mode=64;

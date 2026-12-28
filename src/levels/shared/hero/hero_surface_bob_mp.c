@@ -48,7 +48,7 @@ s32 hero_sequence_forced_pitch_mp(struct MpHero *ratchet, s32 anim_seq, f32 *ang
     case 29:
     case 31:
         if (ratchet->anim_frame > 25.0f) {
-            *angle = -1.4835298f;
+            *angle = -DEG_TO_RAD(85.0f);
         }
         return 1;
     }

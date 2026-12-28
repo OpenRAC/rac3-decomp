@@ -43,13 +43,13 @@ void muzzle_l39_flash_draw(struct Moby *moby)
         fx_billboard(pvars, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
         fx_billboard(pvars, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
         fx_billboard(pvars, 0xB, 0x3F204090, 1, 0.6f, 0.08f, 0.0f);
-        fx_billboard(pvars, 0x41, 0x3F909090, 1, 0.75f, 0.0f, rand_range_mp(30.0f, 60.0f) * 0.017453292f);
+        fx_billboard(pvars, 0x41, 0x3F909090, 1, 0.75f, 0.0f, rand_range_mp(30.0f, 60.0f) * DEG_TO_RAD(1.0f));
     } else {
         char *second_point = &pvars->unk_00[16];
         fx_billboard(second_point, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
         fx_billboard(second_point, 0x31, 0x3F204090, 1, 0.6f, 0.0f, rand_angle_mp());
         fx_billboard(second_point, 0xB, 0x3F204090, 1, 0.6f, 0.08f, 0.0f);
-        fx_billboard(second_point, 0x41, 0x3F909090, 1, 0.75f, 0.0f, rand_range_mp(30.0f, 60.0f) * 0.017453292f);
+        fx_billboard(second_point, 0x41, 0x3F909090, 1, 0.75f, 0.0f, rand_range_mp(30.0f, 60.0f) * DEG_TO_RAD(1.0f));
     }
 }
 /* localdecomp:end func_L39_00521FE0 */

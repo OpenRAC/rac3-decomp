@@ -64,7 +64,7 @@ void breakable_prop_small_update_us(struct Moby *m) {
         bolts_drop_level(m, 1, 0.0f);
         moby_remove_us(m);
     } else if (frame_counter_tyhrranosis_us == 0) {
-        p->unk_04 = rand_range_us(0.03490659f, 0.104719765f);
+        p->unk_04 = rand_range_us(DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     } else if (m->in_view != 0) {
         moby_colour_pulse(m, p, 0xB0B0B0B0, 0x60606060, p->unk_04);
     }

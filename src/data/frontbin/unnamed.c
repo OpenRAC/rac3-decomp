@@ -6,98 +6,6 @@ u32 frontbin_lit_start[] = {
 #include "data_inc/frontbin_lit_start.inc"
 };
 
-u32 camera_track_damping[] = {
-#include "data_inc/D_001D57B8.inc"
-};
-
-u32 camera_track_stiffness[] = {
-#include "data_inc/D_001D57BC.inc"
-};
-
-u32 camera_track_state32_stiffness[] = {
-#include "data_inc/D_001D57C4.inc"
-};
-
-u32 reticle_size_scale_us[] = {
-#include "data_inc/D_U_001D57C8.inc"
-};
-
-u32 reticle_size_max_us[] = {
-#include "data_inc/D_U_001D57CC.inc"
-};
-
-u32 reticle_size_min_us[] = {
-#include "data_inc/D_U_001D57D0.inc"
-};
-
-u32 reticle_fade_speed_us[] = {
-#include "data_inc/D_U_001D57D4.inc"
-};
-
-u32 reticle_ring_colours_us[] = {
-#include "data_inc/D_U_001D57D8.inc"
-};
-
-u32 reticle_ring_faded_colours_us[] = {
-#include "data_inc/D_U_001D57E8.inc"
-};
-
-u32 reticle_outer_ring_angle_us[] = {
-#include "data_inc/D_U_001D5804.inc"
-};
-
-u32 reticle_spin_speed_us[] = {
-#include "data_inc/D_U_001D5808.inc"
-};
-
-u32 reticle_gauge_texture_us[] = {
-#include "data_inc/D_U_001D580C.inc"
-};
-
-u32 reticle_gauge_outer_colour_0_us[] = {
-#include "data_inc/D_U_001D5810.inc"
-};
-
-u32 reticle_gauge_outer_colour_1_us[] = {
-#include "data_inc/D_U_001D5814.inc"
-};
-
-u32 reticle_gauge_outer_colour_2_us[] = {
-#include "data_inc/D_U_001D5818.inc"
-};
-
-u32 reticle_gauge_outer_colour_3_us[] = {
-#include "data_inc/D_U_001D581C.inc"
-};
-
-u32 reticle_gauge_inner_scale_us[] = {
-#include "data_inc/D_U_001D5820.inc"
-};
-
-u32 reticle_gauge_outer_scale_us[] = {
-#include "data_inc/D_U_001D5824.inc"
-};
-
-u32 reticle_gauge_back_colour_us[] = {
-#include "data_inc/D_U_001D5828.inc"
-};
-
-u32 reticle_gauge_fill_colour_us[] = {
-#include "data_inc/D_U_001D582C.inc"
-};
-
-u32 reticle_gauge_ref_health_us[] = {
-#include "data_inc/D_U_001D5830.inc"
-};
-
-u32 reticle_gauge_arc_scale_us[] = {
-#include "data_inc/D_U_001D5834.inc"
-};
-
-u32 D_001D58C0[] = {
-#include "data_inc/D_001D58C0.inc"
-};
-
 u32 D_001D594C_00383BB0[] = {
 #include "data_inc/D_001D594C_00383BB0.inc"
 };
@@ -126,16 +34,8 @@ u32 D_001D59B0_00383BB0[] = {
 #include "data_inc/D_001D59B0_00383BB0.inc"
 };
 
-u32 screen_glint_half_width_us[] = {
-#include "data_inc/D_U_001D59B0.inc"
-};
-
 u32 D_001D59B4_00383BB0[] = {
 #include "data_inc/D_001D59B4_00383BB0.inc"
-};
-
-u32 screen_glint_u_offset_us[] = {
-#include "data_inc/D_U_001D59B4.inc"
 };
 
 u32 D_001D59B8_00383BB0[] = {
@@ -144,10 +44,6 @@ u32 D_001D59B8_00383BB0[] = {
 
 u32 D_001D59BC_00383BB0[] = {
 #include "data_inc/D_001D59BC_00383BB0.inc"
-};
-
-u32 screen_glint_lift_us[] = {
-#include "data_inc/D_U_001D59BC.inc"
 };
 
 u32 D_001D5B38_0038E150[] = {
@@ -160,10 +56,6 @@ u32 D_001D5B3C_0038E150[] = {
 
 u32 D_001D5B8C_003A0EC0[] = {
 #include "data_inc/D_001D5B8C_003A0EC0.inc"
-};
-
-u32 front_movie_done_callback[] = {
-#include "data_inc/D_001D5BD4_003A8A58.inc"
 };
 
 u32 D_001D5E98_00396C60[] = {
@@ -206,56 +98,12 @@ u32 D_001D6008_0039A8B8[] = {
 #include "data_inc/D_001D6008_0039A8B8.inc"
 };
 
-u32 memcard_save_file_prefix[] = {
-#include "data_inc/D_001D6348.inc"
-};
-
-u32 memcard_save_file_extension[] = {
-#include "data_inc/D_001D6350.inc"
-};
-
-u32 save_card_delete_path_format[] = {
-#include "data_inc/D_001D6358.inc"
-};
-
-u32 rac1_save_path_us[] = {
-#include "data_inc/D_001D6360.inc"
-};
-
-u32 rac1_save_path_eu[] = {
-#include "data_inc/D_001D6380.inc"
-};
-
-u32 rac1_save_path_jp[] = {
-#include "data_inc/D_001D63A0.inc"
-};
-
-u32 rac2_save_path_us[] = {
-#include "data_inc/D_001D63C0.inc"
-};
-
-u32 rac2_save_path_eu[] = {
-#include "data_inc/D_001D63E0.inc"
-};
-
-u32 rac2_save_path_jp[] = {
-#include "data_inc/D_001D6400.inc"
-};
-
-u32 rac2_save_path_kr[] = {
-#include "data_inc/D_001D6420.inc"
-};
-
 u32 D_001D6D98_003A0EC0[] = {
 #include "data_inc/D_001D6D98_003A0EC0.inc"
 };
 
 u32 D_001D7330_003A9C70[] = {
 #include "data_inc/D_001D7330_003A9C70.inc"
-};
-
-u32 D_001D7960[] = {
-#include "data_inc/D_001D7960.inc"
 };
 
 u32 D_001D8000_003A8980[] = {
@@ -268,42 +116,6 @@ u32 D_001D8008_003A8980[] = {
 
 u32 D_001D800C_003A8980[] = {
 #include "data_inc/D_001D800C_003A8980.inc"
-};
-
-u32 message_box_bracket_name[] = {
-#include "data_inc/D_001D8370.inc"
-};
-
-u32 message_box_top_name[] = {
-#include "data_inc/D_001D8380.inc"
-};
-
-u32 message_two_icon_spaced_format[] = {
-#include "data_inc/D_001D8388.inc"
-};
-
-u32 message_two_icon_spaced_gap_format[] = {
-#include "data_inc/D_001D8398.inc"
-};
-
-u32 message_two_icon_format[] = {
-#include "data_inc/D_001D83A8.inc"
-};
-
-u32 message_two_icon_gap_format[] = {
-#include "data_inc/D_001D83E0.inc"
-};
-
-u32 message_one_icon_format[] = {
-#include "data_inc/D_001D8418.inc"
-};
-
-u32 message_one_icon_gap_format[] = {
-#include "data_inc/D_001D8420.inc"
-};
-
-u32 message_plain_format[] = {
-#include "data_inc/D_001D8430.inc"
 };
 
 u8 D_001D8881_003B3258[] = {
@@ -470,6 +282,198 @@ u32 D_001D8AE0_003B7288[] = {
 #include "data_inc/D_001D8AE0_003B7288.inc"
 };
 
+u32 D_001D8BF0_003BB1F0[] = {
+#include "data_inc/D_001D8BF0_003BB1F0.inc"
+};
+
+u32 camera_track_damping[] = {
+#include "data_inc/D_001D57B8.inc"
+};
+
+u32 camera_track_stiffness[] = {
+#include "data_inc/D_001D57BC.inc"
+};
+
+u32 camera_track_state32_stiffness[] = {
+#include "data_inc/D_001D57C4.inc"
+};
+
+u32 reticle_size_scale_us[] = {
+#include "data_inc/D_U_001D57C8.inc"
+};
+
+u32 reticle_size_max_us[] = {
+#include "data_inc/D_U_001D57CC.inc"
+};
+
+u32 reticle_size_min_us[] = {
+#include "data_inc/D_U_001D57D0.inc"
+};
+
+u32 reticle_fade_speed_us[] = {
+#include "data_inc/D_U_001D57D4.inc"
+};
+
+u32 reticle_ring_colours_us[] = {
+#include "data_inc/D_U_001D57D8.inc"
+};
+
+u32 reticle_ring_faded_colours_us[] = {
+#include "data_inc/D_U_001D57E8.inc"
+};
+
+u32 reticle_outer_ring_angle_us[] = {
+#include "data_inc/D_U_001D5804.inc"
+};
+
+u32 reticle_spin_speed_us[] = {
+#include "data_inc/D_U_001D5808.inc"
+};
+
+u32 reticle_gauge_texture_us[] = {
+#include "data_inc/D_U_001D580C.inc"
+};
+
+u32 reticle_gauge_outer_colour_0_us[] = {
+#include "data_inc/D_U_001D5810.inc"
+};
+
+u32 reticle_gauge_outer_colour_1_us[] = {
+#include "data_inc/D_U_001D5814.inc"
+};
+
+u32 reticle_gauge_outer_colour_2_us[] = {
+#include "data_inc/D_U_001D5818.inc"
+};
+
+u32 reticle_gauge_outer_colour_3_us[] = {
+#include "data_inc/D_U_001D581C.inc"
+};
+
+u32 reticle_gauge_inner_scale_us[] = {
+#include "data_inc/D_U_001D5820.inc"
+};
+
+u32 reticle_gauge_outer_scale_us[] = {
+#include "data_inc/D_U_001D5824.inc"
+};
+
+u32 reticle_gauge_back_colour_us[] = {
+#include "data_inc/D_U_001D5828.inc"
+};
+
+u32 reticle_gauge_fill_colour_us[] = {
+#include "data_inc/D_U_001D582C.inc"
+};
+
+u32 reticle_gauge_ref_health_us[] = {
+#include "data_inc/D_U_001D5830.inc"
+};
+
+u32 reticle_gauge_arc_scale_us[] = {
+#include "data_inc/D_U_001D5834.inc"
+};
+
+u32 D_001D58C0[] = {
+#include "data_inc/D_001D58C0.inc"
+};
+
+u32 screen_glint_half_width_us[] = {
+#include "data_inc/D_U_001D59B0.inc"
+};
+
+u32 screen_glint_u_offset_us[] = {
+#include "data_inc/D_U_001D59B4.inc"
+};
+
+u32 screen_glint_lift_us[] = {
+#include "data_inc/D_U_001D59BC.inc"
+};
+
+u32 front_movie_done_callback[] = {
+#include "data_inc/D_001D5BD4_003A8A58.inc"
+};
+
+u32 memcard_save_file_prefix[] = {
+#include "data_inc/D_001D6348.inc"
+};
+
+u32 memcard_save_file_extension[] = {
+#include "data_inc/D_001D6350.inc"
+};
+
+u32 save_card_delete_path_format[] = {
+#include "data_inc/D_001D6358.inc"
+};
+
+u32 rac1_save_path_us[] = {
+#include "data_inc/D_001D6360.inc"
+};
+
+u32 rac1_save_path_eu[] = {
+#include "data_inc/D_001D6380.inc"
+};
+
+u32 rac1_save_path_jp[] = {
+#include "data_inc/D_001D63A0.inc"
+};
+
+u32 rac2_save_path_us[] = {
+#include "data_inc/D_001D63C0.inc"
+};
+
+u32 rac2_save_path_eu[] = {
+#include "data_inc/D_001D63E0.inc"
+};
+
+u32 rac2_save_path_jp[] = {
+#include "data_inc/D_001D6400.inc"
+};
+
+u32 rac2_save_path_kr[] = {
+#include "data_inc/D_001D6420.inc"
+};
+
+u32 D_001D7960[] = {
+#include "data_inc/D_001D7960.inc"
+};
+
+u32 message_box_bracket_name[] = {
+#include "data_inc/D_001D8370.inc"
+};
+
+u32 message_box_top_name[] = {
+#include "data_inc/D_001D8380.inc"
+};
+
+u32 message_two_icon_spaced_format[] = {
+#include "data_inc/D_001D8388.inc"
+};
+
+u32 message_two_icon_spaced_gap_format[] = {
+#include "data_inc/D_001D8398.inc"
+};
+
+u32 message_two_icon_format[] = {
+#include "data_inc/D_001D83A8.inc"
+};
+
+u32 message_two_icon_gap_format[] = {
+#include "data_inc/D_001D83E0.inc"
+};
+
+u32 message_one_icon_format[] = {
+#include "data_inc/D_001D8418.inc"
+};
+
+u32 message_one_icon_gap_format[] = {
+#include "data_inc/D_001D8420.inc"
+};
+
+u32 message_plain_format[] = {
+#include "data_inc/D_001D8430.inc"
+};
+
 u32 menu_panel_x[] = {
 #include "data_inc/D_001D8BA0.inc"
 };
@@ -494,8 +498,8 @@ u32 menu_panel_border_y[] = {
 #include "data_inc/D_001D8BB4.inc"
 };
 
-u32 D_001D8BF0_003BB1F0[] = {
-#include "data_inc/D_001D8BF0_003BB1F0.inc"
+u32 transition_init_callback[] = {
+#include "data_inc/D_001D8CB4.inc"
 };
 
 u32 transition_step_callback[] = {
@@ -504,10 +508,6 @@ u32 transition_step_callback[] = {
 
 u32 transition_event_callback[] = {
 #include "data_inc/D_001D8CBC.inc"
-};
-
-u32 transition_init_callback[] = {
-#include "data_inc/D_001D8CB4.inc"
 };
 
 u32 transition_render_callback[] = {

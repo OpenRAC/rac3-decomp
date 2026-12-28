@@ -42,20 +42,20 @@ u8 cutscene_screen_data_scene0_early_tyhrranosis[] = {
 #include "data_inc/D_L09_002E7170.inc"
 };
 
-u8 D_L09_002E71B0[] = {
-#include "data_inc/D_L09_002E71B0.inc"
-};
-
 u8 cutscene_screen_data_scene0_late_tyhrranosis[] = {
 #include "data_inc/D_L09_002E71D0.inc"
 };
 
-u8 D_L09_002E7210[] = {
-#include "data_inc/D_L09_002E7210.inc"
-};
-
 u8 cutscene_screen_data_scene1_tyhrranosis[] = {
 #include "data_inc/D_L09_002E7230.inc"
+};
+
+u8 D_L09_002E71B0[] = {
+#include "data_inc/D_L09_002E71B0.inc"
+};
+
+u8 D_L09_002E7210[] = {
+#include "data_inc/D_L09_002E7210.inc"
 };
 
 u8 D_L09_002E7270[] = {

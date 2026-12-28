@@ -38,11 +38,11 @@ void twin_blade_enemy_init_us(struct Moby *self) {
     v->reaction.probe_offset = v->reaction.probe_range = 0.5f;
     v->walker.clearance = v->reaction.repel = 0.15f;
     v->walker.step_down = v->walker.step_up = 0.5f;
-    v->walker.max_slope = 3.1415927f;
-    v->walker.turn_limit = 0.7853982f;
+    v->walker.max_slope = DEG_TO_RAD(180.0f);
+    v->walker.turn_limit = DEG_TO_RAD(45.0f);
     v->walker.gravity = 0.0027222224f;
     v->walker.stop_distance = 0.2f;
-    walker_set_params(self, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
+    walker_set_params(self, 0.0022222223f, 0.041666668f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     {
         void (*cb244)(s32) = twin_blade_enemy_activate;
         void (*cb248)(s32) = twin_blade_enemy_spawn;

@@ -1,0 +1,8 @@
+# The core programs on this disc (tools/levels.py dump): program, the ELF tools/levels.py dump
+# writes, SHA-1 of that ELF, SHA-1 of the program as the disc stores it (boot_elf: the loader's
+# payload unpacked; mp_core: the payload I5BOOTN.ELF carries, unpacked; i5bootn: the file itself),
+# entry point, code sections (name:address:size).
+i5bootn	baserom/jp/i5bootn.elf	fe926b02ca986dc95132722a39be9409077910ee	fe926b02ca986dc95132722a39be9409077910ee	00800008	.text:00800000:4FD8
+boot_elf	baserom/jp/boot_elf.elf	5731ac90a842480005af14cc6b2d878c8b4f4727	645907160bddf607fc7b88c0a50d794c4ea8b37d	0013AD48	core.text:00116F80:26440,.text:0038B380:71788
+frontbin	baserom/jp/frontbin.elf	bbbc101b87b839581c2243fce89ef69ea489491d	a99fed7f7e29e844dcf3719146eb4007da069830	00387400	.text:00387300:70048
+mp_core	baserom/jp/mp_core.elf	f63ffb5013f9ca7229072b6b471f3bb20284e26a	e3407647b78eedd8783a4a66c46525694b021af1	00192598	core.text:00118E80:83AF8,.text:00282080:25CC8

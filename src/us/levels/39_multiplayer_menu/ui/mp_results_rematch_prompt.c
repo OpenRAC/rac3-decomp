@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -62,7 +63,7 @@ void mp_results_rematch_prompt_us(void *a0)
             p->obj->vt->unk_1C(p->obj, 3, 0);
             mp_menu_select_item_us(p, 3, 0);
             mp_menu_highlight_set(p, 0, mp_results_rematch_bounds_us[0], mp_results_rematch_bounds_us[1], 3, 3, mp_results_rematch_bounds_us[2], mp_results_rematch_bounds_us[3], 0.026f, 0.25f);
-            mp_menu_set_footer_left(p, text_get_us(0x124));
+            mp_menu_set_footer_left(p, text_get_us(MP_FOOTER_TEXT));
         } else {
             p->obj->vt->unk_1C(p->obj, 2, 0);
         }

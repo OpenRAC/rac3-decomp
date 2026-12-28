@@ -86,11 +86,11 @@ void rift_fire_sparkles_us(struct Moby *obj) {
     axis.x = 0.3f;
     axis.y = -1.0f;
     axis.w = 1.0f;
-    vec_rotate_axis_us(&axis, hero_fire_dir_us, hero_fire_dir_us + 1, 0.34906584f);
+    vec_rotate_axis_us(&axis, hero_fire_dir_us, hero_fire_dir_us + 1, DEG_TO_RAD(20.0f));
     velocity = axis;
     angle = 0.0f;
     for (j = 0; j < 25; j++) {
-        angle = angle_add_us(angle, rand_range_us(0.0f, 0.62831855f));
+        angle = angle_add_us(angle, rand_range_us(0.0f, DEG_TO_RAD(36.0f)));
         vec_scale_us(&temp, &velocity, rand_range_us(0.100000009f, 0.300000012f));
         particle = particle_spawn_fire_streak(&work, &temp);
         if (particle) {

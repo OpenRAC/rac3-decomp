@@ -45,10 +45,10 @@ void chain_link_place(struct Moby *parent, struct Moby *link, s32 joint, vu0_q *
         moby_update_bounds(link);
     }
     link->rotation.z = fast_atan2(values->unk_40.x - link->position.x, values->unk_40.y - link->position.y);
-    link->rotation.z = angle_add(link->rotation.z, 3.1415927f);
+    link->rotation.z = angle_add(link->rotation.z, DEG_TO_RAD(180.0f));
     dist = vec_distance_xy(link_position, &values->unk_40.x);
     link->rotation.y = fast_atan2(dist, values->unk_40.z - link->position.z);
-    link->rotation.x = 1.5707964f;
+    link->rotation.x = DEG_TO_RAD(90.0f);
     mat3_from_euler_vu0(link->matrix, &link->rotation);
     refresh_moby_spatial_bounds_from_basis(link);
     if (parent->mode_flags & 1) {

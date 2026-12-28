@@ -54,14 +54,14 @@ void aquatos_scene_update_us(void) {
         t = o->oclass;
         if (t == 0xFA0) {
             if (o->pvar != 0) {
-                moby_colour_pulse(o, (u8 *)o->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                moby_colour_pulse(o, (u8 *)o->pvar + 0xC, 0x80AAAAD2, 0x80396464, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
             }
         } else if (t == 0x1DEE || t == 0x19BC) {
-            moby_colour_pulse(o, D_L08_001D6A90_00404140, 0x80505080, 0x80404038, 0.031997703f);
+            moby_colour_pulse(o, D_L08_001D6A90_00404140, 0x80505080, 0x80404038, DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
         } else if (t == 0x1977) {
-            moby_colour_pulse(o, D_L08_001D6A94_00404140, 0x8080AAAA, 0x80464646, 0.0378154702f);
+            moby_colour_pulse(o, D_L08_001D6A94_00404140, 0x8080AAAA, 0x80464646, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
         } else if (t == 0x1766) {
-            moby_colour_pulse(o, D_L08_001D6A98_00404140, 0x80AAAAFF, 0x80646496, 0.110537529f);
+            moby_colour_pulse(o, D_L08_001D6A98_00404140, 0x80AAAAFF, 0x80646496, DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
         } else if (t == 0x195B || t == 0x1B58 || t == 0x195C || t == 0x175A) {
             draw_callback2_add(moby_joint2_glow_draw, o);
         }

@@ -791,7 +791,7 @@ s32 ranger_player_in_way(struct Moby *moby) {
             return 1;
         }
         player_moby = *(u8 **)&((struct MpHero *)mp_player_table[i])->body_moby;
-        if (angle_between(fast_atan2(player_moby->position.x - moby->position.x, player_moby->position.y - moby->position.y), moby->rotation.z) <= ranger_block_angle_degrees * 0.017453292f) {
+        if (angle_between(fast_atan2(player_moby->position.x - moby->position.x, player_moby->position.y - moby->position.y), moby->rotation.z) <= ranger_block_angle_degrees * DEG_TO_RAD(1.0f)) {
             pvar->unk_37C = 1;
             return 1;
         }
@@ -820,7 +820,7 @@ void ranger_walk_towards(struct Moby *moby, void *target, f32 yaw) {
     s32 flags;
     f32 distance;
 
-    if (angle_between(pvar->angle_a, yaw) > 0.0872664601f) {
+    if (angle_between(pvar->angle_a, yaw) > DEG_TO_RAD(5.0f)) {
         pvar->yaw_258 = yaw;
         pvar->counter += 1;
     }

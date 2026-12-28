@@ -72,23 +72,23 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
     lim = g->wading ? 1.5999999f : 1.3f;
     sc = g->firing ? 0.7f : 0.57f;
     if (g->look_cam_mode == 2) {
-        ang = angle_add_us(g->look_cam_pitch, 0.17453292f);
-        if (ang > 0.34906584f) ang = 0.34906584f;
-        if (ang < -1.3962634f) ang = -1.3962634f;
-        if (g->unk_1A05 != 0) ang = angle_add_us(ang, -0.15707964f);
+        ang = angle_add_us(g->look_cam_pitch, DEG_TO_RAD(10.0f));
+        if (ang > DEG_TO_RAD(20.0f)) ang = DEG_TO_RAD(20.0f);
+        if (ang < -DEG_TO_RAD(80.0f)) ang = -DEG_TO_RAD(80.0f);
+        if (g->unk_1A05 != 0) ang = angle_add_us(ang, -DEG_TO_RAD(9.0f));
     } else {
         if (hero_probe_forward_mp(g, 0, sc, lim)) {
             if (!(g->firing && coll_hit_moby_mp_us && moby_is_class_type_9_mp(coll_hit_moby_mp_us))) {
                 ang = vec_distance_us(g->unk_A0, coll_hit_point_mp_us);
-                ang = (1.3f - (ang - g->radius)) / 1.3f * 1.25f * -1.2217305f;
-                if (ang > -0.5235988f) ang = -0.5235988f;
-                if (ang < -1.2217305f) ang = -1.2217305f;
+                ang = (1.3f - (ang - g->radius)) / 1.3f * 1.25f * -DEG_TO_RAD(70.0f);
+                if (ang > -DEG_TO_RAD(30.0f)) ang = -DEG_TO_RAD(30.0f);
+                if (ang < -DEG_TO_RAD(70.0f)) ang = -DEG_TO_RAD(70.0f);
             }
             g->wading = 1;
         }
         if (g->look_cam_mode == 1) {
-            f32 lo = -1.3962634f;
-            f32 hi = 0.34906584f;
+            f32 lo = -DEG_TO_RAD(80.0f);
+            f32 hi = DEG_TO_RAD(20.0f);
             if (g->wading == 0 || g->look_cam_pitch < ang) {
                 ang = g->look_cam_pitch;
                 if (ang > hi) {
@@ -99,7 +99,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
                 g->wading = 0;
                 v = hero_held_item_mp(g);
                 if (g->unk_1A05 != 0) {
-                    ang = angle_add_us(ang, -0.1134464f);
+                    ang = angle_add_us(ang, -DEG_TO_RAD(6.5f));
                 } else {
                     s32 x2;
                     u8 *p = &g->unk_1314[1746];
@@ -121,7 +121,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
                     }
                     if (x2 == 0) {
                         if ((u32)(v - 3) < 2 || v == 0x13 || v == 0x12) {
-                            ang = angle_add_us(ang, 0.14835298f);
+                            ang = angle_add_us(ang, DEG_TO_RAD(8.5f));
                         }
                     }
                 }
@@ -134,7 +134,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
     if (g->unk_474 == 2) sel = g->sel;
     if (sel == 4) {
         f2 = ang * -0.00997331f;
-        if (f2 > 0.6981317f) f2 = 0.6981317f;
+        if (f2 > DEG_TO_RAD(40.0f)) f2 = DEG_TO_RAD(40.0f);
     }
     if (g->look_cam_mode == 2) {
         g->unk_E34 = 0.3f;

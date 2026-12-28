@@ -33,7 +33,7 @@ s32 tyhrranoid_fly_path_us(struct Moby *obj, s32 path_index) {
 
     obj->position.z -= sub->unk_3B4;
     result = walker_follow_path_by_index(obj, path_index);
-    a = angle_add_us(sub->angle, tyhrranoid_hover_bob_rate_us * 0.017453292f * 0.0166666675f);
+    a = angle_add_us(sub->angle, tyhrranoid_hover_bob_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     sub->angle = a;
     sub->unk_3B4 = fast_sin_us(a) * tyhrranoid_hover_bob_height_us;
     obj->position.z += sub->unk_3B4;

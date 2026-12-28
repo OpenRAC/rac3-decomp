@@ -31,9 +31,9 @@ void nitro_blast_smoke_us(struct NitroBlastSmokeRecord *obj) {
     gravity_direction_us(&obj->pos,&scratch,1);
     kind=((struct WeaponRow *)(nitro_weapon_row_us[0]*sizeof(struct WeaponRow)+(s32)weapon_table_l01_us))->level;
     for(i=2;i>=0;i--) {
-        pitch=rand_range_us(-0.9599310755729675f,-1.3962633609771729f);
+        pitch=rand_range_us(-DEG_TO_RAD(55.0f),-DEG_TO_RAD(80.0f));
         yaw=rand_angle_us();
-        dir_from_angles_us(&vel,rand_range_us(0.0f,0.5f)*0.0166666675f,yaw,pitch);
+        dir_from_angles_us(&vel,rand_range_us(0.0f,0.5f)*NTSC_FRAME_TIME,yaw,pitch);
         scale=rand_range_us(0.65f,0.85f)*210000.0f;
         pos.x=obj->pos.x+rand_range_signed_us(0.0f,0.3f);
         pos.y=obj->pos.y+rand_range_signed_us(0.0f,0.3f);

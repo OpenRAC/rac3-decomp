@@ -34,14 +34,14 @@ void vehicle_hover_bob_us(void *moby) {
     f32 t;
     f32 w;
 
-    t = angle_add_us(s->phase, 0.020362176f);
+    t = angle_add_us(s->phase, DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME);
     s->phase = t;
     w = fast_sin_us(t) * 0.02f;
     s->bob = w;
     if (s->unk_3BC != 0) {
         a0->position.z = s->unk_368 + w;
         *(vu0_q *)v = *(vu0_q *)&a0->rotation;
-        moby_wobble(a0, s->unk_360, s->unk_364, 0.02617994f, 0.0081448704f, 0.0372336917f);
+        moby_wobble(a0, s->unk_360, s->unk_364, DEG_TO_RAD(1.5f), 0.0081448704f, DEG_TO_RAD(128.0f) * NTSC_FRAME_TIME);
         if (D_001A4BE0_00352530.state == 0x31 && D_001A4BE0_00352530.vehicle_moby == a0) {
             a0->rotation.x = angle_add_us(a0->rotation.x, v[0]);
             a0->rotation.y = angle_add_us(a0->rotation.y, v[1]);
@@ -49,7 +49,7 @@ void vehicle_hover_bob_us(void *moby) {
     } else {
         vec_scale_us(v, &s->unk_3C0, w);
         vec_add_ab(&a0->position, &s->unk_420, v);
-        moby_wobble_rows(a0, s->unk_360, s->unk_364, 0.02617994f, 0.0081448704f, 0.0372336917f);
+        moby_wobble_rows(a0, s->unk_360, s->unk_364, DEG_TO_RAD(1.5f), 0.0081448704f, DEG_TO_RAD(128.0f) * NTSC_FRAME_TIME);
     }
 }
 /* localdecomp:end func_L18_00352530 */

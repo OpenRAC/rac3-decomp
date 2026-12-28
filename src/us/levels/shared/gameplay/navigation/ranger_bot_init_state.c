@@ -51,14 +51,14 @@ s32 ranger_bot_init_state_us(struct Moby *o) {
     v->unk_74 = 0.3f;
     v->unk_78 = 1.0f;
     v->unk_7C = 1.0f;
-    v->unk_80 = 1.3962634f;
-    v->unk_A0 = 0.34906584f;
+    v->unk_80 = DEG_TO_RAD(80.0f);
+    v->unk_A0 = DEG_TO_RAD(20.0f);
     v->unk_9C = 0.00272222236f;
     v->unk_A4 = 0.0333333351f;
     v->unk_AC = -1;
     v->unk_16C = 4;
     v->unk_16E = 0xF;
-    walker_set_params(o, ranger_bot_walk_accel_us * 0.000277777785f, ranger_bot_walk_top_speed_us * 0.0166666675f, 0.00698131742f, 0.209439531f);
+    walker_set_params(o, ranger_bot_walk_accel_us * 0.000277777785f, ranger_bot_walk_top_speed_us * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     o->update_dist = 0xFF;
     o->draw_dist = 0xFF;
     v->unk_288 = 0;

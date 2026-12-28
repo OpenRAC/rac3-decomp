@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -99,7 +100,7 @@ s32 mp_results_input_us(ResultsPromptData *menu, s32 event) {
             if (k->offline == 0) {
                 h = D_L39_00247A74_006A4CE8;
                 g = mp_lobby_context_us;
-                if (event == 7) {
+                if (event == 7 KOREA_ONLY(|| event == 6)) {
                     if (k->game_type == 0) {
                         if (menu->can_offer_rematch && menu->inviter == -1) {
                             level_sound_play_now(4, 0, 0);

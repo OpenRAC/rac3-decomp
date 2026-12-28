@@ -112,7 +112,7 @@ void droid_spawner_net_think_us(struct Moby *a0) {
         v->unk_29C = -1;
         *(s32 *)&v->position.z = 0;
         r1 = rand_range_mp_us(3.5f, 5.0f);
-        ang = angle_add_us(a0->rotation.z, rand_range_mp_us(D_001DBFE4_sda, D_001DBFE8_sda) * 0.017453292f);
+        ang = angle_add_us(a0->rotation.z, rand_range_mp_us(D_001DBFE4_sda, D_001DBFE8_sda) * DEG_TO_RAD(1.0f));
         v->position.x = fast_cos_us(ang) * r1;
         v->position.y = fast_sin_us(ang) * r1;
         *(s32 *)&v->position.z = 0;

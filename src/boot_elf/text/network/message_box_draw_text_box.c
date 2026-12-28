@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/network/message_box_draw_text_box.h"
 #include "structs/vector.h"
@@ -48,7 +49,7 @@ void message_box_draw_text_box(void *box_ptr) {
     top_offset = message_box_top_offset[0];
     scale = 1.0f;
     if (box->style == 0) scale = message_box_frame_scale;
-    line_height = 16;
+    line_height = BY_VERSION(0x10, 0x10, 0x15);
     i = 0;
     widget_set_position(box->bracket, box->pos[0] - box->w - bracket_offset.x, box->pos[1] - box->h - bracket_offset.y, 0.0f, 0.0f);
     widget_set_size(box->bracket, -scale, scale, 0.0f, 0.0f);

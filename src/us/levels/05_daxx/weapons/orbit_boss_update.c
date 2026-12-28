@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
@@ -8,10 +9,12 @@
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
 #include "structs/particle.h"
+#include "structs/stream.h"
 
 #include "vu0.h"
 
 /* localdecomp:start func_L05_003AE190 */
+extern StreamState sound_stream_state_us;
 
 extern s32 level_current_us;
 extern u8 progress_flags_us[];
@@ -231,8 +234,8 @@ void orbit_boss_update_us(struct Moby *m)
             v->goal = 0;
         }
         orbit_boss_move_us(m);
-        v->unk_248 = -0.17453292f;
-        v->unk_1C8 = 0.17453292f;
+        v->unk_248 = -DEG_TO_RAD(10.0f);
+        v->unk_1C8 = DEG_TO_RAD(10.0f);
         if (timer_tick_short_us(&v->timer)) {
             moby_set_state(m, 10, -1);
         }
@@ -243,8 +246,8 @@ void orbit_boss_update_us(struct Moby *m)
             class_sound_play(2, 4, m, 0x1A13);
         }
         orbit_boss_move_us(m);
-        v->unk_248 = 0.69813168f;
-        v->unk_1C8 = -0.69813168f;
+        v->unk_248 = DEG_TO_RAD(40.0f);
+        v->unk_1C8 = -DEG_TO_RAD(40.0f);
         orbit_boss_beams_trace(m);
         draw_callback2_add(orbit_boss_beams_draw, m);
         if (timer_tick_short_us(&v->timer)) {
@@ -263,8 +266,8 @@ void orbit_boss_update_us(struct Moby *m)
             v->timer = 0x8C;
         }
         orbit_boss_move_us(m);
-        v->unk_248 = -0.17453292f;
-        v->unk_1C8 = 0.17453292f;
+        v->unk_248 = -DEG_TO_RAD(10.0f);
+        v->unk_1C8 = DEG_TO_RAD(10.0f);
         orbit_boss_beams_trace(m);
         draw_callback2_add(orbit_boss_beams_draw, m);
         if (timer_tick_short_us(&v->timer)) {
@@ -279,11 +282,11 @@ void orbit_boss_update_us(struct Moby *m)
             v->state = rand_int_us(0, 1);
             switch (v->state) {
             case 0:
-                v->goal_angle_27C = angle_sub_us(v->goal_angle_278, 0.87266463f);
+                v->goal_angle_27C = angle_sub_us(v->goal_angle_278, DEG_TO_RAD(50.0f));
                 v->unk_2BB = 2;
                 break;
             case 1:
-                v->goal_angle_27C = angle_add_us(v->goal_angle_278, 0.87266463f);
+                v->goal_angle_27C = angle_add_us(v->goal_angle_278, DEG_TO_RAD(50.0f));
                 v->unk_2BB = 1;
                 break;
             }
@@ -297,10 +300,10 @@ void orbit_boss_update_us(struct Moby *m)
         if (timer_tick_short_us(&v->timer)) {
             switch (v->state) {
             case 0:
-                v->goal_angle_27C = angle_add_us(v->goal_angle_278, 1.0821041f);
+                v->goal_angle_27C = angle_add_us(v->goal_angle_278, DEG_TO_RAD(62.0f));
                 break;
             case 1:
-                v->goal_angle_27C = angle_sub_us(v->goal_angle_278, 1.0821041f);
+                v->goal_angle_27C = angle_sub_us(v->goal_angle_278, DEG_TO_RAD(62.0f));
                 break;
             }
             moby_set_state(m, 0xD, -1);
@@ -472,8 +475,19 @@ void orbit_boss_update_us(struct Moby *m)
         moby_killed_us(m, 0, 3);
         progress_flag_set(m->mission);
         {
+#ifdef VERSION_ASIA
+            /* The checkpoint is saved without a music track. */
+            s16 track = sound_stream_state_us.channels[0].track;
+            u8 *a;
+
+            sound_stream_state_us.channels[0].track = 0;
+            a = cuboids_us + (v->cuboid_index << 7);
+            checkpoint_save(a + 0x30, a + 0x70);
+            sound_stream_state_us.channels[0].track = track;
+#else
             u8 *a = cuboids_us + (v->cuboid_index << 7);
             checkpoint_save(a + 0x30, a + 0x70);
+#endif
         }
         orbit_boss_fight_active_us = 0;
         {

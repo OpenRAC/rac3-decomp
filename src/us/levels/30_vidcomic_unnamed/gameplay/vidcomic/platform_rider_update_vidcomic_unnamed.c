@@ -45,15 +45,15 @@ void platform_rider_update_vidcomic_unnamed_us(struct Moby *moby) {
         v = d;
         dir = d;
         v.z = 0.0f;
-        w.x = fast_cos_us(moby->rotation.z + 4.712389f);
-        w.y = fast_sin_us(moby->rotation.z + 4.712389f);
+        w.x = fast_cos_us(moby->rotation.z + DEG_TO_RAD(270.0f));
+        w.y = fast_sin_us(moby->rotation.z + DEG_TO_RAD(270.0f));
         w.z = 0.0f;
         dist = vec3_dot_us(&v, &w);
         dir.x = fast_cos_us(moby->rotation.z) * (dist / 10.0f);
         dir.y = fast_sin_us(moby->rotation.z) * (dist / 10.0f);
         dir.z = 0.0f;
         moby_record_motion_us(o->unk_30, &dir, &moby->rotation, &moby->rotation);
-        moby->anim_speed = dist / 0.016666668f;
+        moby->anim_speed = dist / NTSC_FRAME_TIME;
         break;
     }
 }

@@ -396,7 +396,7 @@ void shotgun_update_us(struct Moby *a0) {
             }
             count = 0;
             m->cam = *(vu0_q *)&mtx[0];
-            range = 1.0471976f;
+            range = DEG_TO_RAD(60.0f);
             roll = 0.0f;
             {
                 s32 j;
@@ -409,7 +409,7 @@ void shotgun_update_us(struct Moby *a0) {
             for (i = 0; i < 20; i++) {
                 ShotgunUpdateView *r;
 
-                ang = 0.32724923f;
+                ang = DEG_TO_RAD(18.75f);
                 ang = (f32)i * ang / 20.0f;
                 quaternion_from_axis_angle_us((f32 *)&quat, &mtx[1], ang);
                 quat_rotate_vec_us(&dir, &mtx[0], &quat);

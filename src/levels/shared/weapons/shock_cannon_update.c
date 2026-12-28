@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -727,7 +728,7 @@ void shock_cannon_flash_draw(struct Moby *moby) {
     pos=((ShockCannonFlashDrawVars *)moby->pvar)->pos;
     vec_scale(&back,forward,-1.0f);
     angles.x=0;
-    angles.y=-fast_atan2(vec_length_xy(&back),back.z) + -1.5707964f;
+    angles.y=-fast_atan2(vec_length_xy(&back),back.z) + -DEG_TO_RAD(90.0f);
     angles.z=fast_atan2(back.x,back.y);
     angles.w=1.0f;
     matrix_from_angles(matrix,&angles);
@@ -781,7 +782,7 @@ void shock_cannon_domes_draw(struct Moby *moby) {
         v.direction = *(vu0_q *)&hero_003886E8.body_moby->matrix[0];
     }
     v.rotation.x = 0.0f;
-    v.rotation.y = -fast_atan2(vec_length_xy(&v.direction), ((f32 *)&v.direction)[2]) + -1.57079637f;
+    v.rotation.y = -fast_atan2(vec_length_xy(&v.direction), ((f32 *)&v.direction)[2]) + -DEG_TO_RAD(90.0f);
     v.rotation.z = fast_atan2(((f32 *)&v.direction)[0], ((f32 *)&v.direction)[1]);
     v.rotation.w = 1.0f;
     matrix_from_angles(v.matrix, &v.rotation);
@@ -805,11 +806,11 @@ void shock_cannon_domes_draw(struct Moby *moby) {
     if (shock_cannon_dome_scroll_b >= 7.0f) shock_cannon_dome_scroll_b -= 7.0f;
     shock_cannon_dome_scroll_c += 0.05f;
     if (shock_cannon_dome_scroll_c >= 7.0f) shock_cannon_dome_scroll_c -= 7.0f;
-    vec_rotate_axis((f32 *)&v.matrix[0], (f32 *)&v.matrix[0], (f32 *)&v.matrix[2], 0.785398185f);
-    vec_rotate_axis((f32 *)&v.matrix[1], (f32 *)&v.matrix[1], (f32 *)&v.matrix[2], 0.785398185f);
+    vec_rotate_axis((f32 *)&v.matrix[0], (f32 *)&v.matrix[0], (f32 *)&v.matrix[2], DEG_TO_RAD(45.0f));
+    vec_rotate_axis((f32 *)&v.matrix[1], (f32 *)&v.matrix[1], (f32 *)&v.matrix[2], DEG_TO_RAD(45.0f));
     fx_ring_fan(v.matrix, shock_cannon_dome_texture_a, (shock_cannon_lance_timer << 25) | 0x804020, 8, 1, shock_cannon_dome_scroll_a);
-    vec_rotate_axis((f32 *)&v.matrix[0], (f32 *)&v.matrix[0], (f32 *)&v.matrix[2], -1.57079637f);
-    vec_rotate_axis((f32 *)&v.matrix[1], (f32 *)&v.matrix[1], (f32 *)&v.matrix[2], -1.57079637f);
+    vec_rotate_axis((f32 *)&v.matrix[0], (f32 *)&v.matrix[0], (f32 *)&v.matrix[2], -DEG_TO_RAD(90.0f));
+    vec_rotate_axis((f32 *)&v.matrix[1], (f32 *)&v.matrix[1], (f32 *)&v.matrix[2], -DEG_TO_RAD(90.0f));
     fx_ring_fan(v.matrix, shock_cannon_dome_texture_b, (shock_cannon_lance_timer << 25) | 0x801040, 8, 1, shock_cannon_dome_scroll_b);
     fx_ring_fan(v.matrix, shock_cannon_dome_texture_c, (shock_cannon_lance_timer << 25) | 0x804010, 8, 1, shock_cannon_dome_scroll_c);
     vec_scale(&v.matrix[0], &v.matrix[0], 1.1f);
@@ -1612,7 +1613,10 @@ extern void landing_marker_draw(struct InfectorV5MarkerVars *, u8 *, s32, s32, f
 /* Draws the landing marker at the point the Nitro Launcher's lob will reach, if a landing was
    found and there is ammo. */
 void nitro_v5_marker_draw(struct Moby *moby) {
-    struct InfectorV5MarkerVars *vars = moby->pvar;
+    struct InfectorV5MarkerVars *vars;
+
+    RETURN_IF_REMOVED(moby);
+    vars = moby->pvar;
     if (vars->unk_24 == 0) {
         return;
     }
@@ -1892,7 +1896,10 @@ void infector_v5_update(InfectorGunMoby *moby)
 extern void landing_marker_draw(struct InfectorV5MarkerVars *, u8 *, s32, s32, float);
 /* Draws the landing marker at the point the Infector's lob will reach, if a landing was found. */
 void infector_v5_marker_draw(struct Moby *moby) {
-    struct InfectorV5MarkerVars *vars = moby->pvar;
+    struct InfectorV5MarkerVars *vars;
+
+    RETURN_IF_REMOVED(moby);
+    vars = moby->pvar;
     if (vars->unk_24 != 0) {
         landing_marker_draw(vars, vars->direction, 0, 1, 1.0f);
     }

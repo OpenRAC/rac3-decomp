@@ -50,7 +50,7 @@ void beam_hit_sparks_us(void *arg) {
     for (i = 0; i < 20; i++) {
         s32 n;
         f32 a, b, u;
-        u = (rand_range_us(-1.0f, 1.0f) + 4.0f) * 0.0166666675f;
+        u = (rand_range_us(-1.0f, 1.0f) + 4.0f) * NTSC_FRAME_TIME;
         a = rand_angle_us();
         b = rand_angle_us();
         dir_from_angles_us(v, u, a, b);

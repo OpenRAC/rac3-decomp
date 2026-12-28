@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
@@ -23,7 +24,7 @@ extern void gui_screen_set_next(s32);
 /* Handles buttons on the options screen: left, right and cross go to the selected row's handler,
    start or select closes the menu and triangle returns to the pause options menu. */
 void mp_options_handle_buttons(void *screen, u32 buttons) {
-    if (buttons & 0xA040) {
+    if (buttons & (0xA000 | PAD_CONFIRM)) {
         s32 row = mp_weapon_icon_uv_size;
         if ((D_L39_00243ABC + row)->state != 0) {
             (mp_splash_logo_height + row)->unk_04(buttons);

@@ -14,8 +14,8 @@ keeps working on its own (`--obj`, `--no-git`, ...).
    typedefs, aliases, jump tables, @ps2as ranges). With the retail ELF present it also runs
    the sq_ra check; without it (CI) that check is skipped by pr_check itself.
 2. Every path tools/targets.py names for a program's tables exists, and the flag tables parse.
-3. progress/report.json and progress/us/report.json are current
-   (tools/progress.py [--version us] --check), the two versions are in step (tools/version_map.py
+3. progress/report.json and the reports of the other versions (progress/us/, jp/, kr/) are current
+   (tools/progress.py [--version us|jp|kr] --check), the two versions are in step (tools/version_map.py
    --check: shared code is one source and every match carries to the other disc), and every
    draft in nonmatching/ has its row in nonmatching/README.md.
 4. The level code: every level has its configuration, and src/levels/ holds every shared and
@@ -45,8 +45,10 @@ import targets  # noqa: E402
 # Tracked files that look like game data by name but are not (checked by hand).
 KNOWN: set = set()
 BIG_OK = {"progress/report.json", "config/levels/functions.tsv", "progress/us/report.json",
+          "progress/jp/report.json", "progress/kr/report.json",
           "config/names.tsv", "config/type_names.tsv", "config/us/levels/functions.tsv",
-          "config/us/levels/names.tsv"}
+          "config/us/levels/names.tsv", "config/jp/levels/functions.tsv",
+          "config/kr/levels/functions.tsv"}
 MAX_BYTES = 2_500_000
 DATA_SUFFIXES = (".elf", ".bin", ".o", ".a", ".iso", ".wad", ".irx", ".7z", ".zip", ".gz")
 DATA_DIRS = ("asm/", "build/", "baserom/", "toolchain/", "toolchains/", ".localdecomp_work/")
@@ -198,7 +200,7 @@ def check_sources(errors, names=None, compile_=False):
 def check_progress(errors):
     """progress/report.json is what tools/progress.py makes from src/."""
     seen = set()
-    for extra in ([], ["--version", "us"]):
+    for extra in ([], ["--version", "us"], ["--version", "jp"], ["--version", "kr"]):
         r = subprocess.run([sys.executable, str(ROOT / "tools" / "progress.py"), "--check"] + extra, cwd=ROOT,
                            capture_output=True, text=True)
         if r.returncode:

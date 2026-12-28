@@ -6,6 +6,30 @@ u16 D_L07_001D64E8[] = {
 #include "data_inc/D_L07_001D64E8.inc"
 };
 
+u8 arena_result_message_format[] = {
+#include "data_inc/D_L07_001DE598.inc"
+};
+
+u8 arena_result_winnings_format[] = {
+#include "data_inc/D_L07_001DE5A0.inc"
+};
+
+s8 arena_result_line_separator[] = {
+#include "data_inc/D_L07_001DE5B0.inc"
+};
+
+u32 selector_wheel_spin_speed[] = {
+#include "data_inc/D_L07_001DE960.inc"
+};
+
+s32 selector_wheel_pulse_color[] = {
+#include "data_inc/D_L07_001DE96C.inc"
+};
+
+f32 selector_wheel_pulse_speed[] = {
+#include "data_inc/D_L07_001DE970.inc"
+};
+
 u16 D_L07_001D64E8_003C0568[] = {
 #include "data_inc/D_L07_001D64E8_003C0568.inc"
 };
@@ -20,18 +44,6 @@ s32 whip_ribbon_texture_id[] = {
 
 s32 D_L07_001DE3F4[] = {
 #include "data_inc/D_L07_001DE3F4.inc"
-};
-
-u8 arena_result_message_format[] = {
-#include "data_inc/D_L07_001DE598.inc"
-};
-
-u8 arena_result_winnings_format[] = {
-#include "data_inc/D_L07_001DE5A0.inc"
-};
-
-s8 arena_result_line_separator[] = {
-#include "data_inc/D_L07_001DE5B0.inc"
 };
 
 u8 arena_result_message_format_us[] = {
@@ -72,18 +84,6 @@ f32 rope_segment_end_width[] = {
 
 s32 rope_segment_texture_id[] = {
 #include "data_inc/D_L07_001DE958.inc"
-};
-
-u32 selector_wheel_spin_speed[] = {
-#include "data_inc/D_L07_001DE960.inc"
-};
-
-s32 selector_wheel_pulse_color[] = {
-#include "data_inc/D_L07_001DE96C.inc"
-};
-
-f32 selector_wheel_pulse_speed[] = {
-#include "data_inc/D_L07_001DE970.inc"
 };
 
 f32 selector_wheel_spin_step_us[] = {

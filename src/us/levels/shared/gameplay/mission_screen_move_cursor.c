@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -20,7 +21,7 @@ extern f32 D_L01_001D8CD8_0048A848;
 
 /* localdecomp:start func_L01_0048A848 */
 typedef struct {
-    u8 unk_00[0x4954];
+    u8 unk_00[0x4954 + DISC_TOC_SHIFT];
     s32 unk_4954;
     u8 unk_4958[0x5950 - 0x4958];
     u8 unk_5950[0x7080 - 0x5950];

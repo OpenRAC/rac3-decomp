@@ -1,0 +1,17 @@
+# Functions of the Japan (SCPS-150.84) disc whose place does not show their NTSC-U function
+# (tools/asian.py tables; docs/build/asian-versions.md): program, name, size, NTSC-U name, reason.
+frontbin	func_003A0858	160	func_00396590	handler of the same state in the memory card table (13)
+frontbin	func_003A08F8	108	func_00396780	handler of the same state in the memory card table (14)
+frontbin	func_003A0968	112	func_003967C0	handler of the same state in the memory card table (15)
+frontbin	func_003A09D8	92	func_00396830	handler of the same state in the memory card table (16)
+frontbin	func_003A0A38	184	func_00396890	handler of the same state in the memory card table (17)
+frontbin	func_003AEAA0	8	func_003A4760	both return the flag
+frontbin	func_003BB258	52	func_003B1030	same code, other step value
+level_01	func_L01_00485E10	52	func_L01_0047B428	calls the same two empty hooks after two new calls
+level_01	func_L01_00422450	244	func_L01_00418028	the same steps; 0x422440 is a new function
+level_01	func_L01_004611A8	1488	func_L01_00456C70	the same switch with a call counter
+level_39	func_L39_005C4230	688	func_L39_005BD4E8	the same switch with a call counter
+frontbin	func_003AEA98	8	func_003A4758	sets the flag that the next function returns
+boot_elf	func_003B4258	8	func_003A9F18	sets the flag that the next function returns
+level_01	func_L01_004D2650	8	func_L01_004C78D8	sets the flag that the next function returns
+level_39	func_L39_00597700	28	func_L01_0040D7B8	the same setter with a lock

@@ -85,22 +85,22 @@ void projectile_hit_test_holostar(struct Moby *moby, void *from)
         return;
     if (target->oclass == 0x1B6A || target->oclass == 0x1BD9 || target->oclass == 0x1BC7)
         return;
-    if (target == hero_moby[0] && 50.0f <= vars->damage)
-        return;
-    if (50.0f <= vars->damage)
-        vars->damage = 50.1f;
-    vec_set_length(&dir, vars, 1.0f);
-    damage_info_fill(&hit, moby, 0x10B0003, vars->damage, &dir);
-    hit.kind = 5;
-    hit.source_class = moby->oclass;
-    hit.unk_19 = 3;
-    damage_queue(coll_hit_result.moby, &hit);
-    projectile_explode(&moby->position, 10, 1, moby->scale);
-    if (coll_hit_result.moby == 0) {
-        pos = *(vu0_v4 *)&moby->position;
-        projectile_explode((u8 *)&pos, 15, 0, moby->scale);
+    if (target != hero_moby[0] || !(50.0f <= vars->damage)) {
+        if (50.0f <= vars->damage)
+            vars->damage = 50.1f;
+        vec_set_length(&dir, vars, 1.0f);
+        damage_info_fill(&hit, moby, 0x10B0003, vars->damage, &dir);
+        hit.kind = 5;
+        hit.source_class = moby->oclass;
+        hit.unk_19 = 3;
+        damage_queue(coll_hit_result.moby, &hit);
+        projectile_explode(&moby->position, 10, 1, moby->scale);
+        if (coll_hit_result.moby == 0) {
+            pos = *(vu0_v4 *)&moby->position;
+            projectile_explode((u8 *)&pos, 15, 0, moby->scale);
+        }
+        moby->state = 2;
     }
-    moby->state = 2;
 }
 /* localdecomp:end func_L23_0032B190 */
 

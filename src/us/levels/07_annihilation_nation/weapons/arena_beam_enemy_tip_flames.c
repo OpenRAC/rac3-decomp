@@ -53,9 +53,9 @@ void arena_beam_enemy_tip_flames_us(struct Moby *object) {
     for (i = 0; i < n; i++) {
         position = origin;
         vec_jitter_us(&position, 0.3f);
-        speed = rand_range_us(3.0f, 5.5f) * 0.016666668f;
+        speed = rand_range_us(3.0f, 5.5f) * NTSC_FRAME_TIME;
         angle = rand_angle_us();
-        dir_from_angles_us(&velocity, speed, angle, rand_range_us(1.0471976f, 3.1415927f));
+        dir_from_angles_us(&velocity, speed, angle, rand_range_us(DEG_TO_RAD(60.0f), 3.1415927f));
         kind = 253;
         if (rand_below_us(2) == 0) {
             kind = 3;

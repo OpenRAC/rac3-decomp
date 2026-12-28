@@ -90,7 +90,7 @@ s32 shuttle_fly_path_us(struct Moby *o, ShuttleFlightVars *s) {
         sp = shuttle_fly_min_speed_us + (20.0f - shuttle_fly_min_speed_us) * dot;
     }
     tmp = 0.0f;
-    approach_eased_us(&tmp, &s->distance, f, 0.00222222228f, 0.00222222228f, sp * 0.0166666675f);
+    approach_eased_us(&tmp, &s->distance, f, 0.00222222228f, 0.00222222228f, sp * NTSC_FRAME_TIME);
     r = 0;
     g = hover_ride_path_advance(s, path, &seg, s->unk_164, s->distance);
     s->unk_164 = g;
@@ -110,10 +110,10 @@ s32 shuttle_fly_path_us(struct Moby *o, ShuttleFlightVars *s) {
     if ((rot.x < s->unk_180.w && seg == -1) || (s->unk_180.w < rot.x && seg == 0)) {
         rider_carrier_lean_from_motion(o, s, &pos, &rot.x, &rot.y);
         rot.x = angle_add_us(rot.x, t->angles.x);
-        if (0.43633232f < rot.y) {
-            rot.y = 0.43633232f;
-        } else if (rot.y < -0.43633232f) {
-            rot.y = -0.43633232f;
+        if (DEG_TO_RAD(25.0f) < rot.y) {
+            rot.y = DEG_TO_RAD(25.0f);
+        } else if (rot.y < -DEG_TO_RAD(25.0f)) {
+            rot.y = -DEG_TO_RAD(25.0f);
         }
         rot.y = angle_add_us(rot.y, t->angles.y);
         rot.z = o->rotation.z;
@@ -122,10 +122,10 @@ s32 shuttle_fly_path_us(struct Moby *o, ShuttleFlightVars *s) {
         rot.x = -rot.x;
         rot.y = -rot.y;
         rot.x = angle_add_us(rot.x, t->angles.x);
-        if (0.43633232f < rot.y) {
-            rot.y = 0.43633232f;
-        } else if (rot.y < -0.43633232f) {
-            rot.y = -0.43633232f;
+        if (DEG_TO_RAD(25.0f) < rot.y) {
+            rot.y = DEG_TO_RAD(25.0f);
+        } else if (rot.y < -DEG_TO_RAD(25.0f)) {
+            rot.y = -DEG_TO_RAD(25.0f);
         }
         rot.y = angle_add_us(rot.y, t->angles.y);
         rot.z = t->angles.z;
@@ -141,22 +141,22 @@ s32 shuttle_fly_path_us(struct Moby *o, ShuttleFlightVars *s) {
         hover_ride_path_point(s, path, seg, &tgt, h - seg);
         vec_sub_ab(&d2, &tgt, &o->position);
         rot.y = -fe_func_0038D160(vec_length_xy_us(&d2), d2.z);
-        if (0.43633232f < rot.y) {
-            rot.y = 0.43633232f;
-        } else if (rot.y < -0.43633232f) {
-            rot.y = -0.43633232f;
+        if (DEG_TO_RAD(25.0f) < rot.y) {
+            rot.y = DEG_TO_RAD(25.0f);
+        } else if (rot.y < -DEG_TO_RAD(25.0f)) {
+            rot.y = -DEG_TO_RAD(25.0f);
         }
         rot.z = fe_func_0038D160(d2.x, d2.y);
     }
-    angle_approach(&o->rotation.y, rot.y, &s->goal2_x, 0.000484813703f, 0.000484813703f, 0.0872664675f, 0);
-    angle_approach(&o->rotation.z, rot.z, &s->goal3_x, 0.000727220555f, 0.000727220555f, 0.0872664675f, 0);
+    angle_approach(&o->rotation.y, rot.y, &s->goal2_x, (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
+    angle_approach(&o->rotation.z, rot.z, &s->goal3_x, (DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
     rot.x = angle_add_us(rot.x, s->goal3_x * s->distance * -50.0f);
-    if (0.43633232f < rot.x) {
-        rot.x = 0.43633232f;
-    } else if (rot.x < -0.43633232f) {
-        rot.x = -0.43633232f;
+    if (DEG_TO_RAD(25.0f) < rot.x) {
+        rot.x = DEG_TO_RAD(25.0f);
+    } else if (rot.x < -DEG_TO_RAD(25.0f)) {
+        rot.x = -DEG_TO_RAD(25.0f);
     }
-    angle_approach(&o->rotation.x, rot.x, &s->goal_x, 0.000484813703f, 0.000484813703f, 0.0872664675f, 0);
+    angle_approach(&o->rotation.x, rot.x, &s->goal_x, (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, 0);
     rot = t->angles;
     if (0.01f < __builtin_fabsf(angle_between_us(o->rotation.x, rot.x))
         || 0.01f < __builtin_fabsf(angle_between_us(o->rotation.y, rot.y))

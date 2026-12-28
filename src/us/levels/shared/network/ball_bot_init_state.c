@@ -26,11 +26,11 @@ s32 ball_bot_init_state_us(struct Moby *a0) {
     p->unk_1D7 = 1;
     p->unk_70 = 0.7f;
     p->unk_78 = 0.5f;
-    p->unk_80 = 1.4835298f;
-    p->unk_A0 = 0.34906584f;
+    p->unk_80 = DEG_TO_RAD(85.0f);
+    p->unk_A0 = DEG_TO_RAD(20.0f);
     p->unk_9C = 0.008277778f;
     p->unk_AC = -1;
-    walker_set_params(a0, 0.0125f, 0.3166667f, 0.0069813174f, 0.20943953f);
+    walker_set_params(a0, 0.0125f, 0.3166667f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     if (p->unk_34 == 0) {
         p->unk_30 = 1.0f;
         p->unk_34 = 1;

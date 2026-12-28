@@ -56,7 +56,7 @@ void shock_mod_tick_us(struct Moby *self) {
         if (shock_mod_slots_us[i].unk_18 != 0) {
             Effect *p = (Effect *)&shock_mod_slots_us[i];
             s32 dead;
-            p->angle = angle_add_us(p->angle, 0.209439531f);
+            p->angle = angle_add_us(p->angle, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             dead = 0;
             if (*(s8 *)&((struct Moby *)p->moby)->state < 0) dead = 1;
             if (((struct Moby *)p->moby)->collision == 0) dead = 1;

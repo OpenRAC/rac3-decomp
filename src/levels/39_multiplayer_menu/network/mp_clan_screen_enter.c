@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -49,16 +50,16 @@ void mp_clan_screen_enter(MpClanMembersScreen *menu)
     mp_menu_slot_push(0x270000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(menu, mp_lobby_context->clan->clan_name);
-    mp_menu_set_footer_left(menu, text_get(0x124));
+    mp_menu_set_footer_left(menu, text_get(MP_FOOTER_TEXT));
     mp_menu_set_footer_right(menu, text_get(0xCD5));
     mp_menu_scroll_arrow_set(menu, 0, 0.274f, 0.5f, 0.365f, 0.72f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 1, 0.688f, 0.289f, 0.445f, 0.298f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 2, 0.688f, 0.525f, 0.445f, 0.155f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 3, 0.688f, 0.734f, 0.445f, 0.247f, 0x332299DE);
     mp_menu_row_bars_set(menu, 0, 1, 0.274f, 0.24499997f, 0.048f, 0.32500002f, 0x331465B7);
-    mp_menu_row_bars_set(menu, 1, 5, 0.688f, 0.19633335f, 0.046333343f, 0.405f, 0x331465B7);
+    mp_menu_row_bars_set(menu, 1, 5, 0.688f, BY_VERSION(0.19633335f, 0.19633335f, 0.19633333f), 0.046333343f, 0.405f, 0x331465B7);
     mp_menu_row_bars_set(menu, 2, 2, 0.688f, 0.5025f, 0.045000017f, 0.405f, 0x331465B7);
-    mp_menu_row_text_set(menu, 0, 0.274f, 0.19999999f, 0.6400001f, 0.34500003f, 0x332299DE);
+    mp_menu_row_text_set(menu, 0, 0.274f, BY_VERSION(0.19999999f, 0.19999999f, 0.19999996f), 0.6400001f, 0.34500003f, 0x332299DE);
     mp_menu_enter(menu);
 
     {

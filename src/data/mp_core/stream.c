@@ -18,14 +18,6 @@ f32 mp_secondary_stream_gain[] = {
 #include "data_inc/D_002424CC.inc"
 };
 
-s32 mp_stopping_streams[] = {
-#include "data_inc/D_002424D0.inc"
-};
-
-s32 mp_object_stream_definition[] = {
-#include "data_inc/D_002424D8.inc"
-};
-
 s32 mp_first_music_pair[] = {
 #include "data_inc/D_00242500.inc"
 };
@@ -40,6 +32,14 @@ f32 mp_stream_volume_primary_us[] = {
 
 f32 mp_stream_volume_secondary_us[] = {
 #include "data_inc/D_U_0024264C.inc"
+};
+
+s32 mp_stopping_streams[] = {
+#include "data_inc/D_002424D0.inc"
+};
+
+s32 mp_object_stream_definition[] = {
+#include "data_inc/D_002424D8.inc"
 };
 
 s32 mp_music_first_track_us[] = {

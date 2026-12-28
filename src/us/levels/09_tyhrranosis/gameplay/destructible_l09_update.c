@@ -73,7 +73,7 @@ void destructible_l09_update_us(struct Moby *a0) {
             mat3_from_euler_vu0_us(&a0->matrix[0], &a0->rotation);
             f = angle_add_us(q->angle, q->angle2);
             q->angle = f;
-            q->angle2 = (q->angle2 - 0.116355292f) * 0.980000019f + 0.116355292f;
+            q->angle2 = (q->angle2 - (DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME)) * 0.980000019f + (DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
             s = fast_sin_us(f) * 0.02f + 0.99f;
             vec_set_length_us(&a0->matrix[0], &a0->matrix[0], s);
             vec_set_length_us(&a0->matrix[1], &a0->matrix[1], s);
@@ -122,7 +122,7 @@ void destructible_l09_update_us(struct Moby *a0) {
     }
     }
     if (a0->in_view != 0) {
-        moby_colour_pulse(a0, q->phase, 0x8A909090, 0x8A303030, 0.104719765f);
+        moby_colour_pulse(a0, q->phase, 0x8A909090, 0x8A303030, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     }
 }
 /* localdecomp:end func_L09_003D8358 */

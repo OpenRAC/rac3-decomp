@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "structs/ui_types.h"
 
@@ -24,6 +25,8 @@ extern s32 map_record_max_sizes[];
 extern void map_coverage_downsample();
 /* localdecomp:start func_0039FA88 */
 extern s32 compress_map_coverage(void *, s32, s32, s32);
+extern u8 D_001D5BDD;
+__asm__(".extern D_001D5BDD, 1");
 /* Packs the current level's map data into the 0x800-byte buffer out when it is in use, falling
    back to a 1-bit bitmap if the packed form does not fit, and records the largest packed size
    per level. It is probably the map's explored-area mask. */
@@ -35,6 +38,9 @@ void map_mask_store(void *out) {
             fill_words(out, 0, 0x800);
             return;
         }
+#ifdef VERSION_ASIA
+        if (D_001D5BDD != 0) return;
+#endif
         game_bit_set(level_current);
         packed_size = compress_map_coverage(out, 0x800, map->unk_14, map->unk_0C);
         if (packed_size == -1) map_coverage_downsample(out);

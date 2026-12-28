@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/gui_element_init.h"
 #include "structs/boot_elf_records.h"
@@ -42,6 +43,9 @@ struct GuiElement *gui_element_init(struct GuiElement *element) {
     gui_element_set_flags_front(element, 0x40, 0);
     gui_element_set_flags_front(element, 0x80, 0);
     gui_element_set_flags_front(element, 0x100, 0);
+#ifdef VERSION_ASIA
+    gui_element_set_flags_front(element, 0x2000, 0);
+#endif
     gui_element_set_alignment_front(element, 3, 3);
     gui_element_set_position_front(element, 0.5f, 0.5f);
     gui_element_set_size_front(element, 1.0f, 1.0f);

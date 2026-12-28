@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "structs/mp_widgets.h"
 
@@ -31,6 +32,9 @@ void mp_private_message_open(PrivateMessageHeadingData *screen) {
     screen->heading->vtable->set_shrink_to_fit(screen->heading, 1, x, y);
     screen->message->vtable->on_state_change(screen->message, 1, 0);
     screen->message->vtable->set_font_mode(screen->message, 1);
+#ifdef VERSION_ASIA
+    screen->message->vtable->set_text_scale(screen->message, 0.9f);
+#endif
     for (i = 0; i < 4; i++) {
         screen->buttons[i]->vtable->set_flags(screen->buttons[i], 0x40, 1);
         screen->buttons[i]->vtable->set_shrink_to_fit(screen->buttons[i], 1, 0.18f, 0.0f);

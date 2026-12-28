@@ -83,9 +83,9 @@ void teleport_pad_draw_fans(struct Moby *moby) {
     pos = moby->position;
     pos.z = pos.z - 0.25f;
     up = moby->matrix[2];
-    pvars->angle = angle_add(pvars->angle, 0.017453292f);
+    pvars->angle = angle_add(pvars->angle, DEG_TO_RAD(1.0f));
     angles.x = 0.0f;
-    angles.y = -fast_atan2(vec_length_xy(&up), up.z) + -1.5707964f;
+    angles.y = -fast_atan2(vec_length_xy(&up), up.z) + -DEG_TO_RAD(90.0f);
     angles.z = pvars->angle;
     angles.w = 1.0f;
     matrix_from_angles(matrix, &angles);
@@ -102,9 +102,9 @@ void teleport_pad_draw_fans(struct Moby *moby) {
     fx_ring_fan(matrix, D_L19_001DECEC, ((teleport_fan_glow_level * 3) << 24) | 0xFF8080, 5, 1, teleport_fan_inner_scroll);
 
     up = moby->matrix[2];
-    pvars->angle2 = angle_add(pvars->angle2, -0.0130899697f);
+    pvars->angle2 = angle_add(pvars->angle2, -DEG_TO_RAD(0.75f));
     angles.x = 0.0f;
-    angles.y = -fast_atan2(vec_length_xy(&up), up.z) + -1.5707964f;
+    angles.y = -fast_atan2(vec_length_xy(&up), up.z) + -DEG_TO_RAD(90.0f);
     angles.z = pvars->angle2;
     angles.w = 1.0f;
     matrix_from_angles(matrix, &angles);
@@ -176,7 +176,7 @@ void swivel_apply_yaw(struct Moby *moby) {
     f32 quaternion[4];
     f32 half_angle;
 
-    half_angle = moby->rotation.w * 0.5f * 0.017453292f;
+    half_angle = moby->rotation.w * 0.5f * (3.1415927f / 180.0f);
     vec_scale(quaternion, &moby->matrix[2], fast_sin(half_angle));
     quaternion[3] = fast_cos(half_angle);
     func_L19_004044B0(moby->matrix, &moby->rotation, quaternion);

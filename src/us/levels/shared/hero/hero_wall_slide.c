@@ -66,7 +66,7 @@ void hero_wall_slide_us(s32 force) {
     slope = 0.0f;
     if (coll_line_us(&origin, &end, 2, hero_us.body_moby, 0) && D_L01_001EAA00_3A8[0].count > 0)
         slope = hero_frame_angle_from_up(&D_L01_001EAA00_3A8[0].normal);
-    if (slope >= 0.87266463f || kind == 8 || kind == 12) {
+    if (slope >= DEG_TO_RAD(50.0f) || kind == 8 || kind == 12) {
         f32 dot;
         u8 *hit = (u8 *)D_L01_001EAA00_3A8;
         h = &hero_us;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/results_screen_init.h"
 #include "structs/system_types.h"
@@ -54,7 +55,7 @@ void message_screen_text_draw(void) {
         if (alpha < 0) alpha = 0;
         if (alpha > 0xC0) alpha = 0xC0;
         if (alpha > 0) {
-            font_draw_string(70.0f, (f32)(*(s32 *)0x1D4BC4 - 0x5A), (alpha << 24) | 0xC37A33, screen + 0x10, -1, 1.5f, 1.5f, 0, 1, (unsigned long)(s32)0x80000000, 2.0f, 2.0f);
+            font_draw_string(70.0f, (f32)(*(s32 *)CORE_ADDRESS(0x1D4BC4) - 0x5A), (alpha << 24) | 0xC37A33, screen + 0x10, -1, 1.5f, 1.5f, 0, 1, (unsigned long)(s32)0x80000000, 2.0f, 2.0f);
         }
         dma_close_draw_section();
     }

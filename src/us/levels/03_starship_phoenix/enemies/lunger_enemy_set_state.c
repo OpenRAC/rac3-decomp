@@ -75,7 +75,7 @@ void lunger_enemy_set_state_us(struct Moby *obj, s32 state) {
         list = v->list;
         vec_add_ba(&v->destination, &obj->position, &vec);
         walker_set_params(obj, 0.0833333358168602f, 0.8333333730697632f,
-                         0.0008726646774448454f, 0.05235988274216652f);
+                         DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         v->move.flags |= 0x10;
         initialize_moby_transform_history(obj, list);
         moby_trail_add(list, 0x40, 1, 1.1f);

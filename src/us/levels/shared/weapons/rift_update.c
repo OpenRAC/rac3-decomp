@@ -139,7 +139,7 @@ void rift_update_us(struct Moby *self) {
         scale = vec_length_us(&state->velocity);
         projectile_curve_update(state->effect, state, 0);
         vec_add_ba((&self->position), &state->velocity, (&self->position));
-        state->rotation = angle_add_us(state->rotation, 0.58177644f);
+        state->rotation = angle_add_us(state->rotation, DEG_TO_RAD(2000.0f) * NTSC_FRAME_TIME);
         vec_set_length_us(&state->directionA, &state->directionA,
                       fast_sin_us(state->rotation) * 0.05f);
         vec_set_length_us(&state->directionB, &state->directionB,
@@ -208,7 +208,7 @@ void rift_update_us(struct Moby *self) {
         return;
     case 1: {
         for (ia = 0; ia < 24; ia++) {
-            state->phase[ia] = rand_range_us(0.0145444116f, 0.0436332338f);
+            state->phase[ia] = rand_range_us(DEG_TO_RAD(50.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME);
             state->crossScale = state->scale * 0.1f;
             rand_direction_us(&state->base[ia], 1.0f, 1.0f);
             vec_sub_ab(&f[1], D_L01_001E2A40_00373990, (&self->position));
@@ -272,7 +272,7 @@ void rift_update_us(struct Moby *self) {
                 }
                 vec_set_length_us(&f[3], &f[3],
                               rand_range_us(state->scale + state->scale, state->scale * 2.700000047683716f) *
-                                  0.0166666675f);
+                                  NTSC_FRAME_TIME);
                 life = rand_int_us(20, 25);
                 p = particle_spawn_sprite_us(&f[2], &f[3], life, 0x804040, rint, 0, 0x7F,
                                       state->scale * 0.800000011920929f * 210000.0f,
@@ -317,7 +317,7 @@ void rift_update_us(struct Moby *self) {
                         __asm__("vsub.xyz %0, %1, %2" : "=j"(c) : "j"(x), "j"(y));
                         __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&f[9]) : "j"(c));
                     }
-                    vec_set_length_us(&f[9], &f[9], state->scale * 4.0f * 0.0166666675f);
+                    vec_set_length_us(&f[9], &f[9], state->scale * 4.0f * NTSC_FRAME_TIME);
                     life = rand_int_us(20, 25);
                     p = particle_spawn_sprite_us(&f[8], &f[9], life, 0x404040, rint, 0, 0x7F,
                                           s20 * 210000.0f,
@@ -361,7 +361,7 @@ void rift_update_us(struct Moby *self) {
                 vec_rotate_axis_us(&f[7], &f[6], &f[2], rand_angle_us());
                 vec_add_ab(&f[7], &f[7], &f[3]);
                 vec_sub_ab(&f[8], &self->position, &f[7]);
-                vec_set_length_us(&f[8], &f[8], state->scale * 4.0f * 0.0166666675f);
+                vec_set_length_us(&f[8], &f[8], state->scale * 4.0f * NTSC_FRAME_TIME);
                 life = rand_int_us(20, 25);
                 p = particle_spawn_sprite_us(&f[7], &f[8], life, 0x404040, rint, 0, 0x7F,
                                       s20 * 210000.0f,
@@ -425,12 +425,11 @@ void rift_update_us(struct Moby *self) {
                         continue;
                     }
                     zf = 0.0f;
-                    if (!(zf < q->health)) {
-                        continue;
-                    }
-                    if (rand_below_us(0x12) == 0) {
-                        *(vu0_q *)&f[2] = ((RiftUpdateTbl *)(*tbl))->unk_10;
-                        lightning_bolt_spawn_us(*tbl, 0x800530, &f[2], self, 0);
+                    if (zf < q->health) {
+                        if (rand_below_us(0x12) == 0) {
+                            *(vu0_q *)&f[2] = ((RiftUpdateTbl *)(*tbl))->unk_10;
+                            lightning_bolt_spawn_us(*tbl, 0x800530, &f[2], self, 0);
+                        }
                     }
                 }
             }
@@ -493,39 +492,37 @@ void rift_update_us(struct Moby *self) {
                 if (q == 0 || q->riftable == 0) {
                     continue;
                 }
-                if (!(0.0f < q->health) || q->swallowed != 0) {
-                    continue;
-                }
-                if (!(q->health <= ((weapon_table_l01_us + item_weapon_rows_us[0x5F])->damage * state->scale) * 2.0f)) {
-                    continue;
-                }
-                {
-                    u8 **list0 = moby_linked_moby_ref(ball_touched_mobys_us[k2]);
-                    if (list0 != 0) {
-                        u8 **list = list0;
-                        for (ie = 0; ie < 4; ie++, list++) {
-                            if (*list != 0) {
-                                struct DamageRecord *r = moby_damage_record_us(*list);
-                                if (r != 0) {
-                                    r->swallowed = 1;
+                if (0.0f < q->health && q->swallowed == 0) {
+                    if (q->health <= ((weapon_table_l01_us + item_weapon_rows_us[0x5F])->damage * state->scale) * 2.0f) {
+                        {
+                            u8 **list0 = moby_linked_moby_ref(ball_touched_mobys_us[k2]);
+                            if (list0 != 0) {
+                                u8 **list = list0;
+                                for (ie = 0; ie < 4; ie++, list++) {
+                                    if (*list != 0) {
+                                        struct DamageRecord *r = moby_damage_record_us(*list);
+                                        if (r != 0) {
+                                            r->swallowed = 1;
+                                        }
+                                    }
                                 }
                             }
                         }
+                        rift_target_take((OpenRiftMoby *)self, (OpenRiftMoby *)ball_touched_mobys_us[k2]);
+                        if (state->target != ball_touched_mobys_us[k2]) {
+                            return;
+                        }
+                        f[2] = state->velocity;
+                        vec_scale_us(&f[2], &f[2], 3.0f);
+                        f[2].w = 5627.9248046875f;
+                        damage_info_fill(&f[3], self, 0x10000, 0.0f, &f[2]);
+                        ((HitInfo *)&f[3])->unk_19 = 1;
+                        ((HitInfo *)&f[3])->oclass = (u16)self->oclass;
+                        ((HitInfo *)&f[3])->unk_18 = 0;
+                        ball_damage_us(ball_touched_mobys_us[k2] + 0x10, 0, 1.0f, self, &f[3]);
+                        return;
                     }
                 }
-                rift_target_take((OpenRiftMoby *)self, (OpenRiftMoby *)ball_touched_mobys_us[k2]);
-                if (state->target != ball_touched_mobys_us[k2]) {
-                    return;
-                }
-                f[2] = state->velocity;
-                vec_scale_us(&f[2], &f[2], 3.0f);
-                f[2].w = 5627.9248046875f;
-                damage_info_fill(&f[3], self, 0x10000, 0.0f, &f[2]);
-                ((HitInfo *)&f[3])->unk_19 = 1;
-                ((HitInfo *)&f[3])->oclass = (u16)self->oclass;
-                ((HitInfo *)&f[3])->unk_18 = 0;
-                ball_damage_us(ball_touched_mobys_us[k2] + 0x10, 0, 1.0f, self, &f[3]);
-                return;
             }
             return;
         }
@@ -544,7 +541,7 @@ void rift_update_us(struct Moby *self) {
         func_L01_00445208_00373990(state->target + 0x10, (&self->position), state->rate,
                           state->unk_90 * state->scale * 1.5f * 0.000277777785f,
                           state->unk_90 * state->scale * 1.5f * 0.000277777785f,
-                          state->unk_90 * state->scale * 1.5f * 0.0166666675f);
+                          state->unk_90 * state->scale * 1.5f * NTSC_FRAME_TIME);
         {
         u8 **tbl0 = moby_linked_moby_ref(state->target);
         if (tbl0 != 0) {
@@ -554,7 +551,7 @@ void rift_update_us(struct Moby *self) {
                     func_L01_00445208_00373990(*tbl + 0x10, (&self->position), state->rate2,
                                       state->unk_90 * state->scale * 1.5f * 0.000277777785f,
                                       state->unk_90 * state->scale * 1.5f * 0.000277777785f,
-                                      state->unk_90 * state->scale * 1.5f * 0.0166666675f);
+                                      state->unk_90 * state->scale * 1.5f * NTSC_FRAME_TIME);
                     ((struct RiftTbl *)*tbl)->angle3 = angle_add_us(((struct RiftTbl *)*tbl)->angle3, 0.30000001192092896f);
                     ((struct RiftTbl *)*tbl)->angle = angle_add_us(((struct RiftTbl *)*tbl)->angle, 0.10000000149011612f);
                     ((struct RiftTbl *)*tbl)->angle2 = angle_add_us(((struct RiftTbl *)*tbl)->angle2, -0.20000000298023224f);
@@ -573,7 +570,8 @@ void rift_update_us(struct Moby *self) {
         ((struct Moby *)state->target)->rotation.y = angle_add_us(((struct Moby *)state->target)->rotation.y, -0.20000000298023224f);
         mat3_from_euler_vu0_us(state->target + 0xC0, state->target + 0xF0);
         moby_update_bounds_us(state->target);
-        if (!(vec_distance_us(state->target + 0x10, (&self->position)) < 0.10000000149011612f)) {
+        if (vec_distance_us(state->target + 0x10, (&self->position)) < 0.10000000149011612f) {
+        } else {
             return;
         }
         ((struct Moby *)state->target)->mode_flags &= 0xFFFD;

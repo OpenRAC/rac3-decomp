@@ -52,7 +52,7 @@ u8 *blitzer_duck_spawn_us(struct Moby *old) {
         v->unk_04=rand_range_us(5.5f,6.5f);
         ((struct Moby *)obj)->glow_color=0x80808080;
         ((struct Moby *)obj)->scale=((struct BlitzerDuckSpawnRecord *)((struct Moby *)obj)->pclass)->unk_24*0.7f;
-        v->unk_08=rand_range_us(0.0218166169f,0.0581776462f);
+        v->unk_08=rand_range_us(DEG_TO_RAD(75.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
         v->unk_24=-1;
         v->unk_30=-1;
         v->unk_3C=0;

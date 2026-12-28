@@ -96,10 +96,10 @@ void glow_collectible_florana_draw_us(struct Moby *self) {
     vec_rotate_by_matrix_us(&pos, &glow_collectible_glow_offset_us, self->matrix);
     vec_add_ab(&pos, &pos, &self->position);
     if (rand_below_us(4) == 0) {
-        vec_random_direction_length(&vel, glow_particle_speed_min_us * 0.016666668f, glow_particle_speed_max_us * 0.016666668f);
+        vec_random_direction_length(&vel, glow_particle_speed_min_us * NTSC_FRAME_TIME, glow_particle_speed_max_us * NTSC_FRAME_TIME);
         particle_spawn_drift(&pos, &vel, glow_particle_color_us, glow_particle_size_us, glow_particle_life_us, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         for (i = 0; i < 3; i++) {
-            vec_random_direction_length(&w, glow_particle_jitter_min_us * 0.016666668f, glow_particle_jitter_max_us * 0.016666668f);
+            vec_random_direction_length(&w, glow_particle_jitter_min_us * NTSC_FRAME_TIME, glow_particle_jitter_max_us * NTSC_FRAME_TIME);
             vec_add_ab(&vel, &vel, &w);
             particle_spawn_drift(&pos, &vel, glow_particle_second_color_us, glow_particle_second_size_us, glow_particle_life_us, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
         }

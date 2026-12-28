@@ -9,7 +9,7 @@ extern void angle_add(float, float);
 /* Turns a moby's yaw back by a quarter turn, for use as a radar blip rotation. */
 void mp_radar_blip_heading(struct Moby *moby)
 {
-    angle_add(moby->rotation.z, -1.5707964f);
+    angle_add(moby->rotation.z, -DEG_TO_RAD(90.0f));
 }
 /* localdecomp:end func_L39_005E0ED8 */
 

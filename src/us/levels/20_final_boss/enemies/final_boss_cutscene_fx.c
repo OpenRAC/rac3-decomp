@@ -94,13 +94,13 @@ void final_boss_cutscene_fx_us(void) {
         if (o != 0) {
             if (o->id == 0xFA0) {
                 if (o->pvar != 0)
-                    moby_colour_pulse(o, (void *)(o->pvar + 12), 0x80AAAAD2, 0x80396464, 0.061086528f);
+                    moby_colour_pulse(o, (void *)(o->pvar + 12), 0x80AAAAD2, 0x80396464, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
             } else if (o->id == 0x1DEE || o->id == 0x19BC) {
-                moby_colour_pulse(o, D_L20_001D6AE0_004403A8, 0x80505080, 0x80404038, 0.031997703f);
+                moby_colour_pulse(o, D_L20_001D6AE0_004403A8, 0x80505080, 0x80404038, DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
             } else if (o->id == 0x1977) {
-                moby_colour_pulse(o, &D_L20_001D6AE4_004403A8, 0x8080AAAA, 0x80464646, 0.03781547f);
+                moby_colour_pulse(o, &D_L20_001D6AE4_004403A8, 0x8080AAAA, 0x80464646, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
             } else if (o->id == 0x1766) {
-                moby_colour_pulse(o, &D_L20_001D6AE8_004403A8, 0x80AAAAFF, 0x80646496, 0.11053753f);
+                moby_colour_pulse(o, &D_L20_001D6AE8_004403A8, 0x80AAAAFF, 0x80646496, DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
             } else if (o->id == 0x195B || o->id == 0x1B58 || o->id == 0x195C || o->id == 0x175A) {
                 draw_callback2_add(moby_joint2_glow_draw, o);
             }
@@ -144,7 +144,7 @@ void final_boss_cutscene_fx_us(void) {
                 p.bc = 5;
                 p.size_growth = 300.0f;
                 p.base_size = 200.0f;
-                p.ac = 0.016666668f;
+                p.ac = NTSC_FRAME_TIME;
                 p.b0 = 0.0050000004f;
                 for (n = 0; n < p.bc; n++) {
                     vu0_v4 *pv = &v;
@@ -205,7 +205,7 @@ void final_boss_cutscene_fx_us(void) {
                     f32 sp, a, b;
                     s32 nn;
                     qzero(&vC0);
-                    vec_add_dir_from_angles(&vC0, &vC0, rand_range_us(D_L20_001D6C80_004403A8.c90, D_L20_001D6C80_004403A8.c8C) * 0.016666668f, rand_range_us(-3.14159274f, 3.14159274f), rand_range_us(-3.14159274f, 3.14159274f));
+                    vec_add_dir_from_angles(&vC0, &vC0, rand_range_us(D_L20_001D6C80_004403A8.c90, D_L20_001D6C80_004403A8.c8C) * NTSC_FRAME_TIME, rand_range_us(-3.14159274f, 3.14159274f), rand_range_us(-3.14159274f, 3.14159274f));
                     if (vC0.z < 0.0f) vC0.z = -vC0.z;
                     a = rand_range_us(D_L20_001D6C80_004403A8.c88, D_L20_001D6C80_004403A8.c84);
                     nn = rand_range_us(D_L20_001D6C80_004403A8.c82, D_L20_001D6C80_004403A8.c80);

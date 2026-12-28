@@ -290,7 +290,7 @@ void path_vehicle_move(void *moby, s32 path) {
     vehicle->position = middle;
     old_yaw = vehicle->rotation.z;
     vehicle->rotation.z = fast_atan2(front.x - back.x, front.y - back.y);
-    straightness = 1.0f - fabs_asm(old_yaw - vehicle->rotation.z) / 1.5707964f;
+    straightness = 1.0f - fabs_asm(old_yaw - vehicle->rotation.z) / DEG_TO_RAD(90.0f);
     clamped = (((straightness < 0.0f) ? 0.0f : straightness) > 1.0f) ? 1.0f : ((straightness < 0.0f) ? 0.0f : straightness);
     pvars->target = path_vehicle_min_speed + (path_vehicle_max_speed - path_vehicle_min_speed) * clamped;
 }

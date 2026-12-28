@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -85,6 +86,12 @@ extern void buffer_pool_release(s32);
 void menu_1c4_image_loader_stop(void) {
     ImageLoader *loader = ((ImageLoader * (*)(s32))image_loader_get)(0);
     loader->vt->fn(loader);
+#ifdef VERSION_ASIA
+    loader = ((ImageLoader * (*)(s32))image_loader_get)(1);
+    loader->vt->fn(loader);
+    loader = ((ImageLoader * (*)(s32))image_loader_get)(2);
+    loader->vt->fn(loader);
+#endif
     buffer_pool_release((*(s32 *)&menu_1c4_image_buffer_a));
     buffer_pool_release((*(s32 *)&menu_1c4_image_buffer_b));
 }

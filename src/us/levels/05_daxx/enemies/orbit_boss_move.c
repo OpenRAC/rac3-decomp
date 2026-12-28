@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
@@ -33,30 +34,27 @@ __asm__(".extern D_L05_001DE7F0, 4");
 void orbit_boss_move_us(struct Moby *a0) {
     struct OrbitBossVars *q = a0->pvar;
     f32 f;
-    f32 c;
     vu0_v4 w;
     vu0_v4 v;
 
     if (q->unk_2BE == 0) {
-        if (fabs_asm(angle_sub_us(q->goal_angle_278, q->goal_angle_27C)) < 0.034906585f
+        if (fabs_asm(angle_sub_us(q->goal_angle_278, q->goal_angle_27C)) < DEG_TO_RAD(2.0f)
             || orbit_boss_in_view(a0) == 0) {
             orbit_boss_pick_goal(a0);
         }
     }
-    c = 0.0116355289f;
     f = q->turn;
-    angle_approach(&q->goal_angle_278, q->goal_angle_27C, &q->turn, 7.2722054e-05f, 9.69627363e-05f, c, 0);
+    angle_approach(&q->goal_angle_278, q->goal_angle_27C, &q->turn, (DEG_TO_RAD(0.25f) * NTSC_FRAME_TIME), (DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME, 0);
     f = angle_sub_us(q->turn, f);
     if (f * q->turn < 0.0f) {
-        f32 t = 1.0f - fabs_asm(q->turn) / c;
+        f32 t = 1.0f - fabs_asm(q->turn) / (DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME);
         f = angle_sub_us(((f < 0.0f) ? -t : t) * 0.17453292f, a0->rotation.x);
         a0->rotation.x = angle_add_us(a0->rotation.x, f * 0.00999999046f);
     } else {
         a0->rotation.x *= 0.99000001f;
     }
-    f = 0.000277777785f;
-    approach_eased_us(&q->radius, q->vel2, q->radius2, f, f, 0.0666666701f);
-    approach_eased_us(&q->pos_x, q->vel, q->target, f, f, 0.0833333358f);
+    approach_eased_us(&q->radius, q->vel2, q->radius2, 0.000277777785f, 0.000277777785f, 0.0666666701f);
+    approach_eased_us(&q->pos_x, q->vel, q->target, 0.000277777785f, 0.000277777785f, 0.0833333358f);
     *(vu0_q *)&v = 0;
     v.x = fast_cos_us(q->goal_angle_278);
     v.y = fast_sin_us(q->goal_angle_278);
@@ -65,8 +63,8 @@ void orbit_boss_move_us(struct Moby *a0) {
     w.z = q->pos_x;
     vec_add_ab(&a0->position, &orbit_boss_arena_center_us, &w);
     if (q->unk_2BF == 0) {
-        f = angle_add_us(q->goal_angle_278, 3.14159274f);
-        angle_approach(&a0->rotation.z, f, &q->goal, 0.000290888216f, 0.000387850945f, 0.0465421155f, 0);
+        f = angle_add_us(q->goal_angle_278, 3.1415927f);
+        angle_approach(&a0->rotation.z, f, &q->goal, DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, (DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME, 0);
     }
 }
 /* localdecomp:end func_L05_003AF858 */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
@@ -122,7 +123,7 @@ void charge_orb_arcs_update(struct Moby *self) {
                 ((struct ChargeOrbArcs *)((u8 *)charge_orb_arcs + k * c80))->unk_00 = q;
                 for (j = 1; j < 5; j++) {
                     vec_sub_ab(&t, &((vu0_v4 *)((u8 *)charge_orb_arcs + g))[j - 1], &camera_position);
-                    vec_rotate_axis(&dir, &dir, &t, rand_range(0.17453292f, 0.7853982f) * sign);
+                    vec_rotate_axis(&dir, &dir, &t, rand_range(DEG_TO_RAD(10.0f), DEG_TO_RAD(45.0f)) * sign);
                     sign = -sign;
                     vec_add_ab(&((vu0_v4 *)((u8 *)charge_orb_arcs + g))[j], &((vu0_v4 *)((u8 *)charge_orb_arcs + g))[j - 1], &dir);
                 }
@@ -232,10 +233,18 @@ __asm__(
     "	lqc2 vf1, %lo(D_L01_001E29C0_003402E8)($21)\n"
     "	vsub.xyz vf2, vf2, vf1\n"
     "	lui $at, 0x3E32\n"
+#ifdef VERSION_KR
+    "	ori $at, $at, 0xB8C4\n"
+#else
     "	ori $at, $at, 0xB8C2\n"
+#endif
     "	mtc1 $at, $f12\n"
     "	lui $at, 0x3F49\n"
+#ifdef VERSION_KR
+    "	ori $at, $at, 0x0FDC\n"
+#else
     "	ori $at, $at, 0x0FDB\n"
+#endif
     "	mtc1 $at, $f13\n"
     "	sqc2 vf2, 0x20($sp)\n"
     "	jal fe_func_003824E0\n"

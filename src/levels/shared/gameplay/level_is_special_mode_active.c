@@ -145,8 +145,8 @@ void hero_camera_set(s32 mode) {
         else ratchet->scale = 1.75f;
         qzero(&fps_offset[0]);
         qzero(&fps_offset[1]);
-        ((HeroLookFields *)((u8 *)fps_offset - 0x1600))->maxAngle = 1.5533430576324463f;
-        ((HeroLookFields *)((u8 *)fps_offset - 0x1600))->minAngle = -1.5533430576324463f;
+        ((HeroLookFields *)((u8 *)fps_offset - 0x1600))->maxAngle = DEG_TO_RAD(89.0f);
+        ((HeroLookFields *)((u8 *)fps_offset - 0x1600))->minAngle = -DEG_TO_RAD(89.0f);
     } else {
         HeroLookFields *ratchet;
         f32 offset;
@@ -162,11 +162,11 @@ void hero_camera_set(s32 mode) {
             else if (ratchet->character == 2) ratchet->scale = hero_look_eye_height_body2;
             else ratchet->scale = 1.75f;
             if (level_custom_gravity) {
-                hero.look_cam_limit_down = 1.2217304706573486f;
-                hero.look_cam_limit_up = -1.2217304706573486f;
+                hero.look_cam_limit_down = DEG_TO_RAD(70.0f);
+                hero.look_cam_limit_up = -DEG_TO_RAD(70.0f);
             } else {
-                hero.look_cam_limit_down = 1.5533430576324463f;
-                hero.look_cam_limit_up = -1.5533430576324463f;
+                hero.look_cam_limit_down = DEG_TO_RAD(89.0f);
+                hero.look_cam_limit_up = -DEG_TO_RAD(89.0f);
             }
             break;        case 1:
             ratchet->mode = 1;
@@ -181,8 +181,8 @@ void hero_camera_set(s32 mode) {
                 *(f32 *)&ratchet->zero0 = -6.0f;
                 ratchet->offset = 6.0f;
             }
-            hero.look_cam_limit_down = 1.2217304706573486f;
-            hero.look_cam_limit_up = -1.0471975803375244f;
+            hero.look_cam_limit_down = DEG_TO_RAD(70.0f);
+            hero.look_cam_limit_up = -DEG_TO_RAD(60.0f);
             ((s32 *)&((HeroLookFields *)&(*(struct Hero *)&hero))->zero0)[2] = 0;
             break;
 

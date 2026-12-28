@@ -56,7 +56,7 @@ void platform_debris_update(struct Moby *moby) {
             points[1].z = 0.0f;
             vec_add_ab(&points[1], &points[1], &moby->position);
             points[1].z = coll_hit_result.pos.z;
-            angle = angle + rand_range(-0.17453292f, 0.17453292f);
+            angle = angle + rand_range(-DEG_TO_RAD(10.0f), DEG_TO_RAD(10.0f));
             speed = -pvars->unk_08 * rand_range(0.1f, 0.25f);
             velocity[0].x = fast_cos(angle) * speed;
             velocity[0].y = fast_sin(angle) * speed;

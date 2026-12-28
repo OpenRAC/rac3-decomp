@@ -809,7 +809,7 @@ void arc_prop_arc_draw(void)
     for (i = 0; i < 2; i++) {
         color = colour_lerp(arc_prop_arc_curve.color0, arc_prop_arc_curve.color1, rand_range(0.0f, 1.0f)) | 0x60000000;
         size = arc_prop_arc_glow_size * rand_range(0.75f, 1.25f);
-        fx_billboard(&((vu0_v4 *)&arc_prop_arc_curve.pos)[i], arc_prop_arc_glow_sprite, color, 1, size, D_L23_001DE424, rand_range(-3.1415927f, 3.1415927f));
+        fx_billboard(&((vu0_v4 *)&arc_prop_arc_curve.pos)[i], arc_prop_arc_glow_sprite, color, 1, size, D_L23_001DE424, rand_range(-DEG_TO_RAD(180.0f), DEG_TO_RAD(180.0f)));
     }
 }
 /* localdecomp:end func_L23_003B5538 */

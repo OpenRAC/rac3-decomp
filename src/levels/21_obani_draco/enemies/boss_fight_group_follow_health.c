@@ -125,7 +125,7 @@ extern void camera_set_tilt(s32, f32);
 /* Sets the camera distance to 7 units and tilts it by 20 degrees. */
 void obani_boss_camera_setup(void) {
     camera_set_distance(0, 0, 7.0f, 0.003f);
-    camera_set_tilt(0, 0.34906584f);
+    camera_set_tilt(0, DEG_TO_RAD(20.0f));
 }
 /* localdecomp:end func_L21_00339148 */
 

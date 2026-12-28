@@ -131,7 +131,7 @@ struct Moby *aim_cone_target_search_annihilation(struct Moby *shooter, vu0_v4 *s
                     w = vec3_dot(&v250, &h3->body_moby->matrix[0]);
                     len = vec_length(&v250);
                     if (len != 0.0f) {
-                        if (1.5707964f - fast_asin(w / len) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(w / len) < DEG_TO_RAD(60.0f)) {
                             flag = 1;
                         }
                     }
@@ -141,7 +141,7 @@ struct Moby *aim_cone_target_search_annihilation(struct Moby *shooter, vu0_v4 *s
             if (distance < 2.5f) {
                 if (angle_between(h2->body_moby->rotation.z,
                                   fast_atan2(m->position.x - h2->pos.x,
-                                                m->position.y - h2->pos.y)) < 1.0471976f) {
+                                                m->position.y - h2->pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (fabs_asm(pp->z - mpos.z) < 2.0f) {
                         flag = 1;
                     }
@@ -165,7 +165,7 @@ struct Moby *aim_cone_target_search_annihilation(struct Moby *shooter, vu0_v4 *s
         vec_add_ab(&v240, &v240, pp);
         a = fast_asin(vec_distance(&v240, &mpos) / (distance + distance));
         a = a + a;
-        if (aim_search_cone_angle_annihilation * 0.017453292f < a) {
+        if (aim_search_cone_angle_annihilation * DEG_TO_RAD(1.0f) < a) {
             r = moby_damage_record(m);
             if (r != 0) {
                 w = r->radius;
@@ -179,40 +179,39 @@ struct Moby *aim_cone_target_search_annihilation(struct Moby *shooter, vu0_v4 *s
                 }
             }
         }
-        if (!(a < aim_search_cone_angle_annihilation * 0.017453292f)) {
-            continue;
-        }
-        flag = 1;
-        v250 = *pp;
-        j = 0;
-        while (coll_line(&v250, &mpos, 6, shooter, 0) != 0 && ++j < 7) {
-            o = annihilation_line_hit_moby[0];
-            if (o != 0) {
-                if (o->oclass == 0x1BC3 || o->oclass == 0x189B || o->oclass == 0x1D3E) {
-                    ignored[n++] = o;
-                    o->collision = 0;
-                    if (n >= 0x80) {
+        if (a < aim_search_cone_angle_annihilation * DEG_TO_RAD(1.0f)) {
+            flag = 1;
+            v250 = *pp;
+            j = 0;
+            while (coll_line(&v250, &mpos, 6, shooter, 0) != 0 && ++j < 7) {
+                o = annihilation_line_hit_moby[0];
+                if (o != 0) {
+                    if (o->oclass == 0x1BC3 || o->oclass == 0x189B || o->oclass == 0x1D3E) {
+                        ignored[n++] = o;
+                        o->collision = 0;
+                        if (n >= 0x80) {
+                            break;
+                        }
+                        v250 = *hit;
+                        continue;
+                    }
+                    if (o == m) {
                         break;
                     }
-                    v250 = *hit;
-                    continue;
                 }
-                if (o == m) {
-                    break;
+                flag = 0;
+                break;
+            }
+            if (flag != 0) {
+                *pitch = -target_pitch;
+                best = distance;
+                if (yaw_error < DEG_TO_RAD(10.0f)) {
+                    *yaw = target_yaw;
                 }
-            }
-            flag = 0;
-            break;
-        }
-        if (flag != 0) {
-            *pitch = -target_pitch;
-            best = distance;
-            if (yaw_error < 0.17453292f) {
-                *yaw = target_yaw;
-            }
-            best_target = m;
-            if (m == ((struct Moby **)vars)[4]) {
-                goto done;
+                best_target = m;
+                if (m == ((struct Moby **)vars)[4]) {
+                    goto done;
+                }
             }
         }
     }

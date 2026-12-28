@@ -234,7 +234,8 @@ void vidcomic_blob_update_us(struct Moby *p) {
     }
     a = fabs_asm(angle_sub_us(vidcomic_blob_yaw_neg_x_us, p->rotation.z));
     left = 1;
-    if (!(a < fabs_asm(angle_sub_us(D_L33_001DD9C0_0034FBF8, p->rotation.z)))) {
+    if (a < fabs_asm(angle_sub_us(D_L33_001DD9C0_0034FBF8, p->rotation.z))) {
+    } else {
         left = 0;
     }
     frame = moby_anim_frame_number(p);
@@ -267,7 +268,8 @@ void vidcomic_blob_update_us(struct Moby *p) {
         if (++p->state_time <= 20) {
             break;
         }
-        if (!(p->anim_flags & 2) && !(D_L33_001DD8C8_0034FBF8[idx] <= frame)) {
+        if (p->anim_flags & 2 || D_L33_001DD8C8_0034FBF8[idx] <= frame) {
+        } else {
             break;
         }
         if (!ret) {
@@ -364,7 +366,8 @@ void vidcomic_blob_update_us(struct Moby *p) {
         }
         ret = sphere_move_collide(p, &p->position, &s->velocity, &grav, D_L33_001DDB38_0034FBF8[idx], D_L33_001DDB38_0034FBF8[idx], 100.0f, 0.0f,
                                 0.0f, D_L33_001DDA20[idx], 1, 1, 1, 0);
-        if (!(p->anim_flags & 2) && !(D_L33_001DDA50_0034FBF8[idx] < frame && p->prev_seq == p->cur_seq)) {
+        if (p->anim_flags & 2 || (D_L33_001DDA50_0034FBF8[idx] < frame && p->prev_seq == p->cur_seq)) {
+        } else {
             break;
         }
         if (!ret) {
@@ -672,17 +675,17 @@ void vidcomic_blob_update_us(struct Moby *p) {
         }
         if (vidcomic_blob_yaw_tolerance_us < fabs_asm(d)) {
             angle_approach(&p->rotation.z, &s->rate, s->target_yaw == 0.0f ? -1 : 1, s->target_yaw, q, q, r);
-            if (d > 2.0943952f) {
-                d = 2.0943952f;
-            } else if (d < -2.0943952f) {
-                d = -2.0943952f;
+            if (d > DEG_TO_RAD(120.0f)) {
+                d = DEG_TO_RAD(120.0f);
+            } else if (d < -DEG_TO_RAD(120.0f)) {
+                d = -DEG_TO_RAD(120.0f);
             }
             k = vec_length_us(&s->velocity) / D_L33_001DDB00_0034FBF8[idx];
             c = fast_cos_us(angle_wrap_us(d));
             if (c < 0.0f) {
                 c = 0.0f;
             }
-            p->anim_speed = lerp_us(k, vidcomic_blob_near_turn_scale_us, fabs_asm(d) / 2.0943952f);
+            p->anim_speed = lerp_us(k, vidcomic_blob_near_turn_scale_us, fabs_asm(d) / DEG_TO_RAD(120.0f));
             sp = s->sphere * fabs_asm(c);
             if (vidcomic_blob_ledge_ahead(p, left, facing, 0)) {
                 sp = 0.0f;

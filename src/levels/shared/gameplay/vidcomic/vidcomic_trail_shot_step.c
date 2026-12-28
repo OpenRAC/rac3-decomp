@@ -113,11 +113,7 @@ s32 vidcomic_trail_shot_step(void *moby_ptr) {
         f32 t = *value + step;
         f32 l = *limit;
         f32 r;
-        if (l > t) {
-            r = t;
-        } else {
-            r = l;
-        }
+        r = l > t ? t : l;
         *value = r;
         value++;
         limit++;

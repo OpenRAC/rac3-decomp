@@ -28,7 +28,7 @@ void particle_dust_update_us(Particle *particle) {
             particle_free_us(particle);
             return;
         }
-        particle->color = ((s32)((f32) particle->timer * 4.2333333f) << 24) | data->rgb;
+        particle->color = ((s32)((f32) particle->timer * (254.0f / 60.0f)) << 24) | data->rgb;
     }
 }
 /* localdecomp:end func_L01_00461F70 */

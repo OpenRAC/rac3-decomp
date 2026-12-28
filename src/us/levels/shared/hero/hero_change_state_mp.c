@@ -571,7 +571,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         }
         g->skid = 0;
         hero_stick_move_mp(g, 0, 1.0f);
-        if (angle_between_us(g->rotation.z, g->move_yaw) > 1.5707964f) {
+        if (angle_between_us(g->rotation.z, g->move_yaw) > DEG_TO_RAD(90.0f)) {
             if (DecEq_0064EA40(g->prev_state_type, 4) || DecEq_0064EA40(g->prev_state, 3) ||
                 DecEq_0064EA40(g->prev_state2, 3)) {
                 *(s32 *)&g->ground_speed = 0;
@@ -833,8 +833,8 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         if (DecEq_0064EA40(&g->state, 0x76)) {
             if (a4 != 0) {
                 g->unk_2490 = hero_play_sound_mp(g, 0xE, 0x20);
-                g->unk_15D0 = rand_range_signed_mp_us(0.052359883f, 0.072722055f);
-                g->unk_15D4 = rand_range_signed_mp_us(0.052359883f, 0.072722055f);
+                g->unk_15D0 = rand_range_signed_mp_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
+                g->unk_15D4 = rand_range_signed_mp_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME);
             } else {
                 Set_0064EA40(g->substate, 8);
                 *(s32 *)&g->gravity_15C0 = 0;
@@ -915,7 +915,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         g->fall_delay_frames = 0x46;
         g->jump_anim_retime_scale = 0.5f;
         g->jump_air_max = 0.12083334f;
-        g->jump_air_turn_cap = 0.25016388f;
+        g->jump_air_turn_cap = DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME;
         g->jump_max_fall = 0.8333334f;
         g->past_jump_apex = 0;
         g->landed_frames = 0;
@@ -1227,7 +1227,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->camera_request = 0x50;
             ClrSet3_0064EA40(g->unk_1A25);
             g->attack_record = 4;
-            hero_auto_aim_mp(g, 8.0f, 1.0471976f, -1.0f);
+            hero_auto_aim_mp(g, 8.0f, DEG_TO_RAD(60.0f), -1.0f);
             *(s32 *)&g->unk_1080 = 0;
             if (a2 != 0) {
                 void *o;
@@ -1259,7 +1259,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             D_L39_00200420[1].unk_08 = D_L39_00200420[1].unk_08 | (1 << D_001D5BCC_sda_0064C198) | 0x80000000;
             ClrSet3_0064EA40(g->unk_1A25);
             g->attack_record = 3;
-            hero_auto_aim_mp(g, 14.0f, 0.5235988f, -1.0f);
+            hero_auto_aim_mp(g, 14.0f, DEG_TO_RAD(30.0f), -1.0f);
             g->wrench_throw_flip = g->wrench_throw_flip == 0;
             if ((g->lockon_strafing != 0 ||
                  (g->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, (s32)g->pad) != 0 &&
@@ -1296,7 +1296,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
                 k = (e->step + 1) % 3;
             }
             g->attack_record = k;
-            hero_auto_aim_mp(g, 5.0f, 0.7853982f, 0.7853982f);
+            hero_auto_aim_mp(g, 5.0f, DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f));
             if (a2 != 0) {
                 m = 0;
                 if (k == 0) {
@@ -1398,7 +1398,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
     case 0x79:
         Set_0064EA40(g->state_type, 0xA);
         g->camera_request = 0;
-        g->pushback_yaw = angle_add_us(g->rotation.z, 3.1415927f);
+        g->pushback_yaw = angle_add_us(g->rotation.z, DEG_TO_RAD(180.0f));
         vec_scale_us(&g->unk_1050, &g->matrix_x, -1.0f);
         rumble_start_id(0x1B, (s32)g->pad);
         g->ground_speed = 0.15f;

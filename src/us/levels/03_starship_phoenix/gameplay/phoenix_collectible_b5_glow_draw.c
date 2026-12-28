@@ -41,13 +41,13 @@ void phoenix_collectible_b4_sparkle_burst_us(f32 *pos, s32 count) {
     axis.w = 1.0f;
     i = 0;
     if (count > 0) {
-    k = 0.0166666675f;
+    k = NTSC_FRAME_TIME;
     zero = direction.z;
     for (; i < count; i++) {
         size = rand_range_us(0.5f, 2.0f);
         sign = rand_below_us(2);
         if (!sign) sign--;
-        angle = rand_range_us(-1.0471976f, 1.0471976f);
+        angle = rand_range_us(-DEG_TO_RAD(60.0f), DEG_TO_RAD(60.0f));
         vec_rotate_axis_us(velocity, &direction, &axis, angle);
         vec_set_length_us(velocity, velocity, rand_range_us(0.05f, 3.0f) * k);
         velocity[2] = rand_range_us(1.0f, 5.0f) * k;

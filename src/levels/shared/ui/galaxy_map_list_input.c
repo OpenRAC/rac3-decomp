@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -174,9 +175,9 @@ void galaxy_map_images_init(void) {
     D_L01_001D8A4C_0048B270 = galaxy_map_loader1_buffer_0048B270 + half_size;
     galaxy_map_loader2_buffer_0048B270 = (s32)buffer_pool_take(0);
     D_L01_001D8A54_0048B270 = galaxy_map_loader2_buffer_0048B270 + half_size;
-    image_loader_configure(image_loader_get(0), galaxy_map_loader0_buffer_a_0048B270, galaxy_map_loader0_buffer_b_0048B270, disc_toc.base_sector, (s32)&disc_toc + 0x6C68);
-    image_loader_configure(image_loader_get(1), galaxy_map_loader1_buffer_0048B270, D_L01_001D8A4C_0048B270, disc_toc.base_sector, (s32)&disc_toc + 0x6C78);
-    image_loader_configure(image_loader_get(2), galaxy_map_loader2_buffer_0048B270, D_L01_001D8A54_0048B270, disc_toc.base_sector, (s32)&disc_toc + 0x7080);
+    image_loader_configure(image_loader_get(0), galaxy_map_loader0_buffer_a_0048B270, galaxy_map_loader0_buffer_b_0048B270, disc_toc.base_sector, (s32)&disc_toc + DISC_TOC_SHIFT + 0x6C68);
+    image_loader_configure(image_loader_get(1), galaxy_map_loader1_buffer_0048B270, D_L01_001D8A4C_0048B270, disc_toc.base_sector, (s32)&disc_toc + DISC_TOC_SHIFT + 0x6C78);
+    image_loader_configure(image_loader_get(2), galaxy_map_loader2_buffer_0048B270, D_L01_001D8A54_0048B270, disc_toc.base_sector, (s32)&disc_toc + DISC_TOC_SHIFT + 0x7080);
 }
 /* localdecomp:end func_L01_0048B270 */
 
@@ -286,7 +287,7 @@ extern void gui_screen_set_stopped(void *);
 void galaxy_map_list_input(void *screen) {
     s32 sound;
     galaxy_map_cursor_entry = list_widget_selected_row(list_widget_get(0));
-    if (((struct Pad *)hero_pad)->menu_pressed & 0x40) {
+    if (((struct Pad *)hero_pad)->menu_pressed & PAD_CONFIRM) {
         s32 index = galaxy_map_cursor_entry;
         if (galaxy_map_entries_0048B588[index].flag && galaxy_map_entries_0048B588[index].fn) {
             galaxy_map_entries_0048B588[index].fn(screen, galaxy_map_entries_0048B588[index].id);

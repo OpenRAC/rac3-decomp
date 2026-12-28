@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -126,7 +127,7 @@ void camera_system_init(void) {
             follow->unk_C0 = 0;
             follow->unk_CC = 0;
             follow->unk_E8 = 0;
-            D_001D5FE8_sda[player] = 0.85f;
+            D_001D5FE8_sda[player] = BY_VERSION(0.85f, 0.7f, 0.85f);
             follow->unk_AC = follow->unk_B0 = follow->unk_B4 = follow->unk_B8 = follow->unk_BC = camera->unk_1A8;
             for (i = 47; i >= 0; i--) {
                 camera_object->unk_8E = 0;

@@ -22,16 +22,8 @@ f32 launched_enemy_run_speed_scale[] = {
 #include "data_inc/D_L19_001DE840.inc"
 };
 
-s32 D_L19_001DE840_003C07A0[] = {
-#include "data_inc/D_L19_001DE840_003C07A0.inc"
-};
-
 s32 launched_enemy_launch_particle_count[] = {
 #include "data_inc/D_L19_001DE844.inc"
-};
-
-f32 launched_enemy_hop_back_lift[] = {
-#include "data_inc/D_L19_001DE848.inc"
 };
 
 f32 launched_enemy_hop_back_speed[] = {
@@ -54,16 +46,28 @@ f32 launched_enemy_launch_lift[] = {
 #include "data_inc/D_L19_001DE85C.inc"
 };
 
-f32 launched_enemy_strike_range_squared[] = {
-#include "data_inc/D_L19_001DE860.inc"
-};
-
 f32 launched_enemy_standoff_distance[] = {
 #include "data_inc/D_L19_001DE870.inc"
 };
 
 s32 launched_enemy_attack_delay_frames[] = {
 #include "data_inc/D_L19_001DE878.inc"
+};
+
+u32 launcher_smoke_speed_max[] = {
+#include "data_inc/D_L19_001DE8A4.inc"
+};
+
+s32 D_L19_001DE840_003C07A0[] = {
+#include "data_inc/D_L19_001DE840_003C07A0.inc"
+};
+
+f32 launched_enemy_hop_back_lift[] = {
+#include "data_inc/D_L19_001DE848.inc"
+};
+
+f32 launched_enemy_strike_range_squared[] = {
+#include "data_inc/D_L19_001DE860.inc"
 };
 
 f32 D_L19_001DE878_003C0500[] = {
@@ -108,10 +112,6 @@ f32 launcher_smoke_spread[] = {
 
 f32 launcher_smoke_speed_min[] = {
 #include "data_inc/D_L19_001DE8A0.inc"
-};
-
-u32 launcher_smoke_speed_max[] = {
-#include "data_inc/D_L19_001DE8A4.inc"
 };
 
 f32 launched_enemy_standoff_distance_us[] = {

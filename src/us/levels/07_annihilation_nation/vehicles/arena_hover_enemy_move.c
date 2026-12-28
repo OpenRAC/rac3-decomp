@@ -24,7 +24,7 @@ void arena_hover_enemy_move_us(struct Moby *a0, vu0_v4 *a1, void (*a2)(u8 *, voi
     a0->position.z -= s->unk_27C;
     buf = *a1;
     a2(a0, &buf);
-    t = angle_add_us(s->angle2, 0.104719765f);
+    t = angle_add_us(s->angle2, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     s->angle2 = t;
     v = fast_sin_us(t) * 0.2f;
     s->unk_27C = v;

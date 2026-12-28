@@ -70,7 +70,7 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
         s32 rgb;
         struct Particle *p;
         f32 r = rand_range_us(0.1f, 0.2f);
-        vec_scale_us(&vel, &hero_gravity_down_us, -(r * 0.0166666675f));
+        vec_scale_us(&vel, &hero_gravity_down_us, -(r * NTSC_FRAME_TIME));
         life = rand_int_us(3, 6);
         if (random_next_us() & 2) {
             alpha = 0x60;
@@ -102,9 +102,9 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
             p->texture = *particle_type_textures_us[0xD4 / 4];
         }
     }
-    D_L01_001E1DE0_00376328[0] = angle_add_us(D_L01_001E1DE0_00376328[0], D_L01_001DDAF0_00376328 * 0.017453292f * 0.0166666675f);
-    D_L01_001E1DE0_00376328[1] = angle_add_us(D_L01_001E1DE0_00376328[1], D_L01_001DDAF4_00376328 * 0.017453292f * 0.0166666675f);
-    D_L01_001E1DE0_00376328[2] = angle_add_us(D_L01_001E1DE0_00376328[2], D_L01_001DDAF8_00376328 * 0.017453292f * 0.0166666675f);
+    D_L01_001E1DE0_00376328[0] = angle_add_us(D_L01_001E1DE0_00376328[0], D_L01_001DDAF0_00376328 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    D_L01_001E1DE0_00376328[1] = angle_add_us(D_L01_001E1DE0_00376328[1], D_L01_001DDAF4_00376328 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    D_L01_001E1DE0_00376328[2] = angle_add_us(D_L01_001E1DE0_00376328[2], D_L01_001DDAF8_00376328 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     mat3_from_euler_vu0_us(m, D_L01_001E1DE0_00376328);
     for (k = 0; k < 3; k++) {
         struct Particle *p;
@@ -116,7 +116,7 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
         }
         vec_add_ab(&q, &q, &a0->position);
         vec_sub_ab(&d, &q, &a0->position);
-        vec_set_length_us(&d, &d, D_L01_001DDAE4_00376328 * 0.0166666675f);
+        vec_set_length_us(&d, &d, D_L01_001DDAE4_00376328 * NTSC_FRAME_TIME);
         p = particle_spawn_sprite_us(&q, &d, 0xf, 0x801020, (s32)rand_range_signed_us(2.0f, 5.0f), 0x6F,
                               0, 63000.004f, rand_range_us(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {

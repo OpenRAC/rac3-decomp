@@ -18,7 +18,7 @@ void angle_spring_step(f32 *turn_speed, f32 angle, f32 target, f32 accel, f32 da
     f32 limit;
 
     remaining = angle_sub(target, angle);
-    ratio = remaining / 0.157079637f;
+    ratio = remaining / DEG_TO_RAD(9.0f);
     if (ratio > 1.0f) {
         ratio = 1.0f;
     } else if (ratio < -1.0f) {

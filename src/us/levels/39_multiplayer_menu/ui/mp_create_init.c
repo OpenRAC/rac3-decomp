@@ -3,6 +3,7 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
+#include "version.h"
 
 /* localdecomp:start func_L39_00697028 */
 /* from `mp_local_create_init` (same file family: same a/b arrays, typed init helpers) */
@@ -181,14 +182,14 @@ struct MpCreateScreen *mp_create_init_us(struct MpCreateScreen *self) {
         T_init_00699838(&i0, (void *)text_get_us(0xFE6), 0.10800001f, 0.17267853f, 0.37f, 0.05f, mp_create_empty_text_us, 16, 0, 1, 0);
         S_init_00699838(&i1, (void *)text_get_us(0xFE9), 0.10800001f, 0.2230357f, 0.37f, 0.05f, 10, a);
         S_init_00699838(&i2, (void *)text_get_us(0xFBB), 0.10800001f, 0.27339286f, 0.37f, 0.05f, 3, b);
-        N_init_00699838(&i3, (void *)text_get_us(0x1005), 0.10800001f, 0.32375f, 0.37f, 0.05f, 8, 2, 8, 1, -1, -1, -1);
+        N_init_00699838(&i3, (void *)text_get_us(0x1005), 0.10800001f, BY_VERSION(0.32375f, 0.32375f, 0.32374996f), 0.37f, 0.05f, 8, 2, 8, 1, -1, -1, -1);
         N_init_00699838(&i4, (void *)text_get_us(0x1176), 0.10800001f, 0.37410712f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
         N_init_00699838(&i5, (void *)text_get_us(0x1177), 0.10800001f, 0.4244643f, 0.37f, 0.05f, 0, 0, 7, 1, -1, -1, -1);
         N_init_00699838(&i6, (void *)text_get_us(0xFE7), 0.10800001f, 0.47482142f, 0.37f, 0.05f, 1, 1, 2, 1, -1, -1, -1);
         N_init_00699838(&i7, (void *)text_get_us(0x10E7), 0.10800001f, 0.52517855f, 0.37f, 0.05f, 0, 0, 0x23, 5, 0x102C, 0x116B, 0x116B);
         C_init_00699838(&i8, (void *)text_get_us(0x132A), 0.10800001f, 0.5755357f, 0.37f, 0.05f);
         A_init_00699838(&i9, mp_create_empty_text_us, 0.293f, 0.6258929f, 0.37f, 0.05f);
-        A_init_00699838(&i10, (void *)text_get_us(0x116D), 0.293f, 0.67625f, 0.37f, 0.05f);
+        A_init_00699838(&i10, (void *)text_get_us(0x116D), 0.293f, (9.4675f / 14.0f), 0.37f, 0.05f);
         A_init_00699838(&i11, (void *)text_get_us(0x10E3), 0.293f, 0.72660714f, 0.37f, 0.05f);
         B_init_00699838(&i12, D_001DCA08_sda, 0.708f, 0.266f, 0.385f, 0.235f);
         i12.rows = rows12;

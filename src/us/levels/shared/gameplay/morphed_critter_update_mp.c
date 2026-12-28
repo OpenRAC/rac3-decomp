@@ -82,8 +82,8 @@ void morphed_critter_update_mp_us(struct Moby *obj) {
             }
         }
         if (obj->prev_seq == 2) {
-            ang = angle_add_us(obj->rotation.z, 3.14159274f);
-            moby_yaw_turn_towards(obj, ang, 0.00033936958061531186f, p->unk_168, 0.0004363323387224227f, 0.02617994137108326f);
+            ang = angle_add_us(obj->rotation.z, DEG_TO_RAD(180.0f));
+            moby_yaw_turn_towards(obj, ang, (DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME_SQUARED), p->unk_168, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
         }
         d = vec_distance_xy_us(&obj->position, &q->posA0);
         if (d < 2.0f && D_001D72B0_sda_00556370 == 0 && D_001D72AC_sda_00556370 == 0) {
@@ -132,7 +132,7 @@ void morphed_critter_update_mp_us(struct Moby *obj) {
             p->timer = rand_int_mp_us(400, 600);
         }
         w = p->unk_168;
-        moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-45.0f, 45.0f) * 0.0174532924f), 0.00014544410805683583f, w, 0.0004363323387224227f, 0.01308997068554163f);
+        moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-45.0f, 45.0f) * DEG_TO_RAD(1.0f)), DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME, w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         vec_set_length_us(&t1, &obj->matrix[0], 10.0f);
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(t1));
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(obj->position));
@@ -141,14 +141,14 @@ void morphed_critter_update_mp_us(struct Moby *obj) {
         pos = obj->position;
         walker_step(obj, &t0, obj->rotation.z);
         if (p->unk_B0 >= 10) {
-            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.14159274f), 0.00038785094511695206f, w, 0.0004363323387224227f, 0.01308997068554163f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, DEG_TO_RAD(180.0f)), (DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME_SQUARED), w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
         }
         break;
     case 2:
         d = vec_distance_xy_us(&obj->position, &q->posA0);
         if (d < 2.0f) {
             w = p->unk_168;
-            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544410805683583f, w, 0.0004363323387224227f, 0.01308997068554163f);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * DEG_TO_RAD(1.0f)), DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME, w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             vec_set_length_us(&t1, &obj->matrix[0], 10.0f);
             __asm__("lqc2 %0, %1" : "=j"(y) : "m"(t1));
             __asm__("lqc2 %0, %1" : "=j"(x) : "m"(obj->position));
@@ -157,9 +157,9 @@ void morphed_critter_update_mp_us(struct Moby *obj) {
             pos = obj->position;
             walker_step(obj, &t0, obj->rotation.z);
             if (p->unk_B0 >= 10) {
-                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.14159274f), 5.8177643950330094e-05f, w, 0.0004363323387224227f, 0.01308997068554163f);
-            } else if (angle_between_us(f22, obj->rotation.z) > 0.52359879f) {
-                moby_yaw_turn_towards(obj, f22, 0.00038785094511695206f, w, 0.0004363323387224227f, 0.01308997068554163f);
+                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, DEG_TO_RAD(180.0f)), (DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME_SQUARED), w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
+            } else if (angle_between_us(f22, obj->rotation.z) > DEG_TO_RAD(30.0f)) {
+                moby_yaw_turn_towards(obj, f22, (DEG_TO_RAD(80.0f) * NTSC_FRAME_TIME_SQUARED), w, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME);
             }
         } else {
             obj->anim_speed = 1.0f;

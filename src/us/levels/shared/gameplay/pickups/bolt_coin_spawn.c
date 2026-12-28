@@ -91,14 +91,14 @@ struct Moby *bolt_coin_spawn_us(struct BoltCoinParent *parent, vu0_q *position, 
     *(vu0_q *)&vars->unk_30 = *velocity;
     if (rand_below_us(2)) vars->unk_6D |= 1;
     vars->position_z = coin->position.z;
-    spin = rand_range_us(0.0f, 0.209439531f);
+    spin = rand_range_us(0.0f, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     vec_sub_ba(&toward, &parent->unk_10, &coin->position);
     vec3_cross_us(&axis, &vars->unk_30, &toward);
     vec_set_length_us(&vars->unk_20, &axis, 1.0f);
     quaternion_from_axis_angle_us(&vars->unk_20, &vars->unk_20, spin);
     if (flags & 2) {
         angle = 0.0f;
-        if (flags & 0x10) angle = rand_range_us(-0.5235987901687622f, 0.5235987901687622f);
+        if (flags & 0x10) angle = rand_range_us(-DEG_TO_RAD(30.0f), DEG_TO_RAD(30.0f));
         bolt_coin_start_collect_us(coin, hero_moby[0], 0, angle, 0.0f);
     }
     moby_update_bounds_us(coin);

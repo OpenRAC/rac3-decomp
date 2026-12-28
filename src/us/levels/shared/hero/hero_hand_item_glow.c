@@ -64,7 +64,7 @@ void hero_hand_item_glow_us(void) {
     switch ((*(HeroHandGlow *)&(*(struct Hero *)&hero_us)).weapon) {
     case 17:
         if (((struct WeaponRow *)weapon_table_l01_us)[item_weapon_rows_us[17]].level >= 4) {
-            *phase = angle_add_us(*phase, 0.040724352f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFFFF6060, 0xFF804020, fast_sin_us(*phase) * 0.5f + 0.5f);
             v.q = 0;
             v.f[0] = -0.07f;
@@ -76,14 +76,14 @@ void hero_hand_item_glow_us(void) {
             v.f[1] = -0.509f;
             if (hero_us.firing) {
                 s32 c;
-                *phase = angle_add_us(*phase, 0.107628644f);
+                *phase = angle_add_us(*phase, DEG_TO_RAD(370.0f) * NTSC_FRAME_TIME);
                 att->color = colour_lerp_us(0xFF00FFFF, 0xFF104080, fast_sin_us(*phase) * 0.5f + 0.5f);
                 c = 0x28FFFFFF;
                 if (color < c) c = color;
                 particle_spawn_on_moby(&v, att, att->color & c, 0.275f * 210000.0f, -1, 1, 0.1f, 2, 0, -1, 1.0f, 0, 0);
             } else {
                 s32 c;
-                *phase = angle_add_us(*phase, 0.0581776462f);
+                *phase = angle_add_us(*phase, DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
                 att->color = colour_lerp_us(0xFF00FFFF, 0xFF104080, fast_sin_us(*phase) * 0.5f + 0.5f);
                 c = 0x30FFFFFF;
                 if (color < c) c = color;
@@ -93,43 +93,43 @@ void hero_hand_item_glow_us(void) {
         break;
     case 16:
         if (((struct WeaponRow *)weapon_table_l01_us)[item_weapon_rows_us[16]].level != 0) {
-            *phase = angle_add_us(*phase, 0.040724352f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF202020, 0xFFEFEFEF, fast_sin_us(*phase) * 0.5f + 0.5f);
         } else {
-            *phase = angle_add_us(*phase, 0.0581776462f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF202020, 0xFFEFEFEF, fast_sin_us(*phase) * 0.5f + 0.5f);
         }
         break;
     case 21:
         if (((struct WeaponRow *)weapon_table_l01_us)[item_weapon_rows_us[21]].level != 0) {
-            *phase = angle_add_us(*phase, 0.040724352f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF505050, 0xFFEFEFEF, fast_sin_us(*phase) * 0.5f + 0.5f);
         } else {
-            *phase = angle_add_us(*phase, 0.0494509973f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(170.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF505050, 0xFFEFEFEF, fast_sin_us(*phase) * 0.5f + 0.5f);
         }
         break;
     case 95:
         if (((struct WeaponRow *)weapon_table_l01_us)[item_weapon_rows_us[95]].level >= 4) {
-            *phase = angle_add_us(*phase, 0.0465421155f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF4F4F4F, 0xFFBFBFBF, fast_sin_us(*phase) * 0.5f + 0.5f);
             v.q = 0;
             v.f[1] = -0.5f;
             particle_spawn_on_moby(&v, att, att->color & 0x1EFF0040, 0.7f * 210000.0f, -1, 1, 0.15f, 2, 0, -1, 1.0f, 0, 0);
         } else {
-            *phase = angle_add_us(*phase, 0.040724352f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         }
         break;
     case 47:
         if (((struct WeaponRow *)weapon_table_l01_us)[item_weapon_rows_us[47]].level >= 4) {
-            *phase = angle_add_us(*phase, 0.0378154702f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF0028C8, 0xFF10B4B4, fast_sin_us(*phase) * 0.5f + 0.5f);
             v.q = 0;
             v.f[1] = -0.5f;
             particle_spawn_on_moby(&v, att, att->color & 0x1AFFFFFF, 0.75f * 210000.0f, -1, 1, 0.15f, 2, 0, -1, 1.0f, 0, 0);
         } else {
-            *phase = angle_add_us(*phase, 0.0552687645f);
+            *phase = angle_add_us(*phase, DEG_TO_RAD(190.0f) * NTSC_FRAME_TIME);
             att->color = colour_lerp_us(0xFF0028C8, 0xFF10B4B4, fast_sin_us(*phase) * 0.5f + 0.5f);
             v.q = 0;
             v.f[0] = 0.15f;
@@ -138,43 +138,43 @@ void hero_hand_item_glow_us(void) {
         }
         break;
     case 55:
-        *phase = angle_add_us(*phase, 0.0465421155f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F4F2F, 0xFF8FBF8F, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 119:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 135:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 63:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 151:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 79:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 71:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 103:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 143:
-        *phase = angle_add_us(*phase, 0.040724352f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(140.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF2F2F2F, 0xFFAFAFAF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     case 39:
-        *phase = angle_add_us(*phase, 0.0465421155f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF3F3F3F, -1, fast_sin_us(*phase) * 0.5f + 0.5f);
         vzero_004E3650(&v.q);
         v.f[0] = 0.31f;
@@ -209,7 +209,7 @@ void hero_hand_item_glow_us(void) {
         }
         break;
     case 18:
-        *phase = angle_add_us(*phase, 0.0465421155f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF4F4F4F, 0xFFBFBFBF, fast_sin_us(*phase) * 0.5f + 0.5f);
         vzero_004E3650(&v.q);
         v.f[0] = -0.23f;
@@ -223,7 +223,7 @@ void hero_hand_item_glow_us(void) {
         particle_spawn_on_moby(&v, att, att->color & 0x1E40FF40, 0.1f * 210000.0f, -1, 1, 0.1f, 2, 0, -1, 1.0f, 0, 0);
         break;
     case 35:
-        *phase = angle_add_us(*phase, 0.0465421155f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0xFF4F4F4F, 0xFFBFBFBF, fast_sin_us(*phase) * 0.5f + 0.5f);
         v.f[0] = 0.42f;
         v.f[1] = -0.24f;
@@ -231,7 +231,7 @@ void hero_hand_item_glow_us(void) {
         particle_spawn_on_moby(&v, att, att->color & 0x4F0000FF, 0.075f * 210000.0f, -1, 1, 0.2f, 2, 0, -1, 1.0f, 0, 0);
         break;
     case 31:
-        *phase = angle_add_us(*phase, 0.0465421155f);
+        *phase = angle_add_us(*phase, DEG_TO_RAD(160.0f) * NTSC_FRAME_TIME);
         att->color = colour_lerp_us(0x4F4F4F4F, 0xFFBFBFBF, fast_sin_us(*phase) * 0.5f + 0.5f);
         break;
     }

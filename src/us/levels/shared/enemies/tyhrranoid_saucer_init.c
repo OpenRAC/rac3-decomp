@@ -45,10 +45,10 @@ s32 tyhrranoid_saucer_init_us(void *arg) {
     v->walker.clearance = 0.05f;
     v->walker.step_up = 0.5f;
     v->walker.step_down = 1.0f;
-    v->walker.max_slope = 0.7853981852531433f;
-    v->walker.turn_limit = 0.3490658402442932f;
+    v->walker.max_slope = DEG_TO_RAD(45.0f);
+    v->walker.turn_limit = DEG_TO_RAD(20.0f);
     v->walker.gravity = 0.00272222236f;
-    walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
+    walker_set_params(m, 0.00166666671f, 0.13333334f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     v->damage.look_distance = 20;
     v->damage.look_height = 14;
     if (v->damage.max_health == 0) {

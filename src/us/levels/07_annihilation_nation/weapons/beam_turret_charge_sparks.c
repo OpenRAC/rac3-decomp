@@ -35,8 +35,8 @@ void beam_turret_charge_sparks_us(struct Moby *obj) {
     scale = (t * 0.8f + 0.2f) * 12.0f;
     for (i = 0; i < n; i++) {
         {
-            ang = angle_add_us(obj->rotation.z, rand_range_us(-0.7853982f, 0.7853982f));
-            dir_from_angles_us(&w, scale, ang, rand_range_us(-0.7853982f, 0.7853982f));
+            ang = angle_add_us(obj->rotation.z, rand_range_us(-DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f)));
+            dir_from_angles_us(&w, scale, ang, rand_range_us(-DEG_TO_RAD(45.0f), DEG_TO_RAD(45.0f)));
             moby_point_position_us(obj, 1, &q);
             if (vars->timer < rand_int_us(0x14, 0x28)) {
                 s = vars->timer;

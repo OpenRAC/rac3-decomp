@@ -249,7 +249,7 @@ void hero_l39_ground_probe_mp(u8 *hero_bytes) {
             }
             if (ratchet->ground_distance < 0.02f) {
                 ratchet->counter2 = 0;
-                if (ratchet->ground_slope <= 0.87266463f || ratchet->gravity_mode != 0) {
+                if (ratchet->ground_slope <= DEG_TO_RAD(50.0f) || ratchet->gravity_mode != 0) {
                     ratchet->air_frames = 0;
                     ratchet->unk_420 = coll_result.moby;
                 }
@@ -307,62 +307,61 @@ end:
     if (ratchet->unk_2D8 == 1) {
         return;
     }
-    if (!(ratchet->ground_distance < 0.25f)) {
-        return;
-    }
-    eq = decode_00630548(&ratchet->state_type_handle, &buf) == 0;
-    if (!eq) {
-        eq = decode_00630548(&ratchet->state_type_handle, &buf) == 12;
+    if (ratchet->ground_distance < 0.25f) {
+        eq = decode_00630548(&ratchet->state_type_handle, &buf) == 0;
         if (!eq) {
-            eq = decode_00630548(&ratchet->state_type_handle, &buf) == 9;
+            eq = decode_00630548(&ratchet->state_type_handle, &buf) == 12;
             if (!eq) {
-                eq = decode_00630548(&ratchet->state_type_handle, &buf) == 7;
+                eq = decode_00630548(&ratchet->state_type_handle, &buf) == 9;
                 if (!eq) {
-                    eq = decode_00630548(&ratchet->state_type_handle, &buf) == 4;
-                    if (!eq || ratchet->unk_14AC == 0) {
-                        eq = decode_00630548(&ratchet->state_type_handle, &buf) == 1;
-                        if (!eq) {
-                            return;
+                    eq = decode_00630548(&ratchet->state_type_handle, &buf) == 7;
+                    if (!eq) {
+                        eq = decode_00630548(&ratchet->state_type_handle, &buf) == 4;
+                        if (!eq || ratchet->unk_14AC == 0) {
+                            eq = decode_00630548(&ratchet->state_type_handle, &buf) == 1;
+                            if (!eq) {
+                                return;
+                            }
                         }
                     }
                 }
             }
         }
-    }
-    hero_normal_tilt_mp(hero_bytes, &ratchet->ground_normal, buf.tilt);
-    if (-0.7853982f < buf.tilt[1] && buf.tilt[1] < 0.7853982f) {
-        ratchet->unk_2B4 = buf.tilt[1];
-    }
-    if (-0.7853982f < buf.tilt[0] && buf.tilt[0] < 0.7853982f) {
-        ratchet->unk_2B8 = buf.tilt[0];
-    }
-    for (i = 0; i < 2; i++) {
-        f32 yaw = 1.5707964f;
-
-        if (i == 1) {
-            yaw = -yaw;
+        hero_normal_tilt_mp(hero_bytes, &ratchet->ground_normal, buf.tilt);
+        if (-DEG_TO_RAD(45.0f) < buf.tilt[1] && buf.tilt[1] < DEG_TO_RAD(45.0f)) {
+            ratchet->unk_2B4 = buf.tilt[1];
         }
-        hero_point_polar_mp(ratchet, &side_start, 0.2f, yaw, 0.45f, 1);
-        hero_point_polar_mp(ratchet, &side_end, 0.2f, yaw, -0.45f, 1);
-        if (coll_line(&side_start, &side_end, 0x22, ratchet->unk_2524, 0) != 0) {
-            f32 d = coll_result.pos.f[2] - ratchet->ground_z;
+        if (-DEG_TO_RAD(45.0f) < buf.tilt[0] && buf.tilt[0] < DEG_TO_RAD(45.0f)) {
+            ratchet->unk_2B8 = buf.tilt[0];
+        }
+        for (i = 0; i < 2; i++) {
+            f32 yaw = DEG_TO_RAD(90.0f);
 
-            ratchet->unk_290[i] = d;
-            if (0.4f < fabs_asm(d)) {
+            if (i == 1) {
+                yaw = -yaw;
+            }
+            hero_point_polar_mp(ratchet, &side_start, 0.2f, yaw, 0.45f, 1);
+            hero_point_polar_mp(ratchet, &side_end, 0.2f, yaw, -0.45f, 1);
+            if (coll_line(&side_start, &side_end, 0x22, ratchet->unk_2524, 0) != 0) {
+                f32 d = coll_result.pos.f[2] - ratchet->ground_z;
+
+                ratchet->unk_290[i] = d;
+                if (0.4f < fabs_asm(d)) {
+                    ratchet->unk_290[i] = 0.0f;
+                }
+                func_0013D528(&side_normal, &coll_result.dir);
+                hero_normal_tilt_mp(hero_bytes, &side_normal, side_tilt);
+                if (-DEG_TO_RAD(45.0f) < side_tilt[1] && side_tilt[1] < DEG_TO_RAD(45.0f)) {
+                    ratchet->unk_298[i] = side_tilt[1];
+                }
+                if (-DEG_TO_RAD(45.0f) < side_tilt[0] && side_tilt[0] < DEG_TO_RAD(45.0f)) {
+                    ratchet->unk_2A0[i] = side_tilt[0];
+                }
+            } else {
                 ratchet->unk_290[i] = 0.0f;
+                ratchet->unk_298[i] = ratchet->unk_2B4;
+                ratchet->unk_2A0[i] = ratchet->unk_2B8;
             }
-            func_0013D528(&side_normal, &coll_result.dir);
-            hero_normal_tilt_mp(hero_bytes, &side_normal, side_tilt);
-            if (-0.7853982f < side_tilt[1] && side_tilt[1] < 0.7853982f) {
-                ratchet->unk_298[i] = side_tilt[1];
-            }
-            if (-0.7853982f < side_tilt[0] && side_tilt[0] < 0.7853982f) {
-                ratchet->unk_2A0[i] = side_tilt[0];
-            }
-        } else {
-            ratchet->unk_290[i] = 0.0f;
-            ratchet->unk_298[i] = ratchet->unk_2B4;
-            ratchet->unk_2A0[i] = ratchet->unk_2B8;
         }
     }
 }

@@ -504,23 +504,23 @@ __asm__(".extern D_L36_001DD928, 4");
 __asm__(".extern D_L36_001DD91C, 4");
 __asm__(".extern D_L36_001DD828, 4");
 __asm__(".extern D_L36_001DD920, 4");
-extern f32 vidcomic_body_piece_bounce_min_dot;
-extern f32 vidcomic_body_piece_rest_speed;
-extern f32 vidcomic_body_piece_rest_slope_limit;
-extern f32 vidcomic_body_piece_roll_spin_decay;
-extern f32 vidcomic_body_piece_spin_radius_scale;
-extern f32 vidcomic_body_piece_bounce_spin_scale;
-extern f32 vidcomic_body_piece_restitution;
-extern f32 vidcomic_body_piece_bounce_slide_scale;
-extern vu0_v4 coll_contact_point_vidcomic_l36;
+extern f32 D_L36_001DD918;
+extern f32 D_L36_001DD830;
+extern f32 D_L36_001DD924;
+extern f32 D_L36_001DD874;
+extern f32 D_L36_001DD928;
+extern f32 D_L36_001DD91C;
+extern f32 D_L36_001DD828;
+extern f32 D_L36_001DD920;
+extern vu0_v4 D_L36_001E9560;
 extern vu0_v4 D_L36_001E2660;
-extern s32 coll_sphere_push(void *, s32, struct Moby *, f32);
-extern f32 vec3_dot(void *, void *);
-extern void vec3_cross(void *, void *, void *);
-extern void moby_l36_rotate_about_point(struct Moby *, f32 *, f32, f32, f32);
+extern s32 func_L01_003FB640(void *, s32, struct Moby *, f32);
+extern f32 func_0038CE68(void *, void *);
+extern void func_0038CE90(void *, void *, void *);
+extern void func_L36_00348BB8(struct Moby *, f32 *, f32, f32, f32);
 /* Physics of a one-point piece: falls under gravity, and on hitting something bounces and rolls,
    turning speed along the surface into spin until it comes to rest. */
-void vidcomic_body_piece_physics(struct Moby *moby) {
+void func_L36_00354288(struct Moby *moby) {
     struct VidcomicBodyPieceVars *pvars = moby->pvar;
     vu0_v4 to_contact;
     vu0_v4 normal_vel;
@@ -529,66 +529,61 @@ void vidcomic_body_piece_physics(struct Moby *moby) {
     vu0_v4 axis;
     vu0_v4 old;
     vu0_v4 dd;
-    f32 v;
-    f32 w;
     f32 x;
     s32 hit;
 
-    vidcomic_body_piece_update_points(moby);
-    hit = coll_sphere_push(pvars, 2, moby, pvars->kind);
-    vec_sub_ab(&to_contact, &coll_contact_point_vidcomic_l36, &pvars->pos);
+    func_L36_00354B28(moby);
+    hit = func_L01_003FB640(pvars, 2, moby, pvars->kind);
+    vec_sub_ab(&to_contact, &D_L36_001E9560, &pvars->pos);
     to_contact.y = 0.0f;
-    if (hit == 0 || vec3_dot(&to_contact, &pvars->vel) < vidcomic_body_piece_bounce_min_dot) {
+    if (hit == 0 || func_0038CE68(&to_contact, &pvars->vel) < D_L36_001DD918) {
         if (pvars->unk_5C != 2) {
-            pvars->vel.z = pvars->vel.z + vidcomic_l36_boss_gravity;
+            pvars->vel.z = pvars->vel.z + D_L36_001DD8B0;
         }
         vec_add_ab(&moby->position, &moby->position, &pvars->vel);
-        vidcomic_body_piece_update_points(moby);
+        func_L36_00354B28(moby);
         old = pvars->pos;
-        moby_l36_rotate_about_point(moby, (f32 *)pvars, 0.0f, pvars->unk_58, 0.0f);
-        vidcomic_body_piece_update_points(moby);
+        func_L36_00348BB8(moby, (f32 *)pvars, 0.0f, pvars->unk_58, 0.0f);
+        func_L36_00354B28(moby);
         vec_sub_ab(&dd, &old, &pvars->pos);
         vec_add_ab(&moby->position, &moby->position, &dd);
         return;
     }
     pvars->unk_5C = 0;
-    if (vec_length(&pvars->vel) < vidcomic_body_piece_rest_speed) {
-        if (0.0f < to_contact.x * pvars->unk_58 && fabs_asm(to_contact.z) < vidcomic_body_piece_rest_slope_limit * fabs_asm(to_contact.x)) {
+    if (func_0038CEA8(&pvars->vel) < D_L36_001DD830) {
+        if (0.0f < to_contact.x * pvars->unk_58 && fabs_asm(to_contact.z) < D_L36_001DD924 * fabs_asm(to_contact.x)) {
             pvars->unk_58 = -pvars->unk_58;
             return;
         }
         old = pvars->pos;
-        moby_l36_rotate_about_point(moby, (f32 *)pvars, 0.0f, pvars->unk_58, 0.0f);
-        vidcomic_body_piece_update_points(moby);
+        func_L36_00348BB8(moby, (f32 *)pvars, 0.0f, pvars->unk_58, 0.0f);
+        func_L36_00354B28(moby);
         vec_sub_ab(&dd, &old, &pvars->pos);
         vec_add_ab(&moby->position, &moby->position, &dd);
         moby->position.x = moby->position.x + pvars->unk_58 * pvars->kind;
-        v = pvars->unk_58;
-        if (0.0f < v) {
-            w = v - vidcomic_body_piece_roll_spin_decay;
-            x = (w < 0.0f) ? 0.0f : w;
+        if (0.0f < (pvars->unk_58)) {
+            x = (((pvars->unk_58) - D_L36_001DD874) < 0.0f) ? 0.0f : ((pvars->unk_58) - D_L36_001DD874);
         } else {
-            w = v + vidcomic_body_piece_roll_spin_decay;
-            x = (0.0f < w) ? 0.0f : w;
+            x = (0.0f < ((pvars->unk_58) + D_L36_001DD874)) ? 0.0f : ((pvars->unk_58) + D_L36_001DD874);
         }
         pvars->unk_58 = x;
         pvars->unk_54 = pvars->unk_54 + 1.0f;
         if (fabs_asm(to_contact.x) > fabs_asm(to_contact.z) || 0.0f < to_contact.x) {
-            pvars->vel.z = pvars->vel.z + vidcomic_l36_boss_gravity;
+            pvars->vel.z = pvars->vel.z + D_L36_001DD8B0;
         }
         return;
     }
-    vec_scale((u8 *)&normal_vel, (u8 *)&to_contact, vec3_dot(&to_contact, &pvars->vel) / vec3_dot(&to_contact, &to_contact));
+    func_0038CE20((u8 *)&normal_vel, (u8 *)&to_contact, func_0038CE68(&to_contact, &pvars->vel) / func_0038CE68(&to_contact, &to_contact));
     vec_sub_ab(&slide_vel, &pvars->vel, &normal_vel);
-    vec3_cross(&side, &D_L36_001E2660, &normal_vel);
-    vec_set_length(&side, &side, 1.0f);
+    func_0038CE90(&side, &D_L36_001E2660, &normal_vel);
+    func_0038CF68(&side, &side, 1.0f);
     axis = side;
-    vec_scale((u8 *)&side, (u8 *)&side, vidcomic_body_piece_spin_radius_scale * pvars->unk_58 * pvars->kind);
+    func_0038CE20((u8 *)&side, (u8 *)&side, D_L36_001DD928 * pvars->unk_58 * pvars->kind);
     vec_add_ab(&slide_vel, &side, &slide_vel);
-    vec_scale((u8 *)&slide_vel, (u8 *)&slide_vel, 0.5f);
-    pvars->unk_58 = vidcomic_body_piece_bounce_spin_scale * 0.5f * (pvars->unk_58 + vidcomic_body_piece_spin_radius_scale * vec3_dot(&axis, &slide_vel) / pvars->kind);
-    vec_scale((u8 *)&normal_vel, (u8 *)&normal_vel, -vidcomic_body_piece_restitution);
-    vec_scale((u8 *)&slide_vel, (u8 *)&slide_vel, vidcomic_body_piece_bounce_slide_scale);
+    func_0038CE20((u8 *)&slide_vel, (u8 *)&slide_vel, 0.5f);
+    pvars->unk_58 = D_L36_001DD91C * 0.5f * (pvars->unk_58 + D_L36_001DD928 * func_0038CE68(&axis, &slide_vel) / pvars->kind);
+    func_0038CE20((u8 *)&normal_vel, (u8 *)&normal_vel, -D_L36_001DD828);
+    func_0038CE20((u8 *)&slide_vel, (u8 *)&slide_vel, D_L36_001DD920);
     vec_add_ab(&pvars->vel, &normal_vel, &slide_vel);
     pvars->vel.y = 0.0f;
 }

@@ -71,7 +71,7 @@ void thruster_flame_emit_us(u8 *p, s32 n, s32 special) {
     packet.pos[2] += rand_range(-0.025f, 0.025f);
     *(vu0_q *)packet.vel = *(vu0_q *)particle_start_velocity_us;
     packet.angle = rand_angle();
-    packet.unk_20 = rand_range(90.0f, 180.0f) * 0.0174532924f * 0.0166666675f;
+    packet.unk_20 = rand_range(90.0f, 180.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     packet.kind = 5;
     packet.flags = 1;
     if (special) {

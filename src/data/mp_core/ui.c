@@ -34,10 +34,6 @@ s32 D_00243668[] = {
 #include "data_inc/D_00243668.inc"
 };
 
-s32 D_00243A28[] = {
-#include "data_inc/D_00243A28.inc"
-};
-
 s32 D_00243A40[] = {
 #include "data_inc/D_00243A40.inc"
 };
@@ -90,6 +86,18 @@ f32 D_00243A98[] = {
 #include "data_inc/D_00243A98.inc"
 };
 
+s8 D_00243BF8[] = {
+#include "data_inc/D_00243BF8.inc"
+};
+
+s32 D_001D7140_sda_002824B0[] = {
+#include "data_inc/D_001D7140_sda_002824B0.inc"
+};
+
+s32 D_00243A28[] = {
+#include "data_inc/D_00243A28.inc"
+};
+
 f32 D_00243A9C[] = {
 #include "data_inc/D_00243A9C.inc"
 };
@@ -128,10 +136,6 @@ f32 D_00243AF4[] = {
 
 f32 D_00243AF8[] = {
 #include "data_inc/D_00243AF8.inc"
-};
-
-s8 D_00243BF8[] = {
-#include "data_inc/D_00243BF8.inc"
 };
 
 f32 mp_widget_x_scale[] = {

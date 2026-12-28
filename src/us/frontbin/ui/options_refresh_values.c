@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/frontbin_records.h"
 #include "structs/globals_ui.h"
@@ -23,6 +24,15 @@ extern s32 language_name_text_id(void);
 extern s32 list_widget_cell(void *, s32, s32);
 extern s32 gui_element_set_text_by_id(s32, s32);
 
+/* The rows are near $gp in the Asian versions, where the table is small. */
+#ifdef VERSION_ASIA
+extern s32 options_list_rows_near[2];
+__asm__(".extern options_list_rows_near, 8");
+
+#define OPTION_ROWS ((struct OptionsListRows *)options_list_rows_near)
+#else
+#define OPTION_ROWS options_list_rows_us
+#endif
 /* Refreshes the option list: formats the four current settings as text, writes each row's label
    and value into the list cells and sets the hint text. */
 void options_refresh_values(void) {
@@ -40,10 +50,29 @@ void options_refresh_values(void) {
     void *text;
     libc_sprintf(base, fmt, text_get(b->unk_AD == 0 ? 0x176 : yes));
     no = 0x176;
+#ifdef VERSION_ASIA
+    /* These versions have no display mode row and no language row. */
+    libc_sprintf(p1, fmt, text_get(b->unk_00[6] ? yes : no));
+    ((s32 (*)())libc_sprintf)(p2, fmt, text_get(b->unk_08 ? 0x237 : 0x236));
+#else
     ((s32 (*)())libc_sprintf)(p1, fmt, text_get(D_001D5520_003B0A60 ? yes : no));
     libc_sprintf(p2, fmt, text_get(b->unk_00[6] ? yes : no));
     libc_sprintf(p3, fmt, text_get(b->unk_08 ? 0x237 : 0x236));
     ((s32 (*)())libc_sprintf)(options_value_texts_us + 0x80, fmt, text_get(language_name_text_id()));
+#endif
+#ifdef VERSION_ASIA
+    if (OPTION_ROWS[0].unk_00) {
+      p = base;
+      do {
+        text = (void *)list_widget_cell(list_widget_get(0), 0, i);
+        libc_sprintf(text, options_label_format_us, text_get(OPTION_ROWS[i].unk_00));
+        text = (void *)list_widget_cell(list_widget_get(0), 1, i);
+        i++;
+        ((s32 (*)())libc_sprintf)(text, options_cell_format_us, p);
+        p += 0x20;
+      } while (OPTION_ROWS[i].unk_00);
+    }
+#else
     e = options_list_rows_us;
     if (e->unk_00) {
       p = base;
@@ -57,6 +86,7 @@ void options_refresh_values(void) {
         p += 0x20;
       } while (e->unk_00);
     }
+#endif
     gui_element_set_text_by_id(0x1C0004, text_get(0x1EBD));
 }
 /* localdecomp:end func_U_003B0A60 */

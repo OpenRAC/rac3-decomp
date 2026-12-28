@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 
@@ -31,7 +32,7 @@ extern void mp_player_menu_open_set(s32, s32);
 void pause_list_handle_buttons(s32 screen, s32 pressed) {
     s32 context;
     s32 i;
-    if (pressed & 0x40) {
+    if (pressed & PAD_CONFIRM) {
         if (D_001D8478_sda[D_001D8448_sda[gui_context_index()]].enabled != 0
             && (i = D_001D8448_sda[gui_context_index()], D_L39_00243B90[i][0] != 0)) {
             PauseListOption *option = &D_001D8478_sda[D_001D8448_sda[gui_context_index()]];

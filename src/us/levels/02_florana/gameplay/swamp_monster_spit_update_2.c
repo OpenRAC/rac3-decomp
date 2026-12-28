@@ -95,12 +95,12 @@ void swinging_structure_update_us(struct Moby *self) {
         }
         a = (float)p->timer * p->unk_08;
         if (p->unk_90 != 0) {
-            p->damping = cosine_ease_us(6.2831855f, 0.0f, a);
+            p->damping = cosine_ease_us(DEG_TO_RAD(360.0f), 0.0f, a);
             joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
-            self->rotation.y = cosine_ease_us(-1.5707964f, 0.0f, a);
+            self->rotation.y = cosine_ease_us(-DEG_TO_RAD(90.0f), 0.0f, a);
             self->position.z = cosine_ease_us(p->unk_0C + 10.0f, p->unk_0C, a);
         } else {
-            self->rotation.y = cosine_ease_us(1.5707964f, 0.0f, a);
+            self->rotation.y = cosine_ease_us(DEG_TO_RAD(90.0f), 0.0f, a);
         }
         goto tail;
     case 4:
@@ -110,12 +110,12 @@ void swinging_structure_update_us(struct Moby *self) {
         }
         a = (float)p->timer * p->unk_08;
         if (p->unk_90 != 0) {
-            p->damping = cosine_ease_us(0.0f, 6.2831855f, a);
+            p->damping = cosine_ease_us(0.0f, DEG_TO_RAD(360.0f), a);
             joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
-            self->rotation.y = cosine_ease_us(0.0f, -1.5707964f, a);
+            self->rotation.y = cosine_ease_us(0.0f, -DEG_TO_RAD(90.0f), a);
             self->position.z = cosine_ease_us(p->unk_0C, p->unk_0C + 10.0f, a);
         } else {
-            self->rotation.y = cosine_ease_us(0.0f, 1.5707964f, a);
+            self->rotation.y = cosine_ease_us(0.0f, DEG_TO_RAD(90.0f), a);
         }
     tail:
         if (sound_slot_active_for_moby(self, p->sound_slot) == 0) {

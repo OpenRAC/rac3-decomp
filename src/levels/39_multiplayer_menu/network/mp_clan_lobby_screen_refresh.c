@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -450,6 +451,8 @@ void mp_clan_lobby_screen_challenge(MpClanLobbyHeaderScreen *menu) {
 LINKER_REMNANT("asm/levels", func_L39_00698C18);
 
 /* localdecomp:start func_L39_00698C28 */
+extern f32 mp_message_box_text_down;
+__asm__(".extern mp_message_box_text_down, 4");
 /*
  * mp_message_box_screen_init: Constructor of the message box screen (screen 11, vtable
  * `mp_message_box_screen_vtable`: the text widget at +0x110 and six buttons at +0x114 to +0x128: Yes, No, OK,
@@ -523,7 +526,7 @@ struct MpMessageBoxRecord *mp_message_box_screen_init(struct MpMessageBoxRecord 
 
     mp_menu_init(screen);
     x = D_001DC9A4_sda;
-    y = D_001DC9A8_sda;
+    y = D_001DC9A8_sda ASIA_ONLY(+ mp_message_box_text_down);
     w = D_001DC9AC_sda - 0.02f;
     h = D_001DC9B0_sda - 0.02f;
     screen->unk_2A4 = screen->unk_2B8;

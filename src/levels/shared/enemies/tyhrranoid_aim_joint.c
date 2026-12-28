@@ -32,12 +32,12 @@ void tyhrranoid_aim_joint(struct Moby *moby) {
     if (moby->mode_flags & 0x8000) {
         yaw = -yaw;
     }
-    limit = tyhrranoid_aim_yaw_min * 0.017453292f;
+    limit = tyhrranoid_aim_yaw_min * DEG_TO_RAD(1.0f);
     if (yaw < limit) {
         pvars->yaw = limit;
         angle_sub(yaw, limit);
     } else {
-        limit = tyhrranoid_aim_yaw_max * 0.017453292f;
+        limit = tyhrranoid_aim_yaw_max * DEG_TO_RAD(1.0f);
         if (limit < yaw) {
             pvars->yaw = limit;
             angle_sub(yaw, limit);

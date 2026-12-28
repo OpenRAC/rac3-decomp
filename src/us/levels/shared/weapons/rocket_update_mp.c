@@ -284,7 +284,7 @@ void rocket_update_mp_us(struct Moby *m) {
             switch (vars->state) {
             case 2:
                 gain = -7.0f;
-                step = 6.28318548f;
+                step = 6.2831855f;
                 maxturn = 360.0f;
                 track = 1;
                 break;
@@ -310,8 +310,8 @@ void rocket_update_mp_us(struct Moby *m) {
             if (d == 0.0f) {
                 m->matrix[0] = vars->unk_30;
             } else {
-                f32 a = 1.57079637f - fast_asin_us(dot / d);
-                f32 lim = maxturn * 0.0174532924f;
+                f32 a = 1.5707964f - fast_asin_us(dot / d);
+                f32 lim = maxturn * DEG_TO_RAD(1.0f);
                 f32 h;
 
                 if (lim < a) {
@@ -530,20 +530,19 @@ checked:
         moby_remove_us(m);
         return;
     }
-    if (timer_tick_short_us(&vars->timer) == 0 && !(90.0f < vec_distance_xy_us(&m->position, &((struct MpHero *)vars->owner)->position))) {
-        return;
-    }
-    if (vars->unk_64 != -1 && vars->unk_6D != 0) {
-        uC0.b[0] = vars->unk_64;
-        uC0.b[2] = vars->team;
-        uC0.b[1] = 4;
-        if (mp_network_state_us.offline == 0) {
-            dme_send_app_us(mp_network_state_us.reliable | 0x80, mp_network_state_us.connection, -1, rocket_status_message_id_mp_us, 3, uC0.b);
+    if (timer_tick_short_us(&vars->timer) != 0 || 90.0f < vec_distance_xy_us(&m->position, &((struct MpHero *)vars->owner)->position)) {
+        if (vars->unk_64 != -1 && vars->unk_6D != 0) {
+            uC0.b[0] = vars->unk_64;
+            uC0.b[2] = vars->team;
+            uC0.b[1] = 4;
+            if (mp_network_state_us.offline == 0) {
+                dme_send_app_us(mp_network_state_us.reliable | 0x80, mp_network_state_us.connection, -1, rocket_status_message_id_mp_us, 3, uC0.b);
+            }
         }
+        RemoveMobyFromIndexList(m, rocket_moby_list_mp_us);
+        projectile_curve_release(vars->gravity);
+        rocket_id_release_mp(m);
+        moby_remove_us(m);
     }
-    RemoveMobyFromIndexList(m, rocket_moby_list_mp_us);
-    projectile_curve_release(vars->gravity);
-    rocket_id_release_mp(m);
-    moby_remove_us(m);
 }
 /* localdecomp:end func_L39_0054ABA0 */

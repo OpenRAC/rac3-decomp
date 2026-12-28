@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -117,6 +118,9 @@ void mp_results_populate_us(struct MpResultsPage *a0)
     char *s;
     f32 total;
     f32 one;
+#ifdef VERSION_ASIA
+    f32 narrow;
+#endif
     f32 pct;
 
     mp_menu_set_title(p, (s32)text_get_us(0x11F5));
@@ -214,20 +218,26 @@ void mp_results_populate_us(struct MpResultsPage *a0)
         }
         if (mp_results_block_us.unk_818 == 1) {
             f32 f = total + 5.0f;
-            if (f < mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8]) {
-                f = mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8];
-            }
+            f = f < mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8] ? mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8] : f;
             total = f;
         }
     }
 
+#ifdef VERSION_ASIA
+    narrow = (42.0f / 60.0f);
+#endif
     one = 1.0f;
     p->w[0x15]->vt->unk_B8(p->w[0x15], text_get_us(0x1332));
     p->w[0x16]->vt->unk_B8(p->w[0x16], text_get_us(0x1336));
     p->w[0x17]->vt->unk_B8(p->w[0x17], text_get_us(0x1337));
+#ifdef VERSION_ASIA
+    p->w[0x19]->vt->unk_38(p->w[0x19], narrow, one);
+    p->w[0x18]->vt->unk_38(p->w[0x18], narrow, one);
+#else
     p->w[0x19]->vt->unk_38(p->w[0x19], one, one);
+#endif
     if (p->mode == 1) {
-        p->w[0x18]->vt->unk_B8(p->w[0x18], text_get_us(0x11C3));
+        p->w[0x18]->vt->unk_B8(p->w[0x18], text_get_us(ASIA_OR(0x1B73, 0x11C3)));
         s = text_get_us(0x1765);
         p->w[0x19]->vt->unk_B8(p->w[0x19], s);
     } else if (p->mode == 2) {
@@ -239,6 +249,11 @@ void mp_results_populate_us(struct MpResultsPage *a0)
         if (mp_menu_language_index_us[0] == 2) {
             p->w[0x19]->vt->unk_38(p->w[0x19], 0.725f, one);
         }
+#ifdef VERSION_ASIA
+        else if (mp_menu_language_index_us[0] == 5) {
+            p->w[0x19]->vt->unk_38(p->w[0x19], narrow, 0.9f);
+        }
+#endif
     }
 
     for (i = 0; i < 8; i++) {

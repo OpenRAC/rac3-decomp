@@ -343,7 +343,7 @@ void final_boss_draw_orbit_trails(struct Moby *moby) {
             vec_add_ba(&trail[last - j], &position, &final_boss_trail_points[i][j]);
             trail[last - j].w = 0.05f;
         }
-        quaternion_from_axis_angle(&delta, &final_boss_trail_axes[i], angle * 0.017453292f);
+        quaternion_from_axis_angle(&delta, &final_boss_trail_axes[i], angle * DEG_TO_RAD(1.0f));
         quat_rotate_vec(&final_boss_trail_points[i][0], &final_boss_trail_points[i][0], &delta);
         vec_jitter(&final_boss_trail_points[i][0], 0.025f);
         length = vec_length(&final_boss_trail_points[i][0]);

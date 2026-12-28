@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -277,12 +278,12 @@ void vehicle_type2_update_us(struct Moby *o) {
                 vec_add_ba(&vb, &vb, &o->position);
                 fps_cam_init_us(&st->camera, (vu0_q *)&vb, (s32)o, o->rotation.z, 0.0f);
                 st->camera.s2E0 = 1;
-                if (mp_player_settings_us.time[g->ratchet->unk_2544] == 0) {
+                if (ASIA_OR((u8)mp_player_settings_us.time[g->ratchet->unk_2544] < 2, mp_player_settings_us.time[g->ratchet->unk_2544] == 0)) {
                     st->camera.s2E0 = 9;
                 }
-                st->camera.f2B4 = 1.0471976f;
-                st->camera.f2B8 = -0.87266463f;
-                st->camera.v2D0.y = vehicle_type0_bolt_lifetime * 0.017453292f;
+                st->camera.f2B4 = DEG_TO_RAD(60.0f);
+                st->camera.f2B8 = -DEG_TO_RAD(50.0f);
+                st->camera.v2D0.y = vehicle_type0_bolt_lifetime * DEG_TO_RAD(1.0f);
                 st->camera.f320 = 120.0f;
                 st->camera.length = vec_length_us(D_L39_0024ABD0);
                 st->camera.s2E2 = p->unk_1282;
@@ -339,7 +340,7 @@ void vehicle_type2_update_us(struct Moby *o) {
         break;
     case 3:
         vec_move_towards(0.033333335f, (u8 *)&o->position, (u8 *)&g->target);
-        angle_spring(&o->rotation.z, (f32 *)g->rate, 0, g->target2, 0.025f, 0.15f, 0.052359883f);
+        angle_spring(&o->rotation.z, (f32 *)g->rate, 0, g->target2, 0.025f, 0.15f, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         if (g->ratchet == 0) {
             moby_set_state(o, 1, -1);
         } else {

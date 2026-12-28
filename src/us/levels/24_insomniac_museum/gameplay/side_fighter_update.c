@@ -185,20 +185,20 @@ void side_fighter_update_us(struct Moby *obj) {
             }
         case 9:
             if (dir > 0 && D_L24_001E1000_00355130.timer == 0) {
-                s->goal = 3.1415927f;
+                s->goal = DEG_TO_RAD(180.0f);
             } else {
                 s->goal = 0.0f;
             }
             s->reaction.turn_target = s->goal;
-            ((void (*)(void *, void *, f32, f32, f32, f32, s32))angle_approach)(&obj->rotation.z, s->unk_8E8, s->goal, 0.261799395084f, 0.261799395084f, 0.290888220072f, 0);
+            ((void (*)(void *, void *, f32, f32, f32, f32, s32))angle_approach)(&obj->rotation.z, s->unk_8E8, s->goal, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, 0);
             break;
         case 1:
             if (dir > 0 && D_L24_001E1000_00355130.timer == 0) {
-                s->goal = 3.1415927f;
+                s->goal = DEG_TO_RAD(180.0f);
             } else {
                 s->goal = 0.0f;
             }
-            ((void (*)(void *, void *, f32, f32, f32, f32, s32))angle_approach)(&obj->rotation.z, s->unk_8E8, s->goal, 0.261799395084f, 0.261799395084f, 0.290888220072f, 0);
+            ((void (*)(void *, void *, f32, f32, f32, f32, s32))angle_approach)(&obj->rotation.z, s->unk_8E8, s->goal, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, 0);
             if (dir != 0 && D_L24_001E0FF0_00355130.timer == 0 && D_L24_001E1000_00355130.timer == 0) {
                 if (up) {
                     obj->anim_speed = 1.0f;
@@ -279,7 +279,7 @@ void side_fighter_update_us(struct Moby *obj) {
             break;
         case 6:
             if (s->dir > 0) {
-                s->goal = 3.1415927f;
+                s->goal = DEG_TO_RAD(180.0f);
             } else {
                 s->goal = 0.0f;
             }
@@ -287,7 +287,7 @@ void side_fighter_update_us(struct Moby *obj) {
                 moby_anim_blend_us(obj, 11, 12, 6);
             }
             side_fighter_hit_at_joint(obj, (s32)s, 8, 11, 0.3f);
-            obj->position.x += 0.0444444455206f;
+            obj->position.x += (160.0f / 60.0f / 60.0f);
             obj->anim_speed = 1.75f;
             if (anim_frame_reached_us(obj, 30.0f) != 0) {
                 obj->anim_speed = 1.0f;
@@ -381,7 +381,7 @@ void side_fighter_update_us(struct Moby *obj) {
                     }
                 }
                 if (f > 16.0f && f < 24.0f) {
-                    approach_eased_us(&pos[2], raycast_down_height_us(&obj->position, 0, 0, 0.5f), &s->unk_8B4, 0.036458332f, 0.21875f, 0.4375f);
+                    approach_eased_us(&pos[2], raycast_down_height_us(&obj->position, 0, 0, 0.5f), &s->unk_8B4, (0.875f / 24.0f), 0.21875f, 0.4375f);
                 }
                 if (f > 8.0f && f < 24.0f) {
                     vec_sub_ab(d, pos, &obj->position);
@@ -423,7 +423,7 @@ void side_fighter_update_us(struct Moby *obj) {
                     }
                 }
                 if (f > 16.0f && f < 24.0f) {
-                    approach_eased_us(&pos[2], raycast_down_height_us(&obj->position, 0, 0, 0.5f), &s->unk_8B4, 0.036458332f, 0.21875f, 0.4375f);
+                    approach_eased_us(&pos[2], raycast_down_height_us(&obj->position, 0, 0, 0.5f), &s->unk_8B4, (0.875f / 24.0f), 0.21875f, 0.4375f);
                 }
                 if (f > 8.0f && f < 24.0f) {
                     vec_sub_ab(d, pos, &obj->position);

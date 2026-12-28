@@ -32,12 +32,12 @@ void two_heading_swivel_update_us(struct Moby *m) {
         moby_set_state(m, 1, -1);
         break;
     case 1:
-        angle_approach(&m->rotation.z, v->rate_C, v, 0.000872664677445f, 0.00174532935489f, 0.122173056006f, 0);
+        angle_approach(&m->rotation.z, v->rate_C, v, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME, 0);
         mat3_from_euler_vu0_us(m->matrix, &m->rotation);
         v->unk_04 = 0;
         break;
     case 2:
-        angle_approach(&m->rotation.z, v->rate_8, v, 0.000872664677445f, 0.00174532935489f, 0.122173056006f, 0);
+        angle_approach(&m->rotation.z, v->rate_8, v, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME, 0);
         mat3_from_euler_vu0_us(m->matrix, &m->rotation);
         v->unk_04 = angle_between_us(m->rotation.z, v->rate_8) < 0.05f;
         break;

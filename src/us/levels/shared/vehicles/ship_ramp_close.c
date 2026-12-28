@@ -37,15 +37,15 @@ s32 ship_ramp_close_us(void *m, struct TransportVars *v) {
         ship_ramp_open_us(m, v);
     } else {
         angle_approach(&v->wanted_angle, 0.0f, &v->goal_98, 0,
-                          D_L01_001DEC68_003C5CE0 * 0.017453292f * 0.000277777785f,
-                          D_L01_001DEC6C_003C5CE0 * 0.017453292f * 0.000277777785f,
-                          D_L01_001DEC64_003C5CE0 * 0.017453292f * 0.0166666675f);
+                          D_L01_001DEC68_003C5CE0 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                          D_L01_001DEC6C_003C5CE0 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                          D_L01_001DEC64_003C5CE0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
         v->unk_694 = v->wanted_angle;
     }
     approach_eased_us(&v->unk_6A8, v->unk_9C, 0.0f,
-                  D_L01_001DEC84_003C5CE0 * 0.017453292f * 0.000277777785f,
-                  D_L01_001DEC88_003C5CE0 * 0.017453292f * 0.000277777785f,
-                  D_L01_001DEC80_003C5CE0 * 0.017453292f * 0.0166666675f);
+                  D_L01_001DEC84_003C5CE0 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                  D_L01_001DEC88_003C5CE0 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                  D_L01_001DEC80_003C5CE0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     if (v->wanted_angle == 0.0f && v->unk_6A8 == 0.0f) {
         return 1;
     }

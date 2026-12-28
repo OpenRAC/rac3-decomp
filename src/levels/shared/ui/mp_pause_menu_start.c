@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
@@ -10,6 +11,8 @@ extern s32 gui_context_index(void);
 extern s32 *mp_local_player_count;
 
 /* localdecomp:start func_L39_005E3C18 */
+extern s32 *local_player_count_ptr;
+extern void gui_element_set_size(s32, f32, f32);
 extern s32 mp_loading_strings[] __attribute__((section(".sdata")));
 extern f32 D_001D832C_sda;
 extern f32 mp_splash_text_alpha;
@@ -36,18 +39,24 @@ void mp_pause_menu_start(void) {
     s32 j;
     f32 row_y;
     mp_loading_strings[gui_context_index()] = 10;
-    gui_model_create(0xD0000, 0x3D, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.7f);
-    gui_model_create(0xD0001, 0x3E, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.7f);
-    gui_model_create(0xD0002, 0x3F, 0x331465B7, 0.5f, 0.5f, 1.0f, 1.0f, 0.7f);
-    gui_model_create(0xD0003, 0x40, 0x802299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.7f);
-    gui_sprite_create(0xD0028, 0x402299DE, 0, 0.5f, 0.5f, 0.333333f, 0.025f);
+    gui_model_create(0xD0000, 0x3D, 0x332299DE, 0.5f, 0.5f, ASIA_OR(1.2f, 1.0f), 1.0f, 0.7f);
+    gui_model_create(0xD0001, 0x3E, 0x332299DE, 0.5f, 0.5f, ASIA_OR(1.2f, 1.0f), 1.0f, 0.7f);
+    gui_model_create(0xD0002, 0x3F, 0x331465B7, 0.5f, 0.5f, ASIA_OR(1.2f, 1.0f), 1.0f, 0.7f);
+    gui_model_create(0xD0003, 0x40, 0x802299DE, 0.5f, 0.5f, ASIA_OR(1.2f, 1.0f), 1.0f, 0.7f);
+    gui_sprite_create(0xD0028, 0x402299DE, 0, 0.5f, 0.5f, ASIA_OR(0.3999996f, 0.333333f), 0.025f);
     gui_container_create(0xD000B);
     gui_container_add_five(0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0028);
     gui_slot_assign(0x10, 0xD000B);
     gui_container_create(0xD0025);
     for (i = 0; i < 6; i++) {
         gui_text_create(mp_pause_menu_items[i].element_id, text_get(mp_pause_menu_items[i].text), 0x8066CCFF, 0.0f, 0.0f, 1.0f, 1.0f);
+#ifdef VERSION_ASIA
+        if (*local_player_count_ptr >= 2) {
+            gui_element_set_size(mp_pause_menu_items[i].element_id, 0.75f, 0.75f);
+        }
+#else
         gui_element_set_flags(mp_pause_menu_items[i].element_id, 0x2040, 1);
+#endif
         gui_container_add(0xD0025, mp_pause_menu_items[i].element_id);
     }
     gui_slot_assign(0x11, 0xD0025);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -246,7 +247,7 @@ void galaxy_map_menu_build_us(void) {
     galaxy_map_list_build();
     galaxy_map_build_entry_texts();
     galaxy_map_images_init();
-    gui_frame_build_us(16,0xD000B,0xD0000,0xD0001,0xD0002,0xD0003,0xD0004,0xD0005,0xD0008,text_get_us(0x111),0xD0006,0x124,0xD0007,0xCD5,9.75f);
+    gui_frame_build_us(16,0xD000B,0xD0000,0xD0001,0xD0002,0xD0003,0xD0004,0xD0005,0xD0008,text_get_us(0x111),0xD0006,ASIA_OR(0x1FE1, 0x124),0xD0007,0xCD5,9.75f);
     gui_text_create_us(0x130028,text_get_us(0x15C6),0x8066CCFF,0.5f,0.932f,0.9f,0.9f);
     gui_element_set_flags_level(0x130028,3,3);
     gui_element_set_flags(0x130028,0x40,1);

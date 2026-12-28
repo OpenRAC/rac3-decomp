@@ -60,7 +60,7 @@ void cone_wave_damage_us(void *moby, struct ConeWaveL07Vars *pvars) {
             continue;
         }
         if (s->unk_78 > 0.0f) {
-            if (0.7417649f < angle_between_us(Angle_00310160(sphere_hit_mobys_l07_us[i], m),
+            if (DEG_TO_RAD(42.5f) < angle_between_us(Angle_00310160(sphere_hit_mobys_l07_us[i], m),
                                            m->rotation.z)) continue;
             dz = ((struct Moby *)sphere_hit_mobys_l07_us[i])->position.z - m->position.z;
             if (0.2f < dz) {
@@ -96,8 +96,8 @@ void cone_wave_damage_us(void *moby, struct ConeWaveL07Vars *pvars) {
         j = 0;
         do {
             vu0_q qp, qv;
-            a0 = angle_wrap_us(j * sgn * 0.69813168f / 5.0f);
-            a1 = angle_wrap_us((j + 1) * sgn * 0.69813168f / 5.0f);
+            a0 = angle_wrap_us(j * sgn * DEG_TO_RAD(40.0f) / 5.0f);
+            a1 = angle_wrap_us((j + 1) * sgn * DEG_TO_RAD(40.0f) / 5.0f);
             dir_from_angles_us(&tmp.v[0], r, angle_add_us(a0, m->rotation.z), -m->rotation.y);
             dir_from_angles_us(&tmp.v[1], r, angle_add_us(a1, m->rotation.z), -m->rotation.y);
             __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(m->position));

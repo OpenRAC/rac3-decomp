@@ -23,6 +23,6 @@ void hero_body_wobble_update_us(void) {
         return;
     }
     func_L02_00422FA0(global->object, &global->first, &global->second,
-                       0.1745329252f, 0.0261799414f, 0.0349065885f);
+                       DEG_TO_RAD(10.0f), DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
 }
 /* localdecomp:end func_L02_004B4968 */

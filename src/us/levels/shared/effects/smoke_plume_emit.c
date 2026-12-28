@@ -47,9 +47,9 @@ void smoke_plume_emit_us(f32 *pos, s32 count, u32 grow_max, f32 scale) {
             p2.x = pos[0] + rand_range_signed_mp_us(0.0f, 1.0f) * scale;
             p2.y = pos[1] + rand_range_signed_mp_us(0.0f, 1.0f) * scale;
             p2.z = pos[2] + rand_range_signed_mp_us(0.0f, 1.0f) * scale;
-            r = rand_range_mp_us(0.0166666675f, 0.0333333351f) * scale;
-            a = rand_range_signed_mp_us(0.0f, 1.3962634f);
-            b = angle_add_us(ang, rand_range_signed_mp_us(0.0f, 1.5707964f));
+            r = rand_range_mp_us(NTSC_FRAME_TIME, 0.0333333351f) * scale;
+            a = rand_range_signed_mp_us(0.0f, DEG_TO_RAD(80.0f));
+            b = angle_add_us(ang, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(90.0f)));
             dir_from_angles_us(&dir, r, b, a);
             p = particle_spawn_smoke_us(&p2, 0.0f, 1.0f, 1.05f, scale * 1.5f * 210000.0f, sign, &dir, grow_max, 0);
             if (p != 0) {

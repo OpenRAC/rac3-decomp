@@ -215,7 +215,7 @@ struct Moby *homing_missile_spawn(u8 *parent, vu0_v4 pos, vu0_v4 dir, u8 *target
         pvars = missile->pvar;
         *(vu0_v4 *)&pvars->unk_00 = dir;
         *(vu0_v4 *)&pvars->unk_10 = dir;
-        pvars->unk_00.z = angle_add(pvars->unk_00.z, rand_range_signed(2.0f, 25.0f) * 0.017453292f);
+        pvars->unk_00.z = angle_add(pvars->unk_00.z, rand_range_signed(2.0f, 25.0f) * DEG_TO_RAD(1.0f));
         missile->rotation.y = -fast_atan2(vec_length_xy(dir_ptr), dir_ptr->z);
         missile->rotation.z = fast_atan2(dir_ptr->x, dir_ptr->y);
         pvars->target = target;

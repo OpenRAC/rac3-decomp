@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -90,11 +91,11 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
         camera_look_springs_v(player, 0.04f, 0.2f);
     }
     if (st->unk_FC == 0xD && st->unk_144 != 0) {
-        f32 ang = angle_add_us(st->angle, 3.1415927f);
+        f32 ang = angle_add_us(st->angle, DEG_TO_RAD(180.0f));
         v[0] = fast_cos_us(ang);
         v[1] = fast_sin_us(ang);
         v[2] = 0.0f;
-        camera_steer_at(player, v, 0.20943952f, v[2]);
+        camera_steer_at(player, v, DEG_TO_RAD(12.0f), v[2]);
         camera_look_blend_on(player);
     }
     if (st->unk_104 == 0x11) {
@@ -144,7 +145,7 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
                     if (e2->unk_144.w148 >= 0x191) {
                         e2->unk_144.w148 = 0x190;
                     }
-                    camera_lock_on_turn(player, e2->unk_144.w144 + 0x10, (f32)e2->unk_144.w148 / 400.0f * 1.5707964f, 0.0f);
+                    camera_lock_on_turn(player, e2->unk_144.w144 + 0x10, (f32)e2->unk_144.w148 / 400.0f * DEG_TO_RAD(90.0f), 0.0f);
                     camera_look_blend_on(player);
                     camera_look_springs_h(player, 0.03f, 0.2f);
                 }
@@ -159,7 +160,7 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
     }
     if (st->unk_100 == 0x7D) {
         camera_look_springs_h(player, 0.04f, 0.2f);
-        camera_steer_at(player, st->unk_F0 + 0xC0, 0.7853982f, 0.017453292f);
+        camera_steer_at(player, st->unk_F0 + 0xC0, DEG_TO_RAD(45.0f), DEG_TO_RAD(1.0f));
         camera_set_distance(player, 0, 3.0f, 0.003f);
         camera_set_arm_sweep(player, -1.0f, -1.0f, 0.18f);
         camera_no_push_back(player);
@@ -208,11 +209,11 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
             D_L39_00242508_0056A3A8[player] = 0.0f;
         } else if (c->timer2 != 0) {
             timer_tick_short_us(&c->timer2);
-            D_L39_00242508_0056A3A8[player] = (f32)c->timer2 / 45.0f * -0.85f + 0.85f;
+            D_L39_00242508_0056A3A8[player] = (f32)c->timer2 / 45.0f * ASIA_OR(-0.7f, -0.85f) + BY_VERSION(0.85f, 0.7f, 0.85f);
             c->unk_16 = 0;
         } else {
             c->unk_16 = 0;
-            D_L39_00242508_0056A3A8[player] = 0.85f;
+            D_L39_00242508_0056A3A8[player] = BY_VERSION(0.85f, 0.7f, 0.85f);
         }
     }
     }

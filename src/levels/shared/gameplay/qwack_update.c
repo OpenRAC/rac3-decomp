@@ -2208,7 +2208,7 @@ MobyQ *suck_shot_spawn(f32 speed, void *owner, vu0_q *start, vu0_q *position, vu
             shot->flags = 0x10000;
         }
         if (hero.look_cam_mode != 0) {
-            aim_bend_to_point(shot, position, vec_length(shot), 30.0f, 0.34906584f);
+            aim_bend_to_point(shot, position, vec_length(shot), 30.0f, DEG_TO_RAD(20.0f));
         }
         shot->shadow = projectile_curve_acquire(m, 0, 1.0f, 1.0f, 1.0f);
         shot->unk_24 = 0;
@@ -2556,7 +2556,7 @@ void ryno_missile_update(struct Moby *missile) {
     }
     if (fabs_asm(vars->turn) > 0.0031f) {
         *(vu0_q *)&q = *(vu0_q *)&missile->matrix[0];
-        quaternion_from_axis_angle(&d, &missile->matrix[1], vars->turn * 0.017453292f);
+        quaternion_from_axis_angle(&d, &missile->matrix[1], vars->turn * DEG_TO_RAD(1.0f));
         quat_rotate_vec(&missile->matrix[0], &missile->matrix[0], &d);
         quat_rotate_vec(&missile->matrix[2], &missile->matrix[2], &d);
         quaternion_from_axis_angle(&d, &q, vars->spin);
@@ -2566,7 +2566,7 @@ void ryno_missile_update(struct Moby *missile) {
         quaternion_from_axis_angle(&d, &missile->matrix[0], vars->spin);
         quat_rotate_vec(&missile->matrix[1], &missile->matrix[1], &d);
         quat_rotate_vec(&missile->matrix[2], &missile->matrix[2], &d);
-        vars->spin = angle_add(vars->spin, vars->spin_rate * 0.017453292f);
+        vars->spin = angle_add(vars->spin, vars->spin_rate * DEG_TO_RAD(1.0f));
     }
     missile->matrix[0].w = missile->matrix[1].w = missile->matrix[2].w = 0.0f;
     if (target != 0) {
@@ -2661,19 +2661,18 @@ void ryno_missile_update(struct Moby *missile) {
         moby_remove(missile);
         return;
     }
-    if (timer_tick_short(&vars->timer) == 0 && !(vec_distance_xy(&*(vu0_q *)&missile->position, hero_position_00384518) > 60.0f)) {
-        return;
-    }
-    if (vars->sound != -1) {
-        Snd80 *e = &sound_slots_base_00384518[vars->sound];
-        if (*(void **)&e->b[0xDC] == missile && e->b[0xD0] != 0) {
-            sound_stop(vars->sound);
+    if (timer_tick_short(&vars->timer) != 0 || vec_distance_xy(&*(vu0_q *)&missile->position, hero_position_00384518) > 60.0f) {
+        if (vars->sound != -1) {
+            Snd80 *e = &sound_slots_base_00384518[vars->sound];
+            if (*(void **)&e->b[0xDC] == missile && e->b[0xD0] != 0) {
+                sound_stop(vars->sound);
+            }
         }
+        vars->sound = -1;
+        RemoveMobyFromIndexList(missile, projectile_moby_list);
+        projectile_curve_release(vars->shadow);
+        moby_remove(missile);
     }
-    vars->sound = -1;
-    RemoveMobyFromIndexList(missile, projectile_moby_list);
-    projectile_curve_release(vars->shadow);
-    moby_remove(missile);
 }
 /* localdecomp:end func_L01_00384518 */
 

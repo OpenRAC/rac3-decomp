@@ -45,7 +45,7 @@ void tyhrranoid_four_eyed_volley_fire_us(struct Moby *self) {
     vec_sub_ba(&d, &t->target_info.position, &m[3]);
     base = fast_atan2_us(vec_length_xy_us(&m[0]), m[0].z);
     pitch = angle_sub_us(fast_atan2_us(vec_length_xy_us(&d), d.z), base);
-    lim = tyhrranoid_volley_aim_cone_us * 0.017453292f;
+    lim = tyhrranoid_volley_aim_cone_us * DEG_TO_RAD(1.0f);
     if (lim < pitch) {
         pitch = lim;
     } else if (pitch < -lim) {
@@ -54,14 +54,14 @@ void tyhrranoid_four_eyed_volley_fire_us(struct Moby *self) {
     pitch = angle_add_us(pitch, base);
     base = fast_atan2_us(m[0].x, m[0].y);
     yaw = angle_sub_us(fast_atan2_us(d.x, d.y), base);
-    lim = tyhrranoid_volley_aim_cone_us * 0.017453292f;
+    lim = tyhrranoid_volley_aim_cone_us * DEG_TO_RAD(1.0f);
     if (lim < yaw) {
         yaw = lim;
     } else if (yaw < -lim) {
         yaw = -lim;
     }
     yaw = angle_add_us(yaw, base);
-    dir_from_angles_us(&d, tyhrranoid_volley_shot_speed_us * 0.016666668f, yaw, pitch);
+    dir_from_angles_us(&d, tyhrranoid_volley_shot_speed_us * NTSC_FRAME_TIME, yaw, pitch);
     flags = 0x08000001;
     if (t->damage.infected) {
         flags = 0x08010001;

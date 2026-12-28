@@ -29,9 +29,9 @@ void agent_bullet_hit_embers_us(vu0_v4 *origin) {
         kind = (s32)rand_range_signed_us(1.0f, 2.0f);
         rand_range_us(0.05f, 0.2f);
         lifetime_scale = 210000.0f;
-        elevation = rand_range_us(0.0f, 1.3962634f);
-        yaw = angle_add_us(heading, rand_range_signed_us(0.0f, 1.3962634f));
-        dir_from_angles_us(&velocity, factor * 0.0166666675f, yaw, elevation);
+        elevation = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+        yaw = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        dir_from_angles_us(&velocity, factor * NTSC_FRAME_TIME, yaw, elevation);
         position.x = origin->x + rand_range_signed_us(0.0f, 0.1f);
         position.y = origin->y + rand_range_signed_us(0.0f, 0.1f);
         position.z = origin->z + rand_range_signed_us(0.0f, 0.1f);

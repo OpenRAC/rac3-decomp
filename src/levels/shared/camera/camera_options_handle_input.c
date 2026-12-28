@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -98,7 +99,7 @@ void camera_options_handle_input(s32 screen) {
     context = gui_context_index();
     pressed = menu_read_buttons_repeat_mp();
     camera_options_adjust_speed(pressed);
-    if (pressed & 0xA040) {
+    if (pressed & (0xA000 | PAD_CONFIRM)) {
         camera_options_step_value(screen);
     } else if (pressed & 0x900) {
         level_sound_play_mp(4, 0, 0);

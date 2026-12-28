@@ -66,7 +66,7 @@ void flame_enemy_aim_update_us(struct Moby *o) {
         v->layer_3C0.target.x = r;
     } else {
         k = 0.085f;
-        v->layer_2B0.target.z = angle_add_us(v->layer_2B0.rotation.z, 0.5235988f);
+        v->layer_2B0.target.z = angle_add_us(v->layer_2B0.rotation.z, DEG_TO_RAD(30.0f));
     }
     joint_layer_drive(o, &v->layer_2B0, 2, D_L07_001DD604_00350588 * k, D_L07_001DD608_00350588 * k);
     joint_layer_drive(o, &v->layer_330, 0, D_L07_001DD604_00350588 * k, D_L07_001DD608_00350588 * k);

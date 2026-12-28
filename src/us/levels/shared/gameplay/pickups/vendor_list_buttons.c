@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -13,6 +14,8 @@ extern struct Pad *hero_pad_us;
 extern s32 vendor_prev_pressed_buttons_us;
 extern void vendor_close(void);
 /* localdecomp:start func_L01_004B9A80 */
+extern u8 vendor_second_card_unused;
+__asm__(".extern vendor_second_card_unused, 4");
 __asm__(".extern D_L01_001DABE0_004B9A80, 4");
 __asm__(".extern D_L01_001DAC1C, 1");
 extern u32 D_L01_001E0FE0_004B9A80;
@@ -44,6 +47,9 @@ void vendor_list_buttons_us(void) {
     s32 buy;
     VendorButtonRow *e;
 
+#ifdef VERSION_ASIA
+    vendor_second_card_unused = 0;
+#endif
     if (((VendorListButtonsView *)vendor_screen_us)->unk_84 == 0 && D_L01_001E0FE0_004B9A80 < 2) {
         if ((hero_pad_us->menu_pressed & 0x2000) ||
             ((r = vendor_right_hold_frames_us) >= 16 && r % 10 == 1)) {
@@ -88,9 +94,9 @@ void vendor_list_buttons_us(void) {
                 }
             }
         }
-        if (hero_pad_us->menu_pressed & 0x40) {
-            if ((!(vendor_prev_pressed_buttons_us & 0x40) && ((VendorListButtonsView *)vendor_screen_us)->unk_50 != 3 && ((VendorListButtonsView *)vendor_screen_us)->unk_50 != 5) ||
-                ((hero_pad_us->menu_pressed & 0x40) && !(vendor_prev_pressed_buttons_us & 0x40) &&
+        if (hero_pad_us->menu_pressed & ASIA_OR(0x60, 0x40)) {
+            if ((!(vendor_prev_pressed_buttons_us & ASIA_OR(0x60, 0x40)) && ((VendorListButtonsView *)vendor_screen_us)->unk_50 != 3 && ((VendorListButtonsView *)vendor_screen_us)->unk_50 != 5) ||
+                ((hero_pad_us->menu_pressed & ASIA_OR(0x60, 0x40)) && !(vendor_prev_pressed_buttons_us & ASIA_OR(0x60, 0x40)) &&
                  (((VendorListButtonsView *)vendor_screen_us)->unk_50 == 3 || ((VendorListButtonsView *)vendor_screen_us)->unk_50 == 5) &&
                  ((VendorListButtonsView *)vendor_screen_us)->u.i[((VendorListButtonsView *)vendor_screen_us)->cur].b != 0)) {
                 if (((VendorListButtonsView *)vendor_screen_us)->unk_50 != 0) {

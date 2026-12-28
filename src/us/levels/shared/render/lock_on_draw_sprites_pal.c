@@ -30,7 +30,7 @@ void moby_counter_spin_update_us(struct Moby *a) {
         joint_layer_hook(a, 1, s);
         break;
     case 1:
-        f = counter_spin_rate_degrees_us * 0.01745329238474369f * 0.0166666675f;
+        f = counter_spin_rate_degrees_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
         a->rotation.z = angle_add_us(a->rotation.z, f);
         s->layer.rotation.x = angle_add_us(s->layer.rotation.x, f * -2.0f);
         quat_from_axis_rotation_us(&s->layer.layer.transform, 2, s->layer.rotation.x);

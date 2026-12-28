@@ -160,7 +160,7 @@ void annihilator_missile_update_us(struct Moby *m) {
         vec_sub_ba(&to_me, &m->position, &aim);
         len_me = vec_length_us(&to_me);
         if (len_me != 0.0f && len_aim != 0.0f) {
-            a = 1.5707964f - fast_asin_us(fe_func_0038CE68(&to_me, &to_aim) / (len_me * len_aim));
+            a = DEG_TO_RAD(90.0f) - fast_asin_us(fe_func_0038CE68(&to_me, &to_aim) / (len_me * len_aim));
             fe_func_0038CE90(&axis, &to_aim, &to_me);
             fe_func_0038CE90(&side, &to_aim, &axis);
             if (fe_func_0038CE68(&to_me, &side) < 0.0f) {
@@ -284,11 +284,11 @@ void annihilator_missile_update_us(struct Moby *m) {
         for (j = 6; j >= 0; j--) {
             f32 a, r, s, u;
             struct WeaponRow *w;
-            a = angle_add_us(heading, rand_range_signed_us(0.0f, 1.3962634f));
+            a = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
             v150.x = fast_cos_us(a) * rand_range_us(0.1f, 0.2f);
             v150.y = fast_sin_us(a) * rand_range_us(0.1f, 0.2f);
             v150.z = 0.0f;
-            v150.z = rand_range_us(-0.5f, 8.0f) * 0.016666668f;
+            v150.z = rand_range_us(-0.5f, 8.0f) * NTSC_FRAME_TIME;
             side.x += rand_range_us(-0.4f, 0.4f);
             side.y += rand_range_us(-0.4f, 0.4f);
             side.z += rand_range_us(-0.4f, 0.4f);
@@ -300,9 +300,9 @@ void annihilator_missile_update_us(struct Moby *m) {
         }
         for (j = 0; j < 2; j++) {
             f32 r, s;
-            r = rand_range_us(0.08726646f, 0.5235988f);
+            r = rand_range_us(DEG_TO_RAD(5.0f), DEG_TO_RAD(30.0f));
             s = rand_angle_us();
-            fe_func_00382760(&v150, rand_range_us(8.0f, 15.0f) * 0.016666668f, s, r);
+            fe_func_00382760(&v150, rand_range_us(8.0f, 15.0f) * NTSC_FRAME_TIME, s, r);
             debris_spawn_us(&m->position, &v150, fe_func_00382498(0x64, 0x82), 2, 1, 0x80404040, 0, 1, 0x32, 0x78, 2.5f, 14.6f);
         }
         for (k = 14; k >= 0; k--) {
@@ -314,12 +314,12 @@ void annihilator_missile_update_us(struct Moby *m) {
             v150.z = m->position.z + rand_range_us(-0.2f, 0.2f);
             z = rand_range_us(0.175f, 0.35f);
             u = rand_range_us(7.0f, 10.0f);
-            a = angle_add_us(heading, rand_range_signed_us(0.0f, 1.3962634f));
-            u *= 0.016666668f;
+            a = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            u *= NTSC_FRAME_TIME;
             v160.x = fast_cos_us(a) * u;
             v160.y = fast_sin_us(a) * u;
             v160.z = 0.0f;
-            v160.z = rand_range_us(0.0f, 12.0f) * 0.016666668f;
+            v160.z = rand_range_us(0.0f, 12.0f) * NTSC_FRAME_TIME;
             p = particle_spawn_sprite_us(&v150, &v160, fe_func_00382498(0x5A, 0x96), 0x273538, n, 0x7F, 0x7F, z * 210000.0f, z * 210000.0f, 0.0040555559f, 1);
             if (p != 0) {
                 p->texture = particle_type_textures_us[97][fe_func_00382468(3) + 10];
@@ -376,8 +376,8 @@ no_hit:
                 f32 r, s;
                 struct Moby *q;
                 r = rand_angle_us();
-                s = rand_range_us(0.87266463f, 1.5707964f);
-                fe_func_00382760(&dir, rand_range_us(4.0f, 9.0f) * 0.016666668f, r, s);
+                s = rand_range_us(DEG_TO_RAD(50.0f), DEG_TO_RAD(90.0f));
+                fe_func_00382760(&dir, rand_range_us(4.0f, 9.0f) * NTSC_FRAME_TIME, r, s);
                 dir.w = 0.0f;
                 vec_rotate_by_matrix_us(&dir, &dir, mat);
                 q = (struct Moby *)bouncer_bomblet_spawn_us((u8 *)&m->position, (f32 *)&dir, i, 0, 1);
@@ -403,8 +403,8 @@ no_hit:
                 f32 r, s;
                 struct Moby *q;
                 r = rand_angle_us();
-                s = rand_range_us(0.87266463f, 1.5707964f);
-                fe_func_00382760(&dir, rand_range_us(4.0f, 9.0f) * 0.016666668f, r, s);
+                s = rand_range_us(DEG_TO_RAD(50.0f), DEG_TO_RAD(90.0f));
+                fe_func_00382760(&dir, rand_range_us(4.0f, 9.0f) * NTSC_FRAME_TIME, r, s);
                 dir.w = 0.0f;
                 vec_rotate_by_matrix_us(&dir, &dir, mat);
                 q = (struct Moby *)bouncer_bomblet_spawn_us((u8 *)&m->position, (f32 *)&dir, i, 0, 1);
@@ -430,8 +430,8 @@ no_hit:
                 f32 r, s;
                 struct Moby *q;
                 r = rand_angle_us();
-                s = rand_range_us(0.6981317f, 1.3089969f);
-                fe_func_00382760(&dir, rand_range_us(4.0f, 12.0f) * 0.016666668f, r, s);
+                s = rand_range_us(DEG_TO_RAD(40.0f), DEG_TO_RAD(75.0f));
+                fe_func_00382760(&dir, rand_range_us(4.0f, 12.0f) * NTSC_FRAME_TIME, r, s);
                 dir.w = 0.0f;
                 vec_rotate_by_matrix_us(&dir, &dir, mat);
                 q = (struct Moby *)bouncer_bomblet_spawn_us((u8 *)&m->position, (f32 *)&dir, i, 1, 1);

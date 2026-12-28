@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -279,6 +280,8 @@ void vendor_screen_close(void) {
 /* localdecomp:end func_L01_004C26A8 */
 
 /* localdecomp:start func_L01_004C2718 */
+extern void gui_text_set_fit(s32, f32, f32);
+extern void gui_text_set_shrink_to_fit(s32, s32);
 typedef struct {
     /* 0x00 */ s32 item_weapon_row_index;
     /* 0x04 */ u8 pad4[14];
@@ -329,6 +332,10 @@ void vendor_price_tag_update(s32 show) {
     s32 price_color;
     if(vendor->mode) visible=show;
     gui_element_set_visible(0x48002E,visible);
+#ifdef VERSION_ASIA
+    gui_text_set_fit(0x48002E,0.115f,0.6f);
+    gui_text_set_shrink_to_fit(0x48002E,1);
+#endif
     gui_element_set_visible(0x480030,visible);
     gui_element_set_visible(0x48002F,visible);
     if(!visible) return;
@@ -628,7 +635,7 @@ void vendor_weapons_confirm_update(void)
         gui_element_set_text(0x480026, vendor_confirm_text);
         gui_element_set_text_scale(0x480026, 1.0f);
         gui_container_set_flags_l01(0x480026, 1, 1);
-        gui_element_set_position(0x480026, 0.3f, 0.27f);
+        gui_element_set_position(0x480026, 0.3f, BY_VERSION(0.27f, 0.27f, 0.282f));
         gui_element_set_text(0x48002A, text_get(2251));
         gui_element_set_flags(0x48002D, 1, 1);
         gui_element_set_flags(0x480022, 1, 1);
@@ -643,13 +650,13 @@ void vendor_weapons_confirm_update(void)
         D_L01_001E1009 = ' ';
         vendor_total_price_text[0] = ' ';
         gui_l01_element_get_bounds(0x48002D, &bounds[0], &bounds[1], &bounds[1], &bounds[1]);
-        gui_element_set_position(0x480022, bounds[0], 0.33f);
+        gui_element_set_position(0x480022, bounds[0], BY_VERSION(0.33f, 0.33f, 0.36f));
     } else if (vendor_price() <= player_bolts[0]) {
         gui_element_set_text(0x480026, text_get(2256));
         gui_element_set_text_scale(0x480026, 1.0f);
         gui_container_set_flags_l01(0x480026, 1, 1);
         gui_element_set_position(0x480026, 0.3f, 0.25f);
-        gui_element_set_text(0x480029, text_get(2274));
+        gui_element_set_text(0x480029, text_get(ASIA_OR(0x1FEA, 0x8E2)));
         gui_element_set_text(0x48002A, text_get(2271));
         gui_element_set_flags(0x48002D, 1, 0);
         gui_element_set_flags(0x480022, 1, 0);
@@ -826,7 +833,7 @@ void vendor_armor_confirm_update(void) {
         }
     } else {
         if (((s32 *)&(*(H_4BFEA0 *)&player_bolts))[0] >= vendor->e[vendor->unk_80].price) {
-            ((s32 (*)(s32, s32))gui_element_set_text)(0x480012, ((s32 (*)(s32))text_get)(2274));
+            ((s32 (*)(s32, s32))gui_element_set_text)(0x480012, ((s32 (*)(s32))text_get)(ASIA_OR(0x1FEA, 0x8E2)));
             ((s32 (*)(s32, s32))gui_element_set_text)(0x480013, ((s32 (*)(s32))text_get)(2271));
             ((s32 (*)(s32, s32))gui_element_set_text)(0x48000D, ((s32 (*)(s32))text_get)(2256));
         } else {
@@ -1060,7 +1067,7 @@ void vendor_ship_confirm_update(void) {
         return;
     }
     if (vendor->e[selected].w32 <= player_bolts[0]) {
-        gui_element_set_text(0x480014, text_get(2274));
+        gui_element_set_text(0x480014, text_get(ASIA_OR(0x1FEA, 0x8E2)));
         gui_element_set_text(0x480015, text_get(2271));
         gui_element_set_text(0x480016, text_get(2256));
     } else {
@@ -1282,7 +1289,7 @@ void vendor_skin_list_fill(void) {
             row++;
         }
         offset += 16;
-    } while ((struct SkinTable *)((u8 *)skin_table + offset) < table + 10);
+    } while ((struct SkinTable *)((u8 *)skin_table + offset) < table + SKIN_COUNT);
 }
 /* localdecomp:end func_L01_004C4E60 */
 
@@ -1446,7 +1453,7 @@ void vendor_skin_confirm_update(void) {
         }
     } else {
         if (titanium_bolts_left() >= price) {
-            ((s32 (*)(s32, s32))gui_element_set_text)(0x480012, ((s32 (*)(s32))text_get)(2274));
+            ((s32 (*)(s32, s32))gui_element_set_text)(0x480012, ((s32 (*)(s32))text_get)(ASIA_OR(0x1FEA, 0x8E2)));
             ((s32 (*)(s32, s32))gui_element_set_text)(0x480013, ((s32 (*)(s32))text_get)(2271));
             ((s32 (*)(s32, s32))gui_element_set_text)(0x48000D, ((s32 (*)(s32))text_get)(2256));
         } else {

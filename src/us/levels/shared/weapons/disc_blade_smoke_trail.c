@@ -66,7 +66,7 @@ void disc_blade_smoke_trail_us(struct Moby *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr)
             s32 life, alpha, colour;
             struct DiscBladeSmokeParticle *particle;
             spin=rand_range_signed_us(1.0f,3.0f);
-            {f32 sp_=rand_range_us(0.1f,0.2f); fe_func_0038CE20(&velocity,hero_gravity_down_us,-(sp_*0.01666666753590107f));}
+            {f32 sp_=rand_range_us(0.1f,0.2f); fe_func_0038CE20(&velocity,hero_gravity_down_us,-(sp_*NTSC_FRAME_TIME));}
             life=fe_func_00382498(3,6);
             if (random_next_us()&2) {alpha=64;colour=colour1;}
             else {alpha=96;colour=colour2;}

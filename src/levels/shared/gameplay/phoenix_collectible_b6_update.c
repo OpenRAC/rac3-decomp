@@ -127,7 +127,7 @@ void phoenix_collectible_b6_camera_move(struct Moby *moby) {
     progress = frame / 170.0f;
     if (pvars->cuboid_index == -1 || pvars->cuboid_index2 == -1) {
         struct Hero *h = &hero;
-        f32 yaw = angle_add(progress * 0.5235988f - 0.43633232f, h->rot.z);
+        f32 yaw = angle_add(progress * DEG_TO_RAD(30.0f) - DEG_TO_RAD(25.0f), h->rot.z);
         camera_pos[0] = fast_cos(yaw) * 5.0f;
         camera_pos[1] = fast_sin(yaw) * 5.0f;
         camera_pos[2] = 0.0f;

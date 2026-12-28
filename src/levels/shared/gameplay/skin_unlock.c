@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -17,6 +18,16 @@ extern void objectives_refresh_all(void);
 /* Sets the unlocked bit of a skin entry: entries 0-7 and 8-15 are kept in two separate bytes.
    Entries 16 and above set nothing. */
 void skin_unlock(u32 entry) {
+#ifdef VERSION_ASIA
+    /* the third byte of skins that only these versions have */
+    if (entry >= 16) {
+        entry -= 16;
+        if (entry < 8) {
+            story_flags[236] |= 1 << entry;
+        }
+        objectives_refresh_all();
+    } else
+#endif
     if (entry >= 8) {
         entry -= 8;
         if (entry < 8) {
@@ -33,8 +44,18 @@ void skin_unlock(u32 entry) {
 /* localdecomp:start func_L01_004BAF08 */
 extern u8 skins_unlocked_lo[];
 extern u8 skins_unlocked_hi[];
+extern u8 skins_unlocked_asia[];
 /* Returns the unlocked bit of a skin entry (0-15), or 0 for any higher number. */
 s32 skin_unlocked(u32 entry) {
+#ifdef VERSION_ASIA
+    if (entry >= 16) {
+        entry -= 16;
+        if (entry < 8) {
+            return (skins_unlocked_asia[0] >> entry) & 1;
+        }
+        return 0;
+    }
+#endif
     if (entry >= 8) {
         entry -= 8;
         if (entry < 8) {

@@ -149,7 +149,7 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
         }
         s.position = pv->start_position;
         nav_goal_set_point(m, &s, &pv->nav_goal.waypoint.x);
-        walker_set_params(m, 0.00444444455f, 0.100000009f, 0.00698131742f, 0.209439531f);
+        walker_set_params(m, 0.00444444455f, 0.100000009f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         if (m->cur_seq != 3) {
             moby_anim_blend_us(m, 3, 0, (rand_int_us(4, 6)));
         }
@@ -175,15 +175,15 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
         *(vu0_q *)&q = *(vu0_q *)coll_result_normal_us;
         ang = fast_atan2_us(q.z, vec_length_xy_us(&q));
         flag = 2;
-        if (g < r && ang < 1.2217305f) {
+        if (g < r && ang < DEG_TO_RAD(70.0f)) {
             flag = 1;
         }
     }
     if (flag != 0) {
         if (level_current_us != 0x16 && pv->unk_4E4 == 0) {
-            vec_scale_us(&pv->walker.velocity, m->matrix, tyhrranoid_three_eyed_leap_forward_speed_us * 0.0166666675f);
-            f1v = tyhrranoid_three_eyed_leap_forward_speed_us * 0.0166666675f;
-            f0v = tyhrranoid_three_eyed_leap_rise_speed_us * 0.0166666675f;
+            vec_scale_us(&pv->walker.velocity, m->matrix, tyhrranoid_three_eyed_leap_forward_speed_us * NTSC_FRAME_TIME);
+            f1v = tyhrranoid_three_eyed_leap_forward_speed_us * NTSC_FRAME_TIME;
+            f0v = tyhrranoid_three_eyed_leap_rise_speed_us * NTSC_FRAME_TIME;
             pv->launcher = 0;
             *(s32 *)&pv->walker.ground_z = 0;
             pv->walker.ground_moby = 0;

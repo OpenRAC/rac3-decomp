@@ -300,7 +300,7 @@ void morph_ray_update_us(struct Moby *o) {
             {
             f32 rate = 1.2f;
             e = ent_005251E8(g, 9);
-            v->unk_18 -= e->damage * 0.016666668f * rate;
+            v->unk_18 -= e->damage * NTSC_FRAME_TIME * rate;
             }
             if (v->unk_18 < 0.0f) v->unk_18 = 0.0f;
             v->player = v->unk_18 / v->unk_14;
@@ -309,7 +309,7 @@ void morph_ray_update_us(struct Moby *o) {
         }
         {
             s32 r = colour_pulse_step(&v->phase, D_L39_0024AB30_005251E8, D_L39_0024AB34_005251E8,
-                                      lerp_us(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->player) * 0.017453292f * 0.016666668f);
+                                      lerp_us(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->player) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
             if (g->is_local) mp_hud_morph_meter_set(r, v->player, g->local_player);
         }
         h2 = pl_005251E8(v->moby);
@@ -378,7 +378,7 @@ void morph_ray_update_us(struct Moby *o) {
         if (o->anim_flags & 2) moby_anim_blend_flags((u8 *)o, 1, 0, 1, 0);
         hero_fire_anim_stop_mp(g);
         if (g->is_local) {
-            f32 t = lerp_us(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->player) * 0.017453292f * 0.016666668f;
+            f32 t = lerp_us(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->player) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
             s32 r = colour_pulse_step(&v->phase, D_L39_0024AB30_005251E8, D_L39_0024AB34_005251E8, t);
             mp_hud_morph_meter_set(r, 1.0f, g->local_player);
         }

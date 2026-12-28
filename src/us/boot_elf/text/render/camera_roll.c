@@ -23,7 +23,7 @@ extern void matrix_multiply();
 void camera_roll_us(f32 *arg0) {
     f32 a[4];
     f32 b[12];
-    ((void (*)(f32 *, f32 *, f32))quaternion_from_axis_sine)(a, overlay_camera_matrix_us, *arg0 * (overlay_camera_roll_rate_us * 0.017453292f * 0.0166666675f));
+    ((void (*)(f32 *, f32 *, f32))quaternion_from_axis_sine)(a, overlay_camera_matrix_us, *arg0 * (overlay_camera_roll_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME));
     front_mat3_from_quat(a, b);
     matrix_multiply(overlay_camera_matrix_us, b, overlay_camera_matrix_us);
 }

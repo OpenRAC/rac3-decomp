@@ -37,7 +37,7 @@ void spinning_trap_init_us(struct Moby *m)
         moby_update_bounds_us(o);
     }
     v->child = o;
-    quat_from_axis_rotation_us(v->unk_50, 2, -0.122173056f);
+    quat_from_axis_rotation_us(v->unk_50, 2, -(DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME));
     fill_words_us(v->layer, 0, 0x40);
     joint_layer_hook(m, 0, v->layer);
     v->cb = spinning_trap_reset;

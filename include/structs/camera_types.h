@@ -3,6 +3,7 @@
 
 /* Types that several camera files use. */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/collision_types.h"
@@ -34,7 +35,7 @@ typedef struct {
 } CameraBlendTiming;
 
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x4954];
+    /* 0x0000 */ u8 pad0[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 unk_4958[0xCD0];
     /* 0x5628 */ u8 fX[1];

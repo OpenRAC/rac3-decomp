@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -724,7 +725,7 @@ static inline void ride_camera_aim_at_yaw(struct Moby *self, f32 yaw_offset) {
     direction[0] = fast_cos(yaw);
     direction[1] = fast_sin(yaw);
     direction[2] = 0.0f;
-    camera_steer_at(0, direction, 0.2617994f, direction[2]);
+    camera_steer_at(0, direction, BY_VERSION(0.2617994f, 0.17453292f, 0.26179942f), direction[2]);
 }
 
 /* Per-frame camera control while the object is in use: resets the follow camera once, locks the
@@ -748,7 +749,7 @@ void ride_camera_steer(u8 *self, u8 *pvars) {
         camera_set_distance(0, 0, D_L01_001DF280_003D0BD0, 0.003f);
         ride_camera_aim_at_yaw(self, D_L01_001DF284_003D0BD0);
     } else {
-        camera_steer_at(0, self + 0xC0, 0.15707964f, 0.0f);
+        camera_steer_at(0, self + 0xC0, BY_VERSION(0.15707964f, 0.10471976f, 0.15707965f), 0.0f);
     }
 }
 /* localdecomp:end func_L01_003D0BD0 */

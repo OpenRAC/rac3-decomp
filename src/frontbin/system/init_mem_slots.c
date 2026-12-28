@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/init_mem_slots.h"
 #include "enums/image_header.h"
@@ -534,7 +535,7 @@ extern s32 ship_model_buffer[];
 extern s32 D_001D5F30;
 /* localdecomp:start func_00398BB8 */
 typedef struct {
-    u8 unk_00[0x1284];
+    u8 unk_00[0x1284 + DISC_TOC_SHIFT];
     s32 base;
     u8 p3e28[0x1D60 - 0x1288];
     struct {

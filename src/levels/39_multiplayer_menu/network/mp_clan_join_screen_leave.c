@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -60,7 +61,7 @@ extern char mp_clan_join_empty_text[];
 
 
 /* Handles one menu event for the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`), where a player
-   without a clan sees invitations. Event 6 opens the keyboard to create a clan with the typed
+   without a clan sees invitations. Event BY_VERSION(6, 6, 8) opens the keyboard to create a clan with the typed
    name; Cross (7) on an invitation asks whether to answer it (text 0x149E) and sends the reply 1
    or 2; event 8 asks (text 0x1039) before sending reply 2, probably a decline. Returns 1 when
    used. */
@@ -102,7 +103,7 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
     if (mp_menu_input(menu, event) != 0) {
         return 1;
     }
-    if (event == 6) {
+    if (event == BY_VERSION(6, 6, 8)) {
         mp_menu_text_input(mp_menu_manager, mp_clan_join_empty_text, menu->new_clan_name, 0, 0x10, 0, 0);
         if (mp_strcmp(menu->new_clan_name, mp_clan_join_empty_text) != 0) {
             if (mp_news_check_text(news_service, menu->new_clan_name, 0) != 0) {
@@ -110,7 +111,7 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
                 mp_clan_refresh(clan, 0);
             }
         }
-    } else if (event == 7) {
+    } else if (event == 7 KOREA_ONLY(|| event == BY_VERSION(6, 6, 8))) {
         s32 response;
         struct MpLobbyContext *lobby;
 

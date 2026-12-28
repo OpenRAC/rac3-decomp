@@ -2039,28 +2039,24 @@ void shock_mod_tables_init(void)
 /* localdecomp:end func_L01_0034CEB8 */
 
 /* localdecomp:start func_L01_0034CF88 */
-extern void gravity_direction(void *, f32 *, s32);
-extern void shock_arcs_draw(s32);
+extern void func_003C5180(void *, f32 *, s32);
+extern void func_L01_0034D700(s32);
 /* Draw callback of the shock mod: works out a point for each shocked target, which nothing then
    reads, and draws the controller's arcs. */
-void shock_mod_draw(s32 shock_moby) {
+void func_L01_0034CF88(s32 shock_moby) {
     f32 point[4];
     ShockDrawSlot *slot;
     s32 i;
-    f32 k1;
-    f32 k2;
-    slot = ((ShockDrawSlot *)&shock_mod_slots);
-    k1 = 0.000976499985f;
-    k2 = 0.850000024f;
+    slot = ((ShockDrawSlot *)&D_L01_0027F580);
     for (i = 0; i < 30; i++, slot++) {
         if (slot->src != 0) {
-            gravity_direction(slot->src->pos, point, 1);
-            vec_scale(point, point, slot->src->unk_0C * k1 * k2);
-            point[0] += slot->src->unk_00 * k1;
-            point[1] += slot->src->unk_04 * k1;
-            point[2] += slot->src->unk_08 * k1;
+            func_003C5180(slot->src->pos, point, 1);
+            func_0038CE20(point, point, slot->src->unk_0C * 0.000976499985f * 0.850000024f);
+            point[0] += slot->src->unk_00 * 0.000976499985f;
+            point[1] += slot->src->unk_04 * 0.000976499985f;
+            point[2] += slot->src->unk_08 * 0.000976499985f;
         }
     }
-    shock_arcs_draw(shock_moby);
+    func_L01_0034D700(shock_moby);
 }
 /* localdecomp:end func_L01_0034CF88 */

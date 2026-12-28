@@ -25,7 +25,7 @@ void turret_wreck_smoke_us(struct Moby *self, struct TurretWreckSmokeRecord *p) 
     f32 size;
     vu0_v4 *vp;
     if (!(frame_counter_marcadia_us & 1)) {
-        p->angle = angle_add_us(p->angle, rand_range_signed_us(0.052359879f, 0.104719758f));
+        p->angle = angle_add_us(p->angle, rand_range_signed_us(DEG_TO_RAD(3.0f), DEG_TO_RAD(6.0f)));
         pos = self->position;
         pos.z += 1.0f;
         pos.x += fast_cos_us(p->angle) * rand_range_signed_us(0.5f, 1.0f);
@@ -34,8 +34,8 @@ void turret_wreck_smoke_us(struct Moby *self, struct TurretWreckSmokeRecord *p) 
             vec_scale_us(&tmp, &self->matrix[0], 3.0f);
             vec_add_ab(&pos, &tmp, &pos);
         }
-        vel.x = fast_cos_us(p->angle) * (rand_range_us(0.5f, 2.0f) * 0.016666668f);
-        vel.y = fast_sin_us(p->angle) * (rand_range_us(0.5f, 2.0f) * 0.016666668f);
+        vel.x = fast_cos_us(p->angle) * (rand_range_us(0.5f, 2.0f) * NTSC_FRAME_TIME);
+        vel.y = fast_sin_us(p->angle) * (rand_range_us(0.5f, 2.0f) * NTSC_FRAME_TIME);
         vel.z = 0.0f;
         vel.z = rand_range_us(0.033333335f, 0.083333336f);
         c = rand_int_us(0x10, 0x20);

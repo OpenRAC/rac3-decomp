@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_04.h"
 #include "names/us/levels/shared.h"
@@ -115,17 +116,17 @@ void marcadia_help_director_update_us(struct Moby *a0) {
             }
         }
         if (hero_camera_allowed() == 0) {
-            if (help_slots_us.s[0xCA6].unk_00 == 0) {
+            if (help_slots_us.s[BY_VERSION(0xCA6, 0xCA6, 0x1FF0)].unk_00 == 0) {
                 if (moby_is_triggered(moby_array_base_marcadia_us + (s->moby_index2 << 8))) {
-                    if (help_slots_us.s[0xCA6].unk_00 == 0) {
-                        help_slots_us.s[0xCA6].unk_00 = 1;
+                    if (help_slots_us.s[BY_VERSION(0xCA6, 0xCA6, 0x1FF0)].unk_00 == 0) {
+                        help_slots_us.s[BY_VERSION(0xCA6, 0xCA6, 0x1FF0)].unk_00 = 1;
                     }
                 } else if (point_in_cuboid_us(hero_position_us, s->cuboid_index2, 0)) {
-                    if ((u32)(play_time_ticks_us - help_slots_us.s[0x69].unk_04) > 0x708 || help_slots_us.s[0x69].unk_04 == 0) {
-                        help_show(0xCA6, 0x69);
+                    if ((u32)(play_time_ticks_us - help_slots_us.s[BY_VERSION(0x69, 0x69, 0x165)].unk_04) > 0x708 || help_slots_us.s[BY_VERSION(0x69, 0x69, 0x165)].unk_04 == 0) {
+                        help_show(BY_VERSION(0xCA6, 0xCA6, 0x1FF0), BY_VERSION(0x69, 0x69, 0x165));
                     }
-                    if (!(help_slots_us.s[0x69].unk_08 & 0x80000000)) {
-                        help_show(0xCA6, 0x69);
+                    if (!(help_slots_us.s[BY_VERSION(0x69, 0x69, 0x165)].unk_08 & 0x80000000)) {
+                        help_show(BY_VERSION(0xCA6, 0xCA6, 0x1FF0), BY_VERSION(0x69, 0x69, 0x165));
                     }
                 }
             }

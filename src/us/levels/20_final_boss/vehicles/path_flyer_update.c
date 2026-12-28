@@ -43,10 +43,10 @@ void path_flyer_update_us(struct Moby *obj) {
         p->clearance=0.5f;
         p->step_up=0.5f;
         p->step_down=1.0f;
-        p->max_slope=0.7853981852531433f;
-        p->turn_limit=0.3490658402442932f;
+        p->max_slope=DEG_TO_RAD(45.0f);
+        p->turn_limit=DEG_TO_RAD(20.0f);
         p->gravity=0.0027222223579883575f;
-        walker_set_params(obj,0.011111111380159855f,1.0f,0.0017453293548896909f,0.05235988274216652f);
+        walker_set_params(obj,0.011111111380159855f,1.0f,DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         p->walker_flags|=0x15;
         obj->update_dist=255;
         obj->draw_dist=500;
@@ -74,7 +74,7 @@ void path_flyer_update_us(struct Moby *obj) {
         }
         node=(struct PathFlyerNode *)(path+(p->counter<<4));
         walker_turn_towards(obj,fast_atan2_us(node->unk_10-obj->position.x,node->unk_14-obj->position.y));
-        speed=D_001DF530_sda*0.01745329238474369f;
+        speed=D_001DF530_sda*DEG_TO_RAD(1.0f);
         velocity=p->velocity;
         if(vec3_dot_us(&velocity,&obj->matrix[1])/0.5f<1.0f) desired=speed*(vec3_dot_us(&velocity,&obj->matrix[1])/0.5f);
         else desired=speed;

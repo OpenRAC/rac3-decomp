@@ -400,7 +400,7 @@ void vendor_open(s32 kind_or_moby) {
             vec_rotate_by_matrix(&vendor_screen.pos, vendor_camera_offset, vendor_screen.obj + 0xC0);
         }
         vec_add_ab(&vendor_screen.pos, &vendor_screen.pos, vendor_screen.obj + 0x10);
-        vendor_screen.rot.z = angle_add(((VendorOpenStateObj *)vendor_screen.obj)->angle, 3.1415927f);
+        vendor_screen.rot.z = angle_add(((VendorOpenStateObj *)vendor_screen.obj)->angle, DEG_TO_RAD(180.0f));
         if (level_custom_gravity != 0) {
             vendor = vendor_screen.obj;
             mtx_forward = vendor->mtx_forward;

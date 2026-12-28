@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/boot_elf_records.h"
 #include "structs/system_types.h"
@@ -136,6 +137,9 @@ extern void save_card_run_state(void);
 extern void packet_wait_flags(s32);
 extern void set_display_registers(void);
 extern void level_change(void);
+
+extern s32 boot_demo_movie_wanted;
+__asm__(".extern boot_demo_movie_wanted, 4");
 
 typedef struct {
     /* 0x00 */ u32 unk_00;
@@ -312,20 +316,41 @@ void frontend_run_boot_us(void) {
                 t = t - 1;
                 boot_demo_combo_cooldown_us = t;
                 if (t <= 0 && (((struct Pad *)hero_pad_us)->held & 0xF) == 0xF) {
+#ifdef VERSION_ASIA
+                    /* Holding all four shoulder buttons plays movie 0x20 at once. */
+                    boot_demo_combo_cooldown_us = 180;
+                    boot_demo_movie_wanted = 1;
+                    boot_screen_step_set(5);
+#else
                     boot_prompt_active_us = 1;
                     boot_prompt_step_us = 9;
                     boot_demo_combo_cooldown_us = 0;
                     boot_prompt_frames_us = 0;
+#endif
                 } else {
                     s32 st;
                     if (boot_screen_step_get() == 7) {
                         boot_screen_step_set(5);
                         D_001D4D40 = 1;
+#ifdef VERSION_ASIA
+                        if (boot_demo_movie_wanted != 0) {
+                            boot_demo_movie_wanted = 0;
+                            boot_movie_queue_us[0] = 0;
+                            popup_queue_push(boot_movie_queue_us, 0x20);
+                        } else {
+                            boot_movie_queue_us[0] = 1;
+                            popup_queue_push(boot_movie_queue_us, 0);
+                        }
+#else
                         boot_movie_queue_us[0] = 1;
                         popup_queue_push(boot_movie_queue_us, 0);
+#endif
                         popup_queue_show_next(boot_movie_queue_us);
                         boot_screen_step_set(9);
                         boot_idle_frames_us = 0;
+#ifdef VERSION_ASIA
+                        boot_demo_combo_cooldown_us = 180;
+#endif
                     } else if (boot_idle_frames_us++ > 0x1C20 && boot_screen_step_get() == 0) {
                         boot_screen_step_set(5);
                     }
@@ -381,9 +406,15 @@ void frontend_run_boot_us(void) {
                             boot_screen_step_set(0);
                         }
                         boot_idle_frames_us = 0;
+#ifdef VERSION_ASIA
+                        boot_demo_combo_cooldown_us = 180;
+#endif
                         break;
                     case 9:
                         boot_idle_frames_us = 0;
+#ifdef VERSION_ASIA
+                        boot_demo_combo_cooldown_us = 180;
+#endif
                         boot_screen_step_set(10);
                         break;
                     case 7:

@@ -106,7 +106,7 @@ void particle_update_chain_link_us(Particle *particle) {
         vec_scale_us(&delta,&delta,1.0f / delta.w);
         vec_sub_ab(&position,&position,&delta);
         angle = fast_atan2_us(position.x,position.y);
-        particle->spin = (s32)(angle * 128.0f / 3.1415927410125732f) - 32;
+        particle->spin = (s32)(angle * 128.0f / 3.1415927f) - 32;
     }
 }
 /* localdecomp:end func_L01_004647A8 */

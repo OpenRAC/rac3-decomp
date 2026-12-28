@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
@@ -68,7 +69,13 @@ extern void hero_move_to_with_vector(void *, void *, s32);
 extern void hero_move_to(void *, s32, f32);
 extern void ball_damage_pushed(u8 *, u8 *, s32, s32, s32, s32, f32, f32, f32);
 extern void teleporter_pad_departure_effect_us(void *);
+#ifdef VERSION_ASIA
+extern void hero_fade_step_us(f32 *, f32);
+extern f32 teleporter_hero_fade_step;
+__asm__(".extern teleporter_hero_fade_step, 4");
+#else
 extern void hero_fade_step_us(s32);
+#endif
 extern void teleporter_pad_hero_sparks_us(void *, void *);
 extern s32 hero_move_to_status(void);
 extern void hero_change_state_florana_us(s32, s32);
@@ -127,18 +134,24 @@ void teleporter_pad_l02_update_us(struct Moby *m) {
         hero = &hero_us;
         if ((struct Moby *)hero->ground_moby != m || hero->air_frames != 0 ||
             hero->state == 20 || hero->body_kind != 0) break;
-        if (!(vec_distance_xy_us(&m->position, &hero->pos) < 0.5f) || hero->state == 128) break;
+        if (vec_distance_xy_us(&m->position, &hero->pos) < 0.5f && hero->state != 128) {
+        } else {
+            break;
+        }
         teleporter_show_prompt((TeleporterShowPromptView *)m);
         if (!(hero_pad_us->pressed & 0x10) || message_slot0_owner_florana_us[0] != 12 || D_L02_001D6694_00317890 == 2) break;
         moby_play_sound_us(0, 0, m);
         hero->body_moby->mode_flags |= 0x2000;
         moby_set_state(m, 2, -1);
         pvars->spin_angle = rand_angle_us();
-        pvars->spin_step = 0.029088823f;
+        pvars->spin_step = DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME;
         pvars->unk_4C = 0.8f;
         pvars->unk_18 = 0.8f;
         pvars->unk_1C = 1.0f;
         pvars->unk_14 = 0.3f;
+#ifdef VERSION_ASIA
+        pvars->hero_fade = 1.0f;
+#endif
         if (D_L02_001D673C_00317890) {
             vec_sub_ba(&pos, &m->position, &hero->pos);
             hero_move_to_with_vector(&m->position, &pos, 0);
@@ -151,7 +164,11 @@ void teleporter_pad_l02_update_us(struct Moby *m) {
     case 2: {
         s32 n;
         teleporter_pad_departure_effect_us(m);
+#ifdef VERSION_ASIA
+        hero_fade_step_us(&pvars->hero_fade, -teleporter_hero_fade_step);
+#else
         hero_fade_step_us(-1);
+#endif
         teleporter_pad_hero_sparks_us(m, teleporter_pad_spark_colors_us);
         n = hero_move_to_status();
         if (n == 2) {
@@ -169,7 +186,11 @@ void teleporter_pad_l02_update_us(struct Moby *m) {
         vu0_v4 *targetpos;
         hero = &hero_us;
         if (hero->body_moby->opacity >= 13) {
+#ifdef VERSION_ASIA
+            hero_fade_step_us(&pvars->hero_fade, -teleporter_hero_fade_step);
+#else
             hero_fade_step_us(-1);
+#endif
             teleporter_pad_hero_sparks_us(m, teleporter_pad_spark_colors_us);
             teleporter_pad_departure_effect_us(m);
             break;
@@ -246,7 +267,7 @@ void teleporter_pad_l02_update_us(struct Moby *m) {
                 temp = m->position;
                 temp.z += rand_range_us(0.3f, 1.6f);
                 pos.z = 0.0f;
-                vec_set_length_us(&pos, &pos, (teleporter_arrival_particle_speed_us + rand_range_us(-teleporter_arrival_particle_speed_spread_us, teleporter_arrival_particle_speed_spread_us)) * 0.016666668f);
+                vec_set_length_us(&pos, &pos, (teleporter_arrival_particle_speed_us + rand_range_us(-teleporter_arrival_particle_speed_spread_us, teleporter_arrival_particle_speed_spread_us)) * NTSC_FRAME_TIME);
                 n = rand_int_us(teleporter_arrival_particle_life_min_us, teleporter_arrival_particle_life_max_us);
                 size = teleporter_arrival_particle_size_us + rand_range_us(-teleporter_arrival_particle_size_spread_us, teleporter_arrival_particle_size_spread_us);
                 life = D_L02_001DC714 + rand_range_us(-D_L02_001DC718, D_L02_001DC718);
@@ -274,10 +295,14 @@ void teleporter_pad_l02_update_us(struct Moby *m) {
         if (pvars->arrival_fade < 0.0f) pvars->arrival_fade = 0.0f;
         if (pvars->chunk < 0) teleport_arrival_fade_florana_us = pvars->arrival_fade;
         if (pvars->arrival_height < 1.95f && *((u8 *)hero_moby[0] + 0x23) < 110) {
+#ifdef VERSION_ASIA
+            hero_fade_step_us(&pvars->hero_fade, teleporter_hero_fade_step);
+#else
             hero_fade_step_us(1);
+#endif
             teleporter_pad_hero_sparks_us(m, teleporter_pad_spark_colors_us);
             teleporter_pad_arrival_effect_us(m);
-            approach_float_us(&pvars->arrival_height, 1.95f, 0.016666668f);
+            approach_float_us(&pvars->arrival_height, 1.95f, NTSC_FRAME_TIME);
         } else {
             func_L02_00318910_00317890();
             moby_set_state(m, 1, -1);

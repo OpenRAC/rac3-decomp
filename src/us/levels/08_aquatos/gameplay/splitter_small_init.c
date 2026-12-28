@@ -29,8 +29,8 @@ m->parent=0;
 mat3_from_euler_vu0_us(m->matrix,&m->rotation);
 p->phase=rand_angle_us();
 p->walker.clearance=0.25f;p->walker.radius=0.4f;p->walker.step_up=1.25f;p->walker.step_down=1.5f;
-p->walker.max_slope=1.39626336f;p->walker.turn_limit=0.34906584f;p->walker.gravity=0.00272222236f;
-walker_set_params(m,0.00444444455f,0.0666666701f,0.00698131742f,0.209439531f);
+p->walker.max_slope=DEG_TO_RAD(80.0f);p->walker.turn_limit=DEG_TO_RAD(20.0f);p->walker.gravity=0.00272222236f;
+walker_set_params(m,0.00444444455f,0.0666666701f,DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
 p->damage.look_distance=20;p->damage.look_height=14;
 if(!p->damage.max_health){p->damage.max_health=1;p->damage.health=1.0f;}
 if(!p->damage.damage){p->damage.damage=3;p->damage.damage2=3;p->damage.damage3=3;}

@@ -68,7 +68,7 @@ void refractor_draw_us(struct Moby *obj) {
     gravity_up(&hero_position_us, &p0);
     n = refractor_unfold_segments_us;
     pulse = fast_fmod((f32)D_L01_001DFBC0_00367D38, 180.0f) / 180.0f;
-    pulse = (fast_sin_us(pulse * 6.2831855f) + 1.0f) * 0.5f;
+    pulse = (fast_sin_us(pulse * DEG_TO_RAD(360.0f)) + 1.0f) * 0.5f;
     color = colour_lerp_us(0x38B43264, 0x38801028, pulse);
     phase = fast_fmod((f32)D_L01_001DFBC0_00367D38, 22.5f) / 22.5f;
     if (refractor_blend_us > 0.0f) {

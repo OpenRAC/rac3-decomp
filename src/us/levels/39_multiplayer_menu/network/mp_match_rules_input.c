@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_ui.h"
@@ -8,6 +9,7 @@
 
 /* localdecomp:start func_L39_0069DBA0 */
 extern struct MpMatchSettings *D_001D5F30_sda_0069DBA0;
+KOREA_ONLY(KOREA_ONLY(__asm__(".extern D_001DC1E4_sda, 4");))
 extern struct MpMenuManager *D_001DC1E4_sda;
 extern struct MpNetworkState mp_network_state_us;
 extern void mp_match_rules_send_slot_notices_us(void *);
@@ -37,7 +39,7 @@ s32 mp_match_rules_input_us(void *a0, s32 a1) {
             return 1;
         }
     }
-    if (a1 == 7) {
+    if (a1 == 7 KOREA_ONLY(|| a1 == 6)) {
         D_001DC1E4_sda->goto_id = 0x2C;
         return 1;
     }

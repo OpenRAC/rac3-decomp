@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_20.h"
 #include "names/levels/frontbin.h"
@@ -37,7 +38,7 @@ void lightning_emitter_update(struct Moby *moby)
         return;
     if (final_boss_defeated != 0)
         return;
-    if (*(s32 *)0x1D545C == 0x14) {
+    if (*(s32 *)LEVEL_ADDRESS(0x1D545C) == 0x14) {
         if (hero_state[0] == 0xB0)
             return;
     }

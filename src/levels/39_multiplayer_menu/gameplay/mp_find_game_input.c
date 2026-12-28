@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -111,7 +112,7 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
             level_sound_play_now(3, 0, 0);
         }
     }
-    if (event == 7 && screen->focus == 5) {
+    if ((event == 7 KOREA_ONLY(|| event == 6)) && screen->focus == 5) {
         s32 cityId = mp_menu_run_city_select(mp_menu_manager_sda, 2);
         if (cityId != -1) {
             screen->cityId = cityId;
@@ -183,7 +184,7 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
     }
     worldId = 1;
     if (handled == worldId) return 1;
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         if (screen->focus == 8) {
             s32 choice = screen->items[8]->vtable->get_cursor(screen->items[8]);
             if (choice >= 0) {

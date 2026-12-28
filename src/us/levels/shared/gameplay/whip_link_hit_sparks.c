@@ -57,9 +57,9 @@ void whip_link_hit_sparks_us(f32 *a0) {
         life = rand_int_us(7, 15);
         n = rand_range_signed_us(1.0f, 2.0f);
         size = rand_range_us(0.01f, 0.1f) * 210000.0f;
-        p = rand_range_us(0.0f, 1.3962634f);
-        t = angle_add_us(angle, rand_range_signed_us(0.0f, 1.3962634f));
-        dir_from_angles_us(vel, 0.016666668f * r, t, p);
+        p = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+        t = angle_add_us(angle, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        dir_from_angles_us(vel, NTSC_FRAME_TIME * r, t, p);
         pos[0] = a0[0] + rand_range_signed_us(0.0f, 0.3f);
         pos[1] = a0[1] + rand_range_signed_us(0.0f, 0.3f);
         pos[2] = a0[2] + rand_range_signed_us(0.0f, 0.3f);

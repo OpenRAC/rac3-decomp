@@ -71,7 +71,7 @@ void wrench_throw_us(void)
 
     if(first_person && !hero_aim_from_camera()) {
         ((WrenchThrowHero *)&hero_us)->pitch=camera_transform_us.yaw;
-        ((WrenchThrowHero *)&hero_us)->yaw=angle_add_us(-camera_transform_us.pitch,0.122173049f);
+        ((WrenchThrowHero *)&hero_us)->yaw=angle_add_us(-camera_transform_us.pitch,DEG_TO_RAD(7.0f));
     }
     moby=((WrenchThrowHero *)&hero_us)->target;
     if(moby_is_wrench(moby)) {
@@ -81,7 +81,7 @@ void wrench_throw_us(void)
         vars=((WrenchThrowMoby *)moby)->pvar;
         moby[0x20]=10;
         if(hero_camera_allowed()!=2) {
-            if(((WrenchThrowHero *)&hero_us)->wall_height<1.2f && ((WrenchThrowHero *)&hero_us)->wall_normal_pitch>0.663225114f && ((WrenchThrowHero *)&hero_us)->unk_2A4==0)
+            if(((WrenchThrowHero *)&hero_us)->wall_height<1.2f && ((WrenchThrowHero *)&hero_us)->wall_normal_pitch>DEG_TO_RAD(38.0f) && ((WrenchThrowHero *)&hero_us)->unk_2A4==0)
                 vars->unk_76=1;
         }
         vel=&vars->unk_00[64];

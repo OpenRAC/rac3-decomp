@@ -204,7 +204,7 @@ void walker_thrower_update_us(struct Moby *m) {
             pv->react_delay = rand_int_us(0, 0x28);
         }
         if ((pv->target_valid == 1) && (timer_tick_short_us(&pv->react_delay) != 0)) {
-            pv->walker.turn_limit = 0.06981317f;
+            pv->walker.turn_limit = DEG_TO_RAD(4.0f);
             moby_set_state(m, 0xD, 2);
             if (m->cur_seq != 6) {
                 moby_anim_blend_us(m, 6, 0, 10);
@@ -235,7 +235,7 @@ void walker_thrower_update_us(struct Moby *m) {
         break;
     case 1:
         if (pv->target_valid == 1) {
-            pv->walker.turn_limit = 0.06981317f;
+            pv->walker.turn_limit = DEG_TO_RAD(4.0f);
             moby_set_state(m, 0xD, 2);
             if (m->cur_seq != 6) {
                 moby_anim_blend_us(m, 6, 0, 10);
@@ -295,8 +295,8 @@ void walker_thrower_update_us(struct Moby *m) {
                 case 26:
                     break;
                 case 2:                             /* switch 2 */
-                    pv->walker.turn_limit = 0.61086524f;
-                    walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * 0.0166666675f, D_L24_001DD574_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD570_003510A0 * 0.017453292f * 0.0166666675f);
+                    pv->walker.turn_limit = DEG_TO_RAD(35.0f);
+                    walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * NTSC_FRAME_TIME, D_L24_001DD574_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD570_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                     if (walker_follow_path(m, D_L24_0021D600_003510A0[pv->path_index]) != 0) {
                         moby_set_state(m, 4, -1);
                         if (m->cur_seq != 2) {
@@ -331,7 +331,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     break;
                 case 6:                             /* switch 2 */
                     if (moby_state_entered(m) != 0) {
-                        walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * 0.0166666675f, D_L24_001DD574_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD570_003510A0 * 0.017453292f * 0.0166666675f);
+                        walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * NTSC_FRAME_TIME, D_L24_001DD574_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD570_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                         vec_random_direction_length(&sp10, 4.0f, 6.0f);
                         vec_add_ab(pv->pad_300, &sp10, &m->position);
                     }
@@ -346,7 +346,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     break;
                 case 9:                             /* switch 2 */
                     if (moby_state_entered(m) != 0) {
-                        walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * 0.0166666675f, D_L24_001DD564_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD560_003510A0 * 0.017453292f * 0.0166666675f);
+                        walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * NTSC_FRAME_TIME, D_L24_001DD564_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD560_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                     }
                     walker_step_facing_point(m, (&pv->last_target_position));
                     if (walker_check_ledge(m) == 1) {
@@ -372,7 +372,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     break;
                 case 8:                             /* switch 2 */
                     if (moby_state_entered(m) != 0) {
-                        walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * 0.0166666675f, D_L24_001DD564_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD560_003510A0 * 0.017453292f * 0.0166666675f);
+                        walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * NTSC_FRAME_TIME, D_L24_001DD564_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD560_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                     }
                     hero_data = (u8 *)&D_L24_001DF600_003510A0[pv->cuboid_index];
                     temp_18_2 = hero_data + 0x30;
@@ -381,7 +381,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     } else {
                         walker_step_facing_point(m, temp_18_2);
                     }
-                    if ((vec_distance_xy_us((&m->position), hero_data + 0x30) < 0.5f) && (angle_between_us(m->rotation.z, ((struct Hero *)hero_data)->unk_78) < 0.17453292f)) {
+                    if ((vec_distance_xy_us((&m->position), hero_data + 0x30) < 0.5f) && (angle_between_us(m->rotation.z, ((struct Hero *)hero_data)->unk_78) < DEG_TO_RAD(10.0f))) {
                         if (m->cur_seq != 3) {
                             moby_anim_blend_us(m, 3, 0, 10);
                         }
@@ -391,12 +391,12 @@ void walker_thrower_update_us(struct Moby *m) {
                 case 12:                            /* switch 2 */
                     if (moby_state_entered(m) != 0) {
                         if (m->cur_seq == 7) {
-                            walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * 0.0166666675f, D_L24_001DD564_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD560_003510A0 * 0.017453292f * 0.0166666675f);
+                            walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * NTSC_FRAME_TIME, D_L24_001DD564_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD560_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                         } else {
-                            walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * 0.0166666675f, D_L24_001DD574_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD570_003510A0 * 0.017453292f * 0.0166666675f);
+                            walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * NTSC_FRAME_TIME, D_L24_001DD574_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD570_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                         }
                         nav_goal_set_moby(m, pv->target_moby, (&pv->nav_goal.waypoint.x));
-                        pv->weave_angle = (f32) (rand_range_signed_us(D_L24_001DD5A4_003510A0, D_L24_001DD5A8_003510A0) * 0.017453292f);
+                        pv->weave_angle = (f32) (rand_range_signed_us(D_L24_001DD5A4_003510A0, D_L24_001DD5A8_003510A0) * DEG_TO_RAD(1.0f));
                     }
                     if (walker_check_ledge(m) == 1) {
                         moby_set_state(m, 0x18, -1);
@@ -416,7 +416,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     }
                     nav_goal_update_us(m, (&pv->nav_goal.waypoint.x), 0, 0);
                     walker_step_weaving(m, (&pv->nav_goal.waypoint.x), pv->weave_angle);
-                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) < D_L24_001DD57C_003510A0) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < (D_L24_001DD578_003510A0 * 0.017453292f))) {
+                    if ((vec_distance_xy_us(&m->position, &pv->unk_220) < D_L24_001DD57C_003510A0) && (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) < (D_L24_001DD578_003510A0 * DEG_TO_RAD(1.0f)))) {
                         if (rand_below_us(2) != 0) {
                             if (m->cur_seq != 0xF) {
                                 moby_anim_blend_us(m, 0xF, 0, 10);
@@ -519,9 +519,9 @@ void walker_thrower_update_us(struct Moby *m) {
                     break;
                 case 17:                            /* switch 2 */
                     if (moby_state_entered(m) != 0) {
-                        walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * 0.0166666675f, D_L24_001DD574_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD570_003510A0 * 0.017453292f * 0.0166666675f);
+                        walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * NTSC_FRAME_TIME, D_L24_001DD574_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD570_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                     }
-                    walker_step_weaving(m, &pv->unk_220, 0.43633232f);
+                    walker_step_weaving(m, &pv->unk_220, DEG_TO_RAD(25.0f));
                     if (walker_target_line_clear(((u8 *)m)) != 0) {
                         if (m->cur_seq != 0xA) {
                             moby_anim_blend_us(m, 0xA, 0, (s32) rand_range_us(6.0f, 10.0f));
@@ -534,8 +534,8 @@ void walker_thrower_update_us(struct Moby *m) {
                     walker_turn_towards(m, fast_atan2_us(ratchet->position.x - m->position.x, ratchet->position.y - m->position.y));
                     if ((m->prev_seq == 0xA) && (anim_frame_reached_us(m, 16.5f) != 0)) {
                         vec_sub_ab(&sp10, &pv->unk_220, &((struct Moby *)pv->held_moby)->position);
-                        vec_set_length_us(&sp10, &sp10, D_L24_001DD59C_003510A0 * 0.0166666675f);
-                        sp10.f[2] = ballistic_launch_vz(pv->held_moby + 0x10, &pv->unk_220, 0, D_L24_001DD59C_003510A0 * 0.0166666675f, -(D_L24_001DD5A0_003510A0 * 0.000277777785f));
+                        vec_set_length_us(&sp10, &sp10, D_L24_001DD59C_003510A0 * NTSC_FRAME_TIME);
+                        sp10.f[2] = ballistic_launch_vz(pv->held_moby + 0x10, &pv->unk_220, 0, D_L24_001DD59C_003510A0 * NTSC_FRAME_TIME, -(D_L24_001DD5A0_003510A0 * 0.000277777785f));
                         temp_6 = pv->held_moby;
                         thrown_object_spawn(m, &sp10, temp_6 + 0x10, temp_6 + 0xF0, ((struct Moby *)(pv->pickup_moby))->oclass, D_L24_001DD5A0_003510A0 * 0.000277777785f, (f32) pv->damage.damage2);
                         moby_remove_us(pv->held_moby);
@@ -608,9 +608,9 @@ void walker_thrower_update_us(struct Moby *m) {
                 case 13:                            /* switch 2 */
                     if (moby_state_entered(m) != 0) {
                         if (m->cur_seq == 7) {
-                            walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * 0.0166666675f, D_L24_001DD564_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD560_003510A0 * 0.017453292f * 0.0166666675f);
+                            walker_set_params(m, D_L24_001DD55C_003510A0 * 0.000277777785f, D_L24_001DD558_003510A0 * NTSC_FRAME_TIME, D_L24_001DD564_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD560_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                         } else {
-                            walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * 0.0166666675f, D_L24_001DD574_003510A0 * 0.017453292f * 0.000277777785f, D_L24_001DD570_003510A0 * 0.017453292f * 0.0166666675f);
+                            walker_set_params(m, walker_thrower_patrol_accel_us * 0.000277777785f, D_L24_001DD568_003510A0 * NTSC_FRAME_TIME, D_L24_001DD574_003510A0 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L24_001DD570_003510A0 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
                         }
                         if (pv->pickup_moby != 0) {
                             nav_goal_set_moby(m, pv->pickup_moby, &pv->nav_goal.waypoint.x);
@@ -660,7 +660,7 @@ void walker_thrower_update_us(struct Moby *m) {
                             nav_goal_update_us(m, &pv->nav_goal.waypoint.x, 0, 0);
                             walker_step_facing_point(m, &pv->nav_goal.waypoint.x);
                             if (((struct Moby *)pv->pickup_moby)->oclass == 0x1663) {
-                                if ((vec_distance_xy_us(&m->position, &((struct Moby *)pv->pickup_moby)->position) < D_L24_001DD594_003510A0) && (angle_between_us(m->rotation.z, fast_atan2_us(*(f32 *)&((struct Hero *)pv->pickup_moby)->unk_10 - m->position.x, ((struct Moby *)pv->pickup_moby)->position.y - m->position.y)) < (D_L24_001DD590_003510A0 * 0.017453292f))) {
+                                if ((vec_distance_xy_us(&m->position, &((struct Moby *)pv->pickup_moby)->position) < D_L24_001DD594_003510A0) && (angle_between_us(m->rotation.z, fast_atan2_us(*(f32 *)&((struct Hero *)pv->pickup_moby)->unk_10 - m->position.x, ((struct Moby *)pv->pickup_moby)->position.y - m->position.y)) < (D_L24_001DD590_003510A0 * DEG_TO_RAD(1.0f)))) {
                                     if (fabs_asm(m->position.z - ((struct Moby *)pv->pickup_moby)->position.z) < D_L24_001DD598_003510A0) {
                                         if (m->cur_seq != 8) {
                                             moby_anim_blend_us(m, 8, 0, 10);
@@ -673,7 +673,7 @@ void walker_thrower_update_us(struct Moby *m) {
                                         moby_set_state(m, 0xE, -1);
                                     }
                                 }
-                            } else if ((vec_distance_xy_us(&m->position, &((struct Moby *)pv->pickup_moby)->position) < D_L24_001DD594_003510A0) && (angle_between_us(m->rotation.z, fast_atan2_us(*(f32 *)&((struct Hero *)pv->pickup_moby)->unk_10 - m->position.x, ((struct Moby *)pv->pickup_moby)->position.y - m->position.y)) < (D_L24_001DD590_003510A0 * 0.017453292f))) {
+                            } else if ((vec_distance_xy_us(&m->position, &((struct Moby *)pv->pickup_moby)->position) < D_L24_001DD594_003510A0) && (angle_between_us(m->rotation.z, fast_atan2_us(*(f32 *)&((struct Hero *)pv->pickup_moby)->unk_10 - m->position.x, ((struct Moby *)pv->pickup_moby)->position.y - m->position.y)) < (D_L24_001DD590_003510A0 * DEG_TO_RAD(1.0f)))) {
                                 if ((fabs_asm(m->position.z - ((struct Moby *)pv->pickup_moby)->position.z) < D_L24_001DD598_003510A0) || (((struct Moby *)pv->pickup_moby)->oclass == 0x1663)) {
                                     if (m->cur_seq != 8) {
                                         moby_anim_blend_us(m, 8, 0, 10);
@@ -702,7 +702,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     temp_2_6 = pv->target_moby;
                     walker_step_in_place_yaw(m, fast_atan2_us(temp_2_6->position.x - m->position.x, temp_2_6->position.y - m->position.y));
                     if (m->anim_flags & 2) {
-                        if ((vec_distance_xy_us((&m->position), &pv->unk_220) > D_L24_001DD57C_003510A0) || (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) > (D_L24_001DD578_003510A0 * 0.017453292f))) {
+                        if ((vec_distance_xy_us((&m->position), &pv->unk_220) > D_L24_001DD57C_003510A0) || (angle_between_us(m->rotation.z, fast_atan2_us(pv->unk_220 - m->position.x, pv->unk_224 - m->position.y)) > (D_L24_001DD578_003510A0 * DEG_TO_RAD(1.0f)))) {
                             if ((pv->damage.infected == 0) && (vec_distance_xy_us((&m->position), pv->target_moby + 0x10) < 6.0f)) {
                                 if (m->cur_seq != 4) {
                                     moby_anim_blend_us(m, 4, 0, 10);
@@ -748,7 +748,7 @@ void walker_thrower_update_us(struct Moby *m) {
                             vec_add_ba(&sp10, &m->position, &sp30);
                         }
                         if ((t > 11.0f) && (t < 17.0f)) {
-                            approach_eased_us(&sp10.f[2], pv->landing_z + 1.5f, &pv->z_speed2, 0.016666668f, 0.11904763f, 0.25f);
+                            approach_eased_us(&sp10.f[2], pv->landing_z + 1.5f, &pv->z_speed2, NTSC_FRAME_TIME, 0.11904763f, 0.25f);
                         }
                         if (t == 17.0f) {
                             pv->z_speed2 = 0;
@@ -759,14 +759,14 @@ void walker_thrower_update_us(struct Moby *m) {
                             } else {
                                 m->anim_speed = 0.8f;
                             }
-                            approach_eased_us(&sp10.f[2], pv->landing_z, &pv->z_speed2, 0.021428572f, 0.15f, 0.3f);
+                            approach_eased_us(&sp10.f[2], pv->landing_z, &pv->z_speed2, (0.3f / 14.0f), 0.15f, 0.3f);
                         }
                         if ((t > 11.0f) && (t < 22.0f)) {
                             vec_sub_ab(&sp20, &sp10, &m->position);
                             walker_move_by(m, &sp20);
                         }
                         if (m->anim_flags & 2) {
-                            pv->walker.turn_limit = 0.06981317f;
+                            pv->walker.turn_limit = DEG_TO_RAD(4.0f);
                             moby_set_state(m, 0xD, 2);
                             if (m->cur_seq != 6) {
                                 moby_anim_blend_us(m, 6, 0, 10);
@@ -810,7 +810,7 @@ void walker_thrower_update_us(struct Moby *m) {
                         }
                         if (anim_frame_reached_us(m, 31.0f) != 0) {
                             m->anim_speed = 1.0f;
-                            pv->walker.turn_limit = 0.06981317f;
+                            pv->walker.turn_limit = DEG_TO_RAD(4.0f);
                             if (m->cur_seq != 8) {
                                 moby_anim_blend_us(m, 8, 0, 10);
                             }
@@ -824,7 +824,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     sp10.f[2] = 21.11f;
                     sp10.f[1] = 137.81f;
                     walker_turn_towards(m, fast_atan2_us(443.82f - m->position.x, 137.81f - m->position.y));
-                    if (angle_between_us(m->rotation.z, fast_atan2_us(sp10.f[0] - m->position.x, sp10.f[1] - m->position.y)) < 0.10471976f) {
+                    if (angle_between_us(m->rotation.z, fast_atan2_us(sp10.f[0] - m->position.x, sp10.f[1] - m->position.y)) < DEG_TO_RAD(6.0f)) {
                         moby_set_state(m, 0x18, -1);
                         if (m->cur_seq != 3) {
                             moby_anim_blend_us(m, 3, 0, 15);
@@ -868,7 +868,7 @@ void walker_thrower_update_us(struct Moby *m) {
                         }
                         if (anim_frame_reached_us(m, 31.0f) != 0) {
                             m->anim_speed = 1.0f;
-                            pv->walker.turn_limit = 0.06981317f;
+                            pv->walker.turn_limit = DEG_TO_RAD(4.0f);
                             if (m->cur_seq != 8) {
                                 moby_anim_blend_us(m, 8, 0, 10);
                             }

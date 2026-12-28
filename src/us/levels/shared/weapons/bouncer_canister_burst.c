@@ -66,11 +66,11 @@ void bouncer_canister_burst_us(struct Moby *object) {
     for (i = 0; i < bouncer_bomblet_count_us; i++) {
         heading = rand_angle_us();
         if (state->heavy != 0) {
-            elevation = rand_range_us(0.69813168f, 1.30899692f);
-            speed = rand_range_us(4.0f, 12.0f) * 0.0166666675f;
+            elevation = rand_range_us(DEG_TO_RAD(40.0f), DEG_TO_RAD(75.0f));
+            speed = rand_range_us(4.0f, 12.0f) * NTSC_FRAME_TIME;
         } else {
-            elevation = rand_range_us(0.87266463f, 1.57079637f);
-            speed = rand_range_us(4.0f, 9.0f) * 0.0166666675f;
+            elevation = rand_range_us(DEG_TO_RAD(50.0f), DEG_TO_RAD(90.0f));
+            speed = rand_range_us(4.0f, 9.0f) * NTSC_FRAME_TIME;
         }
         dir_from_angles_us(direction, speed, heading, elevation);
         direction[3] = 0.0f;

@@ -27,7 +27,7 @@ void tyhrranoid_hover_us(struct Moby *obj) {
     u8 *d = obj->pvar;
     f32 k;
 
-    func_L13_0042C000(obj, d + 0x3B0, d + 0x3B4, tyhrranoid_hover_bob_height_us, tyhrranoid_hover_bob_rate_us * 0.017453292f * 0.0166666675f, -1.0f);
+    func_L13_0042C000(obj, d + 0x3B0, d + 0x3B4, tyhrranoid_hover_bob_height_us, tyhrranoid_hover_bob_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, -1.0f);
     qzero(d + 0x1F0);
     k = 1.0f - tyhrranoid_bank_ease_us;
     ((TyhrranoidHover3Data *)d)->unk_204 = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -18,6 +19,9 @@ extern void gui_element_set_position(s32, f32, f32);
 extern void gui_element_set_size(s32, f32, f32);
 extern void gui_element_set_text(s32, s32);
 extern s32 text_get_us(s32);
+#ifdef VERSION_ASIA
+extern s32 help_text_get(s32);
+#endif
 
 /* Runs the popup box for one frame: fades it open (state 2), waits for one of its buttons (state
    3), fades it shut (state 4) and lays out its elements. Returns the matching pressed buttons
@@ -79,7 +83,7 @@ s32 popup_update_us(void) {
     if (full) {
         gui_element_set_position(vendor_popup_box_us.a, half, 0.29000002f - (f32)sel * 0.03f);
         gui_element_set_size(vendor_popup_box_us.a, width, height);
-        gui_element_set_text(vendor_popup_box_us.a, text_get_us(vendor_popup_box_us.unk_20));
+        gui_element_set_text(vendor_popup_box_us.a, ASIA_OR(help_text_get, text_get_us)(vendor_popup_box_us.unk_20));
         gui_element_set_position(vendor_popup_box_us.b, half, height * half + third - 0.02f);
     }
     if (visible) {

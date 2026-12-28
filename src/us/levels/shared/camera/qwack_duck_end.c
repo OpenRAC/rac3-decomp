@@ -61,13 +61,13 @@ void qwack_duck_end_us(void *arg) {
         v.y = obj->unk_10.y + rand_range_signed_us(0.0f, 0.15f);
         v.z = obj->unk_10.z + rand_range_signed_us(0.0f, 0.15f);
         r = rand_range_us(3.0f, 7.0f);
-        b = rand_range_signed_us(0.0f, 2.6179938316345215f);
-        r *= 0.0166666675f;
+        b = rand_range_signed_us(0.0f, DEG_TO_RAD(150.0f));
+        r *= NTSC_FRAME_TIME;
         a = angle_add_us(a, b);
         pos.x = fast_cos_us(a) * r;
         pos.y = fast_sin_us(a) * r;
         pos.z = 0.0f;
-        pos.z = rand_range_us(5.0f, 10.0f) * 0.0166666675f;
+        pos.z = rand_range_us(5.0f, 10.0f) * NTSC_FRAME_TIME;
         particle_spawn_fluttering_scrap_us(&v, &pos, 170);
     }
     flutter_pieces_spawn_from_moby_us((struct Moby *)obj, 78, 79, 10, 1, 1.5f, 1.2f);
@@ -80,8 +80,8 @@ void qwack_duck_end_us(void *arg) {
         vec_add_ba(&pos, &pos, &obj->unk_10);
         r_1 = rand_range_us(0.0500000045f, 0.100000009f);
         a = rand_angle_us();
-        dir_from_angles_us(&v, r_1, a, 1.2217304706573486f);
-        v.z = rand_range_us(3.0f, 5.0f) * 0.0166666675f;
+        dir_from_angles_us(&v, r_1, a, DEG_TO_RAD(70.0f));
+        v.z = rand_range_us(3.0f, 5.0f) * NTSC_FRAME_TIME;
         flutter_piece_spawn_us(obj, &pos, &v);
     }
     qwack_duck_v4_count_us--;

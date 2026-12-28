@@ -54,6 +54,6 @@ u8 rect_giftag_vertices[] = {
 #include "data_inc/D_001D76B0.inc"
 };
 
-f32 overlay_camera_roll_rate_us[] = {
+u32 overlay_camera_roll_rate_us[] = {
 #include "data_inc/D_U_001D950C.inc"
 };

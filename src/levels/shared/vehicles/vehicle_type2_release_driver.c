@@ -40,7 +40,7 @@ void vehicle_type2_release_driver(struct Moby *moby) {
 
     if (pvars->unk_1F0 != 0) {
         pvars->unk_1F0 = 0;
-        camera_fov_set(pvars->unk_1FC, 0, 0, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set(pvars->unk_1FC, 0, 0, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
     }
     camera_end_current(pvars->unk_1FC, 0);
     if (pvars->driver != 0) {

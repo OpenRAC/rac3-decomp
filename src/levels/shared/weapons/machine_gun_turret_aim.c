@@ -51,11 +51,11 @@ void machine_gun_turret_aim(struct Moby *moby) {
         distance = vec_distance_xy(&target_pos, &joint_pos);
         pvars->layer.target.x = -fast_atan2(distance, joint_pos.z - target_pos.z);
         pvars->layer.target.z = angle_add(fast_atan2(joint_pos.x - target_pos.x, joint_pos.y - target_pos.y), -(moby->rotation.z - 1.5707964f));
-        if (pvars->layer.target.x > 0.5235988f) {
-            pvars->layer.target.x = 0.5235988f;
+        if (pvars->layer.target.x > DEG_TO_RAD(30.0f)) {
+            pvars->layer.target.x = DEG_TO_RAD(30.0f);
         }
-        if (pvars->layer.target.x < -0.5235988f) {
-            pvars->layer.target.x = -0.5235988f;
+        if (pvars->layer.target.x < -DEG_TO_RAD(30.0f)) {
+            pvars->layer.target.x = -DEG_TO_RAD(30.0f);
         }
     } else {
         qzero(&pvars->layer.target);

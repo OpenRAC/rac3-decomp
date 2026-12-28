@@ -22,6 +22,14 @@ u32 D_L27_001DBCAC[] = {
 #include "data_inc/D_L27_001DBCAC.inc"
 };
 
+u32 D_L27_001DBDB0[] = {
+#include "data_inc/D_L27_001DBDB0.inc"
+};
+
+u32 D_L27_001DBDB8[] = {
+#include "data_inc/D_L27_001DBDB8.inc"
+};
+
 u32 hero_jump_height_override_aquatos_base_us[] = {
 #include "data_inc/D_L27_001DBCB0.inc"
 };
@@ -40,14 +48,6 @@ u32 hero_state86_jump_height_aquatos_base_us[] = {
 
 u32 hero_state86_jump_gravity_aquatos_base_us[] = {
 #include "data_inc/D_L27_001DBCEC.inc"
-};
-
-u32 D_L27_001DBDB0[] = {
-#include "data_inc/D_L27_001DBDB0.inc"
-};
-
-u32 D_L27_001DBDB8[] = {
-#include "data_inc/D_L27_001DBDB8.inc"
 };
 
 u32 D_L27_001DD7D0[] = {

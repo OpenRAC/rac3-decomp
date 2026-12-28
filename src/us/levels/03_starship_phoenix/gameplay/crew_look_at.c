@@ -43,7 +43,7 @@ void crew_look_at_us(struct Moby *self) {
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p->unk_100));
         } else {
             if (vec_distance_xy_us(&a->position, &hero_us.pos) < 8.0f &&
-                angle_between_us(a->rotation.z, fast_atan2_us(hero_us.pickup_point.x - a->position.x, hero_us.pickup_point.y - a->position.y)) < 1.5707964f) {
+                angle_between_us(a->rotation.z, fast_atan2_us(hero_us.pickup_point.x - a->position.x, hero_us.pickup_point.y - a->position.y)) < DEG_TO_RAD(90.0f)) {
                 if (0.01f < vec_length_us(&hero_us.vel)) {
                     p->timer = 120;
                 } else {
@@ -55,8 +55,8 @@ void crew_look_at_us(struct Moby *self) {
             }
             if (((s32 (*)(s32 *))timer_tick_us)(&p->unk_118)) {
                 p->unk_118 = rand_range_us(180.0f, 300.0f);
-                r = angle_add_us(a->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
-                e = rand_range_us(0.0f, 30.0f) * 0.017453292f;
+                r = angle_add_us(a->rotation.z, rand_range_us(-90.0f, 90.0f) * DEG_TO_RAD(1.0f));
+                e = rand_range_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
                 dir_from_angles_us(&p->unk_100, 6.0f, r, e);
                 vec_add_ab(&p->unk_100, &p->unk_100, &a->position);
             }
@@ -77,15 +77,15 @@ void crew_look_at_us(struct Moby *self) {
         yaw = angle_sub_us(fast_atan2_us(d.x, d.y), a->rotation.z);
         pitch = -fast_atan2_us(vec_length_xy_us(&d), d.z);
     }
-    if (yaw > 1.2217305f) {
-        yaw = 1.2217305f;
-    } else if (yaw < -1.2217305f) {
-        yaw = -1.2217305f;
+    if (yaw > DEG_TO_RAD(70.0f)) {
+        yaw = DEG_TO_RAD(70.0f);
+    } else if (yaw < -DEG_TO_RAD(70.0f)) {
+        yaw = -DEG_TO_RAD(70.0f);
     }
-    if (pitch > 0.08726646f) {
-        pitch = 0.08726646f;
-    } else if (pitch < -0.5235988f) {
-        pitch = -0.5235988f;
+    if (pitch > DEG_TO_RAD(5.0f)) {
+        pitch = DEG_TO_RAD(5.0f);
+    } else if (pitch < -DEG_TO_RAD(30.0f)) {
+        pitch = -DEG_TO_RAD(30.0f);
     }
     p->unk_68 = yaw * 0.8f;
     p->unk_E8 = yaw * 0.2f;

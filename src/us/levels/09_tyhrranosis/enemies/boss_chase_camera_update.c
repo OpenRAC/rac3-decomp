@@ -44,11 +44,11 @@ void boss_chase_camera_update_us(struct Moby *a0) {
     r = vec_distance_xy_us(&a0->position, &hero_us.body_center);
     h = &hero_us;
     angle_spring(p->unk_D64, -fast_atan2_us(r, h->body_center.z - a0->position.z),
-        p->unk_D74, 0.0299999993f, 0.300000012f, 0.0349065885f, 0);
+        p->unk_D74, 0.0299999993f, 0.300000012f, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME, 0);
     angle_spring(&p->unk_D68,
         fast_atan2_us(h->body_center.x - a0->position.x,
                       h->body_center.y - a0->position.y),
-        p->unk_D78, 0.0299999993f, 0.300000012f, 0.0349065885f, 0);
+        p->unk_D78, 0.0299999993f, 0.300000012f, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME, 0);
     p->unk_D6C = 0.0f;
     camera_scripted_set_angles(0, &p->angles);
     a = a0->position;

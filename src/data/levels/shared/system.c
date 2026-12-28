@@ -18,16 +18,16 @@ u32 D_L39_00242BB0[] = {
 #include "data_inc/D_L39_00242BB0.inc"
 };
 
-u32 mp_hud_gui_us[] = {
-#include "data_inc/D_L39_00242BD0.inc"
-};
-
 u32 D_L39_00242BF0[] = {
 #include "data_inc/D_L39_00242BF0.inc"
 };
 
 u8 D_001D7D78_sda[] = {
 #include "data_inc/D_001D7D78_sda.inc"
+};
+
+u32 mp_hud_gui_us[] = {
+#include "data_inc/D_L39_00242BD0.inc"
 };
 
 u8 D_L39_00245390[] = {

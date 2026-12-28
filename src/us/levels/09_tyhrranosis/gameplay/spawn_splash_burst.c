@@ -100,8 +100,8 @@ void spawn_splash_burst_us(vu0_q *a0) {
     *(vu0_q *)&v20 = 0;
     v20.z = 1.0f;
     for (i = 0; i < D_001D6BFC_sda; i++) {
-        vec_set_length_us(&v30, &v20, rand_range_us(D_001D6C0C_sda, D_001D6C10_sda) * 0.0166666675f);
-        vec_jitter_us(&v30, D_001D6C20_sda * 0.0166666675f);
+        vec_set_length_us(&v30, &v20, rand_range_us(D_001D6C0C_sda, D_001D6C10_sda) * NTSC_FRAME_TIME);
+        vec_jitter_us(&v30, D_001D6C20_sda * NTSC_FRAME_TIME);
         vec_set_length_us(&v40, &v20, D_001D6C00_sda);
         vec_add_ab(&v40, &v40, pv);
         vec_jitter_us(&v40, D_001D6C1C_sda);
@@ -115,11 +115,11 @@ void spawn_splash_burst_us(vu0_q *a0) {
         ang = rand_angle_us();
         f20 = rand_range_us(D_001D6BDC_sda, D_001D6BC0_sda);
         f21 = rand_range_us(D_001D6BC4_sda, D_001D6BC8_sda);
-        f20 = f20 * 0.0166666675f;
+        f20 = f20 * NTSC_FRAME_TIME;
         qzero(&v40);
         v40.x += fast_cos_us(ang) * f20;
         v40.y += fast_sin_us(ang) * f20;
-        v40.z += f21 * 0.0166666675f;
+        v40.z += f21 * NTSC_FRAME_TIME;
         v50 = v40;
         v50.z -= rand_range_us(D_001D6BBC_sda * 0.7f, D_001D6BBC_sda * 1.3f) * 0.000277777778f * (f32)D_001D6BB4_sda;
         for (k = 0; k < D_001D6BD0_sda; k++) {
@@ -127,7 +127,7 @@ void spawn_splash_burst_us(vu0_q *a0) {
             v40.w = r * D_001D6BE0_sda;
             v50.w = r * D_001D6BE4_sda;
             vec_jitter_us(&v30, D_001D6BD4_sda);
-            vec_jitter_us(&v50, D_001D6BD8_sda * 0.0166666675f);
+            vec_jitter_us(&v50, D_001D6BD8_sda * NTSC_FRAME_TIME);
             c1 = colour_lerp_us(D_001D6BE8_sda, D_001D6BF0_sda, rand_range_us(0.0f, 1.0f));
             c2 = colour_lerp_us(D_001D6BEC_sda, D_001D6BF4_sda, rand_range_us(0.0f, 1.0f));
             particle_spawn_three_phase_us(&v30, &v40, &v50, c1, c2, D_001D6BF8_sda, D_001D6BB4_sda,

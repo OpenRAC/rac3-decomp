@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -107,7 +108,7 @@ void weapon_menu_update(s32 screen) {
         level_sound_play(3, 0, 0);
         weapon_menu_dirty = 1;
         weapon_menu_column = (weapon_menu_column + 1) % 10;
-    } else if (pressed & 0x40) {
+    } else if (pressed & PAD_CONFIRM) {
         item = weapon_menu_item_at(weapon_menu_column, weapon_menu_row);
         if (item_owned[item]) {
             level_sound_play(4, 0, 0);

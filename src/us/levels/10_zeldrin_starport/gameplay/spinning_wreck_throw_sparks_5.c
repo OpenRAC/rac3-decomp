@@ -22,7 +22,7 @@ void cutscene_turning_moby_update_us(struct Moby *m) {
 
     if (v == 2) {
         if (cutscene_scene_us.slot == v && (u32)(cutscene_scene_us.frame - 0x14B) < 0x1E) {
-            m->rotation.z = angle_add_us(m->rotation.z, 0.104719765f);
+            m->rotation.z = angle_add_us(m->rotation.z, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         }
     } else {
         p = m->pclass;

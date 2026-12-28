@@ -214,7 +214,7 @@ void plasma_storm_update_us(struct Moby *obj)
         if (obj->in_view != 0) {
             draw_callback_add(storm_gun_glow_draw_us, obj);
         }
-        vars->spin_angle = angle_add_us(vars->spin_angle, vars->spin_speed * 0.314159274f);
+        vars->spin_angle = angle_add_us(vars->spin_angle, vars->spin_speed * DEG_TO_RAD(18.0f));
         vars->unk_30 = fast_sin_us(vars->spin_angle * 0.5f);
         vars->unk_3C = fast_cos_us(vars->spin_angle * 0.5f);
         break;

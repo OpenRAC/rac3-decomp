@@ -126,7 +126,7 @@ struct Moby *aim_l23_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 
                     radius = vec3_dot(&v250, &h3->body_moby->matrix[0]);
                     len = vec_length(&v250);
                     if (len != 0.0f) {
-                        if (1.5707964f - fast_asin(radius / len) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(radius / len) < DEG_TO_RAD(60.0f)) {
                             ok = 1;
                         }
                     }
@@ -136,7 +136,7 @@ struct Moby *aim_l23_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 
             if (distance < 2.5f) {
                 if (angle_between(h2->body_moby->rotation.z,
                                   fast_atan2(candidate->position.x - h2->pos.x,
-                                                candidate->position.y - h2->pos.y)) < 1.0471976f) {
+                                                candidate->position.y - h2->pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (__builtin_fabsf(origin_ptr->z - aim_point.z) < 2.0f) {
                         ok = 1;
                     }
@@ -160,7 +160,7 @@ struct Moby *aim_l23_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 
         vec_add_ab(&v240, &v240, origin_ptr);
         aim_error = fast_asin(vec_distance(&v240, &aim_point) / (distance + distance));
         aim_error = aim_error + aim_error;
-        if (aim_cone_search_angle * 0.017453292f < aim_error) {
+        if (aim_cone_search_angle * DEG_TO_RAD(1.0f) < aim_error) {
             record = moby_damage_record(candidate);
             if (record != 0) {
                 radius = record->radius;
@@ -174,42 +174,41 @@ struct Moby *aim_l23_cone_target_search(struct Moby *shooter, vu0_v4 *from, f32 
                 }
             }
         }
-        if (!(aim_error < aim_cone_search_angle * 0.017453292f)) {
-            continue;
-        }
-        ok = 1;
-        v250 = *origin_ptr;
-        j = 0;
-        while (coll_line(&v250, &aim_point, 6, shooter, 0) != 0 && ++j < 7) {
-            blocker = coll_hit_moby[0];
-            if (blocker != 0) {
-                if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
-                    /* Turn off the blocker's collision so the line test can be retried past it;
-                       it is restored after the loop. */
-                    hidden[hidden_count++] = blocker;
-                    blocker->collision = 0;
-                    if (hidden_count >= 0x80) {
+        if (aim_error < aim_cone_search_angle * DEG_TO_RAD(1.0f)) {
+            ok = 1;
+            v250 = *origin_ptr;
+            j = 0;
+            while (coll_line(&v250, &aim_point, 6, shooter, 0) != 0 && ++j < 7) {
+                blocker = coll_hit_moby[0];
+                if (blocker != 0) {
+                    if (blocker->oclass == 0x1BC3 || blocker->oclass == 0x189B || blocker->oclass == 0x1D3E) {
+                        /* Turn off the blocker's collision so the line test can be retried past it;
+                           it is restored after the loop. */
+                        hidden[hidden_count++] = blocker;
+                        blocker->collision = 0;
+                        if (hidden_count >= 0x80) {
+                            break;
+                        }
+                        v250 = *hit;
+                        continue;
+                    }
+                    if (blocker == candidate) {
                         break;
                     }
-                    v250 = *hit;
-                    continue;
                 }
-                if (blocker == candidate) {
-                    break;
+                ok = 0;
+                break;
+            }
+            if (ok != 0) {
+                *pitch = -pitch_to;
+                best_distance = distance;
+                if (yaw_difference < DEG_TO_RAD(10.0f)) {
+                    *yaw = yaw_to;
                 }
-            }
-            ok = 0;
-            break;
-        }
-        if (ok != 0) {
-            *pitch = -pitch_to;
-            best_distance = distance;
-            if (yaw_difference < 0.17453292f) {
-                *yaw = yaw_to;
-            }
-            target = candidate;
-            if (candidate == ((struct Moby **)x68)[4]) {
-                return target;
+                target = candidate;
+                if (candidate == ((struct Moby **)x68)[4]) {
+                    return target;
+                }
             }
         }
     }

@@ -71,9 +71,9 @@ void rail_group_move_members_us(struct Moby *obj) {
     pp = st->unk_70;
     f21 = (f32)*pp;
     f24 = st->unk_14;
+    f23 = D_001DE920_sda * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     hh = st->unk_80;
     cur = moby_groups_us[obj->group];
-    f23 = D_001DE920_sda * 0.017453292f * 0.016666668f;
     while (obj->group != 0xFF && D_001E00D8_sda >= obj->group && cur != 0 &&
            (((s16 *)cur)[-1] >= 0 || cur == moby_groups_us[obj->group])) {
         o2 = moby_array_base_veldin_us + ((*cur & 0x7FFF) << 8);
@@ -125,7 +125,7 @@ void rail_group_move_members_us(struct Moby *obj) {
                     if (o2->oclass == 0xB13) {
                         moby_play_sound_us(1, 0, o2);
                     }
-                    vec_set_length_us(vC, o2->matrix, c2->unk_08 * 0.016666668f * 0.6f);
+                    vec_set_length_us(vC, o2->matrix, c2->unk_08 * NTSC_FRAME_TIME * 0.6f);
                     moby_break_apart(o2, 0xFF, vC, 1.3f, 3.0f, 1, 6.0f, 0x23, 3.0f, 6.0f, -1.0f, 0xFF, -1.0f, 0xB4, 0);
                 }
             }
@@ -157,18 +157,18 @@ void rail_group_move_members_us(struct Moby *obj) {
                     for (i = 0; i < 15; i++) {
                         moby_explosion_bursts(o2, 0.0f, 0.35f, 0.05f, f20, 3, 0xFF, 0);
                     }
-                    vec_set_length_us(vC, o2->matrix, c2->unk_08 * 0.016666668f * 0.6f);
+                    vec_set_length_us(vC, o2->matrix, c2->unk_08 * NTSC_FRAME_TIME * 0.6f);
                     moby_break_apart(o2, 0x3FF, vC, 1.3f, 6.0f, 1, 12.0f, 0x23, 3.0f, 6.0f, -1.0f, 0xFF, -1.0f, 0xB4, 0);
                 }
             }
         }
         if (o2->in_view != 0 && (((u8)o2->mode_flags ^ 1) & 1) != 0) {
             f12 = -angle_sub_us(o2->rotation.z, f22) * 50.0f;
-            if (f12 > 0.7853982f) {
-                f12 = 0.7853982f;
+            if (f12 > DEG_TO_RAD(45.0f)) {
+                f12 = DEG_TO_RAD(45.0f);
             }
-            if (f12 < -0.7853982f) {
-                f12 = -0.7853982f;
+            if (f12 < -DEG_TO_RAD(45.0f)) {
+                f12 = -DEG_TO_RAD(45.0f);
             }
             approach_float_us(&o2->rotation.x, f12, f23);
             if (c2->unk_82 != 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_ui.h"
@@ -76,7 +77,15 @@ void mp_menu_disconnect_us(S_00688108_obj *arg0, MpMenuNoticeHandlerView *net_st
         mp_net_pump_us();
         ez_net_ctl_get_status_us(b, disconnect_message, 0x40);
         idx = arg0->current;
+#ifdef VERSION_ASIA
+        /* Widgets of these kinds have no text line. */
+        k = arg0->kinds[idx];
+        if (k != 0x23 && k != 0x20 && k != 0xA && k != 4 && k != 0x1F && k != 0xF && k != 0xC) {
+            mp_menu_status_line_set_us(arg0->ids[idx], disconnect_message);
+        }
+#else
         mp_menu_status_line_set_us(arg0->ids[idx], disconnect_message);
+#endif
         if (mp_net_timer_elapsed() > 30000) {
             break;
         }

@@ -126,7 +126,7 @@ void turret_update_us(struct Moby *a) {
     case 4:
         if (moby_state_entered(a) != 0) {
             s->angle = rand_angle_us();
-            s->aim_pitch = rand_range_us(turret_l12_scan_pitch_min_us * 0.017453292f, turret_l12_scan_pitch_max_us * 0.017453292f);
+            s->aim_pitch = rand_range_us(turret_l12_scan_pitch_min_us * DEG_TO_RAD(1.0f), turret_l12_scan_pitch_max_us * DEG_TO_RAD(1.0f));
             s->timer = rand_int_us(turret_l12_scan_frames_min_us, turret_l12_scan_frames_max_us);
         }
         if (timer_tick_us(&s->timer) != 0) {
@@ -135,7 +135,7 @@ void turret_update_us(struct Moby *a) {
                 moby_set_state(a, 5, -1);
             } else if (turret_l12_find_target((s32)a, (u8 *)s, 0) != 0) {
                 s->angle = rand_angle_us();
-                s->aim_pitch = rand_range_us(turret_l12_scan_pitch_min_us * 0.017453292f, turret_l12_scan_pitch_max_us * 0.017453292f);
+                s->aim_pitch = rand_range_us(turret_l12_scan_pitch_min_us * DEG_TO_RAD(1.0f), turret_l12_scan_pitch_max_us * DEG_TO_RAD(1.0f));
                 s->timer = rand_int_us(turret_l12_scan_frames_min_us, turret_l12_scan_frames_max_us);
             } else {
                 moby_anim_blend_us(a, 4, 0, 10);
@@ -149,7 +149,7 @@ void turret_update_us(struct Moby *a) {
     case 5:
         if (moby_state_entered(a) != 0) {
             if (dist2_xy(&a->position, &s->target_info.position.x) < turret_l12_near_range_us * turret_l12_near_range_us) {
-                s->aim_error = rand_range_signed_us(turret_l12_aim_error_degrees_us * 0.75f * 0.017453292f, turret_l12_aim_error_degrees_us * 0.017453292f);
+                s->aim_error = rand_range_signed_us(turret_l12_aim_error_degrees_us * 0.75f * DEG_TO_RAD(1.0f), turret_l12_aim_error_degrees_us * DEG_TO_RAD(1.0f));
             } else {
                 s->aim_error = 0.0f;
             }

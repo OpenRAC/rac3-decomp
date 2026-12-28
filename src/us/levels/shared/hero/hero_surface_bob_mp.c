@@ -118,6 +118,6 @@ void hero_surface_bob_mp_us(u8 *s) {
             return;
         }
     }
-    moby_bob(((HeroSurfaceBobMpData *)s)->unk_2524, s + 0x13F8, s + 0x13FC, 0.3f, 0.116355292f, -1.0f);
+    moby_bob(((HeroSurfaceBobMpData *)s)->unk_2524, s + 0x13F8, s + 0x13FC, 0.3f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME, -1.0f);
 }
 /* localdecomp:end func_L39_0062F290 */

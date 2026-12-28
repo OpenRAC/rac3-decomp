@@ -54,12 +54,12 @@ void twin_blade_enemy_upkeep_us(struct Moby *self)
         angle = fast_atan2_us(((struct TwinBladeEnemyUpkeepRecord *)*(u8 **)&p->unk_130[16])->unk_10 - pos.x,
                              ((struct TwinBladeEnemyUpkeepRecord *)*(u8 **)&p->unk_130[16])->unk_14 - pos.y);
         p->layer.target.z = angle_sub_us(angle, self->rotation.z);
-        if (p->layer.target.z > 0.78539819f) p->layer.target.z = 0.78539819f;
-        else if (p->layer.target.z < -0.78539819f) p->layer.target.z = -0.78539819f;
+        if (p->layer.target.z > DEG_TO_RAD(45.0f)) p->layer.target.z = DEG_TO_RAD(45.0f);
+        else if (p->layer.target.z < -DEG_TO_RAD(45.0f)) p->layer.target.z = -DEG_TO_RAD(45.0f);
         angle = vec_distance_xy_us(&pos, *(u8 **)&p->unk_130[16] + 0x10);
         p->layer.target.y = -fast_atan2_us(angle, ((struct TwinBladeEnemyUpkeepRecord *)*(u8 **)&p->unk_130[16])->unk_18 - pos.z);
-        if (p->layer.target.y > 0.52359879f) p->layer.target.y = 0.52359879f;
-        else if (p->layer.target.y < -0.52359879f) p->layer.target.y = -0.52359879f;
+        if (p->layer.target.y > DEG_TO_RAD(30.0f)) p->layer.target.y = DEG_TO_RAD(30.0f);
+        else if (p->layer.target.y < -DEG_TO_RAD(30.0f)) p->layer.target.y = -DEG_TO_RAD(30.0f);
     }
     joint_layer_drive(self, &p->layer, 9, 0.03f, 0.3f);
     joint_layer_scale_by_flag(self, 10, p->node, 2.5f);

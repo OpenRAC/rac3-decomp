@@ -38,7 +38,7 @@ void machine_gun_enemy_post_update_us(struct Moby *obj) {
             obj->shadow_range = 0x1E;
         }
     }
-    r = angle_add_us(sub->unk_42C, 3.4906585f * 0.016666668f);
+    r = angle_add_us(sub->unk_42C, (DEG_TO_RAD(200.0f) * NTSC_FRAME_TIME));
     sub->unk_42C = r;
     obj->glow_color = colour_lerp_us(0x80A0A0A0, 0x60101010, (fast_sin_us(r) + 1.0f) * 0.5f);
     joint_layer_drive(obj, &sub->layer_300, 0, 0.03f, 0.3f);

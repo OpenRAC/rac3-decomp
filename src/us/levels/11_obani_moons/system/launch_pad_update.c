@@ -192,7 +192,7 @@ void launch_pad_update_us(struct Moby *a0)
                         *(vu0_q *)&p->unk_20 = *(vu0_q *)&triangle_glare_corners;
                         ((LaunchPadCameraVolume *)v->volume)->unk_00 = triangle_glare_life_max;
                         ((LaunchPadCameraVolume *)v->volume)->unk_04 = triangle_glare_gravity_min;
-                        ((LaunchPadCameraVolume *)v->volume)->unk_0C = launch_pad_camera_angle_degrees_us * 0.01745329238474369f;
+                        ((LaunchPadCameraVolume *)v->volume)->unk_0C = launch_pad_camera_angle_degrees_us * DEG_TO_RAD(1.0f);
                         ((LaunchPadCameraVolume *)v->volume)->unk_1E = 1;
                         ((LaunchPadCameraVolume *)v->volume)->unk_1A = 1;
                     }

@@ -539,7 +539,7 @@ void explosion_l39_flash_draw(struct Moby *moby) {
             iW = 1.0f / 8590.0f;
             c = pvars->timer * pvars->unk_38;
             color = (s32)(c * 64.0f) << 24;
-            vec_rotate_axis(&ax, &cam, &view_dir, 0.7853982f);
+            vec_rotate_axis(&ax, &cam, &view_dir, DEG_TO_RAD(45.0f));
             fx_quad_setup(&quad, 0xB, 1, 0x80);
             quad.unk_70 = 5;
             quad.uv[0][0] = 0.0f;
@@ -606,7 +606,7 @@ void explosion_l39_flash_draw(struct Moby *moby) {
                 vec_sub_ab(&quad.v[3], &o, &sd);
                 fx_quad_draw(&quad, 0, 0);
                 if (i < 3) {
-                    vec_rotate_axis(&ax, &ax, &view_dir, 1.5707964f);
+                    vec_rotate_axis(&ax, &ax, &view_dir, DEG_TO_RAD(90.0f));
                 }
             }
         }

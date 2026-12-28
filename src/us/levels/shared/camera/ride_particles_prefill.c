@@ -56,7 +56,7 @@ void ride_particles_prefill_us(u8 *obj, struct RideParticlesRecord *state)
     for(i=0;i<160;i++) {
         r=rand_range_us(0.05f,1.0f);
         radius=(1.0f-r*r*r)*state->unk_54*2.0f+5.0f;
-        r=rand_range_us(ride_prefill_angle_min_us*0.017453292f,ride_prefill_angle_max_us*0.017453292f);
+        r=rand_range_us(ride_prefill_angle_min_us*DEG_TO_RAD(1.0f),ride_prefill_angle_max_us*DEG_TO_RAD(1.0f));
         angle=angle_add_us(((RideParticlesPrefillObj *)obj)->angle,r);
         pos[0]=fast_cos_us(angle)*radius;
         pos[1]=fast_sin_us(angle)*radius;

@@ -79,10 +79,10 @@ void arena_hover_enemy_init_us(struct Moby *m) {
     v->heavy_hit_sequence = 255;
     v->walker_radius = 0.8f;
     v->clearance = -0.3f;
-    v->max_slope = 3.1415927f;
-    v->turn_limit = 0.7853982f;
+    v->max_slope = DEG_TO_RAD(180.0f);
+    v->turn_limit = DEG_TO_RAD(45.0f);
     v->f5c = 0.00272222236f;
-    walker_set_params(m, 0.00333333341f, 0.200000018f, 0.00174532935f, 0.104719765f);
+    walker_set_params(m, 0.00333333341f, 0.200000018f, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     v->cb244 = arena_hover_enemy_activate;
     v->cb248 = arena_hover_enemy_reset;
     v->b25d = 6;

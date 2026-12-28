@@ -79,10 +79,10 @@ void arena_beam_enemy_common_us(struct Moby *obj) {
         }
         g = angle_sub_us(yaw, obj->rotation.z);
         p->layer_260.target.z = g;
-        if (g > 1.5707964f) {
-            p->layer_260.target.z = 1.5707964f;
-        } else if (g < -1.5707964f) {
-            p->layer_260.target.z = -1.5707964f;
+        if (g > DEG_TO_RAD(90.0f)) {
+            p->layer_260.target.z = DEG_TO_RAD(90.0f);
+        } else if (g < -DEG_TO_RAD(90.0f)) {
+            p->layer_260.target.z = -DEG_TO_RAD(90.0f);
         }
     }
     joint_layer_drive(obj, &p->layer_260, 2, 0.01f, 0.3f);
@@ -96,19 +96,19 @@ void arena_beam_enemy_common_us(struct Moby *obj) {
         yaw = fast_atan2_us(t->position.x - v90[0], t->position.y - v90[1]);
         g = angle_wrap_us(yaw - p->layer_260.rotation.z - obj->rotation.z);
         p->layer_460.target.z = g;
-        if (g > 0.7853982f) {
-            p->layer_460.target.z = 0.7853982f;
-        } else if (g < -0.7853982f) {
-            p->layer_460.target.z = -0.7853982f;
+        if (g > DEG_TO_RAD(45.0f)) {
+            p->layer_460.target.z = DEG_TO_RAD(45.0f);
+        } else if (g < -DEG_TO_RAD(45.0f)) {
+            p->layer_460.target.z = -DEG_TO_RAD(45.0f);
         }
         pos_d = vec_distance_xy_us(v90, (u8 *)p->target_info.target + 0x10);
         t = p->target_info.target;
         g = -fast_atan2_us(pos_d, t->position.z - v90[2]);
         p->layer_460.target.y = g;
-        if (g > 0.2617994f) {
-            p->layer_460.target.y = 0.2617994f;
-        } else if (g < -0.2617994f) {
-            p->layer_460.target.y = -0.2617994f;
+        if (g > (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+            p->layer_460.target.y = DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME;
+        } else if (g < -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
+            p->layer_460.target.y = -(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME);
         }
     }
     joint_layer_drive(obj, &p->layer_460, 7, 0.03f, 0.3f);

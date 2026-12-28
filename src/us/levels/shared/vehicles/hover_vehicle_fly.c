@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -167,9 +168,11 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
         sgn = -1.0f;
     }
     p2->ground_frames = 0;
+#ifndef VERSION_ASIA
     if (b == 0) {
         sgn = 1.0f;
     }
+#endif
     btn = *(s32 *)&pad->move_angle;
     p3 = o->unk_384->driver;
     f5 = -pad->carry_accum.x * sgn;
@@ -200,15 +203,15 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
         f22 = 0.0f;
     }
 
-    d = (f20 + 1.0f) * 0.5f * 0.07272206f + 0.043633234f - o->unk_390;
-    if (0.0024240685f < d) {
-        d = 0.0024240685f;
-    } else if (d < -0.0024240685f) {
-        d = -0.0024240685f;
+    d = (f20 + 1.0f) * 0.5f * 0.07272206f + (DEG_TO_RAD(150.0f) * NTSC_FRAME_TIME) - o->unk_390;
+    if ((DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED) < d) {
+        d = (DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED);
+    } else if (d < -(DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED)) {
+        d = -(DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME_SQUARED);
     }
     o->unk_390 = o->unk_390 + d;
     f22 *= 0.0055555557f;
-    f5 *= 0.0020362176f;
+    f5 *= (DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME_SQUARED);
     f21 *= 0.009722223f;
     /* BUG: both branches do the same. */
     if (0.0f < f20) {
@@ -218,10 +221,10 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
     }
     x = angle_add_us(o->angle, f5);
     o->angle = x;
-    if (0.17453294f < x) {
-        o->angle = 0.17453294f;
-    } else if (x < -0.17453294f) {
-        o->angle = -0.17453294f;
+    if ((DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME) < x) {
+        o->angle = DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME;
+    } else if (x < -(DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME)) {
+        o->angle = -(DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME);
     }
     if (o->unk_3BC != 0) {
         a->rotation.z = angle_add_us(a->rotation.z, o->angle);
@@ -264,7 +267,7 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
     } else {
         f5 = (o->unk_39C - o->unk_394) * -0.8f;
     }
-    angle_spring(&o->rotation_x, f5, &o->direction_x, 0.007f, 0.2f, 0.020362176f, 0);
+    angle_spring(&o->rotation_x, f5, &o->direction_x, 0.007f, 0.2f, DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME, 0);
     if (0.3f < o->rotation_x) {
         o->rotation_x = 0.3f;
     }
@@ -281,11 +284,11 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
         pitch = 0.0f;
     }
     o->rotation_y = o->rotation_y + pitch * -0.012f * f23;
-    if (hi * 0.017453292f < o->rotation_y) {
-        o->rotation_y = hi * 0.017453292f;
+    if (hi * DEG_TO_RAD(1.0f) < o->rotation_y) {
+        o->rotation_y = hi * DEG_TO_RAD(1.0f);
     }
-    if (o->rotation_y < -lo * 0.017453292f) {
-        o->rotation_y = -lo * 0.017453292f;
+    if (o->rotation_y < -lo * DEG_TO_RAD(1.0f)) {
+        o->rotation_y = -lo * DEG_TO_RAD(1.0f);
     }
     if (o->unk_3BC != 0) {
         a->rotation.y = o->rotation_y;
@@ -298,7 +301,7 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
     if (fabs_asm(f5) <= 0.001f) {
         f21 = 0.000800000038f;
     }
-    angle_spring(&o->unk_2B4, f5, &o->direction2_x, f21, 0.2f, 0.029088823f, 0);
+    angle_spring(&o->unk_2B4, f5, &o->direction2_x, f21, 0.2f, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME, 0);
     if (0.55f < o->unk_2B4) {
         o->unk_2B4 = 0.55f;
     }

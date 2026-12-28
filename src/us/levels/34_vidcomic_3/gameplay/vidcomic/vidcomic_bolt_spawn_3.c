@@ -24,11 +24,11 @@ void vidcomic_gunship_spin_joints_us(struct Moby *a0) {
         joint_layer_hook(a0, 0, &d->layer_80);
     }
     qzero(v);
-    r = angle_add_us(d->angle, 0.31997705f);
+    r = angle_add_us(d->angle, DEG_TO_RAD(1100.0f) * NTSC_FRAME_TIME);
     d->angle = r;
     v[2] = r;
     matrix_from_angles_xyz_us(&d->layer_80.transform, v);
-    r = angle_add_us(d->angle2, 0.10762864f);
+    r = angle_add_us(d->angle2, DEG_TO_RAD(370.0f) * NTSC_FRAME_TIME);
     d->angle2 = r;
     if (d->layer_C0.active == 0) {
         joint_layer_hook(a0, 1, &d->layer_C0);

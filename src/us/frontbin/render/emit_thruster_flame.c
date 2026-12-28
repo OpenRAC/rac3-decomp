@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/vector.h"
 #include "vu0.h"
@@ -70,7 +71,7 @@ void emit_thruster_flame_us(void *op, s32 idx, s32 flag) {
     t.v.z += rand_range(-0.0250000004f, 0.0250000004f);
     t.unk_10 = *(vu0_q *)particle_start_velocity_us;
     t.angle = rand_angle();
-    t.unk_20 = rand_range(90.0f, 180.0f) * 0.0174532924f * 0.0166666675f;
+    t.unk_20 = rand_range(90.0f, 180.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     t.unk_4C = 5;
     t.unk_3C = 1;
     if (flag != 0) {

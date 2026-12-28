@@ -2,7 +2,15 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
-s32 text_screen_text_color[] = {
+s32 D_L01_001D60C0[] = {
+#include "data_inc/D_L01_001D60C0.inc"
+};
+
+u8 D_L01_001D60C4[] = {
+#include "data_inc/D_L01_001D60C4.inc"
+};
+
+u32 text_screen_text_color[] = {
 #include "data_inc/D_L01_001D60B8.inc"
 };
 
@@ -10,16 +18,8 @@ u32 D_L01_001D60BC_003FF570[] = {
 #include "data_inc/D_L01_001D60BC_003FF570.inc"
 };
 
-s32 D_L01_001D60C0[] = {
-#include "data_inc/D_L01_001D60C0.inc"
-};
-
 s32 D_L01_001D60C0_003FD2F0[] = {
 #include "data_inc/D_L01_001D60C0_003FD2F0.inc"
-};
-
-u8 D_L01_001D60C4[] = {
-#include "data_inc/D_L01_001D60C4.inc"
 };
 
 u8 D_L01_001D60C4_003FC8C0[] = {
@@ -186,10 +186,6 @@ u8 D_L01_001DF5A8[] = {
 #include "data_inc/D_L01_001DF5A8.inc"
 };
 
-s32 font_list_selected_color_mp[] = {
-#include "data_inc/D_L39_00242844.inc"
-};
-
 u8 D_001D7118_sda_005921C0[] = {
 #include "data_inc/D_001D7118_sda_005921C0.inc"
 };
@@ -200,6 +196,10 @@ u8 D_001D7119_sda[] = {
 
 s32 D_001D7120_sda[] = {
 #include "data_inc/D_001D7120_sda.inc"
+};
+
+s32 font_list_selected_color_mp[] = {
+#include "data_inc/D_L39_00242844.inc"
 };
 
 s32 D_L39_002429D0[] = {

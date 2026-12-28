@@ -10,7 +10,7 @@ u32 ipu_init_vq_clut[] = {
 #include "data_inc/D_00141800.inc"
 };
 
-u8 rom_version_string[] = {
+s8 rom_version_string[] = {
 #include "data_inc/D_00141838.inc"
 };
 

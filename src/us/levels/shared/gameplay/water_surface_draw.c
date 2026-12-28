@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
@@ -125,7 +126,7 @@ void water_surface_draw_us(struct Moby *arg) {
         vec_scale_us(D_L02_001E1330, D_L02_001E1330, -1.0f);
     }
     cur = p->unk_4C;
-    f26 = (f32)level_frame_count_florana_us * 0.0166666675f;
+    f26 = (f32)level_frame_count_florana_us * NTSC_FRAME_TIME;
     cam = camera_view_florana_us;
     lim = cam->lim;
     if (lim <= cur) {
@@ -339,9 +340,9 @@ void water_surface_draw_us(struct Moby *arg) {
     WATER_VU(vu0_q, across) = *(vu0_q *)&s.unk_A0;
     WATER_VU(vu0_q, away) = *(vu0_q *)&s.unk_C0;
     u1 = 1.0f / p->unk_24;
-    r1 = fast_cos_us(angle_l02_wrap(p->unk_28 * 0.017453292f));
+    r1 = fast_cos_us(angle_l02_wrap(p->unk_28 * DEG_TO_RAD(1.0f)));
     t = p->unk_2C * r1;
-    r2 = fast_sin_us(angle_l02_wrap(p->unk_28 * 0.017453292f));
+    r2 = fast_sin_us(angle_l02_wrap(p->unk_28 * DEG_TO_RAD(1.0f)));
     WATER_VU(f32, texture_origin.x) = fraction_part((-s.origin2.y + f26 * (p->unk_2C * r2)) * u1);
     WATER_VU(f32, texture_origin.y) = fraction_part((s.origin2.x - f26 * t) * u1);
     WATER_VU(f32, texture_origin.z) = 1.0f;
@@ -413,6 +414,11 @@ void water_surface_draw_us(struct Moby *arg) {
         s32 y = WATER_VU(s32, clip_flags[0]);
         WATER_VU(s32, clip_flags[0]) = x;
         WATER_VU(s32, clip_flags[1]) = y;
+#ifdef VERSION_ASIA
+        if (WATER_VU(s32, clip_flags[2]) & 3) {
+            WATER_VU(s32, clip_flags[2]) ^= 3;
+        }
+#endif
     }
     WATER_VU(s32, texture_tag[0]) = 1;
     WATER_VU(s32, texture_tag[1]) = 0x10000000;

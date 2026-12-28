@@ -96,9 +96,9 @@ void rider_carrier_init_us(struct Moby *m, struct RiderCarrierVars *s) {
  s->unk_D1C=-1;
  s->x_d0_c=-1;
  s->unk_D00=rand_range_us(-amplitude,amplitude); }
- s->unk_D04=rand_range_us(0.0f,3.141592741f);
- { f32 phase=rand_range_us(0.0f,3.141592741f);
- f32 speed=rider_carrier_turn_speed_us*0.0166666675f;
+ s->unk_D04=rand_range_us(0.0f,3.1415927f);
+ { f32 phase=rand_range_us(0.0f,3.1415927f);
+ f32 speed=rider_carrier_turn_speed_us*NTSC_FRAME_TIME;
  f32 scale;
  qzero(&s->goal);
  scale=s->scale;

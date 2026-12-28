@@ -66,7 +66,7 @@ struct Moby *storm_ball_spawn_us(struct Moby *gun, s32 level, vu0_q *pos, vu0_q 
         /* the hero's camera mode (hero + 0x16B0): not the follow camera */
         if (hero_us.look_cam_mode != 0) {
             /* within 35 u, turned at most 80 degrees */
-            aim_bend_to_point(vec_length_us(velocity), 35.0f, 1.3962634f, velocity, &ball->position);
+            aim_bend_to_point(vec_length_us(velocity), 35.0f, DEG_TO_RAD(80.0f), velocity, &ball->position);
         }
         *(vu0_q *)&vars->velocity = *velocity;
         one = 1.0f;

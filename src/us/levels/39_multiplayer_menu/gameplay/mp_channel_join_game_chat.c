@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
@@ -90,6 +91,10 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *err) {
     g->pending = 1;
     p = g->game_list;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
+#ifdef VERSION_ASIA
+    arg0->unk_168 = 0;
+    p->unk_10 = 0;
+#endif
     t = divide_u64_us(timer_ticks_us(), 0x24000);
     if (arg0->unk_199 != 0 && p->games_pending != 0 && arg0->unk_15D != 0) {
         do {

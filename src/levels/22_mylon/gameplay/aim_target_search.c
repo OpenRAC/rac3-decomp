@@ -123,7 +123,7 @@ struct Moby *aim_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
                     w = vec3_dot(&v250, &h3->body_moby->matrix[0]);
                     len = vec_length(&v250);
                     if (len != 0.0f) {
-                        if (1.5707964f - fast_asin(w / len) < 1.0471976f) {
+                        if (1.5707964f - fast_asin(w / len) < DEG_TO_RAD(60.0f)) {
                             flag = 1;
                         }
                     }
@@ -133,7 +133,7 @@ struct Moby *aim_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
             if (dist < 2.5f) {
                 if (angle_between(h2->body_moby->rotation.z,
                                   fast_atan2(candidate->position.x - h2->pos.x,
-                                                candidate->position.y - h2->pos.y)) < 1.0471976f) {
+                                                candidate->position.y - h2->pos.y)) < DEG_TO_RAD(60.0f)) {
                     if (__builtin_fabsf(pp->z - target_pos.z) < 2.0f) {
                         flag = 1;
                     }
@@ -157,7 +157,7 @@ struct Moby *aim_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
         vec_add_ab(&v240, &v240, pp);
         a = fast_asin(vec_distance(&v240, &target_pos) / (dist + dist));
         a = a + a;
-        if (aim_target_max_angle_degrees_mylon * 0.017453292f < a) {
+        if (aim_target_max_angle_degrees_mylon * DEG_TO_RAD(1.0f) < a) {
             damage_record = moby_damage_record(candidate);
             if (damage_record != 0) {
                 w = damage_record->radius;
@@ -171,40 +171,39 @@ struct Moby *aim_target_search(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
                 }
             }
         }
-        if (!(a < aim_target_max_angle_degrees_mylon * 0.017453292f)) {
-            continue;
-        }
-        flag = 1;
-        v250 = *pp;
-        j = 0;
-        while (coll_line(&v250, &target_pos, 6, shooter, 0) != 0 && ++j < 7) {
-            o = coll_hit_moby[0];
-            if (o != 0) {
-                if (o->oclass == 0x1BC3 || o->oclass == 0x189B || o->oclass == 0x1D3E) {
-                    passed_through[passed_count++] = o;
-                    o->collision = 0;
-                    if (passed_count >= 0x80) {
+        if (a < aim_target_max_angle_degrees_mylon * DEG_TO_RAD(1.0f)) {
+            flag = 1;
+            v250 = *pp;
+            j = 0;
+            while (coll_line(&v250, &target_pos, 6, shooter, 0) != 0 && ++j < 7) {
+                o = coll_hit_moby[0];
+                if (o != 0) {
+                    if (o->oclass == 0x1BC3 || o->oclass == 0x189B || o->oclass == 0x1D3E) {
+                        passed_through[passed_count++] = o;
+                        o->collision = 0;
+                        if (passed_count >= 0x80) {
+                            break;
+                        }
+                        v250 = *hit;
+                        continue;
+                    }
+                    if (o == candidate) {
                         break;
                     }
-                    v250 = *hit;
-                    continue;
                 }
-                if (o == candidate) {
-                    break;
+                flag = 0;
+                break;
+            }
+            if (flag != 0) {
+                *pitch = -ap;
+                best_dist = dist;
+                if (dy < DEG_TO_RAD(10.0f)) {
+                    *yaw = ay;
                 }
-            }
-            flag = 0;
-            break;
-        }
-        if (flag != 0) {
-            *pitch = -ap;
-            best_dist = dist;
-            if (dy < 0.17453292f) {
-                *yaw = ay;
-            }
-            found = candidate;
-            if (candidate == ((struct Moby **)x68)[4]) {
-                return found;
+                found = candidate;
+                if (candidate == ((struct Moby **)x68)[4]) {
+                    return found;
+                }
             }
         }
     }

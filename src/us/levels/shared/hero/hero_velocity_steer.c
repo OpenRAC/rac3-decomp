@@ -40,8 +40,8 @@ void hero_velocity_steer_us(f32 amount) {
         if (hero_us.state_type == 4 && hero_us.jump_blocked_ahead != 0 && hero_us.wall_hit != 0) {
             speed = 0.0833333358f;
         }
-        if (hero_us.on_no_walk_moby != 0 && hero_us.state == 14 && 0.0166666675f < speed) {
-            speed = 0.0166666675f;
+        if (hero_us.on_no_walk_moby != 0 && hero_us.state == 14 && NTSC_FRAME_TIME < speed) {
+            speed = NTSC_FRAME_TIME;
         }
         v.x = fast_cos_us(angle) * speed;
         v.y = fast_sin_us(angle) * speed;

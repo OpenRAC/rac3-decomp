@@ -26,9 +26,9 @@ void vidcomic_shooter_init_us(struct Moby *a0) {
     P_0034A7E8 *p = a0->pvar;
 
     p->damage.aim_height = 0.75f;
-    p->walker.turn_accel = D_001DD480_sda * 0.017453292f * 0.00027777778f;
-    p->walker.turn_brake = D_001DD484_sda * 0.017453292f * 0.00027777778f;
-    p->walker.max_turn_speed = D_001DD488_sda * 0.017453292f * 0.016666668f;
+    p->walker.turn_accel = D_001DD480_sda * DEG_TO_RAD(1.0f) * 0.00027777778f;
+    p->walker.turn_brake = D_001DD484_sda * DEG_TO_RAD(1.0f) * 0.00027777778f;
+    p->walker.max_turn_speed = D_001DD488_sda * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     a0->mode_flags |= 0x100;
     moby_set_state(a0, 1, -1);
 }

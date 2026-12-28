@@ -49,7 +49,7 @@ void hero_face_camera_mp_us(struct HeroFaceCameraHeroPtr *a) {
     a->move_yaw = f1;
     a->yaw_rate = f0;
     *(vu0_q *)&a->move_dir = q;
-    hero_turn_towards_mp_us(a, 0, 0.09f, 0.25f, 0.3781546652317047f);
+    hero_turn_towards_mp_us(a, 0, 0.09f, 0.25f, DEG_TO_RAD(1300.0f) * NTSC_FRAME_TIME);
     g1 = a->yaw_error;
     f2 = a->yaw_rate;
     a->turn_error = g1;

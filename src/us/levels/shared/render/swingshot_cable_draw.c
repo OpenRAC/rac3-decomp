@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -116,15 +117,15 @@ void swingshot_cable_draw_us(struct Self_0052AA00 *self) {
         pos.z = a0->position.z + rand_range_mp_us(-0.01f, 0.01f);
         s = rand_range_mp_us(0.4f, 0.6f);
         sc = rand_range_mp_us(4.5f, 6.0f);
-        ang = angle_add_us(dang, rand_range_signed_mp_us(0.0f, 1.3962634f));
-        sc *= 0.016666668f;
+        ang = angle_add_us(dang, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(80.0f)));
+        sc *= NTSC_FRAME_TIME;
         vel.x = fast_cos_us(ang);
         vel.x *= sc;
         vel.y = fast_sin_us(ang);
         vel.y *= sc;
         vel.z = 0.0f;
         vel.z = rand_range_mp_us(0.0f, 0.5f);
-        vel.z *= 0.016666668f;
+        vel.z *= NTSC_FRAME_TIME;
         particle_spawn_sprite_us(&start, &vel, rand_int_mp_us(15, 25), 0x40FF7F, n, 0x7F, 0x7F,
                           s * 210000.0f, 2100.0f, 0.0044444446f, 6);
         n = -(n * 2);

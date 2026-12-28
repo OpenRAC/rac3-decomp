@@ -445,11 +445,11 @@ void wave_enemy_init(struct Moby *moby)
         vars->damage.health = 1.0f;
     }
     vars->clearance = -wave_enemy_ground_offset;
-    vars->turn_limit = 0.08726646f;
+    vars->turn_limit = DEG_TO_RAD(5.0f);
     vars->walker_flags |= 0x514;
     vars->step_up = 20.0f;
     vars->step_down = 20.0f;
-    vars->max_slope = 1.5707964f;
+    vars->max_slope = DEG_TO_RAD(90.0f);
     vars->stop_distance = 0.5f;
     vars->walker_radius = wave_enemy_ground_offset;
     vars->unk_9C = 0;

@@ -28,12 +28,12 @@ void arena_boss_init_us(struct Moby *a0) {
     d->walker.radius = 2.5f;
     d->walker.step_up = 1.2f;
     d->walker.step_down = 1.2f;
-    d->walker.max_slope = 3.1415927f;
+    d->walker.max_slope = DEG_TO_RAD(180.0f);
     d->damage.hit_sound = 0;
-    d->walker.turn_limit = 0.7853982f;
+    d->walker.turn_limit = DEG_TO_RAD(45.0f);
     d->walker.gravity = 0.0027222224f;
     d->walker.stop_distance = 0.5f;
-    walker_set_params(a0, 0.0019444445f, 0.116666675f, 0.0034906587f, 0.104719765f);
+    walker_set_params(a0, 0.0019444445f, 0.116666675f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     d->unk_194 = arena_boss_start;
     d->unk_198 = arena_boss_reset;
     d->unk_1AD = 0xFF;

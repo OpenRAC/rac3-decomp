@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -112,11 +113,15 @@ void mp_radar_update_us(void) {
     if (gui_screen_get_state_mp(mp_radar_screen_get(0)) != 1) {
         return;
     }
+#ifdef VERSION_ASIA
+    mp_radar_center_x_us = 0.865f;
+#else
     if (*mp_local_player_count_us >= 3 && (me == 0 || me == 2)) {
         mp_radar_center_x_us = 0.135f;
     } else {
         mp_radar_center_x_us = 0.865f;
     }
+#endif
     sc = 0.83f;
     if (*mp_local_player_count_us >= 3) {
         sc = 0.93f;
@@ -132,9 +137,9 @@ void mp_radar_update_us(void) {
         gui_element_set_flags(i, 1, 0);
     }
     p = hero_local_get_us(me);
-    yaw = angle_add_us(((struct HeroCameraRecord *)p->own_camera)->unk_10.z, -1.5707964f);
+    yaw = angle_add_us(((struct HeroCameraRecord *)p->own_camera)->unk_10.z, -DEG_TO_RAD(90.0f));
     qzero(&ang);
-    ang.z = -1.5707964f;
+    ang.z = -DEG_TO_RAD(90.0f);
     mat3_from_euler_vu0_us(m, &ang);
     pos0 = p->body_moby->matrix[2];
     pos = pos0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
@@ -30,7 +31,7 @@ void vidcomic_crusher_damage_us(struct Moby *a0) {
     qzero(vec);
     vec[2] = -1.0f;
     vec[3] = 1.0f;
-    damage_info_fill(buf, a0, 1, 1.0f, vec);
+    damage_info_fill(buf, a0, 1, ASIA_OR(20.0f, 1.0f), vec);
     ((struct FireballDamage *)buf)->unk_20 |= 1;
     n = ball_damage_us(&a0->position, 0x10, a0, buf, vidcomic_crusher_touch_radius_us);
     if (n != 0) {

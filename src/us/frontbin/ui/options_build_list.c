@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 
 /* NTSC-U version of `options_build_list`: (frontbin): 0.0847467 -> 0.06356. */
@@ -36,19 +37,31 @@ __asm__(".extern D_U_001D89FC, 4");
 __asm__(".extern D_U_001D8A08, 4");
 __asm__(".extern D_U_001D8A0C, 4");
 __asm__(".extern D_U_001D8A10, 4");
+/* The rows are near $gp in the Asian versions, where the table is small. */
+#ifdef VERSION_ASIA
+extern s32 options_list_rows_near[2];
+__asm__(".extern options_list_rows_near, 8");
+
+#define OPTION_ROWS rows
+#else
+#define OPTION_ROWS options_list_rows_us
+#endif
 /* Sets up the two-column option list widget: up to six visible rows, its layout, colors and
    column alignment, and the label of each row from the `options_list_rows` table. */
 void options_build_list(void) {
     OptionListLayout s;
     s32 n, i, j;
     f32 c1 = 0.572f;
-    f32 c2 = 0.0635600016f;
+    f32 c2 = BY_VERSION(0.0635600016f, 0.08474667f, 0.10593334f);
+#ifdef VERSION_ASIA
+    struct OptionsListRows *rows = (struct OptionsListRows *)options_list_rows_near;
+#endif
     i = 0;
     D_U_001D89F8 = -1;
     D_U_001D89FC = -1;
     D_U_001D89F0 = -1;
     D_U_001D89F4 = -1;
-    for (n = 0; options_list_rows_us[n].unk_00 > 0; n++);
+    for (n = 0; OPTION_ROWS[n].unk_00 > 0; n++);
     s.unk_00 = 0x9000;
     s.unk_04 = (s32)menu_buffer(4);
     s.unk_08 = 0x14;
@@ -77,7 +90,7 @@ void options_build_list(void) {
     list_widget_set_column_alignment(list_widget_get(0), 0, 1, 3);
     list_widget_set_column_alignment(list_widget_get(0), 1, 2, 3);
     for (j = 0; j < n; j++) {
-        func_11B2E8(func_U_003B4950_003B5D70(list_widget_get(0), 0, i++), options_cell_format_us, text_get(options_list_rows_us[j].unk_00));
+        func_11B2E8(func_U_003B4950_003B5D70(list_widget_get(0), 0, i++), options_cell_format_us, text_get(OPTION_ROWS[j].unk_00));
     }
 }
 /* localdecomp:end func_U_003B07B8 */

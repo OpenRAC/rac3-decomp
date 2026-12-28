@@ -67,7 +67,7 @@ void hero_wall_push_out_us(s32 force)
     if (coll_line_us(&a, &b, 2, hero_us.body_moby, 0) != 0 && collision_output_us.unk_1C > 0) {
         f = hero_frame_angle_from_up(&collision_output_us.unk_40);
     }
-    if (f >= 0.87266463f || r == 8 || r == 12) {
+    if (f >= DEG_TO_RAD(50.0f) || r == 8 || r == 12) {
         hero_us.moby_stood_on = collision_output_us.unk_18;
         hero_set_up_component(&collision_output_us.unk_40, &collision_output_us.unk_40, 0.0f);
         vec_set_length_us(&collision_output_us.unk_40, &collision_output_us.unk_40, 1.0f);

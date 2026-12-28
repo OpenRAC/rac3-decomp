@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/movie/init_movie_buffers.h"
 #include "structs/boot_elf_records.h"
@@ -14,6 +15,7 @@
 #include "structs/movie_types.h"
 #include "structs/network_types.h"
 #include "structs/stream.h"
+#include "structs/frontbin_records.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void queue_movie();
@@ -91,10 +93,56 @@ done:
 /* localdecomp:end func_003A8BE8 */
 
 /* localdecomp:start func_003A8C70 */
-extern s32 queued_movie_size;
-extern s32 boot_movie_queue[];
-extern void popup_queue_mark_seen(s32 *);
-extern void set_queued_movie(s32, s32, s32, s32, s32);
+#ifdef VERSION_ASIA
+extern s32 func_003A8B28(s32);
+extern s32 D_001DA034;
+extern u8 movie_seen_flags[];
+extern s32 popup_queue[];
+extern u8 current_language[];
+extern u8 disc_toc[];
+extern void func_00392F98(s32 *);
+extern void func_003A8D38(s32, s32, s32, s32, s32);
+
+extern s32 movie_without_subtitles;
+__asm__(".extern movie_without_subtitles, 4");
+
+typedef struct {
+     u8 pad_00[0xC];
+     s32 unk_0C;
+} InitMovieBuffersEntryOffsetView;
+
+void func_003A8C70(s32 movie_id) {
+    u32 *seen_word;
+    s32 movie_index;
+    s32 movie_sector;
+    s32 language;
+    s32 entry_offset;
+    s32 movie_table;
+    struct DiscToc2 *toc;
+    s32 is_movie_1f;
+    if (movie_id < 0) {
+        D_001DA034 = 0;
+        return;
+    }
+    movie_index = func_003A8B28(movie_id);
+    seen_word = (u32 *)(movie_seen_flags + (((u32)movie_id >> 2) << 2));
+    *seen_word |= 1 << (movie_id & 0x1F);
+    func_00392F98(popup_queue);
+    toc = disc_toc;
+    movie_table = (s32)toc + 8;
+    entry_offset = (movie_index * 4 + 2) << 2;
+    movie_sector = *(s32 *)(entry_offset + movie_table);
+    language = current_language[0];
+    if (popup_queue[0]) language = 0;
+    movie_without_subtitles = movie_id == 0x2B;
+    is_movie_1f = (u32)(movie_index - 0x1F) < 2;
+    func_003A8D38(movie_sector + toc->unk_04, *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C, (movie_index << 4) + movie_table, language, is_movie_1f);
+}
+#else
+extern s32 D_001DA034;
+extern s32 D_00227400[];
+extern void func_00392F98(s32 *);
+extern void func_003A8D38(s32, s32, s32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xC];
@@ -103,7 +151,7 @@ typedef struct {
 
 /* Queues movie movie_id to be played: marks it as seen and records its disc location, language
    and whether it is movie 0x1F. A negative id clears the queued movie. */
-void queue_movie(s32 movie_id) {
+void func_003A8C70(s32 movie_id) {
     u32 *seen_word;
     s32 movie_index;
     s32 movie_sector;
@@ -113,20 +161,20 @@ void queue_movie(s32 movie_id) {
     struct DiscTocRecord *disc_toc;
     s32 is_movie_1f;
     if (movie_id < 0) {
-        queued_movie_size = 0;
+        D_001DA034 = 0;
         return;
     }
-    movie_index = movie_table_index(movie_id);
-    seen_word = (u32 *)(popup_seen_bits + (((u32)movie_id >> 2) << 2));
+    movie_index = func_003A8B28(movie_id);
+    seen_word = (u32 *)(D_00142BA0 + (((u32)movie_id >> 2) << 2));
     *seen_word |= 1 << (movie_id & 0x1F);
-    popup_queue_mark_seen(boot_movie_queue);
-    disc_toc = disc_toc_003A8C70;
+    func_00392F98(D_00227400);
+    disc_toc = D_00160C40_003A8C70;
     movie_table = (s32)disc_toc + 8;
-    entry_offset = (movie_index * 4 + 2) << 2;
-    movie_sector = *(s32 *)(entry_offset + movie_table);
-    language = movie_language[0];
-    if (boot_movie_queue[0]) language = 0;
+    movie_sector = *(s32 *)(((movie_index * 4 + 2) << 2) + movie_table);
+    language = D_00143A07[0];
+    if (D_00227400[0]) language = 0;
     is_movie_1f = movie_index == 0x1F;
-    set_queued_movie(movie_sector + disc_toc->unk_04, *(s32 *)&((InitMovieBuffersEntryOffset *)(disc_toc_003A8C70 + entry_offset))->unk_0C, (movie_index << 4) + movie_table, language, is_movie_1f);
+    func_003A8D38(movie_sector + disc_toc->unk_04, *(s32 *)&((InitMovieBuffersEntryOffset *)(D_00160C40_003A8C70 + ((movie_index * 4 + 2) << 2)))->unk_0C, (movie_index << 4) + movie_table, language, is_movie_1f);
 }
+#endif
 /* localdecomp:end func_003A8C70 */

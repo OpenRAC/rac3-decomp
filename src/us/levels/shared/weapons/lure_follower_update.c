@@ -205,7 +205,7 @@ void lure_follower_update_us(struct Moby *m) {
         if (m->anim_flags & 2) {
             moby_anim_blend_us(m, p->on_path ? 7 : 8, 0, 10);
         }
-        if (angle_between_us(m->rotation.z, p->target_yaw) > 0.34906584f) {
+        if (angle_between_us(m->rotation.z, p->target_yaw) > DEG_TO_RAD(20.0f)) {
             a.x = fast_cos_us(p->target_yaw) * 4.0f;
             a.y = fast_sin_us(p->target_yaw) * 4.0f;
             a.z = 0.0f;
@@ -379,7 +379,7 @@ void lure_follower_update_us(struct Moby *m) {
                 }
             }
             p->target_yaw = fast_atan2_us(a.x - m->position.x, a.y - m->position.y);
-            if (angle_between_us(m->rotation.z, p->target_yaw) > 0.17453292f) {
+            if (angle_between_us(m->rotation.z, p->target_yaw) > DEG_TO_RAD(10.0f)) {
                 b.x = fast_cos_us(p->target_yaw) * 4.0f;
                 b.y = fast_sin_us(p->target_yaw) * 4.0f;
                 b.z = 0.0f;
@@ -426,18 +426,18 @@ void lure_follower_update_us(struct Moby *m) {
                 }
                 if (ok) {
                     if (p->lured != 0) {
-                        walker_set_params(0.0044444446f, 0.10000001f, 0.0052359877f, 0.13962635f, m);
+                        walker_set_params(0.0044444446f, 0.10000001f, DEG_TO_RAD(0.3f), DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME, m);
                         if (m->cur_seq != 0) {
                             moby_anim_blend_us(m, 0, 0, 8);
                         }
                         p->walker.radius = 0.6f;
                     } else if (dist > 12.25f) {
-                        walker_set_params(0.0044444446f, 0.083333336f, 0.0052359877f, 0.13962635f, m);
+                        walker_set_params(0.0044444446f, 0.083333336f, DEG_TO_RAD(0.3f), DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME, m);
                         if (m->cur_seq != 0x11) {
                             moby_anim_blend_us(m, 0x11, 0, 10);
                         }
                     } else if (m->cur_seq != 0x11) {
-                        walker_set_params(0.0044444446f, 0.016666668f, 0.0052359877f, 0.13962635f, m);
+                        walker_set_params(0.0044444446f, NTSC_FRAME_TIME, DEG_TO_RAD(0.3f), DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME, m);
                         if (m->cur_seq != 0x10) {
                             moby_anim_blend_us(m, 0x10, 0, 10);
                         }
@@ -502,7 +502,7 @@ void lure_follower_update_us(struct Moby *m) {
             struct LevelSplines *pth;
             M_003AEE90 *o;
             if (moby_state_entered(m) != 0) {
-                walker_set_params(0.0044444446f, 0.083333336f, 0.0052359877f, 0.13962635f, m);
+                walker_set_params(0.0044444446f, 0.083333336f, DEG_TO_RAD(0.3f), DEG_TO_RAD(480.0f) * NTSC_FRAME_TIME, m);
                 if (m->cur_seq != 0x11) {
                     moby_anim_blend_us(m, 0x11, 0, 10);
                 }
@@ -524,7 +524,8 @@ void lure_follower_update_us(struct Moby *m) {
                 f32 dz = a.z - p->jump_start.z;
                 c = m->position;
                 if (t > 6.0f && t < 20.0f) {
-                    f32 k = (t - 6.0f) / 13.0f;
+                    f32 frames = 13.0f;
+                    f32 k = (t - 6.0f) / frames;
                     k = 1.0f - k;
                     k = 1.0f - k * k;
                     c.x = p->jump_start.x + (a.x - p->jump_start.x) * k;
@@ -628,7 +629,7 @@ void lure_follower_update_us(struct Moby *m) {
                 }
             }
             bait_creature_goal_update(m);
-            walker_set_params(0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f, m);
+            walker_set_params(0.0044444446f, 0.10000001f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, m);
             if (p->walker.blocked_frames < 4) {
                 p->walker.flags |= 0x10;
             }

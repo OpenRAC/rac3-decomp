@@ -19,22 +19,22 @@
 LINKER_REMNANT("asm/levels", func_L01_00457F00);
 
 /* localdecomp:start func_L01_00457F20 */
-extern s32 hero_moby_l01[];
-extern u8 coll_result[];
-extern s32 coll_hit_moby[];
-extern vu0_v4 coll_hit_point_l01;
+extern s32 D_L01_001A71A0[];
+extern u8 D_L01_001EAA00[];
+extern s32 D_L01_001EAA18[];
+extern vu0_v4 D_L01_001EAA20;
 
-extern struct DamageRecord *moby_damage_record(s32);
-extern f32 vec_length_xy(void *);
-extern f32 vec_distance_xy(void *, void *);
-extern void vec_set_length(void *, void *, f32);
-extern f32 fast_cos(f32);
-extern f32 fast_sin(f32);
-extern f32 fast_atan2(f32, f32);
-extern f32 angle_add(f32, f32);
+extern struct DamageRecord *func_00382348(s32);
+extern f32 func_0038CED8(void *);
+extern f32 func_0038CF38(void *, void *);
+extern void func_0038CF68(void *, void *, f32);
+extern f32 func_0038D098(f32);
+extern f32 func_0038D0B0(f32);
+extern f32 func_0038D160(f32, f32);
+extern f32 func_0038DAB8(f32, f32);
 /* Declared without a prototype: the file's later functions prototype it with their own GatlingVec4 / moby types. */
-extern s32 coll_line();
-extern s32 collision_hit_material();
+extern s32 func_003D3CB0();
+extern s32 func_003D5630();
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x8];
@@ -50,7 +50,7 @@ typedef struct {
 /* Finds a waypoint towards the goal that avoids walls: keeps the direct line when it is clear,
    else tries headings 10 to 90 degrees to either side, optionally requiring suitable ground
    below. If none is clear it may fall back to the best point found. */
-void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_ground, s32 require_material, f32 min_step) {
+void func_L01_00457F20(struct Moby *moby, struct NavGoal *goal, s32 require_ground, s32 require_material, f32 min_step) {
     vu0_v4 from_point;
     vu0_v4 goal_point;
     vu0_v4 candidate;
@@ -60,7 +60,6 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
     vu0_v4 sp60;
     vu0_v4 sp70;
     vu0_v4 sp80;
-    f32 temp_f0;
     f32 temp_f0_10;
     f32 temp_f0_11;
     f32 temp_f0_12;
@@ -72,26 +71,13 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
     f32 temp_f0_5;
     f32 temp_f0_6;
     f32 temp_f0_7;
-    f32 temp_f0_8;
     f32 temp_f0_9;
-    f32 temp_f20;
-    f32 temp_f20_2;
-    f32 temp_f20_3;
-    f32 distance;
-    f32 temp_f20_5;
-    f32 temp_f20_6;
-    f32 temp_f20_7;
-    f32 temp_f20_8;
     f32 swing;
     f32 swing_other;
     f32 goal_yaw;
     f32 step_length;
     f32 swing_degrees;
-    s16 oclass;
-    s32 temp_a0_2;
     s32 temp_v1;
-    s32 temp_v1_3;
-    s32 temp_v1_5;
     s32 direct_ok;
     long var_s0_2; /* the miss blocks' ok flags are long: retail sets them with addiu/movz, an int folds into sltu */
     s32 var_s0_3;
@@ -107,46 +93,44 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
         goal_point = goal->goal;
         goal->waypoint = goal_point;
         from_point = moby->position;
-        oclass = moby->oclass;
-        if (oclass == 0x16E4 || oclass == 0x16BD) {
+        if ((moby->oclass) == 0x16E4 || (moby->oclass) == 0x16BD) {
             from_point.z += 0.25f;
             goal_point.z += 0.25f;
         } else {
             from_point.z += nav_profile->unk_08;
             goal_point.z += nav_profile->unk_08;
         }
-        temp_a0_2 = goal->goal_moby;
         var_a1 = 0;
-        if (temp_a0_2 != 0) {
-            var_a1 = moby_damage_record(temp_a0_2);
+        if ((goal->goal_moby) != 0) {
+            var_a1 = func_00382348(goal->goal_moby);
         }
-        if ((goal->goal_moby != hero_moby_l01[0]) && (var_a1 != 0)) {
+        if ((goal->goal_moby != D_L01_001A71A0[0]) && (var_a1 != 0)) {
             goal_point.z += var_a1->aim_height;
         }
-        if ((coll_line(&from_point, &goal_point, 0x10, moby, 0) == 0) || ((temp_v1 = coll_hit_moby[0], (temp_v1 != 0)) && (temp_v1 == (s32)goal->goal_moby))) {
+        if ((func_003D3CB0(&from_point, &goal_point, 0x10, moby, 0) == 0) || ((temp_v1 = D_L01_001EAA18[0], (temp_v1 != 0)) && (temp_v1 == (s32)goal->goal_moby))) {
             direct_ok = 1;
             if (require_ground != 0) {
                 candidate = moby->matrix[0];
-                vec_set_length(&candidate, &candidate, 3.0f);
+                func_0038CF68(&candidate, &candidate, 3.0f);
 
                 vec_add_ab(&candidate, &candidate, &moby->position);
                 sp30 = candidate;
                 sp40 = candidate;
                 sp30.z += 1.0f;
                 sp40.z -= 3.0f;
-                direct_ok = (coll_line(&sp30, &sp40, 0x20, moby, 0) == 0) ? 0 : direct_ok;
+                direct_ok = (func_003D3CB0(&sp30, &sp40, 0x20, moby, 0) == 0) ? 0 : direct_ok;
             }
             if (require_material != 0) {
                 candidate = moby->matrix[0];
-                vec_set_length(&candidate, &candidate, 3.0f);
+                func_0038CF68(&candidate, &candidate, 3.0f);
 
                 vec_add_ab(&candidate, &candidate, &moby->position);
                 sp30 = candidate;
                 sp40 = candidate;
                 sp30.z += 1.0f;
                 sp40.z -= 3.0f;
-                if (coll_line(&sp30, &sp40, 0, moby, 0) != 0) {
-                    direct_ok = (collision_hit_material() == 0) ? 0 : direct_ok;
+                if (func_003D3CB0(&sp30, &sp40, 0, moby, 0) != 0) {
+                    direct_ok = (func_003D5630() == 0) ? 0 : direct_ok;
                 }
             }
             if (direct_ok != 0) {
@@ -154,20 +138,19 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
             }
         }
 
-        hit_info = coll_result;
+        hit_info = D_L01_001EAA00;
 
         for (swing_degrees = 10.0f; swing_degrees <= 90.0f; swing_degrees += 10.0f) {
             vec_sub_ab(&sp30, &goal_point, &from_point);
-            goal_yaw = fast_atan2(sp30.x, sp30.y);
-            step_length = vec_length_xy(&sp30);
+            goal_yaw = func_0038D160(sp30.x, sp30.y);
+            step_length = func_0038CED8(&sp30);
             if (step_length < min_step) {
                 step_length = min_step;
             }
 
-            swing = swing_degrees * 0.017453292f;
-            temp_f0 = fast_cos(angle_add(swing, goal_yaw)) * step_length;
-            candidate.x = temp_f0;
-            temp_f0_2 = fast_sin(angle_add(swing, goal_yaw)) * step_length;
+            swing = swing_degrees * DEG_TO_RAD(1.0f);
+            candidate.x = func_0038D098(func_0038DAB8(swing, goal_yaw)) * step_length;
+            temp_f0_2 = func_0038D0B0(func_0038DAB8(swing, goal_yaw)) * step_length;
             candidate.z = 0.0f;
             candidate.y = temp_f0_2;
 
@@ -182,14 +165,13 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                 candidate.z = 0.5f;
             }
             blocked = 1;
-            if (coll_line(&from_point, &candidate, 0x10, moby, 0) == 0) {
+            if (func_003D3CB0(&from_point, &candidate, 0x10, moby, 0) == 0) {
                 blocked = 0;
                 var_s0_2 = 0;
                 if (require_ground != 0) {
                     var_s0_2 = 1;
-                    temp_f20 = step_length * 0.5f;
-                    sp40.x = fast_cos(angle_add(swing, goal_yaw)) * temp_f20;
-                    temp_f0_3 = fast_sin(angle_add(swing, goal_yaw)) * temp_f20;
+                    sp40.x = func_0038D098(func_0038DAB8(swing, goal_yaw)) * (step_length * 0.5f);
+                    temp_f0_3 = func_0038D0B0(func_0038DAB8(swing, goal_yaw)) * (step_length * 0.5f);
                     sp40.z = 0.0f;
                     sp40.y = temp_f0_3;
 
@@ -198,16 +180,16 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp60 = candidate;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    var_s0_2 = (coll_line(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_2;
+                    var_s0_2 = (func_003D3CB0(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_2;
                     coll_hit_point_l = sp40;
                     sp60 = sp40;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    var_s0_2 = (coll_line(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_2;
+                    var_s0_2 = (func_003D3CB0(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_2;
                 }
                 if (require_material != 0) {
-                    sp40.x = 2.0f * fast_cos(angle_add(swing, goal_yaw));
-                    temp_f0_4 = 2.0f * fast_sin(angle_add(swing, goal_yaw));
+                    sp40.x = 2.0f * func_0038D098(func_0038DAB8(swing, goal_yaw));
+                    temp_f0_4 = 2.0f * func_0038D0B0(func_0038DAB8(swing, goal_yaw));
                     sp40.z = 0.0f;
                     sp40.y = temp_f0_4;
 
@@ -216,15 +198,15 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp60 = candidate;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    if (coll_line(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
-                        var_s0_2 = (collision_hit_material() != 0) ? 1 : var_s0_2;
+                    if (func_003D3CB0(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
+                        var_s0_2 = (func_003D5630() != 0) ? 1 : var_s0_2;
                     }
                     coll_hit_point_l = sp40;
                     sp60 = sp40;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    if (coll_line(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
-                        var_s0_2 = (collision_hit_material() == 0) ? 0 : var_s0_2;
+                    if (func_003D3CB0(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
+                        var_s0_2 = (func_003D5630() == 0) ? 0 : var_s0_2;
                     }
                 }
                 if (!require_ground && !require_material) {
@@ -235,19 +217,17 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     return;
                 }
             } else {
-                temp_v1_3 = (s32)hit_info->moby;
-                if ((temp_v1_3 != 0) && (temp_v1_3 == (s32)goal->goal_moby)) {
+                if ((((s32)hit_info->moby) != 0) && (((s32)hit_info->moby) == (s32)goal->goal_moby)) {
                     goal->waypoint = candidate;
                 }
             }
             if (blocked != 0) {
                 var_s0_3 = 1;
-                vec_sub_ab(&sp40, &moby->position, &coll_hit_point_l01);
-                coll_hit_point_l = coll_hit_point_l01;
+                vec_sub_ab(&sp40, &moby->position, &D_L01_001EAA20);
+                coll_hit_point_l = D_L01_001EAA20;
                 if (require_ground != 0) {
-                    temp_f20_2 = step_length * 0.5f;
-                    sp60.x = fast_cos(angle_add(swing, goal_yaw)) * temp_f20_2;
-                    temp_f0_5 = fast_sin(angle_add(swing, goal_yaw)) * temp_f20_2;
+                    sp60.x = func_0038D098(func_0038DAB8(swing, goal_yaw)) * (step_length * 0.5f);
+                    temp_f0_5 = func_0038D0B0(func_0038DAB8(swing, goal_yaw)) * (step_length * 0.5f);
                     sp60.z = 0;
                     sp60.y = temp_f0_5;
 
@@ -256,12 +236,11 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp80 = sp60;
                     sp70.z += 1.0f;
                     sp80.z -= 3.0f;
-                    var_s0_3 = (coll_line(&sp70, &sp80, 0x20, moby, 0) == 0) ? 0 : var_s0_3;
+                    var_s0_3 = (func_003D3CB0(&sp70, &sp80, 0x20, moby, 0) == 0) ? 0 : var_s0_3;
                 }
                 if (require_material != 0) {
-                    temp_f20_3 = step_length * 0.5f;
-                    sp60.x = fast_cos(angle_add(swing, goal_yaw)) * temp_f20_3;
-                    temp_f0_6 = fast_sin(angle_add(swing, goal_yaw)) * temp_f20_3;
+                    sp60.x = func_0038D098(func_0038DAB8(swing, goal_yaw)) * (step_length * 0.5f);
+                    temp_f0_6 = func_0038D0B0(func_0038DAB8(swing, goal_yaw)) * (step_length * 0.5f);
                     sp60.z = 0.0f;
                     sp60.y = temp_f0_6;
 
@@ -270,25 +249,23 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp80 = sp60;
                     sp70.z += 1.0f;
                     sp80.z -= 3.0f;
-                    if (coll_line(&sp70, &sp80, 0, moby, 0) != 0) {
-                        var_s0_3 = (collision_hit_material() == 0) ? 0 : var_s0_3;
+                    if (func_003D3CB0(&sp70, &sp80, 0, moby, 0) != 0) {
+                        var_s0_3 = (func_003D5630() == 0) ? 0 : var_s0_3;
                     }
                 }
                 if (var_s0_3 != 0) {
-                    temp_f0_7 = vec_length_xy(&sp40);
+                    temp_f0_7 = func_0038CED8(&sp40);
                     if ((goal->best_length < temp_f0_7) && (swing_degrees < 60.0f)) {
-                        distance = vec_distance_xy(&coll_hit_point_l01, &goal->goal);
-                        if (distance < vec_distance_xy(&goal->best_point, &goal->goal)) {
+                        if ((func_0038CF38(&D_L01_001EAA20, &goal->goal)) < func_0038CF38(&goal->best_point, &goal->goal)) {
                             goal->best_length = temp_f0_7;
                             goal->best_point = coll_hit_point_l;
                         }
                     }
                 }
             }
-            swing_other = -(swing_degrees * 0.017453292f);
-            temp_f0_8 = fast_cos(angle_add(swing_other, goal_yaw)) * step_length;
-            candidate.x = temp_f0_8;
-            temp_f0_9 = fast_sin(angle_add(swing_other, goal_yaw)) * step_length;
+            swing_other = -(swing_degrees * DEG_TO_RAD(1.0f));
+            candidate.x = func_0038D098(func_0038DAB8(swing_other, goal_yaw)) * step_length;
+            temp_f0_9 = func_0038D0B0(func_0038DAB8(swing_other, goal_yaw)) * step_length;
             candidate.z = 0.0f;
             candidate.y = temp_f0_9;
 
@@ -303,14 +280,13 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                 candidate.z = 0.5f;
             }
             blocked = 1;
-            if (coll_line(&from_point, &candidate, 0x10, moby, 0) == 0) {
+            if (func_003D3CB0(&from_point, &candidate, 0x10, moby, 0) == 0) {
                 blocked = 0;
                 var_s0_4 = 0;
                 if (require_ground != 0) {
                     var_s0_4 = 1;
-                    temp_f20_5 = step_length * 0.5f;
-                    sp40.x = fast_cos(angle_add(swing_other, goal_yaw)) * temp_f20_5;
-                    temp_f0_10 = fast_sin(angle_add(swing_other, goal_yaw)) * temp_f20_5;
+                    sp40.x = func_0038D098(func_0038DAB8(swing_other, goal_yaw)) * (step_length * 0.5f);
+                    temp_f0_10 = func_0038D0B0(func_0038DAB8(swing_other, goal_yaw)) * (step_length * 0.5f);
                     sp40.z = 0.0f;
                     sp40.y = temp_f0_10;
 
@@ -319,16 +295,16 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp60 = candidate;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    var_s0_4 = (coll_line(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_4;
+                    var_s0_4 = (func_003D3CB0(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_4;
                     coll_hit_point_l = sp40;
                     sp60 = sp40;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    var_s0_4 = (coll_line(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_4;
+                    var_s0_4 = (func_003D3CB0(&coll_hit_point_l, &sp60, 0x20, moby, 0) == 0) ? 0 : var_s0_4;
                 }
                 if (require_material != 0) {
-                    sp40.x = 2.0f * fast_cos(angle_add(swing_other, goal_yaw));
-                    temp_f0_11 = 2.0f * fast_sin(angle_add(swing_other, goal_yaw));
+                    sp40.x = 2.0f * func_0038D098(func_0038DAB8(swing_other, goal_yaw));
+                    temp_f0_11 = 2.0f * func_0038D0B0(func_0038DAB8(swing_other, goal_yaw));
                     sp40.z = 0.0f;
                     sp40.y = temp_f0_11;
 
@@ -337,15 +313,15 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp60 = candidate;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    if (coll_line(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
-                        var_s0_4 = (collision_hit_material() != 0) ? 1 : var_s0_4;
+                    if (func_003D3CB0(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
+                        var_s0_4 = (func_003D5630() != 0) ? 1 : var_s0_4;
                     }
                     coll_hit_point_l = sp40;
                     sp60 = sp40;
                     coll_hit_point_l.z += 1.0f;
                     sp60.z -= 3.0f;
-                    if (coll_line(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
-                        var_s0_4 = (collision_hit_material() == 0) ? 0 : var_s0_4;
+                    if (func_003D3CB0(&coll_hit_point_l, &sp60, 0, moby, 0) != 0) {
+                        var_s0_4 = (func_003D5630() == 0) ? 0 : var_s0_4;
                     }
                 }
                 if (!require_ground && !require_material) {
@@ -356,19 +332,17 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     return;
                 }
             } else {
-                temp_v1_5 = (s32)hit_info->moby;
-                if ((temp_v1_5 != 0) && (temp_v1_5 == (s32)goal->goal_moby)) {
+                if ((((s32)hit_info->moby) != 0) && (((s32)hit_info->moby) == (s32)goal->goal_moby)) {
                     goal->waypoint = candidate;
                 }
             }
             if (blocked != 0) {
                 var_s0_5 = 1;
-                vec_sub_ab(&sp40, &moby->position, &coll_hit_point_l01);
-                coll_hit_point_l = coll_hit_point_l01;
+                vec_sub_ab(&sp40, &moby->position, &D_L01_001EAA20);
+                coll_hit_point_l = D_L01_001EAA20;
                 if (require_ground != 0) {
-                    temp_f20_6 = step_length * 0.5f;
-                    sp60.x = fast_cos(angle_add(swing_other, goal_yaw)) * temp_f20_6;
-                    temp_f0_12 = fast_sin(angle_add(swing_other, goal_yaw)) * temp_f20_6;
+                    sp60.x = func_0038D098(func_0038DAB8(swing_other, goal_yaw)) * (step_length * 0.5f);
+                    temp_f0_12 = func_0038D0B0(func_0038DAB8(swing_other, goal_yaw)) * (step_length * 0.5f);
                     sp60.z = 0;
                     sp60.y = temp_f0_12;
 
@@ -377,12 +351,11 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp80 = sp60;
                     sp70.z += 1.0f;
                     sp80.z -= 3.0f;
-                    var_s0_5 = (coll_line(&sp70, &sp80, 0x20, moby, 0) == 0) ? 0 : var_s0_5;
+                    var_s0_5 = (func_003D3CB0(&sp70, &sp80, 0x20, moby, 0) == 0) ? 0 : var_s0_5;
                 }
                 if (require_material != 0) {
-                    temp_f20_7 = step_length * 0.5f;
-                    sp60.x = fast_cos(angle_add(swing_other, goal_yaw)) * temp_f20_7;
-                    temp_f0_13 = fast_sin(angle_add(swing_other, goal_yaw)) * temp_f20_7;
+                    sp60.x = func_0038D098(func_0038DAB8(swing_other, goal_yaw)) * (step_length * 0.5f);
+                    temp_f0_13 = func_0038D0B0(func_0038DAB8(swing_other, goal_yaw)) * (step_length * 0.5f);
                     sp60.z = 0;
                     sp60.y = temp_f0_13;
 
@@ -391,15 +364,14 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
                     sp80 = sp60;
                     sp70.z += 1.0f;
                     sp80.z -= 3.0f;
-                    if (coll_line(&sp70, &sp80, 0, moby, 0) != 0) {
-                        var_s0_5 = (collision_hit_material() == 0) ? 0 : var_s0_5;
+                    if (func_003D3CB0(&sp70, &sp80, 0, moby, 0) != 0) {
+                        var_s0_5 = (func_003D5630() == 0) ? 0 : var_s0_5;
                     }
                 }
                 if (var_s0_5 != 0) {
-                    length = vec_length_xy(&sp40);
+                    length = func_0038CED8(&sp40);
                     if ((goal->best_length < length) && (swing_degrees < 60.0f)) {
-                        temp_f20_8 = vec_distance_xy(&coll_hit_point_l01, &goal->goal);
-                        if (temp_f20_8 < vec_distance_xy(&goal->best_point, &goal->goal)) {
+                        if ((func_0038CF38(&D_L01_001EAA20, &goal->goal)) < func_0038CF38(&goal->best_point, &goal->goal)) {
                             goal->best_length = length;
                             goal->best_point = coll_hit_point_l;
                         }
@@ -413,9 +385,9 @@ void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_grou
         do {
             if ((require_ground != 0) || (require_material != 0)) {
                 goal->waypoint = goal->best_point;
-                if (vec_distance_xy(&moby->position, &goal->best_point) < 1.0f) {
+                if (func_0038CF38(&moby->position, &goal->best_point) < 1.0f) {
                     sp30 = moby->matrix[0];
-                    vec_set_length(&sp30, &sp30, min_step / 1.25f);
+                    func_0038CF68(&sp30, &sp30, min_step / 1.25f);
 
                     vec_add_ba(&sp30, &sp30, &moby->position);
                     goal->waypoint = sp30;
@@ -514,7 +486,8 @@ s32 nav_check_drop_ahead(void *moby, void *goal) {
         o->floor_moby = coll_hit_moby_00458D50[0];
     }
     ground_z = raycast_down_height_front(&a, 0x22, 0, 0.5f);
-    if (!(ground_z < m->pos.f[2])) {
+    if (ground_z < m->pos.f[2]) {
+    } else {
         return 0;
     }
     if (ground_probe->unk_0C < fabs_asm(ground_z - m->pos.f[2])) {
@@ -527,7 +500,7 @@ s32 nav_check_drop_ahead(void *moby, void *goal) {
     lowest_z = m->pos.f[2] - 2.0f;
     up = coll_hit_normal;
     slope = fast_atan2(up.f[2], vec_length_xy(&up));
-    if (lowest_z < ground_z && slope < 0.17453292f) {
+    if (lowest_z < ground_z && slope < DEG_TO_RAD(10.0f)) {
         o->drop_ground_z = ground_z;
         return 1;
     }

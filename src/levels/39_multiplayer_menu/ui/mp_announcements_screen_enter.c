@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
@@ -31,7 +32,7 @@ void mp_announcements_screen_enter(struct MpMenu *menu) {
     mp_menu_slot_push(0x220000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(menu, text_get(0xFFE));
-    mp_menu_set_footer_left(menu, text_get(0x218));
+    mp_menu_set_footer_left(menu, text_get(BY_VERSION(0x218, 0x218, 0x1FE9)));
     mp_menu_footer_centre_set(menu, text_get(0x1924), 0x706EC8FF, 0.7f, 1.0f);
     mp_menu_set_footer_right(menu, text_get(0xCD5));
     mp_menu_scroll_arrow_set(menu, 0, 0.5f, 0.27f, 0.82f, 0.27f, 0x332299DE);

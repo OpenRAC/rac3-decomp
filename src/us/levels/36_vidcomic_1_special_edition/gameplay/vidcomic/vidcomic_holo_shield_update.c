@@ -54,7 +54,7 @@ void vidcomic_holo_shield_update_us(struct Moby *a0) {
         previous = m->position;
         length = vec_length_us(s);
         vec_add_ab(&m->position, s, &m->position);
-        s->angle2 = angle_add_us(s->angle2, 0.58177644f);
+        s->angle2 = angle_add_us(s->angle2, DEG_TO_RAD(2000.0f) * NTSC_FRAME_TIME);
         vec_set_length_us(&s->unk_10, &s->unk_10, fast_sin_us(s->angle2) * 0.05f);
         vec_set_length_us(&s->unk_20, &s->unk_20, fast_sin_us(s->angle2) * 0.05f);
         vec_add_ab(s, &s->unk_10, s);
@@ -122,7 +122,7 @@ void vidcomic_holo_shield_update_us(struct Moby *a0) {
             temp.y = m->position.y + rand_range_us(-0.5f, 0.5f);
             temp.z = m->position.z + rand_range_us(-0.5f, 0.5f);
             ((vu0_v4 *)(s->unk_60))[i] = temp;
-            ((f32 *)(s->unk_220))[i] = rand_range_us(0.0872664675f, 0.159988523f);
+            ((f32 *)(s->unk_220))[i] = rand_range_us(DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(550.0f) * NTSC_FRAME_TIME);
         }
         if (!holo_shield_slots_full()) holo_shield_slot_add(a0);
         moby_set_state(a0, 2, -1);

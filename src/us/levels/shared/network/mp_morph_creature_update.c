@@ -267,8 +267,8 @@ void mp_morph_creature_update_us(struct Moby *a0) {
             }
         }
     tail4:
-        hero_stick_move_mp(pl, 0, morph_creature_move_speed_us * 0.016666668f);
-        hero_turn_towards_mp_us(pl, 0, 0.1f, 0.25f, 0.2036217451f);
+        hero_stick_move_mp(pl, 0, morph_creature_move_speed_us * NTSC_FRAME_TIME);
+        hero_turn_towards_mp_us(pl, 0, 0.1f, 0.25f, DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME);
         a0->rotation.z = pl->rotation.z;
         hero_approach_speed_mp(pl, morph_creature_accel_us * 0.0102777779f, morph_creature_accel_us * 0.008333334f);
         hero_set_velocity_mp(pl, 99999.0f);
@@ -298,8 +298,8 @@ void mp_morph_creature_update_us(struct Moby *a0) {
             pv->unk_7C = 0.0f;
         }
         pv->unk_7C -= 0.0027222223579883575f;
-        hero_stick_move_mp(pl, 0, morph_creature_move_speed_us * 0.5f * 0.016666668f);
-        hero_turn_towards_mp_us(pl, 0, 0.1f, 0.25f, 0.2036217451f);
+        hero_stick_move_mp(pl, 0, morph_creature_move_speed_us * 0.5f * NTSC_FRAME_TIME);
+        hero_turn_towards_mp_us(pl, 0, 0.1f, 0.25f, DEG_TO_RAD(700.0f) * NTSC_FRAME_TIME);
         a0->rotation.z = pl->rotation.z;
         hero_approach_speed_mp(pl, morph_creature_accel_us * 0.0102777779f, morph_creature_accel_us * 0.008333334f);
         hero_set_velocity_mp(pl, 99999.0f);

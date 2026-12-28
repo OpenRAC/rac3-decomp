@@ -63,7 +63,7 @@ void front_moby_wobble_init(void *o_, void *c_, s32 pos_, s32 dir_, void *amp_, 
         c->unk_6C[i] = k6C[i];
         c->unk_84[i] = rand_angle();
         c->unk_9C[i] = amp[i];
-        c->unk_90[i] = rate[i] * 0.017453292f * 0.016666668f;
+        c->unk_90[i] = rate[i] * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     }
 }
 /* localdecomp:end func_U_003C68F0 */

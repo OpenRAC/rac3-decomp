@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
@@ -155,7 +156,7 @@ s32 mp_staging_update_ready_us(struct MpStagingScreen *obj) {
         if (p == 0) {
             continue;
         }
-        if (p->unk_1C4 & 0x20) {
+        if (p->unk_1C4 & BY_VERSION(0x20, 0x20, 0x80)) {
             struct MpMatchSettings *q;
             s16 *e;
             s16 *st;

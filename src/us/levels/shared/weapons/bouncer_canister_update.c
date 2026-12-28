@@ -119,7 +119,10 @@ void bouncer_canister_update_us(struct Moby *obj) {
                 math_lerp_vec4_us(b, a, c, (f32)i * 0.3333f);
                 life = rand_below_us(6);
                 sign = rand_below_us(2);
-                size = (f32)vars->unk_28 / 50.0f * 65000.0f;
+                {
+                    f32 part = (f32)vars->unk_28 / 50.0f;
+                    size = part * 65000.0f;
+                }
                 p = particle_spawn_smoke_us(b, 0.025f, 1.0f, 1.0f, size + 10000.0f,
                     sign ? -life : life, zero_vector_us_l01, 0x80808080, 1);
                 if (p != 0) {
@@ -188,7 +191,7 @@ void bouncer_canister_update_us(struct Moby *obj) {
                 c[2] = 0.0f;
                 vec3_cross_us(c, c, normal);
                 vec_set_length_us(c, (s32)c, 1.0f);
-                quaternion_from_axis_angle_us(&vars->unk_10.x, (u8 *)c, rand_range_us(0.0523598827f, 0.104719765f));
+                quaternion_from_axis_angle_us(&vars->unk_10.x, (u8 *)c, rand_range_us(DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME));
                 moby_play_sound_us(1, 0, obj);
                 vars->counter += 1;
                 if (vars->counter >= 4) {
@@ -196,7 +199,7 @@ void bouncer_canister_update_us(struct Moby *obj) {
                     f32 dot;
                     *(vu0_q *)&obj->position = coll_resolved_position_us[0];
                     obj->state = 1;
-                    speed = bouncer_canister_radius_us * 0.0523598827f;
+                    speed = bouncer_canister_radius_us * (DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
                     vars->unk_20 = bouncer_canister_roll_time_us;
                     if (vars->heavy != 0) {
                         speed *= bouncer_canister_heavy_radius_scale_us;
@@ -207,7 +210,7 @@ void bouncer_canister_update_us(struct Moby *obj) {
                     vec_sub_ab(vars, vars, along);
                     vec_set_length_us((f32 *)vars, (s32)vars, speed);
                     *(vu0_q *)&vars->unk_10 = *(vu0_q *)c;
-                    vars->unk_10.w = 0.0523598827f;
+                    vars->unk_10.w = DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME;
                 }
             }
         }

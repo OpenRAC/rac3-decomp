@@ -83,7 +83,7 @@ ADDR = re.compile(r"^/\* ([0-9A-F]{6,8}) [0-9A-F]{8} \*/")
 def targets():
     """{target: (kind, dump path, ELF SHA-1, disc program SHA-1 or None)}"""
     out = {}
-    if version.is_us():
+    if not version.is_pal():
         for name, row in levels.read_programs_table().items():
             out[name] = ("core", os.path.join(ROOT, row["path"]), row["elf_sha1"], row["disc_sha1"])
     else:
@@ -381,9 +381,12 @@ def write_target(target, path, with_c=False):
     open(os.path.join(d, "objects.txt"), "w").write(
         "".join("%s\t%s\t%d\n" % ("-" if isinstance(p, tuple) else os.path.relpath(p, ROOT), on(p), i)
                 for i in sorted(paths) for p in paths[i]))
+    import level_symbols as ls
+    from symbols import source
     open(os.path.join(d, "c_functions.txt"), "w").write(
         "".join("%08X\t%s\n" % (x, v[1]) for x, v in sorted(cpieces.items()) if len(v) == 3) +
-        "".join("%08X\t%s\n" % (x, n) for x, v in sorted(cpieces.items()) if len(v) > 3 for n in v[3]) +
+        "".join("%08X\t%s\n" % (x + ls.read_object(v[0])["defined"].get(source(target, n), 0), n)
+                for x, v in sorted(cpieces.items()) if len(v) > 3 for n in v[3]) +
         "".join("# left as assembly: %08X %s: %s\n" % x for x in dropped))
 
 
@@ -395,9 +398,9 @@ def obj_name(target, src):
 # --- C (--c) -----------------------------------------------------------------------------
 
 def program_gp(target):
-    """The NTSC-U program's $gp (config/gp.tsv, read from the disc by tools/gp.py)."""
+    """The program's $gp (config/gp.tsv, read from the disc by tools/gp.py)."""
     import gp
-    return gp.gp_of(target, "us")
+    return gp.gp_of(target, "us" if version.is_us() else version.V)
 
 
 
@@ -410,34 +413,64 @@ def _native_names(level, program=None):
     return vm.NativeNames(level, program)
 
 
+class UsObjects:
+    """The C of one NTSC-U program: tools/c_objects.py's objects, their places and what their names
+    must be (tools/asian.py's Objects is the same for the Japanese and Korean programs)."""
+
+    def __init__(self, target):
+        import version_map as vm
+        self.target = target
+        self.level = int(target.split("_")[1]) if target.startswith("level_") else None
+        self.program = "levels" if self.level is not None else target
+        self.m = vm.Map()
+        self.known = vm.UsNames(self.m, self.program, self.level)
+
+    def functions(self):
+        """[(address, name, object, native)]"""
+        import c_objects
+        built = c_objects.read_index()
+        return [(addr, name, os.path.join(ROOT, built[(prog, name)]), nat)
+                for prog, name, places, rel, nat in c_objects.placements() if (prog, name) in built
+                for t, addr in places if t == self.target]
+
+    def files(self):
+        """[(name, address, object, functions, False)] of the whole files."""
+        import c_objects
+        return [(rel, us0, os.path.join(ROOT, obj), names, False)
+                for prog, rel, _, us0, obj, names in c_objects.read_files() if prog == self.target]
+
+    def size(self, name):
+        """The size of a function of src/, None for NTSC-U's own C."""
+        row = self.m.by_pal.get((self.program, name))
+        return row["size"] if row else None
+
+    def expected(self, name, native):
+        """The address NAME must have here, None when it is not known. NATIVE: a name of src/us/."""
+        if native:
+            return _native_names(self.level, None if self.level is not None else self.target).expected(name)
+        return self.known.expected(name)
+
+
 def c_pieces(target, secs):
     """({address: (object, name, size)}, {name: value}, [(address, name, why)]) of the C linked
-    into one NTSC-U program: tools/c_objects.py's objects at their places here. Each object is laid
+    into one program: the objects UsObjects gives, at their places here. Each object is laid
     over the disc's bytes at its place (level_symbols.derive(): the words without relocations
     must be the disc's, each relocation gives its name's value); a name gets one value in the
-    program, a function's name the address its twin has here (version_map.UsNames), a name an
+    program, a function's name the address its twin has here (expected()), a name an
     object defines that object's place. A function that disagrees stays assembly."""
-    import c_objects
+    import asian
     import c_text_align
     import level_symbols as ls
-    import version_map as vm
-    m = vm.Map()
-    built = c_objects.read_index()
+    objects = asian.Objects(target, UsObjects(target)) if version.V in version.ASIAN else UsObjects(target)
     code = {name: (a, b) for name, a, n, k, b in secs if name in CODE}
     level = int(target.split("_")[1]) if target.startswith("level_") else None
     program = "levels" if level is not None else target
-    known = vm.UsNames(m, program, level)
     cand, dropped = [], []
-    for prog, name, places, rel, nat in c_objects.placements():
-        if (prog, name) not in built:
-            continue
-        for t, addr in places:
-            if t != target:
-                continue
-            if addr % 4:
-                dropped.append((addr, name, "starts on a 4-mod-8 address here; C starts 8-aligned"))
-            else:
-                cand.append((addr, name, os.path.join(ROOT, built[(prog, name)]), nat))
+    for addr, name, obj, nat in objects.functions():
+        if addr % 4:
+            dropped.append((addr, name, "starts on a 4-mod-8 address here; C starts 8-aligned"))
+        else:
+            cand.append((addr, name, obj, nat))
     pieces, values, where = {}, {}, {}
     core_readonly = []
     for addr, name, obj, native in sorted(cand):
@@ -473,8 +506,7 @@ def c_pieces(target, secs):
             continue
         base, data = sec
         if level is not None and not native and addr % 8 == 0:
-            row = m.by_pal.get((program, name))
-            size = row["size"] if row else 0
+            size = objects.size(name) or 0
             tail = addr - base + size
             # The standalone object can have one alignment word after the function.
             # Leave the word to the next piece when this overlay uses it for code.
@@ -511,7 +543,7 @@ def c_pieces(target, secs):
         own = {k: addr + off for k, off in o["defined"].items() if k in o["exported"]}
         bad = None
         for k, x in mine.items():
-            exp = (_native_names(level, None if level is not None else target) if native else known).expected(k) if k not in own else own[k]
+            exp = own[k] if k in own else objects.expected(k, native)
             if k in values and values[k] != x:
                 bad = "%s is 0x%08X here, 0x%08X for %s" % (k, x, values[k], where[k])
             elif exp is not None and exp != x:
@@ -531,9 +563,9 @@ def c_pieces(target, secs):
             dropped.append((addr, name, bad))
             continue
         if addr % 8 and not native:
-            row = m.by_pal.get((program, name))
+            size = objects.size(name)
             # NTSC-U's own C (no PAL twin): its object's size, whose bytes derive() just checked
-            size = row["size"] if row else len(o["text"]) if o["text"] and len(o["text"]) % 8 == 0 else None
+            size = size if size else len(o["text"]) if o["text"] and len(o["text"]) % 8 == 0 else None
             if size is None or len(o["text"]) != size:
                 dropped.append((addr, name, "starts on a 4-mod-8 address here; C starts 8-aligned"))
                 continue
@@ -562,13 +594,9 @@ def c_pieces(target, secs):
             where[k] = name
         pieces[addr] = (obj, name, len(o["text"])) if not datas else (obj, name, len(o["text"]), [name], datas)
     # Whole files take precedence. Only then try standalone core functions with read-only data.
-    whole_files = []
-    if level is None:
-        whole_files = [(rel, us0, os.path.join(ROOT, obj), names, False)
-                       for prog, rel, _, us0, obj, names in c_objects.read_files() if prog == target]
+    whole_files = objects.files() if level is None else []
     data_sections = [(addr, data) for name, addr, _, kind, data in secs if name not in CODE and kind != 8]
     for rel, us0, obj, names, standalone in whole_files + core_readonly:
-        resolver = _native_names(None, target) if rel.startswith("src/us/") else known
         o = ls.read_object(obj)
         end = us0 + len(o["text"])
         if standalone and o["defined"].get(symbols.source(program, rel)) != 0:
@@ -593,7 +621,7 @@ def c_pieces(target, secs):
         mine = {k: x for k, x in v.items() if not k.startswith("\u00a7")}
         bad = None
         for k, x in list(mine.items()) + list(own.items()):
-            exp = own.get(k) if k in own else resolver.expected(k)
+            exp = own.get(k) if k in own else objects.expected(k, rel.startswith("src/us/"))
             if exp is not None and exp != x or k in values and values[k] != x:
                 bad = "%s: 0x%08X against 0x%08X" % (k, x, exp if exp is not None else values[k])
                 break

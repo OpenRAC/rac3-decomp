@@ -139,7 +139,7 @@ void agent_comet_update_us(struct Moby *self) {
         }
         self->state = 1;
         if (D_001A4BE0_003954E0.look_cam_mode != 0) {
-            aim_bend_to_point(st, &self->position, vec_length_us(st), 30.0f, 1.39626336f);
+            aim_bend_to_point(st, &self->position, vec_length_us(st), 30.0f, DEG_TO_RAD(80.0f));
         }
     case 1:
 

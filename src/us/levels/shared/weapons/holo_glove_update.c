@@ -138,7 +138,7 @@ void holo_glove_update_us(struct Moby *glove)
         v[12] = v[8] + rand_range_us(-0.15f, 0.15f);
         v[13] = v[9] + rand_range_us(-0.15f, 0.15f);
         v[14] = v[10] + rand_range_us(-0.15f, 0.15f);
-        yaw = angle_add_us(yaw, rand_range_signed_us(0.0f, -6.2831854820251465f));
+        yaw = angle_add_us(yaw, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
         v[16] = fast_cos_us(yaw) * 0.0125000011f;
         v[17] = fast_sin_us(yaw) * 0.0125000011f;
         v[18] = 0.0f;

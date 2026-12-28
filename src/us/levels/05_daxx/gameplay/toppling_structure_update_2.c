@@ -52,9 +52,9 @@ void daxx_particle_cloud_burst_us(u8 *o) {
         do {
             sgn = 1;
             big = 0;
-            sp = rand_range_us(4.0f, 15.0f) * 0.016666668f;
+            sp = rand_range_us(4.0f, 15.0f) * NTSC_FRAME_TIME;
             r = rand_angle_us();
-            dir_from_angles_us(vp, sp, r, rand_range_us(0.5235988f, 1.5707964f));
+            dir_from_angles_us(vp, sp, r, rand_range_us(DEG_TO_RAD(30.0f), DEG_TO_RAD(90.0f)));
             *(vu0_q *)&pos = ((TopplingStructureUpdate2Data *)o)->unk_E0;
             vec_set_length_us(pp, pp, rand_range_us(0.0f, 4.0f));
             vec_jitter_us(pp, 0.5f);

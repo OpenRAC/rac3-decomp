@@ -103,13 +103,13 @@ void explosion_emit_particles_us(struct Moby *m, void *basis, f32 *off, f32 extr
         pos[2] = m->position.z + rand_range_signed_us(0.0f, 0.1f) * vars->scale;
         up = rand_range_us(0.6f, 1.0f) * vars->scale;
         spd = rand_range_us(9.0f, 12.0f) * vars->scale;
-        ang2 = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        spd = spd * 0.0166666675f;
+        ang2 = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        spd = spd * NTSC_FRAME_TIME;
         v[0] = fast_cos_us(ang2) * spd;
         v[1] = fast_sin_us(ang2) * spd;
         v[2] = 0.0f;
         spd = rand_range_us(0.0f, 12.0f) * vars->scale;
-        v[2] = spd * 0.0166666675f;
+        v[2] = spd * NTSC_FRAME_TIME;
         vec_add_ab(v, v, off);
         {
             p = particle_spawn_sprite_us(pos, v, (n), 0x407FFF, rs, 0x7F, 0x7F, up * 210000.0f, vars->scale * 0.01f * 210000.0f, 0.00405555591f, 1);
@@ -139,13 +139,13 @@ void explosion_emit_particles_us(struct Moby *m, void *basis, f32 *off, f32 extr
         pos[2] = m->position.z + rand_range_signed_us(0.0f, 0.1f) * vars->scale;
         up = rand_range_us(0.75f, 1.5f) * vars->scale;
         spd = rand_range_us(9.0f, 12.0f) * vars->scale;
-        ang2 = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        spd = spd * 0.0166666675f;
+        ang2 = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        spd = spd * NTSC_FRAME_TIME;
         v[0] = fast_cos_us(ang2) * spd;
         v[1] = fast_sin_us(ang2) * spd;
         v[2] = 0.0f;
         spd = rand_range_us(0.0f, 12.0f) * vars->scale;
-        v[2] = spd * 0.0166666675f;
+        v[2] = spd * NTSC_FRAME_TIME;
         vec_add_ab(v, v, off);
         {
             u8 *q7 = particle_spawn_sprite_us(pos, v, (n), 0x8FFF, rs, 0x7F, 0x7F, up * 210000.0f, vars->scale * 0.01f * 210000.0f, 0.00405555591f, 5);
@@ -168,13 +168,13 @@ void explosion_emit_particles_us(struct Moby *m, void *basis, f32 *off, f32 extr
         pos[2] = m->position.z + rand_range_signed_us(0.0f, 0.1f) * vars->scale;
         up = rand_range_us(0.6f, 1.0f) * vars->scale;
         spd = rand_range_us(9.0f, 12.0f) * vars->scale;
-        ang2 = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        spd = spd * 0.0166666675f;
+        ang2 = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        spd = spd * NTSC_FRAME_TIME;
         v[0] = fast_cos_us(ang2) * spd;
         v[1] = fast_sin_us(ang2) * spd;
         v[2] = 0.0f;
         spd = rand_range_us(0.0f, 12.0f) * vars->scale;
-        v[2] = spd * 0.0166666675f;
+        v[2] = spd * NTSC_FRAME_TIME;
         vec_add_ab(v, v, off);
         {
             u8 *q8 = particle_spawn_sprite_us(pos, v, (n), 0x3064FF, rs, 0x7F, 0x7F, up * 210000.0f, vars->scale * 2100.0f, 0.00405555591f, 3);
@@ -186,9 +186,9 @@ void explosion_emit_particles_us(struct Moby *m, void *basis, f32 *off, f32 extr
 
     /* burst type 4 (count at +0x30): sparks along the basis vectors at m+0xC0 / m+0xD0 */
     for (i = 0; i < vars->unk_30; i++) {
-        vec_scale_us(pos, m->matrix, rand_range_us(15.0f, 20.0f) * vars->scale * 0.0166666675f);
-        ang = rand_range_signed_us(0.2617994f, 1.3962634f);
-        spd = rand_range_signed_us(0.2617994f, 1.3962634f);
+        vec_scale_us(pos, m->matrix, rand_range_us(15.0f, 20.0f) * vars->scale * NTSC_FRAME_TIME);
+        ang = rand_range_signed_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
+        spd = rand_range_signed_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
         quaternion_from_axis_angle_us(w, &m->matrix[1], ang);
         quat_rotate_vec_us(v, pos, w);
         quaternion_from_axis_angle_us(w, m->matrix, spd);
@@ -205,7 +205,7 @@ void explosion_emit_particles_us(struct Moby *m, void *basis, f32 *off, f32 extr
 
     if (vars->unk_34 != 0) {
         *(vu0_q *)v = 0;
-        v[2] = vars->scale * 8.0f * 0.0166666675f;
+        v[2] = vars->scale * 8.0f * NTSC_FRAME_TIME;
         *(vu0_q *)pos = *(vu0_q *)v;
         vec_add_ab(pos, pos, off);
         explosion_dome_spawn_us(m, &m->position, pos, 0x10, 0xFF, 0, 0, 0x28, vars->scale * 3.5f);
@@ -221,9 +221,9 @@ void explosion_emit_particles_us(struct Moby *m, void *basis, f32 *off, f32 extr
         pos[0] = m->position.x + rand_range_signed_us(0.0f, 1.0f) * vars->scale;
         pos[1] = m->position.y + rand_range_signed_us(0.0f, 1.0f) * vars->scale;
         pos[2] = m->position.z + rand_range_signed_us(0.0f, 1.0f) * vars->scale;
-        spd = rand_range_us(0.0166666675f, 0.0333333351f) * vars->scale;
-        ang = rand_range_signed_us(0.0f, 1.3962634f);
-        dir_from_angles_us(v, spd, angle_add_us(yaw, rand_range_signed_us(0.0f, 1.5707964f)), ang);
+        spd = rand_range_us(NTSC_FRAME_TIME, 0.0333333351f) * vars->scale;
+        ang = rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f));
+        dir_from_angles_us(v, spd, angle_add_us(yaw, rand_range_signed_us(0.0f, DEG_TO_RAD(90.0f))), ang);
         vec_add_ab(v, v, off);
         {
             struct Particle *q10 = particle_spawn_smoke_us(pos, 0.0f, 1.0f, 1.01f, vars->scale * 1.5f * 210000.0f, sgn, v, 0x7F60A0FF, 0);

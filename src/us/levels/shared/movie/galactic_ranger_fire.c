@@ -38,10 +38,10 @@ void galactic_ranger_fire_us(struct Moby *o) {
         vec_sub_ab(&c, &b, &a);
         ang = angle_sub_us(fast_atan2_us(c.x, c.y), angle_add_us(st->unk_518, o->rotation.z));
         h = fast_atan2_us(vec_length_xy_us(&c), c.z);
-        if (0.4363323152065277f < ang) {
-            ang = 0.4363323152065277f;
-        } else if (ang < -0.4363323152065277f) {
-            ang = -0.4363323152065277f;
+        if (DEG_TO_RAD(25.0f) < ang) {
+            ang = DEG_TO_RAD(25.0f);
+        } else if (ang < -DEG_TO_RAD(25.0f)) {
+            ang = -DEG_TO_RAD(25.0f);
         }
         dir_from_angles_us(&c, 1.0f, angle_add_us(angle_add_us(st->unk_518, o->rotation.z), ang), h);
         galactic_ranger_shot_spawn(o, &a, &c, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, own->damage, 0.6499999761581421f);
@@ -53,10 +53,10 @@ void galactic_ranger_fire_us(struct Moby *o) {
         vec_sub_ab(&c, &b, &a);
         ang = angle_sub_us(fast_atan2_us(c.x, c.y), angle_add_us(st->unk_518, o->rotation.z));
         h = fast_atan2_us(vec_length_xy_us(&c), c.z);
-        if (0.4363323152065277f < ang) {
-            ang = 0.4363323152065277f;
-        } else if (ang < -0.4363323152065277f) {
-            ang = -0.4363323152065277f;
+        if (DEG_TO_RAD(25.0f) < ang) {
+            ang = DEG_TO_RAD(25.0f);
+        } else if (ang < -DEG_TO_RAD(25.0f)) {
+            ang = -DEG_TO_RAD(25.0f);
         }
         dir_from_angles_us(&c, 1.0f, angle_add_us(angle_add_us(st->unk_518, o->rotation.z), ang), h);
         galactic_ranger_shot_spawn(o, &a, &c, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.6499999761581421f);

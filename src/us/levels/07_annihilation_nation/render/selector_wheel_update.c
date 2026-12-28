@@ -68,8 +68,11 @@ void selector_wheel_update_us(struct Moby *obj) {
         f32 phase;
         v->phase += selector_wheel_pulse_step_us;
         if (v->phase >= 2.0f) v->phase -= 2.0f;
-        if (v->phase > 1.0f) phase = 2.0f - v->phase;
-        else phase = v->phase;
+        if (!(v->phase > 1.0f)) {
+            phase = v->phase;
+        } else {
+            phase = 2.0f - v->phase;
+        }
         *(void * *)&obj->glow_color = colour_lerp_us(selector_wheel_base_color_us, selector_wheel_pulse_color_us, phase);
         break;
     }

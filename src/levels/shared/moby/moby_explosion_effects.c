@@ -283,8 +283,8 @@ void target_arrow_draw(struct Moby *moby) {
     vec_sub_ba(offset, pvars, &hero.pos);
     moby->rotation.z = fast_atan2(offset[0], offset[1]);
     pitch = angle_between(moby->rotation.z, *(f32 *)(camera_forward - 8));
-    pitch -= 1.5707964f;
-    pitch *= 0.63661975f;
+    pitch -= DEG_TO_RAD(90.0f);
+    pitch *= (1.0f / DEG_TO_RAD(90.0f));
     pitch *= target_arrow_pitch_scale;
     moby->rotation.y = (target_arrow_pointing_pitch - pitch) * pvars->blend + pitch;
     mat3_from_euler_vu0(moby->matrix, &moby->rotation);
@@ -311,7 +311,7 @@ void target_arrow_draw(struct Moby *moby) {
     }
     /* The order of the two strips depends on whether the arrow points away from the camera (yaws
        within 90 degrees), probably so the nearer one is drawn last. */
-    if (angle_between(moby->rotation.z, view_data->angle_b) < 1.5707964f) {
+    if (angle_between(moby->rotation.z, view_data->angle_b) < DEG_TO_RAD(90.0f)) {
         uvs_a = &target_arrow_strip8_uvs;
         verts_a = target_arrow_strip8_verts;
         count_a = 8;

@@ -133,7 +133,7 @@ void qwack_duck_egg_update_us(struct Moby *self) {
                             struct Moby *t = ball_touched_mobys_us[i];
                             struct DamageRecord *h;
                             if (t->in_view != 0 && !moby_is_class_500_to_540_us(t) && (h = moby_damage_record_us(t)) != 0 &&
-                                !(h->health <= 0.0f) && t != 0 && t->pclass != 0 &&
+                                ((h->health <= 0.0f) == 0) && t != 0 && t->pclass != 0 &&
                                 t->pclass->kind == 5) {
                                 f32 d = vec_distance_us(&t->position, &self->position);
                                 if (d < nearest) {
@@ -179,12 +179,12 @@ void qwack_duck_egg_update_us(struct Moby *self) {
                 axis.z = 0.0f;
                 vec3_cross_us(&axis, &axis, &dir);
                 vec_set_length_us(&axis, &axis, 1.0f);
-                angle = rand_range_signed_us(0.0f, 0.5235988f);
+                angle = rand_range_signed_us(0.0f, DEG_TO_RAD(30.0f));
                 if (fabs_asm(angle) < 1e-05f) {
                     quaternion_from_axis_angle_us(&turn, &dir, angle);
                     quat_rotate_vec_us(&axis, &axis, &turn);
                 }
-                speed = ((f32)vars->fuse_timer + 1.0f) * 0.017453292f * 0.016666668f;
+                speed = ((f32)vars->fuse_timer + 1.0f) * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
                 quaternion_from_axis_angle_us(vars->quat, &axis, rand_range_us(speed, speed));
                 moby_play_sound_us(0, 0, self);
                 if (vec_length_us(&vars->velocity) <= 0.008333334f) {
@@ -264,7 +264,7 @@ void qwack_duck_egg_update_us(struct Moby *self) {
             pos.y += rand_range_us(-0.02f, 0.02f);
             pos.z += rand_range_us(-0.02f, 0.02f);
             gravity_up(&self->position, &vel);
-            vec_scale_us(&vel, &vel, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+            vec_scale_us(&vel, &vel, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
             if (rand_below_us(4)) {
                 color = rand_int_us(0x40, 0x64) | 0x5F404000;
             } else {
@@ -278,7 +278,7 @@ void qwack_duck_egg_update_us(struct Moby *self) {
             }
         }
         gravity_up(&self->position, &vel);
-        vec_scale_us(&vel, &vel, rand_range_us(0.4f, 1.0f) * 0.016666668f);
+        vec_scale_us(&vel, &vel, rand_range_us(0.4f, 1.0f) * NTSC_FRAME_TIME);
         pos.x += rand_range_us(-0.02f, 0.02f);
         pos.y += rand_range_us(-0.02f, 0.02f);
         pos.z += rand_range_us(-0.02f, 0.02f);

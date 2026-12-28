@@ -174,8 +174,8 @@ s32 hit_reaction_start_us(void *moby, struct SideFighterTakeRecord *knockback, v
         } else {
             ret = 0;
         }
-        r->unk_90 = 0.10471976548433304f;
-        r->unk_94 = 0.41887906193733215f;
+        r->unk_90 = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+        r->unk_94 = DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME;
         break;
     }
     if (side_fighter_is_blocking(obj) == 0) {
@@ -203,7 +203,7 @@ s32 hit_reaction_start_us(void *moby, struct SideFighterTakeRecord *knockback, v
             vec_set_length_us(v40, v30, -x1 * k);
             vec_add_ab(&r->unk_80, &r->unk_80, v40);
         } else {
-            steer_reaction_direction_us(obj, dir, dir, 5.0f, 0.7853982f, 4.0f);
+            steer_reaction_direction_us(obj, dir, dir, 5.0f, DEG_TO_RAD(45.0f), 4.0f);
             if (vec_length_xy_us(dir) < 1.0f) {
                 set_vector_length_xy_us(dir, dir, 1.0f);
             }

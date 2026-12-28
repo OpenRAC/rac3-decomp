@@ -54,24 +54,12 @@ u32 hover_enemy_state4_turn_decel[] = {
 #include "data_inc/D_L24_001DD600.inc"
 };
 
-u32 D_L24_001DD600_00359490[] = {
-#include "data_inc/D_L24_001DD600_00359490.inc"
-};
-
 u32 hover_enemy_state4_turn_speed[] = {
 #include "data_inc/D_L24_001DD604.inc"
 };
 
-u32 D_L24_001DD604_00359490[] = {
-#include "data_inc/D_L24_001DD604_00359490.inc"
-};
-
 u32 hover_enemy_state6_top_speed[] = {
 #include "data_inc/D_L24_001DD610.inc"
-};
-
-u32 D_L24_001DD610_00359490[] = {
-#include "data_inc/D_L24_001DD610_00359490.inc"
 };
 
 u32 hover_enemy_state6_accel[] = {
@@ -82,44 +70,56 @@ u32 hover_enemy_state6_decel[] = {
 #include "data_inc/D_L24_001DD618.inc"
 };
 
-u32 D_L24_001DD618_00359B80[] = {
-#include "data_inc/D_L24_001DD618_00359B80.inc"
-};
-
 u32 hover_enemy_state6_turn_speed[] = {
 #include "data_inc/D_L24_001DD61C.inc"
-};
-
-u32 D_L24_001DD61C_00359B80[] = {
-#include "data_inc/D_L24_001DD61C_00359B80.inc"
 };
 
 u32 hover_enemy_state6_turn_accel[] = {
 #include "data_inc/D_L24_001DD620.inc"
 };
 
-u32 D_L24_001DD620_00359B80[] = {
-#include "data_inc/D_L24_001DD620_00359B80.inc"
-};
-
 u32 hover_enemy_state6_turn_decel[] = {
 #include "data_inc/D_L24_001DD624.inc"
-};
-
-u32 D_L24_001DD624_00359B80[] = {
-#include "data_inc/D_L24_001DD624_00359B80.inc"
 };
 
 u32 hover_enemy_charge_top_speed[] = {
 #include "data_inc/D_L24_001DD628.inc"
 };
 
-u32 D_L24_001DD628_00359B80[] = {
-#include "data_inc/D_L24_001DD628_00359B80.inc"
-};
-
 u32 hover_enemy_charge_accel[] = {
 #include "data_inc/D_L24_001DD62C.inc"
+};
+
+u32 D_L24_001DD600_00359490[] = {
+#include "data_inc/D_L24_001DD600_00359490.inc"
+};
+
+u32 D_L24_001DD604_00359490[] = {
+#include "data_inc/D_L24_001DD604_00359490.inc"
+};
+
+u32 D_L24_001DD610_00359490[] = {
+#include "data_inc/D_L24_001DD610_00359490.inc"
+};
+
+u32 D_L24_001DD618_00359B80[] = {
+#include "data_inc/D_L24_001DD618_00359B80.inc"
+};
+
+u32 D_L24_001DD61C_00359B80[] = {
+#include "data_inc/D_L24_001DD61C_00359B80.inc"
+};
+
+u32 D_L24_001DD620_00359B80[] = {
+#include "data_inc/D_L24_001DD620_00359B80.inc"
+};
+
+u32 D_L24_001DD624_00359B80[] = {
+#include "data_inc/D_L24_001DD624_00359B80.inc"
+};
+
+u32 D_L24_001DD628_00359B80[] = {
+#include "data_inc/D_L24_001DD628_00359B80.inc"
 };
 
 u32 D_L24_001DD634_00359B80[] = {

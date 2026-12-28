@@ -73,14 +73,14 @@ void koros_cutscene_update_us(void) {
         t = m->oclass;
         if (t == 0xFA0) {
             if (m->pvar != 0) {
-                moby_colour_pulse(m, (u8 *)m->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                moby_colour_pulse(m, (u8 *)m->pvar + 0xC, 0x80AAAAD2, 0x80396464, DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
             }
         } else if (t == 0x1DEE || t == 0x19BC) {
-            moby_colour_pulse(m, &D_L14_001D6A90_0040C510, 0x80505080, 0x80404038, 0.031997703f);
+            moby_colour_pulse(m, &D_L14_001D6A90_0040C510, 0x80505080, 0x80404038, DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
         } else if (t == 0x1977) {
-            moby_colour_pulse(m, &D_L14_001D6A94_0040C510, 0x8080AAAA, 0x80464646, 0.03781547f);
+            moby_colour_pulse(m, &D_L14_001D6A94_0040C510, 0x8080AAAA, 0x80464646, DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
         } else if (t == 0x1766) {
-            moby_colour_pulse(m, &D_L14_001D6A98_0040C510, 0x80AAAAFF, 0x80646496, 0.11053753f);
+            moby_colour_pulse(m, &D_L14_001D6A98_0040C510, 0x80AAAAFF, 0x80646496, DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
         } else if (t == 0x195B || t == 0x1B58 || t == 0x195C || t == 0x175A) {
             draw_callback2_add(moby_joint2_glow_draw, m);
         }
@@ -92,8 +92,8 @@ void koros_cutscene_update_us(void) {
         }
         if (D_L14_001E6480_0040C510.unk_30 == 1) {
             *(vu0_q *)&v = 0;
-            v.y = 0.20902063f;
-            v.z = 2.05327511f;
+            v.y = DEG_TO_RAD(11.976f);
+            v.z = DEG_TO_RAD(117.644f);
             v.w = 1.0f;
             koros_cutscene_sparks_reset();
             obj = D_L14_001E6480_0040C510.mobys[4];

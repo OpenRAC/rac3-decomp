@@ -48,7 +48,7 @@ void cutscene_screen_noise_draw_us(void) {
     if (D_L01_001D6AF5_00420978 != 0) {
         col = ((rand_below_us(0x1E) + 0x96) << 24) | 0x323232;
     } else {
-        f = fast_sin_us(angle_wrap_us((f32)playing_scene_frame_us[0] * 0.017453292f));
+        f = fast_sin_us(angle_wrap_us((f32)playing_scene_frame_us[0] * DEG_TO_RAD(1.0f)));
         base = D_L01_001D6C18_00420978;
         f = (f32)D_L01_001D6C14_00420978 * fabs_asm(f) + (f32)base;
         col = (((s32)f + rand_below_us(base)) << 24) | (D_L01_001D6C1C_00420978 << 16) | (D_L01_001D6C1C_00420978 << 8) | D_L01_001D6C1C_00420978;

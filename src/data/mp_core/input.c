@@ -34,10 +34,6 @@ s32 input_timer_handler_id[] = {
 #include "data_inc/D_001A37B0.inc"
 };
 
-u8 mp_multitap_status_message[] = {
-#include "data_inc/D_001B6290_0013C190.inc"
-};
-
 s8 mp_multitap_bind_message[] = {
 #include "data_inc/D_001B61E0.inc"
 };
@@ -56,6 +52,10 @@ u8 mp_multitap_open_message[] = {
 
 s8 mp_multitap_close_message[] = {
 #include "data_inc/D_001B6270.inc"
+};
+
+u8 mp_multitap_status_message[] = {
+#include "data_inc/D_001B6290_0013C190.inc"
 };
 
 u8 mp_multitap_query_version_message[] = {
@@ -112,10 +112,6 @@ s8 input_already_initialized_text[] = {
 
 s8 input_client_version_text[] = {
 #include "data_inc/D_001C2858.inc"
-};
-
-s32 mp_current_mode[] = {
-#include "data_inc/D_00241128.inc"
 };
 
 u32 mp_second_port_pad[] = {

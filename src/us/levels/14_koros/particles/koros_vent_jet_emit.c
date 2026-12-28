@@ -107,7 +107,7 @@ void koros_vent_jet_emit_us(struct Moby *a0, s32 dir) {
         x = koros_vent_jet_spread_us * t;
         rand_direction_us(&r, x * 0.5f, x);
         vec_add_ab(&r, &r, &d);
-        vec_set_length_us(&r, &r, rand_range_us(koros_vent_jet_speed_us * 0.5f, koros_vent_jet_speed_us) * 0.016666668f);
+        vec_set_length_us(&r, &r, rand_range_us(koros_vent_jet_speed_us * 0.5f, koros_vent_jet_speed_us) * NTSC_FRAME_TIME);
         col = rand_below_us(4) ? koros_vent_jet_color_main_us : koros_vent_jet_color_rare_us;
         col |= alpha << 24;
         k = rand_int_us(-2, 2);

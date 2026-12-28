@@ -82,7 +82,7 @@ void thrown_object_update_us(struct Moby *a0) {
         p.x = 0.0f;
         p.y = 0.0f;
         p.z = 0.5f;
-        moby_rotate_about_point(a0, &p, 0.1454441100358963f, 0.1745329350233078f, 0.20943953096866608f);
+        moby_rotate_about_point(a0, &p, DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(600.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         vec_add_ba(&p, &a0->position, &((ThrownObjectVars *)v)->off);
         v->velocity.z -= v->velocity.w;
         damage_info_fill(&u.h, a0, v->damage_type, v->damage, v);
@@ -160,12 +160,12 @@ fail:
                 ang = rand_angle_us();
                 r = rand_range_us(1.0f, 8.0f);
                 z = rand_range_us(2.0f, 6.0f);
-                r *= 0.01666666753590107f;
+                r *= NTSC_FRAME_TIME;
                 /* BUG: both limits are the same, so this is always 0.0. */
-                vec_scale_us(&u.s.d, v, rand_range_us(0.0f, 0.0f) * 0.01666666753590107f);
+                vec_scale_us(&u.s.d, v, rand_range_us(0.0f, 0.0f) * NTSC_FRAME_TIME);
                 u.s.d.x += fast_cos_us(ang) * r;
                 u.s.d.y += fast_sin_us(ang) * r;
-                u.s.d.z += z * 0.01666666753590107f;
+                u.s.d.z += z * NTSC_FRAME_TIME;
                 u.s.b = u.s.d;
                 u.s.b.z -= 0.1666666716337204f;
                 for (j = 0; j < 10; j++) {

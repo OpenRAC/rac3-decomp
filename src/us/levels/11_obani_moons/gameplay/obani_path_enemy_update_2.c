@@ -34,10 +34,10 @@ s32 obani_path_enemy_init_us(struct Moby *a0)
     v->walker.clearance = 0.5f;
     v->walker.step_up = 0.5f;
     v->walker.step_down = 1.0f;
-    v->walker.max_slope = 0.785398185f;
-    v->walker.turn_limit = 0.34906584f;
+    v->walker.max_slope = DEG_TO_RAD(45.0f);
+    v->walker.turn_limit = DEG_TO_RAD(20.0f);
     v->walker.gravity = 0.0027222223579883575f;
-    walker_set_params(a0, 0.013888888992369175f, 0.3333333432674408f, 0.0069813174195587635f, 0.20943953096866608f);
+    walker_set_params(a0, 0.013888888992369175f, 0.3333333432674408f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     v->damage.look_distance = 0x14;
     v->damage.look_height = 0xE;
     if (v->damage.max_health == 0) {

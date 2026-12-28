@@ -275,7 +275,7 @@ void soldier_bot_update_us(struct Moby *m) {
             u8 a;
             u8 b;
             pv->torso->state = 4;
-            walker_set_params(m, 0.008333333768f, 0.04333333299f, 0.01454441063f, 0.14544411f);
+            walker_set_params(m, 0.008333333768f, 0.04333333299f, (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
             a = 0;
             b = 0;
             if ((pv->patrol_path != -1) && (m->behavior == 0)) {
@@ -492,7 +492,7 @@ void soldier_bot_update_us(struct Moby *m) {
         break;
     case 9:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(m, 0.008333333768f, 0.04333333299f, 0.01454441063f, 0.14544411f);
+            walker_set_params(m, 0.008333333768f, 0.04333333299f, (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
         }
         if (vec_distance_xy_us((u8 *)&m->position, (u8 *)&pv->start_point) > 0.5f) {
             walker_step_facing_point(m, (u8 *)&pv->start_point);
@@ -505,7 +505,7 @@ void soldier_bot_update_us(struct Moby *m) {
             if (pv->walker.turn_limit < fabs_asm(angle_between_us(m->rotation.z, pv->start_yaw))) {
                 walker_turn_towards(m, pv->start_yaw);
             } else {
-                walker_set_params(m, 0.008333333768f, 0.125f, 0.01454441063f, 0.14544411f);
+                walker_set_params(m, 0.008333333768f, 0.125f, (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
                 moby_set_state(m, 1, 0);
                 soldier_bot_anim_blend(m, 0, 0, 10);
             }
@@ -516,14 +516,14 @@ void soldier_bot_update_us(struct Moby *m) {
             f32 a;
             m->pending_flags &= 0xFE;
             if (pv->legs_and_torso != 0) {
-                walker_set_params(m, 0.008333333768f, 0.04333333299f, 0.01454441063f, 0.14544411f);
+                walker_set_params(m, 0.008333333768f, 0.04333333299f, (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
             } else if (soldier_bot_is_flying((u8 *)m) != 0) {
-                walker_set_params(m, 0.008333333768f, 0.125f, 0.004848137032f, 0.14544411f);
+                walker_set_params(m, 0.008333333768f, 0.125f, (DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
             } else {
-                walker_set_params(m, 0.008333333768f, 0.125f, 0.01454441063f, 0.14544411f);
+                walker_set_params(m, 0.008333333768f, 0.125f, (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
             }
             pv->step = 0;
-            a = rand_range_us(5.0f, 10.0f) * 0.017453292f;
+            a = rand_range_us(5.0f, 10.0f) * DEG_TO_RAD(1.0f);
             if (rand_below_us(2) != 0) {
                 a = -a;
             }
@@ -556,7 +556,7 @@ void soldier_bot_update_us(struct Moby *m) {
                 pv->torso->state = 4;
                 s = pv->legs_and_torso;
                 pv->legs_and_torso = 0;
-                walker_set_params(m, 0.008333333768f, 0.125f, 0.01454441063f, 0.14544411f);
+                walker_set_params(m, 0.008333333768f, 0.125f, (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
                 soldier_bot_start_move_anim_us((struct Moby *)m);
                 pv->legs_and_torso = s;
                 if (pv->delayed == 0) {
@@ -698,7 +698,7 @@ void soldier_bot_update_us(struct Moby *m) {
                     }
                     p = D_L05_0021EE00_00355090[pv->enter_path];
                     if (soldier_bot_is_flying((u8 *)m) != 0) {
-                        walker_set_params(m, 0.008333333768f, pv->enter_speed * 0.01666666754f, 0.004848137032f, 0.14544411f);
+                        walker_set_params(m, 0.008333333768f, pv->enter_speed * NTSC_FRAME_TIME, (DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
                     }
                     if (pv->mode_done != 0) {
                         f32 d;
@@ -1130,7 +1130,7 @@ void soldier_bot_update_us(struct Moby *m) {
     case 16:
         if (moby_state_entered(m) != 0) {
             pv->torso->state = 0;
-            walker_set_params(m, 0.008333333768f, 0.125f, 0.01454441063f, 0.14544411f);
+            walker_set_params(m, 0.008333333768f, 0.125f, (DEG_TO_RAD(3000.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(500.0f) * NTSC_FRAME_TIME);
             nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal.waypoint.x);
             pv->step = 2;
             if ((m->prev_seq != 0xF) && (m->cur_seq != 0xF)) {

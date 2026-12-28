@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -845,11 +846,13 @@ void shock_blaster_charge_rings(struct Moby *moby) {
     extern void fx_ring_fan(void *,s32,u32,s32,s32,f32);
     ChargeRingVector matrix[4];
     ChargeRingVector ring_pos, aim_dir, angles, offset;
+
+    RETURN_IF_REMOVED(moby);
     moby_point_position((s32)moby,0,&ring_pos);
     if(hero_0036D8C8.gun_points_up) vec_scale(&aim_dir,&moby->matrix[1],-1.0f);
     else aim_dir.q=*(vu0_q *)&hero_0036D8C8.body_moby->matrix[0];
     angles.f[0]=0.0f;
-    angles.f[1]=-fast_atan2(vec_length_xy(&aim_dir),aim_dir.f[2]) + -1.5707964f;
+    angles.f[1]=-fast_atan2(vec_length_xy(&aim_dir),aim_dir.f[2]) + -DEG_TO_RAD(90.0f);
     angles.f[2]=fast_atan2(aim_dir.f[0],aim_dir.f[1]);
     angles.f[3]=1.0f;
     matrix_from_angles(matrix,&angles);
@@ -878,6 +881,7 @@ extern void screen_warp_draw(void *, s32, s32, f32, f32, f32, f32);
    charge timer says. */
 void shock_blaster_charge_warp(s32 moby) {
     u8 muzzle_pos[16];
+    RETURN_IF_REMOVED((struct Moby *)moby);
     moby_point_position(moby, 0, muzzle_pos);
     screen_warp_draw(muzzle_pos, 66, shock_blaster_charge_warp_timer * 5, 1.0f, 0.0f, 0.0f, 0.9f);
 }
@@ -1649,7 +1653,10 @@ extern void landing_marker_draw(u8 *, u8 *, s32, s32, f32);
 /* Draw callback: draws the Nitro Launcher's landing marker when a landing point was found and
    the launcher has ammo. */
 void nitro_marker_draw(struct Moby *moby) {
-    struct InfectorV5MarkerVars *vars = (struct InfectorV5MarkerVars *)moby->pvar;
+    struct InfectorV5MarkerVars *vars;
+
+    RETURN_IF_REMOVED(moby);
+    vars = (struct InfectorV5MarkerVars *)moby->pvar;
     if (vars->unk_24 == 0) {
         return;
     }
@@ -2000,8 +2007,8 @@ struct Moby *blade_disc_spawn(void *owner, vu0_q *position, vu0_q *direction, f3
             vec_set_length(disc->matrix, disc->matrix, 1.0f);
             vec3_cross(&disc->matrix[2], &hero_003706F0.body_moby->matrix[1], disc->matrix);
             vec3_cross(&disc->matrix[1], disc->matrix, &disc->matrix[2]);
-            vec_rotate_axis(&disc->matrix[1], &disc->matrix[1], vars, 1.57079637f);
-            vec_rotate_axis(&disc->matrix[2], &disc->matrix[2], vars, 1.57079637f);
+            vec_rotate_axis(&disc->matrix[1], &disc->matrix[1], vars, DEG_TO_RAD(90.0f));
+            vec_rotate_axis(&disc->matrix[2], &disc->matrix[2], vars, DEG_TO_RAD(90.0f));
         }
         flat_velocity = (vu0_q *)vars->flat_velocity;
         *flat_velocity = *(vu0_q *)&vars->unk_00;
@@ -2014,8 +2021,8 @@ struct Moby *blade_disc_spawn(void *owner, vu0_q *position, vu0_q *direction, f3
             vec_set_length(flat_velocity, flat_velocity, 1.0f);
         }
         if (hero_003706F0.look_cam_mode) {
-            aim_bend_to_point(flat_velocity, position, vec_length(flat_velocity), 30.0f, 1.39626336f);
-            aim_bend_to_point(vars, position, vec_length(vars), 30.0f, 1.39626336f);
+            aim_bend_to_point(flat_velocity, position, vec_length(flat_velocity), 30.0f, DEG_TO_RAD(80.0f));
+            aim_bend_to_point(vars, position, vec_length(vars), 30.0f, DEG_TO_RAD(80.0f));
         }
         vars->curve = projectile_curve_acquire(disc, 0, 1.0f, 1.0f, 1.0f);
     }
@@ -2594,7 +2601,7 @@ void disc_blade_sprites_draw(struct Moby *disc) {
     u32 colour_b = 0x10007FFF;  /* (0xFF, 0x7F, 0) at 0x10 */
     f32 phase;
 
-    phase = angle_add(vars->phase, disc_blade_sprite_roll_degrees * 0.01745329238474369f);
+    phase = angle_add(vars->phase, disc_blade_sprite_roll_degrees * DEG_TO_RAD(1.0f));
     vars->phase = phase;
     if ((u32)(vars->level - 2) < 2) {
         colour_a = 0x20FF2020;  /* V3-V4 (0x20, 0x20, 0xFF) */
@@ -2834,8 +2841,10 @@ void holo_glove_marker_draw(struct Moby *moby) {
     u8 up_dir[16];
     LandingMarkerColours steep_colors;
     f32 glove_pos[4];
-    struct HoloGloveMarkerVars *vars = moby->pvar;
+    struct HoloGloveMarkerVars *vars;
 
+    RETURN_IF_REMOVED(moby);
+    vars = moby->pvar;
     gravity_up(vars, up_dir);
     if (vec3_dot(vars->unk_10, up_dir) <= 0.9f) {
         vars->unk_28 = 0;
@@ -2851,7 +2860,7 @@ void holo_glove_marker_draw(struct Moby *moby) {
         }
     }
     ((void (*)(void *a, s32 b, void *c))moby_point_position)(moby, 1, glove_pos);
-    vars->sprite_spin = angle_add(vars->sprite_spin, 0.017453292f);
+    vars->sprite_spin = angle_add(vars->sprite_spin, DEG_TO_RAD(1.0f));
     if (hero_ground_carry_check()) {
         vec_copy_unless_flag(glove_pos, glove_pos);
     }

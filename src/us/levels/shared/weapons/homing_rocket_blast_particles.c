@@ -69,13 +69,13 @@ void homing_rocket_blast_particles_us(void *o, void *unused) {
         pos.z = self->unk_18 + scatter_table_next() * 0.1f * 1.75f * 0.25f;
         s = rand_range_us(0.6f, 1.0f) * 1.75f;
         t = rand_range_us(9.0f, 12.0f) * 1.75f;
-        a = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        t *= 0.016666668f;
+        a = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        t *= NTSC_FRAME_TIME;
         vel.x = fast_cos_us(a) * t;
         vel.y = fast_sin_us(a) * t;
         vel.z = 0.0f;
         t = rand_range_us(0.0f, 12.0f) * 1.75f;
-        vel.z = t * 0.016666668f * 0.25f;
+        vel.z = t * NTSC_FRAME_TIME * 0.25f;
         particle_spawn_sprite_us(&pos, &vel, rand_int_us(30, 50), D_L12_001DF024_003D4058, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 1);
         n = -(n * 2);
@@ -94,13 +94,13 @@ void homing_rocket_blast_particles_us(void *o, void *unused) {
         pos.z = self->unk_18 + scatter_table_next() * 0.1f * 1.75f * 0.25f;
         s = rand_range_us(0.75f, 1.5f) * 1.75f;
         t = rand_range_us(9.0f, 12.0f) * 1.75f;
-        a = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        t *= 0.016666668f;
+        a = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        t *= NTSC_FRAME_TIME;
         vel.x = fast_cos_us(a) * t;
         vel.y = fast_sin_us(a) * t;
         vel.z = 0.0f;
         t = rand_range_us(0.0f, 12.0f) * 1.75f;
-        vel.z = t * 0.016666668f * 0.25f;
+        vel.z = t * NTSC_FRAME_TIME * 0.25f;
         particle_spawn_sprite_us(&pos, &vel, rand_int_us(30, 50), homing_rocket_blast_second_colour_us, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 5);
     }
@@ -111,13 +111,13 @@ void homing_rocket_blast_particles_us(void *o, void *unused) {
         pos.z = self->unk_18 + scatter_table_next() * 0.1f * 1.75f * 0.25f;
         s = rand_range_us(0.6f, 1.0f) * 1.75f;
         t = rand_range_us(9.0f, 12.0f) * 1.75f;
-        a = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-        t *= 0.016666668f;
+        a = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+        t *= NTSC_FRAME_TIME;
         vel.x = fast_cos_us(a) * t;
         vel.y = fast_sin_us(a) * t;
         vel.z = 0.0f;
         t = rand_range_us(0.0f, 12.0f) * 1.75f;
-        vel.z = t * 0.016666668f * 0.25f;
+        vel.z = t * NTSC_FRAME_TIME * 0.25f;
         particle_spawn_sprite_us(&pos, &vel, rand_int_us(30, 50), D_L12_001DF030_003D4058, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 3);
     }

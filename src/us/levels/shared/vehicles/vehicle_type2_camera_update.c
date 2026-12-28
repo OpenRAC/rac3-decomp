@@ -71,7 +71,7 @@ void vehicle_type2_camera_update_us(struct Moby *self) {
     if (m->is_local != 0) {
         s32 c = o->unk_1F8->unk_2D8->unk_24C9;
         fps_cam_apply_to_scripted_mp(o->cam, c);
-        camera_fov_set_us(c, 0, 0, vehicle_type2_camera_fov_degrees_us[o->zoomed] * 0.017453292f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set_us(c, 0, 0, vehicle_type2_camera_fov_degrees_us[o->zoomed] * DEG_TO_RAD(1.0f), 0.005f, 0.2f, 0.0f);
     }
 }
 /* localdecomp:end func_L39_0052C7E0 */

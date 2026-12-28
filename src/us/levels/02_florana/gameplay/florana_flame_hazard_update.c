@@ -127,7 +127,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
         v->v.z -= v->gravity;
         vec_add_ab(&self->pos, &self->pos, &v->v);
         self->angle = angle_add_us(self->angle, v->angle);
-        if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
+        if (v->unk_06 == 1) self->unk_F8 = DEG_TO_RAD(135.0f);
         if (self->pos.x < 2.0f || self->pos.x > 1021.0f || self->pos.y < 2.0f || self->pos.y > 1021.0f
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
@@ -155,9 +155,9 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             for (i = 0; i < cnt; i++) {
                 f32 f = rand_range_us(0.3f, 0.6f) * 210000.0f;
                 struct Particle *rr;
-                a.v[1].x = rand_range_signed_us(0.0f, 0.0166666675f);
-                a.v[1].y = rand_range_signed_us(0.0f, 0.0166666675f);
-                a.v[1].z = rand_range_us(0.25f, 0.8f) * 0.0166666675f;
+                a.v[1].x = rand_range_signed_us(0.0f, NTSC_FRAME_TIME);
+                a.v[1].y = rand_range_signed_us(0.0f, NTSC_FRAME_TIME);
+                a.v[1].z = rand_range_us(0.25f, 0.8f) * NTSC_FRAME_TIME;
                 pos2 = a.v[0];
                 pos2.x += rand_range_signed_us(0.0f, 0.6f);
                 pos2.y += rand_range_signed_us(0.0f, 0.6f);
@@ -247,7 +247,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
         v->v.z -= v->gravity;
         vec_add_ab(&self->pos, &self->pos, &v->v);
         self->angle = angle_add_us(self->angle, v->angle);
-        if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
+        if (v->unk_06 == 1) self->unk_F8 = DEG_TO_RAD(135.0f);
         if (self->pos.x < 2.0f || self->pos.x > 1021.0f || self->pos.y < 2.0f || self->pos.y > 1021.0f
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
@@ -280,7 +280,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             a.v[0] = *contact;
             vec_jitter_us(&a.v[0], 0.2f);
             *(vu0_q *)&pos2 = 0;
-            pos2.z = rand_range_us(0.05f, 0.5f) * 0.0166666675f;
+            pos2.z = rand_range_us(0.05f, 0.5f) * NTSC_FRAME_TIME;
             a.v[1] = pos2;
             f = rand_range_us(0.7f, 1.0f) * 210000.0f;
             rr = particle_spawn_flame(&a.v[0], &a.v[1], (rand_int_us(35, 60)), 0x128090A0,
@@ -354,7 +354,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
         v->v.z -= v->gravity;
         vec_add_ab(&self->pos, &self->pos, &v->v);
         self->angle = angle_add_us(self->angle, v->angle);
-        if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
+        if (v->unk_06 == 1) self->unk_F8 = DEG_TO_RAD(135.0f);
         mode = self->pos.z <= 22.0f ? 0xB20 : 0;
         if (timer_tick_short_us(&v->collision_delay) != 0
             && (coll_line_us(&prev, &self->pos, mode, self, 0) != 0
@@ -367,7 +367,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             a.v[0] = collision_output_us[2];
             vec_jitter_us(&a.v[0], 0.2f);
             *(vu0_q *)&pos2 = 0;
-            pos2.z = rand_range_us(0.05f, 0.5f) * 0.0166666675f;
+            pos2.z = rand_range_us(0.05f, 0.5f) * NTSC_FRAME_TIME;
             a.v[1] = pos2;
             f = rand_range_us(0.3f, 1.0f) * 210000.0f;
             rr = particle_spawn_flame(&a.v[0], &a.v[1], (rand_int_us(35, 60)), 0x128090A0,

@@ -60,7 +60,7 @@ void particle_update_tinted_debris_us(Particle *particle)
             pos.x = particle->position.x + rand_range_signed_us(0.0f, 0.15f);
             pos.y = particle->position.y + rand_range_signed_us(0.0f, 0.15f);
             pos.z = particle->position.z + 0.1f;
-            angle = angle_add_us(heading, rand_range_signed_us(0.0f, -6.2831855f));
+            angle = angle_add_us(heading, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
             velocity.x = fast_cos_us(angle) * 0.0333333351f;
             velocity.y = fast_sin_us(angle) * 0.0333333351f;
             vp = &velocity;

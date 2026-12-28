@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -62,6 +63,24 @@ void info_slideshow_update_mp_us(void) {
     case 0:
         if (D_L39_002257E4[0] == 0) {
             n = 0;
+#ifdef VERSION_ASIA
+            text_screen_set_page_us(0x1FF1, 0x1FF2, 0x206B, 1, 40, 80, 1, 10, 32, 0, n++);
+            text_screen_set_page_us(0x20CE, 0x20CF, 0x20D0, 2, 40, 80, 0, 2, 130, 2, n++);
+            text_screen_set_page_us(0x2127, 0x2128, 0x212B, 3, 40, 80, 0, 4, 80, 6, n++);
+            text_screen_set_page_us(0x2127, 0x212C, 0x212D, 4, 40, 80, 0, 1, 240, 10, n++);
+            text_screen_set_page_us(0x2127, 0x212E, 0x2130, 5, 40, 80, 0, 3, 80, 5, n++);
+            text_screen_set_page_us(0x2127, 0x2131, 0x2131, 6, 40, 80, 0, 1, 220, 7, n++);
+            text_screen_set_page_us(0x2127, 0x2132, 0x2136, 7, 40, 80, 0, 2, 160, 5, n++);
+            text_screen_set_page_us(0x2137, 0x2138, 0x214C, 8, 40, 80, 0, 4, 80, 5, n++);
+            text_screen_set_page_us(0x20D1, 0x20D2, 0x20D6, 9, 40, 80, 0, 5, 56, 5, n++);
+            text_screen_set_page_us(0, 0x20A0, 0x20A0, 10, 0, 160, 0, 1, 100, 1, n++);
+            text_screen_set_page_us(0, 0x20FD, 0x20FD, 11, 0, 160, 0, 1, 100, 1, n++);
+            text_screen_set_page_us(0, 0x209F, 0x209F, 12, 0, 160, 0, 1, 100, 1, n++);
+            text_screen_set_page_us(0, 0x20E7, 0x20E7, 13, 0, 160, 0, 1, 100, 1, n++);
+            text_screen_set_page_us(0, 0x20E8, 0x20E8, 14, 0, 80, 0, 1, 200, 6, n++);
+            text_screen_set_page_us(0, 0x214D, 0x214D, 15, 40, 80, 0, 1, 260, 5, n++);
+            text_screen_set_page_us(0, 0x20FE, 0x20FE, 16, 0, 80, 0, 1, 200, 6, n++);
+#else
             text_screen_set_page_us(0x1EC1, 0x1EC2, 0x1F3B, 0x1, 0x28, 0x50, 0x1, 0xA, 0x20, 0, n++);
             text_screen_set_page_us(0x1F9E, 0x1F9F, 0x1FA0, 0x2, 0x28, 0x50, 0, 0x2, 0x82, 0x2, n++);
             text_screen_set_page_us(0, 0x1F3C, 0x1F3C, 0x3, 0, 0xA0, 0, 0x1, 0x64, 0x1, n++);
@@ -90,6 +109,7 @@ void info_slideshow_update_mp_us(void) {
             text_screen_set_page_us(0x1FB9, 0x1FBA, 0x1FC9, 0x1A, 0x28, 0x50, 0, 0x5, 0x38, 0x5, n++);
             text_screen_set_page_us(0x1FB9, 0x1FCA, 0x1FCB, 0x1B, 0x28, 0x50, 0, 0x2, 0x96, 0x9, n++);
             text_screen_set_page_us(0, 0x1FCD, 0x1FCD, 0x1C, 0, 0x50, 0, 0x1, 0xC8, 0x6, n++);
+#endif
             info_slideshow_state_mp_us.image_index = 0;
             info_slideshow_page_count_mp_us[0] = n;
             info_slideshow_state_mp_us.image_buffer = 0;
@@ -109,8 +129,8 @@ void info_slideshow_update_mp_us(void) {
             info_slideshow_state_mp_us.unk_384 = 0.03f;
             info_slideshow_state_mp_us.style = 0x12;
             disc_read_start_mp_us(info_slideshow_state_mp_us.z,
-                              mp_disc_directory_level_us.t0[mp_menu_language_index_us[0]].a + mp_disc_directory_level_us.base,
-                              mp_disc_directory_level_us.t0[mp_menu_language_index_us[0]].b);
+                              mp_disc_directory_level_us.t0[ASIA_OR(ASIA_LANGUAGE, mp_menu_language_index_us[0])].a + mp_disc_directory_level_us.base,
+                              mp_disc_directory_level_us.t0[ASIA_OR(ASIA_LANGUAGE, mp_menu_language_index_us[0])].b);
             info_slideshow_state_mp_us.state = 1;
         }
         break;
@@ -128,6 +148,9 @@ void info_slideshow_update_mp_us(void) {
         break;
     case 3:
         if (D_L39_002257E4[0] == 0) {
+#ifdef VERSION_ASIA
+            approach_float_us(&screen_fade_mp_us, 0.0f, 0.06666667f);
+#endif
             if (timer_tick_us(&info_slideshow_state_mp_us.timer)) {
                 info_slideshow_state_mp_us.image_ready = 1;
                 info_slideshow_state_mp_us.image_buffer ^= 1;

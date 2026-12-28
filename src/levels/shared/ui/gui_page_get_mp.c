@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -26,12 +27,12 @@ void *gui_page_get_mp(s32 index) {
             for (j = 0x22; j != -1; j--) *slot++ = 0;
             gui_element_table_construct(page + 0x1C4);
             gui_element_table_construct(page + 0x21CC);
-            page += 0x41DC;
+            page += GUI_CONTEXT_SIZE;
             n--;
         } while (n != -1);
         gui_pages_constructed_mp = 1;
         mp_atexit(gui_pages_destruct);
     }
-    return D_L39_002E54E0_0060EE98 + index * 0x41DC;
+    return D_L39_002E54E0_0060EE98 + index * GUI_CONTEXT_SIZE;
 }
 /* localdecomp:end func_L39_0060EE98 */

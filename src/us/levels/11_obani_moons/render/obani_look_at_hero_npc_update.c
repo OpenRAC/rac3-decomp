@@ -128,7 +128,7 @@ void obani_look_at_hero_npc_update_us(struct Moby *a0)
         if (vec_distance_xy_us(&a0->position, &hero_us.pos) < 8.0f) {
             ang = fast_atan2_us(hero_us.pickup_point.x - a0->position.x, hero_us.pickup_point.y - a0->position.y);
             ang = angle_between_us(a0->rotation.z, ang);
-            if (ang < 1.5707964f) {
+            if (ang < DEG_TO_RAD(90.0f)) {
                 if (0.01f < vec_length_us(&hero_us.vel)) {
                     v->timer_114 = 120;
                 } else {
@@ -146,8 +146,8 @@ z:
         }
         if (timer_tick_us(&v->timer_118) != 0) {
             v->timer_118 = (s32)rand_range_us(180.0f, 300.0f);
-            ang = angle_add_us(a0->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
-            t = rand_range_us(0.0f, 30.0f) * 0.017453292f;
+            ang = angle_add_us(a0->rotation.z, rand_range_us(-90.0f, 90.0f) * DEG_TO_RAD(1.0f));
+            t = rand_range_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             dir_from_angles_us(&v->target, 6.0f, ang, t);
             {
                 vu0_q qa, qb, qr;
@@ -172,15 +172,15 @@ z:
         vec_sub_ab(&d, &tgt, &pos);
         ang = angle_sub_us(fast_atan2_us(d.x, d.y), a0->rotation.z);
         ang2 = -fast_atan2_us(vec_length_xy_us(&d), d.z);
-        if (1.5707964f < ang) {
-            ang = 1.5707964f;
-        } else if (ang < -1.5707964f) {
-            ang = -1.5707964f;
+        if (DEG_TO_RAD(90.0f) < ang) {
+            ang = DEG_TO_RAD(90.0f);
+        } else if (ang < -DEG_TO_RAD(90.0f)) {
+            ang = -DEG_TO_RAD(90.0f);
         }
-        if (0.5235988f < ang2) {
-            ang2 = 0.5235988f;
-        } else if (ang2 < -0.5235988f) {
-            ang2 = -0.5235988f;
+        if (DEG_TO_RAD(30.0f) < ang2) {
+            ang2 = DEG_TO_RAD(30.0f);
+        } else if (ang2 < -DEG_TO_RAD(30.0f)) {
+            ang2 = -DEG_TO_RAD(30.0f);
         }
         v->layer_0.target.y = ang2;
         v->layer_0.target.z = ang * 0.6f;

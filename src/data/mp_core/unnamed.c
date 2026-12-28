@@ -30,14 +30,6 @@ u32 D_0019F3C8[] = {
 #include "data_inc/D_0019F3C8.inc"
 };
 
-u32 D_19F9C0[] = {
-#include "data_inc/D_19F9C0.inc"
-};
-
-u32 D_19F9D0[] = {
-#include "data_inc/D_19F9D0.inc"
-};
-
 u32 mp_cd_worker_active[] = {
 #include "data_inc/D_0019FC14.inc"
 };
@@ -62,8 +54,12 @@ u32 mp_cd_completed_command[] = {
 #include "data_inc/D_0019FC64.inc"
 };
 
-u32 D_1A18B0[] = {
-#include "data_inc/D_1A18B0.inc"
+u32 D_19F9C0[] = {
+#include "data_inc/D_19F9C0.inc"
+};
+
+u32 D_19F9D0[] = {
+#include "data_inc/D_19F9D0.inc"
 };
 
 u32 mp_mpeg_luma_filters[] = {
@@ -96,6 +92,14 @@ u32 dme_ready_callback[] = {
 
 u32 dme_close_callback[] = {
 #include "data_inc/D_001A1B94.inc"
+};
+
+u32 D_1A18B0[] = {
+#include "data_inc/D_1A18B0.inc"
+};
+
+u32 mp_first_card_result_us[] = {
+#include "data_inc/mp_first_card_result_us.inc"
 };
 
 u32 net_camera_invert_y[] = {
@@ -174,22 +178,6 @@ u32 mp_core_core_rdata_start[] = {
 #include "data_inc/mp_core_core_rdata_start.inc"
 };
 
-u32 D_001B4678[] = {
-#include "data_inc/D_001B4678.inc"
-};
-
-u32 D_001B4778[] = {
-#include "data_inc/D_001B4778.inc"
-};
-
-u32 D_001B4878[] = {
-#include "data_inc/D_001B4878.inc"
-};
-
-u32 D_001B4978[] = {
-#include "data_inc/D_001B4978.inc"
-};
-
 u32 mp_net_config_module_name[] = {
 #include "data_inc/D_001B5260.inc"
 };
@@ -204,6 +192,38 @@ u32 mp_net_config_lookup_error[] = {
 
 u32 mp_net_config_bind_error[] = {
 #include "data_inc/D_001B52A0.inc"
+};
+
+u32 mp_net_control_module_name[] = {
+#include "data_inc/D_001B5430.inc"
+};
+
+u32 mp_net_control_init_label[] = {
+#include "data_inc/D_001B5448.inc"
+};
+
+u32 mp_net_control_lookup_error[] = {
+#include "data_inc/D_001B5458.inc"
+};
+
+u32 mp_net_control_bind_error[] = {
+#include "data_inc/D_001B5470.inc"
+};
+
+u32 D_001B4678[] = {
+#include "data_inc/D_001B4678.inc"
+};
+
+u32 D_001B4778[] = {
+#include "data_inc/D_001B4778.inc"
+};
+
+u32 D_001B4878[] = {
+#include "data_inc/D_001B4878.inc"
+};
+
+u32 D_001B4978[] = {
+#include "data_inc/D_001B4978.inc"
 };
 
 u32 mp_net_config_inactive_error[] = {
@@ -224,22 +244,6 @@ u32 mp_net_config_alignment_error[] = {
 
 u32 mp_net_config_properties_label[] = {
 #include "data_inc/D_001B5418.inc"
-};
-
-u32 mp_net_control_module_name[] = {
-#include "data_inc/D_001B5430.inc"
-};
-
-u32 mp_net_control_init_label[] = {
-#include "data_inc/D_001B5448.inc"
-};
-
-u32 mp_net_control_lookup_error[] = {
-#include "data_inc/D_001B5458.inc"
-};
-
-u32 mp_net_control_bind_error[] = {
-#include "data_inc/D_001B5470.inc"
 };
 
 u32 mp_net_control_properties_label[] = {
@@ -334,14 +338,6 @@ u32 jtbl_001BC730[] = {
 #include "data_inc/jtbl_001BC730.inc"
 };
 
-u32 voice_allocate[] = {
-#include "data_inc/D_00240780.inc"
-};
-
-u32 voice_release[] = {
-#include "data_inc/D_00240784.inc"
-};
-
 u32 D_2409A0[] = {
 #include "data_inc/D_2409A0.inc"
 };
@@ -364,6 +360,26 @@ u32 D_240BB4[] = {
 
 u32 D_240BBC[] = {
 #include "data_inc/D_240BBC.inc"
+};
+
+u32 D_2416E8[] = {
+#include "data_inc/D_2416E8.inc"
+};
+
+u32 D_2416EC[] = {
+#include "data_inc/D_2416EC.inc"
+};
+
+u32 D_2416F0[] = {
+#include "data_inc/D_2416F0.inc"
+};
+
+u32 voice_allocate[] = {
+#include "data_inc/D_00240780.inc"
+};
+
+u32 voice_release[] = {
+#include "data_inc/D_00240784.inc"
 };
 
 u32 sound_single_callback[] = {
@@ -418,16 +434,20 @@ u32 net_reservation_callback[] = {
 #include "data_inc/D_0024150C.inc"
 };
 
-u32 D_2416E8[] = {
-#include "data_inc/D_2416E8.inc"
+u32 D_2426A0[] = {
+#include "data_inc/D_2426A0.inc"
 };
 
-u32 D_2416EC[] = {
-#include "data_inc/D_2416EC.inc"
+u32 D_242880[] = {
+#include "data_inc/D_242880.inc"
 };
 
-u32 D_2416F0[] = {
-#include "data_inc/D_2416F0.inc"
+u32 D_2428C0[] = {
+#include "data_inc/D_2428C0.inc"
+};
+
+u8 D_24362B[] = {
+#include "data_inc/D_24362B.inc"
 };
 
 u32 D_00241B04[] = {
@@ -498,22 +518,6 @@ u32 mp_glow_alpha[] = {
 #include "data_inc/D_00242678.inc"
 };
 
-u32 D_2426A0[] = {
-#include "data_inc/D_2426A0.inc"
-};
-
-u32 D_242880[] = {
-#include "data_inc/D_242880.inc"
-};
-
-u32 D_2428C0[] = {
-#include "data_inc/D_2428C0.inc"
-};
-
-u8 D_24362B[] = {
-#include "data_inc/D_24362B.inc"
-};
-
 u32 mp_transition_init_callback[] = {
 #include "data_inc/D_00243644.inc"
 };
@@ -524,6 +528,58 @@ u32 mp_transition_draw_callback[] = {
 
 u32 mp_transition_finish_callback[] = {
 #include "data_inc/D_00243654.inc"
+};
+
+u32 mp_splash_caption_alpha_us[] = {
+#include "data_inc/mp_splash_caption_alpha_us.inc"
+};
+
+u32 mp_splash_caption_pulse_dir_us[] = {
+#include "data_inc/mp_splash_caption_pulse_dir_us.inc"
+};
+
+u32 mp_splash_caption_height_fraction_us[] = {
+#include "data_inc/mp_splash_caption_height_fraction_us.inc"
+};
+
+u32 mp_loading_tip_box_x_us[] = {
+#include "data_inc/mp_loading_tip_box_x_us.inc"
+};
+
+u32 mp_loading_tip_box_y_us[] = {
+#include "data_inc/mp_loading_tip_box_y_us.inc"
+};
+
+u32 mp_loading_tip_box_width_us[] = {
+#include "data_inc/mp_loading_tip_box_width_us.inc"
+};
+
+u32 mp_loading_tip_box_height_us[] = {
+#include "data_inc/mp_loading_tip_box_height_us.inc"
+};
+
+u32 mp_match_loading_caption_alpha_us[] = {
+#include "data_inc/mp_match_loading_caption_alpha_us.inc"
+};
+
+u32 mp_match_loading_caption_pulse_dir_us[] = {
+#include "data_inc/mp_match_loading_caption_pulse_dir_us.inc"
+};
+
+u32 mp_match_loading_caption_height_fraction_us[] = {
+#include "data_inc/mp_match_loading_caption_height_fraction_us.inc"
+};
+
+u32 mp_preview_row_top_us[] = {
+#include "data_inc/mp_preview_row_top_us.inc"
+};
+
+u32 mp_preview_value_offset_x_us[] = {
+#include "data_inc/mp_preview_value_offset_x_us.inc"
+};
+
+u32 mp_preview_text_scale_us[] = {
+#include "data_inc/mp_preview_text_scale_us.inc"
 };
 
 u32 mp_core_data_start[] = {

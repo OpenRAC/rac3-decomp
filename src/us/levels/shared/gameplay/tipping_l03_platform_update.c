@@ -40,7 +40,7 @@ void tipping_l03_platform_update_us(struct Moby *a0) {
     case 1:
         vec_sub_ba(&d, &m->unk_10, &a0->position);
         a = fast_atan2_us(d.x, d.y);
-        angle_approach(&a0->rotation.z, a, m, 0.000872664677f, 0.00174532935f, 0.122173056f, 0);
+        angle_approach(&a0->rotation.z, a, m, DEG_TO_RAD(3.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(6.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME, 0);
         mat3_from_euler_vu0_us(a0->matrix, &a0->rotation);
         tipping_platform_tilt_us(a0);
         break;

@@ -24,7 +24,7 @@ extern void fx_beam_rings(void *beam, void *numbers);
 void flux_scope_beam_draw(struct Moby *beam) {
     struct FluxScopeBeamVars *pvars = beam->pvar;
 
-    pvars->spin_phase = angle_add(pvars->spin_phase, 0.017453292f);
+    pvars->spin_phase = angle_add(pvars->spin_phase, DEG_TO_RAD(1.0f));
     fx_beam_rings(flux_scope_beam_start, flux_scope_beam_ring_settings);
 }
 /* localdecomp:end func_L01_0037E620 */

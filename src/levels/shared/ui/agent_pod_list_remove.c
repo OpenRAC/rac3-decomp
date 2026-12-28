@@ -368,7 +368,7 @@ void agent_bullet_draw(struct Moby *moby)
     f32 height = 0.08f;
 
     /* `agent_bullet_spin_degrees`: degrees a frame */
-    vars->spin = angle_add(vars->spin, agent_bullet_spin_degrees * 0.017453292f);
+    vars->spin = angle_add(vars->spin, agent_bullet_spin_degrees * DEG_TO_RAD(1.0f));
     fx_billboard(position, agent_bullet_glow_texture, agent_bullet_glow_color, 1, agent_bullet_glow_size, height,
                   angle_add(-vars->spin * 1.5f, 0.0f));
     fx_billboard(position, agent_bullet_glow_texture, agent_bullet_glow_color, 1, agent_bullet_glow_size, height,

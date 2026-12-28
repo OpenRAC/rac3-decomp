@@ -53,9 +53,9 @@ void impact_debris_throw_us(struct Moby *obj) {
     struct Moby *part;
 
     raw = 0;
-    speed = rand_range_us(10.0f, 20.0f) * 0.016666668f * impact_debris_speed_scale_us;
+    speed = rand_range_us(10.0f, 20.0f) * NTSC_FRAME_TIME * impact_debris_speed_scale_us;
     yaw = rand_angle_us();
-    dir_from_angles_us(&vel, speed, yaw, rand_range_us(0.43633232f, 0.7853982f));
+    dir_from_angles_us(&vel, speed, yaw, rand_range_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(45.0f)));
 
     tmp.c[0] = ((s32)(f32)D_L07_001DE6F0_003CA188 << 24) | ((s32)(f32)impact_debris_blue_us << 16) | ((s32)(f32)impact_debris_green_us << 8) | (s32)(f32)impact_debris_red_us;
     tmp.c[1] = ((s32)((f32)D_L07_001DE6F0_003CA188 * 0.75f) << 24) | ((s32)((f32)impact_debris_blue_us * 0.75f) << 16) | ((s32)((f32)impact_debris_green_us * 0.75f) << 8) | (s32)((f32)impact_debris_red_us * 0.75f);

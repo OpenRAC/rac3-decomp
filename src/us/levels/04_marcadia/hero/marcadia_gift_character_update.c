@@ -122,7 +122,7 @@ void marcadia_gift_character_update_us(struct Moby *m) {
     if (m->cur_seq == 0) {
         aim = 1;
         if (vec_distance_xy_us(&*(vu0_q *)&m->position, hero_position_us) < 8.0f &&
-            angle_between_us(m->rotation.z, fast_atan2_us(((struct Moby *)(hero_position_us - 0x80))->matrix[2].x - m->position.x, ((struct Moby *)(hero_position_us - 0x80))->matrix[2].y - m->position.y)) < 1.5707964f) {
+            angle_between_us(m->rotation.z, fast_atan2_us(((struct Moby *)(hero_position_us - 0x80))->matrix[2].x - m->position.x, ((struct Moby *)(hero_position_us - 0x80))->matrix[2].y - m->position.y)) < DEG_TO_RAD(90.0f)) {
             if (vec_length_us(hero_position_us + 0x90) > 0.01f) v->hero_look_timer = 120;
             else timer_tick_us(&v->hero_look_timer);
         } else if (v->hero_look_timer) {
@@ -131,9 +131,9 @@ void marcadia_gift_character_update_us(struct Moby *m) {
         }
         if (timer_tick_us(&v->look_timer)) {
             v->look_timer = rand_range_us(180.0f, 300.0f);
-            yaw = angle_add_us(m->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
+            yaw = angle_add_us(m->rotation.z, rand_range_us(-90.0f, 90.0f) * DEG_TO_RAD(1.0f));
             pitch = rand_range_us(0.0f, 30.0f);
-            dir_from_angles_us(&v->look_point, 6.0f, yaw, pitch * 0.017453292f);
+            dir_from_angles_us(&v->look_point, 6.0f, yaw, pitch * DEG_TO_RAD(1.0f));
             __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
                     : "=m"(v->look_point) : "m"(v->look_point), "m"(*(vu0_q *)&m->position) : "vf1", "vf2");
         }
@@ -150,10 +150,10 @@ void marcadia_gift_character_update_us(struct Moby *m) {
                 : "=m"(diff) : "m"(target), "m"(pos) : "vf1", "vf2");
         yaw2 = angle_sub_us(fast_atan2_us(diff.f[0], diff.f[1]), m->rotation.z);
         pitch = -fast_atan2_us(vec_length_xy_us(&diff), diff.f[2]);
-        if (yaw2 > 1.5707964f) yaw2 = 1.5707964f;
-        else if (yaw2 < -1.5707964f) yaw2 = -1.5707964f;
-        if (pitch > 0.5235988f) pitch = 0.5235988f;
-        else if (pitch < -0.5235988f) pitch = -0.5235988f;
+        if (yaw2 > DEG_TO_RAD(90.0f)) yaw2 = DEG_TO_RAD(90.0f);
+        else if (yaw2 < -DEG_TO_RAD(90.0f)) yaw2 = -DEG_TO_RAD(90.0f);
+        if (pitch > DEG_TO_RAD(30.0f)) pitch = DEG_TO_RAD(30.0f);
+        else if (pitch < -DEG_TO_RAD(30.0f)) pitch = -DEG_TO_RAD(30.0f);
         v->head.target.y = pitch;
         v->head.target.z = yaw2 * 0.6f;
         v->body.target.z = yaw2 * 0.4f;

@@ -63,10 +63,10 @@ s32 florana_thrower_init_us(void *self)
     p->reaction.probe_offset = 0.5f;
     p->step_up = 0.5f;
     p->step_down = 1.0f;
-    p->max_slope = 1.4835298f;
-    p->turn_limit = 0.34906584f;
+    p->max_slope = DEG_TO_RAD(85.0f);
+    p->turn_limit = DEG_TO_RAD(20.0f);
     p->gravity = 0.00272222236f;
-    walker_set_params(a0, 0.00222222228f, 0.0500000045f, 0.00698131742f, 0.209439531f);
+    walker_set_params(a0, 0.00222222228f, 0.0500000045f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     p->collision_id2 = p->collision_id;
     florana_thrower_groups_hide(a0);
     p->damage.look_distance = 0x14;

@@ -134,7 +134,7 @@ void searchlight_drone_update_us(struct Moby *m) {
             v->cooldown = 600;
             moby_set_state(m, 3, 2);
         }
-        angle_approach(&v->angle_x, 1.5707964f, &v->goal_x, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
+        angle_approach(&v->angle_x, 1.5707964f, &v->goal_x, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, 0);
         quat_from_axis_rotation_us(v->unk_2B0, 1, v->angle_x);
         break;
     case 2:
@@ -239,7 +239,7 @@ void searchlight_drone_update_us(struct Moby *m) {
         {
             f32 d = vec_distance_xy_us(&a, &v->target_info.target->position);
             f32 ang = -fast_atan2_us(d, v->target_info.target->position.z - a.z);
-            angle_approach(&v->angle_x, ang, &v->goal_x, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
+            angle_approach(&v->angle_x, ang, &v->goal_x, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(1.5f) * NTSC_FRAME_TIME, DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME, 0);
         }
         quat_from_axis_rotation_us(v->unk_2B0, 1, v->angle_x);
         if (timer_tick_us(&v->fire_timer) != 0) {

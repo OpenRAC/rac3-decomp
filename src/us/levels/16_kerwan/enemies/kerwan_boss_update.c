@@ -306,7 +306,7 @@ void kerwan_boss_update_us(struct Moby *moby) {
             if (((struct KerwanBossVars *)st)->unk_1B8 == 1 && ((struct KerwanBossVars *)st)->unk_1D8 <= 0) {
                 turn = 1;
             }
-            if (angle_between_us(ang, moby->rotation.z) > 0.017453292f) {
+            if (angle_between_us(ang, moby->rotation.z) > DEG_TO_RAD(1.0f)) {
                 turn = 0;
             }
             if (((struct KerwanBossVars *)st)->unk_1BC == 2) {

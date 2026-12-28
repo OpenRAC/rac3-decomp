@@ -27,16 +27,16 @@ void phoenix_follower_init_us(struct Moby *a0) {
         r = rand_range_us(300.0f, 600.0f);
         p->walker_radius = 1.0f;
         p->step_up = 1.0f;
-        p->accel = 0.00698131742f;
+        p->accel = DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME;
         p->clearance = 0.2f;
         p->step_down = 1.0f;
-        p->max_slope = 1.4835298f;
+        p->max_slope = DEG_TO_RAD(85.0f);
         p->unk_340 = (s32)r;
-        p->turn_limit = 0.34906584f;
+        p->turn_limit = DEG_TO_RAD(20.0f);
         p->gravity = 0.00272222236f;
         p->stop_distance = 0.01f;
-        p->max_turn_speed = 0.418879062f;
-        p->brake = 0.00698131742f;
+        p->max_turn_speed = DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME;
+        p->brake = DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME;
         if (story_flag_08_us[0] != 0) {
             phoenix_follower_path_start_us(a0, p);
         } else {

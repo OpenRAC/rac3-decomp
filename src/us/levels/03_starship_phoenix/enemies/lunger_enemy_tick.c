@@ -97,7 +97,7 @@ void lunger_enemy_tick_us(struct Moby *s) {
     if (s->state >= 6) {
         a = angle_sub_us(vec3_scale_in_place_us(p->target_info.position.x - s->position.x, p->target_info.position.y - s->position.y), s->rotation.z);
         p->unk_2D8 = a;
-        if (a > 1.04719758f) p->unk_2D8 = 1.04719758f; else if (a < -1.04719758f) p->unk_2D8 = -1.04719758f;
+        if (a > DEG_TO_RAD(60.0f)) p->unk_2D8 = DEG_TO_RAD(60.0f); else if (a < -DEG_TO_RAD(60.0f)) p->unk_2D8 = -DEG_TO_RAD(60.0f);
     }
     joint_layer_drive(s, p->unk_270, 1, 0.0299999993f, 0.300000012f);
     if (s->in_view != 0) {

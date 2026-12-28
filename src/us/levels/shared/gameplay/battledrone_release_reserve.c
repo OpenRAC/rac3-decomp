@@ -32,10 +32,10 @@ s32 battledrone_init_us(struct Moby *o) {
     st->walker.flags = 0x101;
     st->walker.radius = 0.9f;
     st->walker.clearance = 0.1f;
-    st->walker.max_slope = 1.483529806137085f;
-    st->walker.turn_limit = 0.3490658402442932f;
+    st->walker.max_slope = DEG_TO_RAD(85.0f);
+    st->walker.turn_limit = DEG_TO_RAD(20.0f);
     st->walker.gravity = 0.0024444444570690393f;
-    walker_set_params(o, 0.004999999888241291f, 0.10000000894069672f, 0.0069813174195587635f, 0.20943953096866608f);
+    walker_set_params(o, 0.004999999888241291f, 0.10000000894069672f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     st->damage.look_distance = 0x14;
     st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {

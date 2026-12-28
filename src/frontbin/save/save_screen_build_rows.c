@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_build_rows.h"
 
@@ -169,6 +170,16 @@ void save_screen_build_frame(void) {
     s32 title_text_id = 0;
     s32 left_text_id = 0;
     s32 right_text_id = 0;
+#ifdef VERSION_ASIA
+    /* One left footer text for every mode. */
+    switch (save_screen_mode) {
+    case 0: title_text_id = 0x143; right_text_id = 0x100; break;
+    case 1: title_text_id = 0x144; right_text_id = 0x100; break;
+    case 2: title_text_id = 0x14E; right_text_id = 0x100; break;
+    case 3: title_text_id = 0x1750; right_text_id = 0x100; break;
+    }
+    left_text_id = 0x1FDF;
+#else
     switch (save_screen_mode) {
     case 0:
         title_text_id = 0x143;
@@ -191,6 +202,7 @@ void save_screen_build_frame(void) {
         right_text_id = 0x100;
         break;
     }
+#endif
     gui_frame_build(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 8.7f, 0xD0008, text_get_003B7288(title_text_id), 0xD0006, left_text_id, 0xD0007, right_text_id);
 }
 /* localdecomp:end func_003B7288 */

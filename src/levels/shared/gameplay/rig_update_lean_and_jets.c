@@ -1354,7 +1354,7 @@ void camera_zone_update(struct Moby *moby) {
         break;
     case 2:
         camera_set_distance(0, 0, vars->distance, 0.003f);
-        camera_set_tilt(0, vars->tilt_degrees * 0.017453292f);
+        camera_set_tilt(0, vars->tilt_degrees * DEG_TO_RAD(1.0f));
         if (vars->stick_lock != -1) {
             if (vars->stick_lock == 1) {
                 camera_lock_stick(0, -1);

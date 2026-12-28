@@ -200,7 +200,7 @@ void flying_enemy_update_us(struct Moby *a0)
         break;
     case 6:
         if (moby_state_entered(a0) != 0) {
-            walker_set_params(a0, 0.0044444446f, 0.050000004f, 0.0069813174f, 0.20943953f);
+            walker_set_params(a0, 0.0044444446f, 0.050000004f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             if (a0->group != 0xFF) {
                 alert_group_e81e0(a0->group, 1);
             }
@@ -222,7 +222,7 @@ void flying_enemy_update_us(struct Moby *a0)
         }
         vec_sub_ba(&vec3, &v->target_info.position, &a0->position);
         d = moby_relative_yaw_abs((s32)a0, &vec3, 0);
-        if (vec_distance_us(&a0->position, &v->target_info.position) < 3.0f && d < 0.2617994f &&
+        if (vec_distance_us(&a0->position, &v->target_info.position) < 3.0f && d < (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME) &&
             fabs_asm(vec2.z - vec.z) < 2.0f) {
             moby_set_state(a0, 7, -1);
             if (a0->cur_seq != 0) {
@@ -254,7 +254,7 @@ void flying_enemy_update_us(struct Moby *a0)
             v->goal_2E0.y = fast_sin_us(f5) * g5;
             vec_add_ab(&v->goal_2E0, &v->goal_2E0, &v->position);
             v->unk_2D4 = rand_int_us(0x12C, 0x212);
-            walker_set_params(a0, 0.0022222223f, 0.025000002f, 0.0069813174f, 0.20943953f);
+            walker_set_params(a0, 0.0022222223f, 0.025000002f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_gravity_move_to(a0, &v->goal_2E0);
         if (vec_distance_us(&a0->position, &v->goal_2E0) < 0.75f) {
@@ -357,11 +357,11 @@ void flying_enemy_update_us(struct Moby *a0)
     case 7:
         vec_sub_ba(&vec, &a0->position, &v->target_info.position);
         d = moby_relative_yaw_abs((s32)a0, &vec, 0);
-        if (d > 0.17453292f) {
+        if (d > DEG_TO_RAD(10.0f)) {
             vec_sub_ba(&vec2, &v->target_info.position, &a0->position);
             d = moby_relative_yaw((s32)a0, &vec2, 0);
             out[0] = 0;
-            angle_approach(out, d, &v->goal_2FC, 0, 0.0069813174f, 0.0069813174f, 3.1415927f);
+            angle_approach(out, d, &v->goal_2FC, 0, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, 3.1415927f);
             qzero(&vec3);
             vec3.z = v->goal_2FC;
             mat3_from_euler_vu0_us(mat, &vec3);

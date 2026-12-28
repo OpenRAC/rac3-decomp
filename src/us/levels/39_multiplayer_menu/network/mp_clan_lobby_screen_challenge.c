@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -68,7 +69,9 @@ void mp_clan_lobby_screen_challenge_us(MpClanLobbyHeaderScreen *this) {
     char *ptrs[0x20];
     u8 buf[0x20];
     char text[0x80];
+#ifndef VERSION_ASIA
     char formatted[0x50];
+#endif
     s32 sel;
     s32 idx;
     MpClanChallengePlayerList *list;
@@ -192,7 +195,16 @@ void mp_clan_lobby_screen_challenge_us(MpClanLobbyHeaderScreen *this) {
     val = -1;
     if (count >= 2) {
         for (k = 0; k < count; k++) {
+#ifdef VERSION_ASIA
+            /* The first row is a menu text, the others are clan names. */
+            if (k == 0) {
+                mp_strncpy_us(mp_clan_challenge_row_texts_us[k], ptrs[k], mp_strlen_us(ptrs[k]));
+            } else {
+                text_from_utf8_n(mp_clan_challenge_row_texts_us[k], *(ptrs + k), mp_strlen_us(*(ptrs + k)));
+            }
+#else
             text_from_utf8_n(mp_clan_challenge_row_texts_us[k], *(ptrs + k), mp_strlen_us(*(ptrs + k)));
+#endif
             mp_clan_challenge_row_pointers_us[k] = mp_clan_challenge_row_texts_us[k];
         }
         {
@@ -235,9 +247,13 @@ void mp_clan_lobby_screen_challenge_us(MpClanLobbyHeaderScreen *this) {
         return;
     }
     sel = -1;
+#ifdef VERSION_ASIA
+    mp_sprintf_us(text, mp_clan_challenge_message_format_us, 'C', net->first_clan, net->title);
+#else
     text[0] = 'C';
     mp_sprintf_us(formatted, text_get_us(0x1696), net->title);
     mp_sprintf_us(text + 1, mp_clan_challenge_message_format_us, net->first_clan, formatted);
+#endif
     if (mp_player_lookup_send_private_us(((MpClanChallengeServices *)mp_lobby_context_us)->unk_48, val, text, 0) == 0) {
         return;
     }

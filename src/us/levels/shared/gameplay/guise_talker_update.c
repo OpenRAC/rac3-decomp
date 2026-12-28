@@ -3,11 +3,20 @@
 #include "structs/enemy.h"
 #include "structs/hero.h"
 #include "common.h"
+#include "version.h"
 #include "structs/pad.h"
 #include "structs/gameplay_types.h"
 #include "structs/moby.h"
 
 /* localdecomp:start func_L22_003B1A48 */
+#define GUISE_CONFIRM(buttons) ASIA_OR((((buttons) & 0x20) || ((buttons) & 0x40)), ((buttons) & 0x40))
+/* Circle confirms too in the Asian versions. The pad is read as an aligned record there. */
+#ifdef VERSION_ASIA
+typedef struct Pad GuisePad __attribute__((aligned(16)));
+#else
+typedef struct Pad GuisePad;
+#endif
+extern void help_box_set_text_scale(s32 frames, f32 scale); /* Asia only */
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 
@@ -395,9 +404,9 @@ void guise_talker_update_us(struct Moby *m) {
         break;
     case 5:
         if (moby_state_entered(m) != 0) {
-            walker_set_params(0.002222222276f, 0.04166666791f, 0.00698131742f, 0.209439531f, m);
+            walker_set_params(0.002222222276f, 0.04166666791f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, m);
         }
-        walker_set_params(0.002222222276f, 0.04166666791f, 0.00698131742f, 0.209439531f, m);
+        walker_set_params(0.002222222276f, 0.04166666791f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, m);
         if (walker_follow_path_by_index(m, p->path_index) != 0 || vec_distance_xy_us(&m->position, &p->target_pos) < 6.0f) {
             moby_set_state(m, 8, -1);
         }
@@ -406,12 +415,12 @@ void guise_talker_update_us(struct Moby *m) {
         {
             vu0_v4 *tgt;
             if (moby_state_entered(m) != 0) {
-                walker_set_params(0.002222222276f, 0.04166666791f, 0.00698131742f, 0.209439531f, m);
+                walker_set_params(0.002222222276f, 0.04166666791f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME, m);
             }
             tgt = &p->target_pos;
             walker_step_weaving(p->unk_448, m, tgt);
             if (vec_distance_xy_us(&m->position, tgt) < 1.85f) {
-                if (angle_between_us(m->rotation.z, fast_atan2_us(p->target_pos.x - m->position.x, p->target_pos.y - m->position.y)) < 0.34906584f) {
+                if (angle_between_us(m->rotation.z, fast_atan2_us(p->target_pos.x - m->position.x, p->target_pos.y - m->position.y)) < DEG_TO_RAD(20.0f)) {
                     moby_set_state(m, 0xA, -1);
                     if (m->cur_seq != 5) {
                         moby_anim_blend_us(m, 5, 1, 4);
@@ -505,7 +514,7 @@ void guise_talker_update_us(struct Moby *m) {
                 vec_add_ba(&vv[0], &m->position, &vv[2]);
             }
             if (t < 7.0f) {
-                approach_eased_us(&vv[0].z, raycast_down_height_us(0.5f, &m->position, 0, 0), 0.028571429f, 0.12857144f, 0.057142857f, &p->max_speed);
+                approach_eased_us(&vv[0].z, raycast_down_height_us(0.5f, &m->position, 0, 0), (12.0f / 60.0f / 7.0f), (DEG_TO_RAD(441.996f) * NTSC_FRAME_TIME), (24.0f / 60.0f / 7.0f), &p->max_speed);
             }
             if (t < 7.0f) {
                 vec_sub_ab(&vv[1], &vv[0], &m->position);
@@ -541,7 +550,7 @@ void guise_talker_update_us(struct Moby *m) {
                 p->max_speed = 0;
             }
             if (t > 12.0f && t < 18.0f) {
-                approach_eased_us(&vv[0].z, raycast_down_height_us(0.5f, &m->position, 0, 0), 0.027777778f, 0.33333334f, 0.25f, &p->max_speed);
+                approach_eased_us(&vv[0].z, raycast_down_height_us(0.5f, &m->position, 0, 0), (100.0f / 60.0f / 60.0f), 0.33333334f, 0.25f, &p->max_speed);
             }
             if (t > 2.0f && t < 18.0f) {
                 vec_sub_ab(&vv[1], &vv[0], &m->position);
@@ -582,7 +591,7 @@ void guise_talker_update_us(struct Moby *m) {
             f32 f;
             moby_joint_matrix_us(m, 0, &vv[3]);
             f = fast_atan2_us(vv[5].x, vv[5].y);
-            if (angle_between_us(f, fast_atan2_us(p->target_pos.x - m->position.x, p->target_pos.y - m->position.y)) < 0.43633232f) {
+            if (angle_between_us(f, fast_atan2_us(p->target_pos.x - m->position.x, p->target_pos.y - m->position.y)) < DEG_TO_RAD(25.0f)) {
                 p->timer2 = m->state_time + 5;
             }
                 {
@@ -609,7 +618,7 @@ void guise_talker_update_us(struct Moby *m) {
             f32 f;
             moby_joint_matrix_us(m, 0, &vv[0]);
             f = fast_atan2_us(vv[2].x, vv[2].y);
-            if (angle_between_us(f, fast_atan2_us(p->target_pos.x - m->position.x, p->target_pos.y - m->position.y)) < 0.43633232f) {
+            if (angle_between_us(f, fast_atan2_us(p->target_pos.x - m->position.x, p->target_pos.y - m->position.y)) < DEG_TO_RAD(25.0f)) {
                 p->timer2 = m->state_time + 5;
             }
                 {
@@ -636,7 +645,7 @@ void guise_talker_update_us(struct Moby *m) {
             }
             f = fast_atan2_us(p->target_moby->pos.x - m->position.x, p->target_moby->pos.y - m->position.y);
             walker_step_in_place_yaw(fast_atan2_us(p->target_moby->pos.x - m->position.x, p->target_moby->pos.y - m->position.y), m);
-            if (angle_between_us(f, m->rotation.z > 0.08726646f ? 1.0f : 0.0f) != 0.0f) {
+            if (angle_between_us(f, m->rotation.z > DEG_TO_RAD(5.0f) ? 1.0f : 0.0f) != 0.0f) {
                 if (m->cur_seq != 3) {
                     moby_anim_blend_us(m, 3, rand_below_us(m->pclass->sequences[3]->frame_count), 10);
                 }
@@ -678,7 +687,7 @@ void guise_talker_update_us(struct Moby *m) {
                 help_show(0xB96, 0x39);
             }
             {
-                f32 off = D_L22_001E0F24_003B1A48 * -80.0f + 0.5f;
+                f32 off = D_L22_001E0F24_003B1A48 * ASIA_OR(-140.0f, -80.0f) + 0.5f;
                 f32 z = 0.0f;
                 /* BUG: both branches do the same. */
                 if (D_L22_001E0F20_003B1A48 != 0) {
@@ -686,7 +695,10 @@ void guise_talker_update_us(struct Moby *m) {
                 } else {
                     off = off + z;
                 }
-                help_box_set_y_offset(off, 1);
+                help_box_set_y_offset(off, ASIA_OR(18000, 1));
+#ifdef VERSION_ASIA
+                help_box_set_text_scale(18000, 0.7f);
+#endif
             }
             if (moby_state_entered(m) != 0) {
                 p->text_id = 0;
@@ -725,11 +737,11 @@ void guise_talker_update_us(struct Moby *m) {
                 }
             }
             v = hero_pad_us->held;
-            if (v & 0x10) {
+            if (ASIA_OR(hero_pad_us->held, v) & 0x10) {
                 help_slots_us.unk_2AC = 0xFFFF;
                 pending_moby_request_clear_us();
                 moby_set_state(m, 0x1D, -1);
-            } else if ((v & 0x40) && cnt >= 2) {
+            } else if (GUISE_CONFIRM(ASIA_OR(((GuisePad *)hero_pad_us)->held, v)) && cnt >= 2) {
                 help_slots_us.unk_2AC = 0xFFFF;
                 pending_moby_request_clear_us();
                 p->phrase_index = 0;
@@ -830,7 +842,7 @@ void guise_talker_update_us(struct Moby *m) {
     case 22:
         {
             GuiseTalkPhrase *s = &D_L22_002BA430_003B1A48[p->phrase_ids[p->phrase_index]];
-            struct Pad *v;
+            GuisePad *v;
             if (moby_state_entered(m) != 0) {
                 if (m->cur_seq != 0) {
                     moby_anim_blend_us(m, 0, rand_below_us(m->pclass->sequences[0]->frame_count), 10);
@@ -849,9 +861,9 @@ void guise_talker_update_us(struct Moby *m) {
                     hero_anim_set(12.0f, 1, 0);
                 }
             }
-            v = hero_pad_us;
+            v = (GuisePad *)hero_pad_us;
             p->phrase_frame++;
-            if ((v->held & 0x40) && !(v->previous_held & 0x40)) {
+            if (GUISE_CONFIRM(v->held) && !GUISE_CONFIRM(v->previous_held)) {
                 moby_set_state(m, 0x18, -1);
             }
         }
@@ -859,7 +871,7 @@ void guise_talker_update_us(struct Moby *m) {
     case 25:
         {
             GuiseTalkPhrase *s = &D_L22_002BA430_003B1A48[p->phrase_ids[p->phrase_index]];
-            struct Pad *v;
+            GuisePad *v;
             if (moby_state_entered(m) != 0) {
                 hero_anim_set(12.0f, 1, 0);
                 if (m->cur_seq != 0) {
@@ -868,15 +880,15 @@ void guise_talker_update_us(struct Moby *m) {
                 p->text_id = s->unk_C4;
                 guise_talk_gui_update_us(m);
             }
-            v = hero_pad_us;
-            if ((v->held & 0x40) && !(v->previous_held & 0x40)) {
+            v = (GuisePad *)hero_pad_us;
+            if (GUISE_CONFIRM(v->held) && !GUISE_CONFIRM(v->previous_held)) {
                 moby_set_state(m, 0x1C, -1);
             }
         }
         break;
     case 23:
         {
-            struct Pad *v;
+            GuisePad *v;
             if (moby_state_entered(m) != 0) {
                 p->unk_4B0 = rand_below_us(2) + 1;
                 hero_anim_set(12.0f, rand_int_us(0, 3) + 0xE, 0);
@@ -904,8 +916,8 @@ void guise_talker_update_us(struct Moby *m) {
                     }
                 }
             }
-            v = hero_pad_us;
-            if ((v->held & 0x40) && !(v->previous_held & 0x40)) {
+            v = (GuisePad *)hero_pad_us;
+            if (GUISE_CONFIRM(v->held) && !GUISE_CONFIRM(v->previous_held)) {
                 moby_set_state(m, 0x1A, -1);
             }
         }
@@ -920,14 +932,35 @@ void guise_talker_update_us(struct Moby *m) {
                 }
                 p->text_id = 0x15F3;
                 guise_talk_gui_update_us(m);
-                if ((p->retry_count + 1) % 5 == 0 && p->phrase_ids[p->phrase_index] < 4 && D_L22_002E79B0_003B1A48[0] == 0
+                if ((p->retry_count + 1) % 5 == 0 && p->phrase_ids[p->phrase_index] < 4
+#ifdef VERSION_ASIA
+                    ) {
+                if (
+#else
+                    &&
+#endif
+                    D_L22_002E79B0_003B1A48[0] == 0
                     && D_L22_002E79B0_003B1A48[9] == -1 && sound_stream_state_us[0x1B] == 0 && sound_stream_state_us[9] == D_L22_002E79B0_003B1A48[9]
                     && sound_stream_state_us[0x25] == 0) {
                     D_L22_002E79B0_003B1A48[9] = 0xB96;
                     D_L22_002E79B0_003B1A48[10] = 0x39;
                 }
+#ifdef VERSION_ASIA
+                {
+                    f32 off = D_L22_001E0F24_003B1A48 * -140.0f + 0.5f;
+                    f32 z = 0.0f;
+                    if (D_L22_001E0F20_003B1A48 == 1) {
+                        off = off + z;
+                    } else {
+                        off = off + z;
+                    }
+                    help_box_set_y_offset(off, 18000);
+                    help_box_set_text_scale(18000, 0.7f);
+                }
+                }
+#endif
             }
-            if ((hero_pad_us->held & 0x40) && !(hero_pad_us->previous_held & 0x40)) {
+            if (GUISE_CONFIRM(((GuisePad *)hero_pad_us)->held) && !GUISE_CONFIRM(((GuisePad *)hero_pad_us)->previous_held)) {
                 moby_set_state(m, 0x1B, -1);
             } else if ((hero_pad_us->held & 0x10) && !(hero_pad_us->previous_held & 0x10)) {
                 moby_set_state(m, 0x1D, -1);
@@ -980,7 +1013,7 @@ void guise_talker_update_us(struct Moby *m) {
             if (m->cur_seq != x) {
                 moby_anim_blend_us(m, x, 0, 0xC);
             }
-            if (m->state_time >= 0x79 && (hero_pad_us->held & 0x40)) {
+            if (m->state_time >= 0x79 && GUISE_CONFIRM(((GuisePad *)hero_pad_us)->held)) {
                 moby_set_state(m, 0x1C, -1);
             }
         }
@@ -1046,7 +1079,7 @@ void guise_talker_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0 && m->cur_seq != 0) {
             moby_anim_blend_us(m, 0, rand_below_us(m->pclass->sequences[0]->frame_count), 6);
         }
-        if (fabs_asm(p->unk_528 - m->rotation.z) < 0.08726646f) {
+        if (fabs_asm(p->unk_528 - m->rotation.z) < DEG_TO_RAD(5.0f)) {
             GuiseTalkPhrase *s = &D_L22_002BA430_003B1A48[p->phrase_index];
             s32 k = 0;
             s32 t;
@@ -1104,7 +1137,7 @@ void guise_talker_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0 && m->cur_seq != 3) {
             moby_anim_blend_us(m, 3, rand_below_us(m->pclass->sequences[3]->frame_count), 10);
         }
-        if (fabs_asm(p->unk_528 - m->rotation.z) < 0.08726646f) {
+        if (fabs_asm(p->unk_528 - m->rotation.z) < DEG_TO_RAD(5.0f)) {
             moby_set_state(m, 0x21, -1);
         } else {
             walker_turn_towards(p->unk_528, m);
@@ -1130,7 +1163,7 @@ void guise_talker_update_us(struct Moby *m) {
         f32 g = fast_atan2_us(h->pos.x - m->position.x, h->pos.y - m->position.y);
         if ((u32)(m->behavior - 1) < 2 && p->phrase_ids[0] > 0 && p->unk_4A0 == 0 && *(struct GuiseTalkerCuboid **)&h->body_moby != 0
             && ((*(struct GuiseTalkerCuboid **)&h->body_moby)->oclass == 0x173B || (*(struct GuiseTalkerCuboid **)&h->body_moby)->oclass == 0x1A4E)) {
-            if (angle_between_us(g, f) < 2.0943952f && vec_distance_xy_us(&m->position, &(*(struct GuiseTalkerCuboid **)&h->body_moby)->pos) < 5.0f) {
+            if (angle_between_us(g, f) < DEG_TO_RAD(120.0f) && vec_distance_xy_us(&m->position, &(*(struct GuiseTalkerCuboid **)&h->body_moby)->pos) < 5.0f) {
                 draw_callback2_add(guise_talker_prompt_icon_draw, m);
             }
         }

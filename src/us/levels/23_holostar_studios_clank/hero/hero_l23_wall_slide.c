@@ -75,7 +75,7 @@ void hero_l23_wall_slide_us(s32 force)
     if (coll_line_us(&a, &b, 2, hero_us.body_moby, 0) != 0 && coll_result_holostar_us.surface > 0) {
         f = hero_frame_angle_from_up(&coll_result_holostar_us.normal);
     }
-    if (f >= 0.87266463f || r == 8 || r == 12) {
+    if (f >= DEG_TO_RAD(50.0f) || r == 8 || r == 12) {
         hero_us.moby_stood_on = coll_result_holostar_us.moby;
         hero_set_up_component(&coll_result_holostar_us.normal, &coll_result_holostar_us.normal, 0.0f);
         vec_set_length_us(&coll_result_holostar_us.normal, &coll_result_holostar_us.normal, 1.0f);

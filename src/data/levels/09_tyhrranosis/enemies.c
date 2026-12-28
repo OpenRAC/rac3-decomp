@@ -18,10 +18,6 @@ f32 boss_walk_second_footfall_frame[] = {
 #include "data_inc/D_L09_001DE6E0.inc"
 };
 
-u32 D_L09_001DE6E0_003B6D38[] = {
-#include "data_inc/D_L09_001DE6E0_003B6D38.inc"
-};
-
 f32 boss_walk_first_footfall_frame[] = {
 #include "data_inc/D_L09_001DE6E4.inc"
 };
@@ -36,10 +32,6 @@ f32 boss_run_first_footfall_frame[] = {
 
 f32 boss_step_shake_strength[] = {
 #include "data_inc/D_L09_001DE6F0.inc"
-};
-
-u32 D_L09_001DE6F0_003B6D38[] = {
-#include "data_inc/D_L09_001DE6F0_003B6D38.inc"
 };
 
 s32 boss_step_shake_ticks[] = {
@@ -74,16 +66,32 @@ f32 boss_walk_dust_speed_min[] = {
 #include "data_inc/D_L09_001DE710.inc"
 };
 
-u32 D_L09_001DE710_003B6D38[] = {
-#include "data_inc/D_L09_001DE710_003B6D38.inc"
-};
-
 f32 boss_walk_dust_speed_max[] = {
 #include "data_inc/D_L09_001DE718.inc"
 };
 
 s32 boss_step_dust_color[] = {
 #include "data_inc/D_L09_001DE720.inc"
+};
+
+s32 boss_attack_state_choices[] = {
+#include "data_inc/D_L09_001DE748.inc"
+};
+
+s32 boss_attack_repeat_counts[] = {
+#include "data_inc/D_L09_001DE750.inc"
+};
+
+u32 D_L09_001DE6E0_003B6D38[] = {
+#include "data_inc/D_L09_001DE6E0_003B6D38.inc"
+};
+
+u32 D_L09_001DE6F0_003B6D38[] = {
+#include "data_inc/D_L09_001DE6F0_003B6D38.inc"
+};
+
+u32 D_L09_001DE710_003B6D38[] = {
+#include "data_inc/D_L09_001DE710_003B6D38.inc"
 };
 
 f32 D_L09_001DE720_003B6D38[] = {
@@ -126,20 +134,12 @@ f32 boss_run_dust_size_min_us[] = {
 #include "data_inc/D_L09_001DE744.inc"
 };
 
-s32 boss_attack_state_choices[] = {
-#include "data_inc/D_L09_001DE748.inc"
-};
-
 f32 D_L09_001DE748_003BE400[] = {
 #include "data_inc/D_L09_001DE748_003BE400.inc"
 };
 
 f32 boss_run_dust_size_max_us[] = {
 #include "data_inc/D_L09_001DE74C.inc"
-};
-
-s32 boss_attack_repeat_counts[] = {
-#include "data_inc/D_L09_001DE750.inc"
 };
 
 f32 D_L09_001DE750_003BE400[] = {

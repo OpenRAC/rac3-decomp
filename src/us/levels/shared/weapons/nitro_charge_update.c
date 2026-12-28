@@ -84,8 +84,8 @@ void nitro_charge_update_us(struct Moby *o) {
     blob_shadow_add(o, 0.75f);
     switch (o->state) {
     case 0:
-        o->rotation.x = angle_add_us(o->rotation.x, 0.069813177f);
-        o->rotation.y = angle_add_us(o->rotation.y, 0.189077333f);
+        o->rotation.x = angle_add_us(o->rotation.x, DEG_TO_RAD(240.0f) * NTSC_FRAME_TIME);
+        o->rotation.y = angle_add_us(o->rotation.y, DEG_TO_RAD(650.0f) * NTSC_FRAME_TIME);
         gravity_up(&o->position, &v30);
         vec_set_length_us(&v40, &o->matrix[2], 1.0f);
         vec3_cross_us(&v60, &v40, &v30);
@@ -180,10 +180,10 @@ l274:
         }
         if (s->eruptor == 0) {
             nitro_blast_spawn_us(s->owner, &o->position, &vb0, 0x18, 0x41, 0x1AFF2020, 0x1AFF2020, 0xFF2020, 0xFF2020, 120, s->unk_58,
-                                       rand_range_us(0.0145444116f, 0.0290888231f), 0.09f, 5.0f, 1.5f);
+                                       rand_range_us(DEG_TO_RAD(50.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME), 0.09f, 5.0f, 1.5f);
         } else {
             eruptor_blast_spawn_us(&o->position, &vb0, s, 0x18, 0x41, 0x1AFF2020, 0x1AFF2020, 0xFF2020, 0xFF2020, 120,
-                                       rand_range_us(0.0145444116f, 0.0290888231f), 0.09f, 5.0f, 1.5f);
+                                       rand_range_us(DEG_TO_RAD(50.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(100.0f) * NTSC_FRAME_TIME), 0.09f, 5.0f, 1.5f);
         }
         moby_play_sound_us(0, 0, o);
         D_L01_001E1178 = 0;

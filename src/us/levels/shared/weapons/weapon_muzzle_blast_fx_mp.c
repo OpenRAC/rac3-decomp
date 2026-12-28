@@ -60,7 +60,7 @@ void weapon_muzzle_blast_fx_mp_us(struct Moby *self, vu0_v4 *pos) {
         return;
     }
     center = *pos;
-    vec_rotate_axis_us(&up, p + 0x380, p + 0x390, 0.34906584f);
+    vec_rotate_axis_us(&up, p + 0x380, p + 0x390, DEG_TO_RAD(20.0f));
     dir = up;
     qzero(&drift);
     if (((WeaponMuzzleBlastFxMpData *)p)->unk_2D0 != 0) {
@@ -69,7 +69,7 @@ void weapon_muzzle_blast_fx_mp_us(struct Moby *self, vu0_v4 *pos) {
     vec_scale_us(&off, p + 0x380, 0.4f);
     vec_add_ab(&center, &center, &off);
     for (i = 0; i < 20; i++) {
-        ang = angle_add_us(ang, rand_range_mp_us(0.0f, 0.62831855f));
+        ang = angle_add_us(ang, rand_range_mp_us(0.0f, DEG_TO_RAD(36.0f)));
         vec_scale_us(&step, &dir, rand_range_mp_us(0.20000001788f, 0.2666666806f));
         vec_add_ab(&step, &step, &drift);
         p60.x = center.x + rand_range_signed_mp_us(0.0f, 0.3f);
@@ -99,12 +99,12 @@ void weapon_muzzle_blast_fx_mp_us(struct Moby *self, vu0_v4 *pos) {
             quat_rotate_vec_us(&dir, &up, &q);
         }
     }
-    vec_scale_us(&up, p + 0x380, rand_range_mp_us(8.0f, 12.0f) * 0.0166666675f);
+    vec_scale_us(&up, p + 0x380, rand_range_mp_us(8.0f, 12.0f) * NTSC_FRAME_TIME);
     scale = 0.5f;
     for (j = 0; j < 2; j++) {
-        f32 pitch = rand_range_mp_us(0.2617994f, 1.3962634f);
+        f32 pitch = rand_range_mp_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
         f32 yaw = func_L39_005B25C8_00547818();
-        dir_from_angles_us(&p90, scale * (rand_range_mp_us(7.0f, 10.5f) * 0.0166666675f), yaw, pitch);
+        dir_from_angles_us(&p90, scale * (rand_range_mp_us(7.0f, 10.5f) * NTSC_FRAME_TIME), yaw, pitch);
         vec_add_ab(&p90, &p90, &up);
         p90.z += 0.05000000447f;
         {

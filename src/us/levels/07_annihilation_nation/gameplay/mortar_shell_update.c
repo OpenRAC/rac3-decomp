@@ -78,7 +78,7 @@ void mortar_shell_update_us(DropMissileMobyUs *m) {
         m->rot[2] = fast_atan2_us(pv->unk_10.x, pv->unk_10.y);
         m->rot[1] = -fast_atan2_us(vec_length_xy_us(&pv->unk_10), pv->unk_10.z);
         vec_add_ba(&tmp, &m->pos, &pv->unk_10);
-        m->rot[0] = angle_add_us(m->rot[0], 0.093084231f);
+        m->rot[0] = angle_add_us(m->rot[0], DEG_TO_RAD(320.0f) * NTSC_FRAME_TIME);
         mat3_from_euler_vu0_us(m->mtx, m->rot);
         m->pos = tmp;
         megabot_mortar_exhaust(m, pv);

@@ -85,17 +85,17 @@ void annihilation_level_update_us(void) {
             if (obj->oclass == 0xFA0) {
                 if (obj->pvar != 0) {
                     func_U_0044F0A8(obj, (u8 *)obj->pvar + 0xC, 0x80AAAAD2, 0x80396464,
-                                      0.061086528f);
+                                      DEG_TO_RAD(210.0f) * NTSC_FRAME_TIME);
                 }
             } else if (obj->oclass == 0x1DEE || obj->oclass == 0x19BC) {
                 func_U_0044F0A8(obj, annihilation_pulse_phase_class_1dee_us, 0x80505080, 0x80404038,
-                                  0.031997703f);
+                                  DEG_TO_RAD(110.0f) * NTSC_FRAME_TIME);
             } else if (obj->oclass == 0x1977) {
                 func_U_0044F0A8(obj, &annihilation_pulse_phase_class_1977_us, 0x8080AAAA, 0x80464646,
-                                  0.03781547f);
+                                  DEG_TO_RAD(130.0f) * NTSC_FRAME_TIME);
             } else if (obj->oclass == 0x1766) {
                 func_U_0044F0A8(obj, &annihilation_pulse_phase_class_1766_us, 0x80AAAAFF, 0x80646496,
-                                  0.110537529f);
+                                  DEG_TO_RAD(380.0f) * NTSC_FRAME_TIME);
             } else if (obj->oclass == 0x195B || obj->oclass == 0x1B58 ||
                        obj->oclass == 0x195C || obj->oclass == 0x175A) {
                 func_U_004039F8(func_U_004220B0, obj);

@@ -180,7 +180,7 @@ void ammo_pickup_update_us(struct Moby *self)
         vec_set_length_us(p, &c20, len);
         vec_add_ab(&self->position, &self->position, p);
         vec3_cross_us(&d30, (u8 *)hero - 0x60, p);
-        quaternion_from_axis_sine_us(0.0872664675f, &d30, &d30);
+        quaternion_from_axis_sine_us(DEG_TO_RAD(300.0f) * NTSC_FRAME_TIME, &d30, &d30);
         h70 = (vu0_v4){0.0f, 0.0f, 0.0f, 0.0f};
         h70.z = 0.3f;
         vec_rotate_by_matrix_us(&e40, &h70, self->matrix);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -80,7 +81,7 @@ void help_box_open_mp_us(void) {
     h = D_001D7364_sda + 0x1D4;
     e = D_001D7360_sda + 0x100;
     f = 0x168;
-    g = 0x10;
+    g = BY_VERSION(0x10, 0x10, 0x13);
     if (mode == 2) {
         x = D_001D7368_sda;
         y = D_001D736C_sda;
@@ -103,7 +104,7 @@ void help_box_open_mp_us(void) {
     metrics[12] = 2;
     metrics[13] = 2;
     func_00389920(1);
-    text_box_draw_scaled_us(metrics, 0x8066CCFFL, id, -1, texture_tex0_get_us(1), font_current_glyphs_mp_us, 1.0f, 0x80000000UL);
+    text_box_draw_scaled_us(metrics, 0x8066CCFFL, id, -1, texture_tex0_get_us(1), font_current_glyphs_mp_us, ASIA_OR(help_box_mp_us.text_scale, 1.0f), 0x80000000UL);
     help_box_mp_us.half_width = ((s16)metrics[6] >> 1) + 10;
     help_box_mp_us.half_height = ((s16)metrics[7] >> 1) + 5;
     help_box_mp_us.center_x = e;

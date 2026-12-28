@@ -17,11 +17,14 @@ void boss_set_chase_speed_us(u8 *a0)
     f32 lo = 0.02291666716337204f;
 
     if (d >= 40.0f) {
-        walker_set_params(a0, 0.004999999888241291f, 0.10000000894069672f, 0.0034906587097793818f, 0.03490658849477768f);
+        walker_set_params(a0, 0.004999999888241291f, 0.10000000894069672f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
     } else if (d <= 20.0f) {
-        walker_set_params(a0, 0.004861111287027597f, lo, 0.0034906587097793818f, 0.03490658849477768f);
+        walker_set_params(a0, 0.004861111287027597f, lo, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
     } else {
-        walker_set_params(a0, 0.004999999888241291f, (d - 20.0f) / 20.0f * 5.977083206176758f + lo, 0.0034906587097793818f, 0.03490658849477768f);
+        {
+            f32 part = (d - 20.0f) / 20.0f;
+            walker_set_params(a0, 0.004999999888241291f, part * 5.977083206176758f + lo, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(120.0f) * NTSC_FRAME_TIME);
+        }
     }
 }
 /* localdecomp:end func_L09_003BE010 */

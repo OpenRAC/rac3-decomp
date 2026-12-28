@@ -133,12 +133,16 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
      * the use that shapes allocation) and the sibling `shuttle_fly_path_us` (dead clamp of the call
      * result). The bound is arbitrary: 1.0f, 0.0f and -1.0f fail only because cse/gcse share the
      * constant with later code (k + 1.0f, tmp = 0.0f, -1.0f). */
-    dot = (2.0f < dot) ? 2.0f : dot;
+    if (2.0f < dot) {
+        dot = 2.0f;
+    } else {
+        dot = dot;
+    }
     k = s->scale2;
     sp = sp * k;
     ac = ac * (((k + 1.0f) + k) * 0.33333334f);
     tmp = 0.0f;
-    approach_eased_us(&tmp, &s->distance, f, ac * 0.000277777785f, ac * 0.000277777785f, sp * 0.0166666675f);
+    approach_eased_us(&tmp, &s->distance, f, ac * 0.000277777785f, ac * 0.000277777785f, sp * NTSC_FRAME_TIME);
     r = 0;
     u = spline_l01_advance(s, path, &seg, s->seg, s->distance);
     s->seg = u;
@@ -173,20 +177,20 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
         vec_sub_ba(&dir, &s->target_info.position, &o->position);
         func_L01_003AA7C0_003AA878(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
         rot.f[1] = angle_add_us(rot.f[1], -fe_func_0038D160(vec_length_xy_us(&dir), dir.f[2]));
-        if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
-            rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
-        } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
-            rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
+        if (rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f) < rot.f[1]) {
+            rot.f[1] = rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f);
+        } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f))) {
+            rot.f[1] = -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f));
         }
         rot.f[2] = fe_func_0038D160(dir.f[0], dir.f[1]);
     } else {
         if (o->state == 5 && s->unk_C58 != 0) {
             func_L01_003AA7C0_003AA878(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
             rot.f[0] = angle_add_us(rot.f[0], t->angles.x);
-            if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
-                rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
-            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
-                rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
+            if (rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f) < rot.f[1]) {
+                rot.f[1] = rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f);
+            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f))) {
+                rot.f[1] = -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f));
             }
             rot.f[1] = angle_add_us(rot.f[1], t->angles.y);
             rot.f[2] = o->rotation.z;
@@ -195,20 +199,20 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
             rot.f[0] = -rot.f[0];
             rot.f[1] = -rot.f[1];
             rot.f[0] = angle_add_us(rot.f[0], t->angles.x);
-            if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
-                rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
-            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
-                rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
+            if (rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f) < rot.f[1]) {
+                rot.f[1] = rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f);
+            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f))) {
+                rot.f[1] = -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f));
             }
             rot.f[1] = angle_add_us(rot.f[1], t->angles.y);
             rot.f[2] = t->angles.z;
         } else if (((0.0f < s->unk_D60.w && seg == -1) || (s->unk_D60.w < 0.0f && seg == 0)) && !(o->state == 5 && s->path == -1 && seg == -1)) {
             func_L01_003AA7C0_003AA878(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
             rot.f[0] = angle_add_us(rot.f[0], t->angles.x);
-            if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
-                rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
-            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
-                rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
+            if (rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f) < rot.f[1]) {
+                rot.f[1] = rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f);
+            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f))) {
+                rot.f[1] = -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f));
             }
             rot.f[1] = angle_add_us(rot.f[1], t->angles.y);
             rot.f[2] = o->rotation.z;
@@ -225,26 +229,26 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
             vec_sub_ab(&d2, &tgt, &o->position);
             rot.f[0] = 0.0f;
             rot.f[1] = -fe_func_0038D160(vec_length_xy_us(&d2), d2.f[2]);
-            if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
-                rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
-            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
-                rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
+            if (rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f) < rot.f[1]) {
+                rot.f[1] = rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f);
+            } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f))) {
+                rot.f[1] = -(rider_carrier_pitch_limit_us * DEG_TO_RAD(1.0f));
             }
             rot.f[2] = fe_func_0038D160(d2.f[0], d2.f[1]);
         }
     }
-    angle_approach(&o->rotation.y, rot.f[1], &s->goal.y, rider_carrier_pitch_accel_us * 0.017453292f * 0.000277777785f,
-                      rider_carrier_pitch_accel_us * 0.017453292f * 0.000277777785f, rider_carrier_pitch_speed_us * 0.017453292f * 0.0166666675f, 0);
-    angle_approach(&o->rotation.z, rot.f[2], &s->goal.z, D_L01_001DE43C_003AA878 * 0.017453292f * 0.000277777785f,
-                      D_L01_001DE43C_003AA878 * 0.017453292f * 0.000277777785f, D_L01_001DE440_003AA878 * 0.017453292f * 0.0166666675f, 0);
+    angle_approach(&o->rotation.y, rot.f[1], &s->goal.y, rider_carrier_pitch_accel_us * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                      rider_carrier_pitch_accel_us * DEG_TO_RAD(1.0f) * 0.000277777785f, rider_carrier_pitch_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, 0);
+    angle_approach(&o->rotation.z, rot.f[2], &s->goal.z, D_L01_001DE43C_003AA878 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                      D_L01_001DE43C_003AA878 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L01_001DE440_003AA878 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, 0);
     rot.f[0] = angle_add_us(rot.f[0], s->goal.z * s->distance * D_L01_001DE450_003AA878);
-    if (D_L01_001DE444_003AA878 * 0.017453292f < rot.f[0]) {
-        rot.f[0] = D_L01_001DE444_003AA878 * 0.017453292f;
-    } else if (rot.f[0] < -(D_L01_001DE444_003AA878 * 0.017453292f)) {
-        rot.f[0] = -(D_L01_001DE444_003AA878 * 0.017453292f);
+    if (D_L01_001DE444_003AA878 * DEG_TO_RAD(1.0f) < rot.f[0]) {
+        rot.f[0] = D_L01_001DE444_003AA878 * DEG_TO_RAD(1.0f);
+    } else if (rot.f[0] < -(D_L01_001DE444_003AA878 * DEG_TO_RAD(1.0f))) {
+        rot.f[0] = -(D_L01_001DE444_003AA878 * DEG_TO_RAD(1.0f));
     }
-    angle_approach(&o->rotation, rot.f[0], &s->goal, D_L01_001DE44C_003AA878 * 0.017453292f * 0.000277777785f,
-                      D_L01_001DE44C_003AA878 * 0.017453292f * 0.000277777785f, D_L01_001DE448_003AA878 * 0.017453292f * 0.0166666675f, 0);
+    angle_approach(&o->rotation, rot.f[0], &s->goal, D_L01_001DE44C_003AA878 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                      D_L01_001DE44C_003AA878 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L01_001DE448_003AA878 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, 0);
     rot.q = *(vu0_q *)&t->angles;
     if (r == 2) {
         if (rider_carrier_aim_tolerance_us < fabs_asm(angle_between_us(o->rotation.x, rot.f[0]))

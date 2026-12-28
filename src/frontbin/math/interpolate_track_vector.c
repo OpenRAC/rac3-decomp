@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/math/interpolate_track_vector.h"
 #include "structs/frontbin_records.h"
@@ -458,7 +459,7 @@ s32 widget3d_get_anim_time(struct Widget2 *widget) {
 
 /* localdecomp:start func_003AB398 */
 extern void widget3d_draw_scaled(s32, s32, f32, f32, f32, f32, f32);
-extern f32 gui_aspect_y_factor[];
+extern f32 gui_aspect_y_factor[GP_COUNT_IN_KOREA];
 extern s32 gui_widescreen_enabled_003AB398[];
 /* Draws a 3D model widget with its position, color, size (times the GUI vertical factor) and
    animation time, if it is visible and has a model. */

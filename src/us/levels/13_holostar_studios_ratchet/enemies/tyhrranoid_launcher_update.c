@@ -67,7 +67,7 @@ void tyhrranoid_launcher_update_holostar_us(struct Moby *self) {
             m = one_eyed_tyhrranoid_find_waiting(v->group);
             if (m != 0) {
                 f32 dirAng = fast_atan2_us(out.x, out.y);
-                a = angle_add_us(dirAng, rand_range_signed_us(0.0f, v->unk_20 * 0.017453292f));
+                a = angle_add_us(dirAng, rand_range_signed_us(0.0f, v->unk_20 * DEG_TO_RAD(1.0f)));
                 pos = cuboid_table_holostar_us[v->cuboid_index2][3];
                 dir.x = fast_cos_us(a) * v->unk_1C;
                 dir.y = fast_sin_us(a) * v->unk_1C;

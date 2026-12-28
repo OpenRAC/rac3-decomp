@@ -1,7 +1,7 @@
 # The Japanese and Korean discs
 
-Both are retail NTSC discs. They are not build targets, and nothing from them (programs, data, text) is committed. This
-page says what they hold, as checked on 2026-12-27.
+Both are retail NTSC discs. They are build targets too: [asian-versions.md](../build/asian-versions.md) says how. This
+page says what they hold, as checked on 2026-12-27 before any function was changed for them.
 
 | | Korea | Japan |
 |---|---|---|
@@ -56,6 +56,49 @@ Some are fixes of the game. These are on both discs:
 | `laser_l16_beam_trace` | Handles one more moby class, 0x1A77 |
 | `weapons_all_max_level` | Starts at item 39, not at 0 |
 | `vidcomic_spawn_weapon` | The weapon has draw distance 0xFF, not 0x20. PAL has this too |
+
+### In both Asian versions
+
+Menus and text:
+
+- Text has two-byte characters. The colour codes in a text can be locked off.
+- The confirm button in the menus is circle or cross, depending on the menu. The online menu joins a game with square.
+- The disc table's language row is 6 in Japan and 7 in Korea, and the console's language is not read. The screen type
+  still is.
+- The boot shows the legal text (0x1827) on a screen of its own, before the text about saving.
+- A finished save game loaded in the front end shows a message. The save screen waits some frames before it reports a
+  missing card.
+- The attract mode has 16 pages, not 28. The scale of help texts can change.
+- The stats screen never shows a rank below 1.
+
+Skins and codes:
+
+- The pause menu checks two button codes. Up, down, up, down and three times square unlocks skin 0x10. Up, up, down,
+  down, left, left, right, right and three times square unlocks skin 0x11. A blinking message then shows the skin's name
+  for two times 60 frames.
+- A third byte of skin flags is `story_flags[236]`. Local profiles can choose skins 18 and 21.
+
+Play:
+
+- The draw functions of many effects return when their moby is gone (`RETURN_IF_REMOVED`).
+- The Rift Inducer's rift ends when its weapon is cleaned up.
+- A gun's wall test runs only within 60 units, and on Aquatos the lock-on skips the wall test over 64 units.
+- Agents more than 60 units from the gravity point end.
+- Veldin has a third help line, and the boss of Daxx saves a checkpoint.
+- The museum queues its titles before the menus are drawn.
+
+Multiplayer:
+
+- In Japan the online main menu only has local play and exit, and the network modules are not loaded.
+- A multitap in port 2 is not used.
+- The radar stays on the right in games with three or more players.
+
+### Only in Korea
+
+- The online menus take circle as well as cross.
+- Lines of text are higher: 0x15 for 0x10 in the front end and the message boxes, 0x14 for 0x12 in subtitles.
+- Some texts have other numbers, and a message box can have the scale 0, which means the usual one (assumed).
+- The multiplayer program can turn the console off and cleans up first.
 
 ## What they are good for
 

@@ -44,16 +44,16 @@ s32 amoeboid_small_init_us(void *self) {
     a0->mode_flags |= 0x2100;
     a0->parent = 0;
     fa = D_L28_001DDE04_0039B2D8 * 0.000277777785f;
-    fb = D_L28_001DDE00_0039B2D8 * 0.0166666675f;
+    fb = D_L28_001DDE00_0039B2D8 * NTSC_FRAME_TIME;
     st->walker.flags |= 5;
     st->walker.step_up = 0.7f;
     st->walker.radius = 0.4f;
     st->walker.clearance = 0.15000001f;
     st->walker.step_down = 0.7f;
-    st->walker.max_slope = 12.566371f;
-    st->walker.turn_limit = 0.34906584f;
+    st->walker.max_slope = DEG_TO_RAD(720.0f);
+    st->walker.turn_limit = DEG_TO_RAD(20.0f);
     st->walker.gravity = 0.00272222236f;
-    walker_set_params(a0, fa, fb, 0.00698131742f, 0.209439531f);
+    walker_set_params(a0, fa, fb, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     st->damage.look_distance = 0x14;
     st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {

@@ -9,6 +9,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 |---|---|
 | [building.md](build/building.md) | Setup, the build, the levels, the progress table and the tools |
 | [versions.md](build/versions.md) | PAL and NTSC-U: one source checked against both discs |
+| [asian-versions.md](build/asian-versions.md) | The Japanese and Korean discs: how they are built from the same source and what is left |
 | [targets.md](build/targets.md) | The three core programs, their layout and their tables |
 | [data-in-c.md](build/data-in-c.md) | The initialised data in C, and how it is counted on each disc |
 | [levels.md](build/levels.md) | The 49 level programs, how they are built and counted |

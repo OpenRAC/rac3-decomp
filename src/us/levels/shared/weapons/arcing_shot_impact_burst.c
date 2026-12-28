@@ -69,7 +69,7 @@ void arcing_shot_impact_burst_us(struct HoloPulseVars *position, s32 unused, s32
         color = 3;
     }
     for (j = 0;j < 2; j++) {
-        angle = rand_range_us(-0.9599310755729675f, -1.3962634f);
+        angle = rand_range_us(-DEG_TO_RAD(55.0f), -DEG_TO_RAD(80.0f));
         heading = rand_angle_us();
         dir_from_angles_us(velocity, rand_range_us(0.0f, 0.5f) * (1.0f / 60.0f), heading, angle);
         vec_sub_ab(at, &D_L01_001E2A40_0031DF08, position);

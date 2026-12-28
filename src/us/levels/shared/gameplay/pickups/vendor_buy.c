@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -91,7 +92,7 @@ void vendor_buy_us(u8 *confirmed, u8 *quantity) {
                 return;
             }
             accepted = 0;
-            if (D_001D52FC_004B8560->menu_pressed & 0x40) {
+            if (D_001D52FC_004B8560->menu_pressed & PAD_CONFIRM) {
                 for (i = 0; i < 156; i++) {
                     if (item_owned_us[i]) {
                         VendorAmmoInfo *info = &D_L01_002C5640_004B8560[item_weapon_rows_us[i]];
@@ -189,7 +190,7 @@ void vendor_buy_us(u8 *confirmed, u8 *quantity) {
         if ((D_001D52FC_004B8560->menu_pressed & 0x10) && !(vendor_prev_pressed_buttons_us & 0x10)) {
             *confirmed = 0;
             D_L01_00244740_004B8560.state = 4;
-        } else if ((D_001D52FC_004B8560->menu_pressed & 0x40) && !(vendor_prev_pressed_buttons_us & 0x40)) {
+        } else if ((D_001D52FC_004B8560->menu_pressed & PAD_CONFIRM) && !(vendor_prev_pressed_buttons_us & PAD_CONFIRM)) {
             *confirmed = 1;
             D_L01_00244740_004B8560.state = 4;
         }

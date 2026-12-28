@@ -31,7 +31,7 @@ void wrench_spark_burst_mp_us(f32 *position, s32 count) {
             if (sign == 0)
                 sign = sign - 1;
             f21 = func_L39_005B25C8_0055A510();
-            f20 = rand_range_mp_us(0.34906584f, 1.53588974f);
+            f20 = rand_range_mp_us(DEG_TO_RAD(20.0f), DEG_TO_RAD(88.0f));
             func_00382760_0055A510(dir, rand_range_mp_us(0.05f, 0.1f), f21, f20);
             *(vu0_q *)save = *(vu0_q *)position;
             position[0] = position[0] + rand_range_signed_mp_us(0.0f, 0.15f);

@@ -4,6 +4,7 @@
 /* Records that the shared hero code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -1306,7 +1307,7 @@ struct WrenchSparksRecord {
 
 /* Used by hand_slots_update. */
 struct HandSlotsHeroAgain {
-    /* 0x0000 */ u8 unk_00[0x1228];
+    /* 0x0000 */ u8 unk_00[0x1228 + DISC_TOC_SHIFT];
     /* 0x1228 */ s32 unk_1228;
     /* 0x122C */ u8 unk_122C[0x484];
     /* 0x16B0 */ s32 unk_16B0;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "version.h"
+#include "structs/mp_match.h"
 #include "names/us/levels/shared.h"
 
 /* localdecomp:start func_L40_003F5B50 */
@@ -9,6 +11,10 @@ typedef struct {
     s32 rank;
 } State;
 
+#ifdef VERSION_ASIA
+extern struct MpMatchSettings *mp_match_settings_ptr_us;
+__asm__(".extern mp_match_settings_ptr_us, 16");
+#endif
 typedef struct {
     u8 reserved0[0x68];
     State *state;
@@ -20,7 +26,7 @@ typedef struct {
  * returns 1. */
 s32 base_light_targetable_us(Owner *owner) {
     s32 result = 1;
-    if (owner->id == 0xCBE) {
+    if (owner->id == 0xCBE ASIA_ONLY(&& mp_match_settings_ptr_us->mode != 1)) {
         State *state = owner->state;
         if (state->active != 0 || state->rank >= 3) {
             result = 0;

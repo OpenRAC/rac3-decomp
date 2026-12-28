@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
@@ -116,7 +117,7 @@ void florana_help_trigger_update_us(struct Moby *a) {
             if ((u32)(n - v) > 0x438 || v == 0) help_show(0xB86, 0x29);
             else if (v < n) help_slots_us.last_shown2 = n;
         }
-        if (usage_records_us.unk_00 < 2 && point_in_cuboid_us(&hero_position_us, p->unk_20, 0)) {
+        if (usage_records_us.unk_00 < 2 && point_in_cuboid_us(&hero_position_us, p->unk_20, 0) ASIA_ONLY(&& hero_camera_allowed() != 2)) {
             if (!(help_slots_us.unk_1C4 & (1 << level_current_us))) help_show(0xB82, 0x25);
         }
         if (usage_records_us.unk_198 < 3 && point_in_cuboid_us(&hero_position_us, p->unk_24, 0) && !hero_camera_allowed()) {

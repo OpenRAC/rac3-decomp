@@ -123,11 +123,11 @@ store:
         v->unk_E0.x = -fast_atan2_us(vec_distance_xy_us(&v->aim_point, &d), d.z - v->aim_point.z);
         v->unk_E0.z = angle_add_us(fast_atan2_us(d.x - v->aim_point.x, d.y - v->aim_point.y),
                                -(a0->rotation.z - 1.5707964f));
-        if (0.61086524f < v->unk_E0.x) {
-            v->unk_E0.x = 0.61086524f;
+        if (DEG_TO_RAD(35.0f) < v->unk_E0.x) {
+            v->unk_E0.x = DEG_TO_RAD(35.0f);
         }
-        if (v->unk_E0.x < -0.61086524f) {
-            v->unk_E0.x = -0.61086524f;
+        if (v->unk_E0.x < -DEG_TO_RAD(35.0f)) {
+            v->unk_E0.x = -DEG_TO_RAD(35.0f);
         }
     } else {
         qzero(&v->unk_E0.x);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/hero/gadget_preload.h"
 #include "structs/hero.h"
@@ -17,7 +18,7 @@ extern void gadget_prefetch(s32);
 
 /* localdecomp:start func_0039AD90 */
 typedef struct {
-    /* 0x0000 */ u8 pad[0x4590];
+    /* 0x0000 */ u8 pad[0x4590 + DISC_TOC_SHIFT];
     /* 0x4590 */ struct DiscTocGadgets e[0x30];
 } GadgetPreloadTocView;
 extern GadgetPreloadTocView disc_toc_0039AD90;
@@ -42,7 +43,7 @@ void gadget_preload(s32 gadget_id, s32 slot) {
 extern s32 equipped_gun;
 __asm__(".extern D_001D4C40_0039AE18, 16");
 typedef struct {
-    /* 0x0000 */ u8 pad[0x4590];
+    /* 0x0000 */ u8 pad[0x4590 + DISC_TOC_SHIFT];
     /* 0x4590 */ struct DiscTocGadgets e[0x30];
 } GadgetPrefetchTocView;
 extern struct Hero hero;

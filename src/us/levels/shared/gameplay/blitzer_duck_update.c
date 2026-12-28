@@ -128,7 +128,7 @@ void blitzer_duck_update_us(struct Moby *m) {
             if (!(sphere_gravity_mode() || ((s32 (*)(void *))gravity_turns_check)(m))) {
                 f32 *rot = &m->rotation.z;
                 f = fast_atan2_us(a.x - m->position.x, a.y - m->position.y);
-                angle_approach(rot, f, &v->turn, 0.0043633231f, 0.0043633231f, 0.261799395f, 0);
+                angle_approach(rot, f, &v->turn, DEG_TO_RAD(0.25f), DEG_TO_RAD(0.25f), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, 0);
             }
             if (saved < 0.75f) {
                 if (v->sound == 0) {
@@ -138,7 +138,7 @@ void blitzer_duck_update_us(struct Moby *m) {
                 v->count++;
                 ball_damage_pushed(m, &m->position, 0x110000, 2.0f, (weapon_table_l01_us + item_weapon_rows_us[0x8F])->damage * 0.2f, 1.0f, 0, 1, 0);
                 b = m->position;
-                n = target_search_level(&b, 1.0471976f, 30.0f, -1.0f, -1.0f, 0);
+                n = target_search_level(&b, DEG_TO_RAD(60.0f), 30.0f, -1.0f, -1.0f, 0);
                 v->target = n;
                 if (n != 0 && !(n->mode_flags & 2) && n->state != 0xFE && n->state != 0xFD && n->pclass != 0 && ((GravityTurnsCheckClass *)n->pclass)->type == 5) {
                     b = n->position;
@@ -178,9 +178,9 @@ void blitzer_duck_update_us(struct Moby *m) {
         func_L01_00445208_003D7998(&m->position, &hero_duck_point_us, &v->speed,
                           rand_range_us(3.0f, 4.0f) * 0.000277777785f,
                           rand_range_us(2.0f, 3.0f) * 0.000277777785f,
-                          rand_range_us(6.0f, 8.0f) * 0.0166666675f);
+                          rand_range_us(6.0f, 8.0f) * NTSC_FRAME_TIME);
         if (!(sphere_gravity_mode() || ((s32 (*)(void *))gravity_turns_check)(m))) {
-            angle_approach(&m->rotation.z, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y), &v->turn, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+            angle_approach(&m->rotation.z, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y), &v->turn, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
         }
         {
             f32 t3 = moby_anim_frame_number(m);
@@ -225,7 +225,7 @@ void blitzer_duck_update_us(struct Moby *m) {
             func_L01_00445208_003D7998(&a, &hero_duck_point_us, &v->speed,
                               rand_range_us(0.5f, 1.0f) * 0.000277777785f,
                               rand_range_us(0.5f, 1.0f) * 0.000277777785f,
-                              rand_range_us(3.0f, 6.0f) * 0.0166666675f);
+                              rand_range_us(3.0f, 6.0f) * NTSC_FRAME_TIME);
             vec_sub_ba(&b, &a, &m->position);
             vec_set_length_us(&b, &b, 0.2f);
             vec_add_ab(&c, &b, &m->position);
@@ -238,12 +238,12 @@ void blitzer_duck_update_us(struct Moby *m) {
         if (!(sphere_gravity_mode() || ((s32 (*)(void *))gravity_turns_check)(m))) {
             h = v->home;
             if (h != 0 && h->state != 0xFE && h->state != 0xFD) {
-                angle_approach(&m->rotation.z, fast_atan2_us(h->position.x - m->position.x, h->position.y - m->position.y), &v->turn, 0.00872664619f, 0.00872664619f, 0.52359879f, 0);
+                angle_approach(&m->rotation.z, fast_atan2_us(h->position.x - m->position.x, h->position.y - m->position.y), &v->turn, DEG_TO_RAD(0.5f), DEG_TO_RAD(0.5f), DEG_TO_RAD(30.0f), 0);
             } else if (vec_distance_us(&m->position, &hero_duck_point_us) < 0.1f) {
                 vec_add_ab(&a, &m->position, (u8 *)hero_moby[0] + 0xC0);
-                angle_approach(&m->rotation.z, fast_atan2_us(a.x - m->position.x, a.y - m->position.y), &v->turn, 0.00193925481f, 0.00193925481f, 0.116355292f, 0);
+                angle_approach(&m->rotation.z, fast_atan2_us(a.x - m->position.x, a.y - m->position.y), &v->turn, (DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME, 0);
             } else {
-                angle_approach(&m->rotation.z, fast_atan2_us(hero_duck_point_us.x - m->position.x, hero_duck_point_us.y - m->position.y), &v->turn, 0.0043633231f, 0.0043633231f, 0.261799395f, 0);
+                angle_approach(&m->rotation.z, fast_atan2_us(hero_duck_point_us.x - m->position.x, hero_duck_point_us.y - m->position.y), &v->turn, DEG_TO_RAD(0.25f), DEG_TO_RAD(0.25f), DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, 0);
             }
         }
         break;

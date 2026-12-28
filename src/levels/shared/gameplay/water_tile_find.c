@@ -1275,7 +1275,7 @@ void held_item_mode_cleanup(void) {
         }
     }
     if ((*(HeroHeldItemView *)&(*(struct Hero *)&hero)).item_in_hand == 111 && game_mode_current == 8) {
-        camera_fov_set(0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set(0, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
         zoom_scaled_distances_set(1);
     }
 }
@@ -1340,7 +1340,7 @@ void hero_slots_update(void) {
     for(;i<4;i++) {
         struct Hero *g=(u8 *)&hero;
 
-        vec_rotate_axis(&offset,&offset,g->body_moby->matrix,0.6283185482f);
+        vec_rotate_axis(&offset,&offset,g->body_moby->matrix,DEG_TO_RAD(36.0f));
         if(i==0 || i==3) {
             vec_set_length(&offset,&offset,1.475f);
             vec_add_ab(&hero_side_points[i], &center_near, &offset);
@@ -1856,8 +1856,8 @@ void upgrade_model_place(void *model) {
     else if (is_large) vec_scale(&offset, &camera_forward, 2.0f);
     else vec_scale(&offset, &camera_forward, 3.0f);
     vec_add_ba(&moby->position, &camera_position[0], &offset);
-    if (weapon_upgrade_uses_held_moby) moby->rotation.x = angle_add(moby->rotation.x, 0.03490658476948738f);
-    else moby->rotation.z = angle_add(moby->rotation.z, 0.03490658476948738f);
+    if (weapon_upgrade_uses_held_moby) moby->rotation.x = angle_add(moby->rotation.x, DEG_TO_RAD(2.0f));
+    else moby->rotation.z = angle_add(moby->rotation.z, DEG_TO_RAD(2.0f));
     mat3_from_euler_vu0(matrix, &moby->rotation);
     if (weapon_upgrade_uses_held_moby) {
         if (is_large) {

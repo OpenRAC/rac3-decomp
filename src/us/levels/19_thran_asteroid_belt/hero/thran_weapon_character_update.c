@@ -138,7 +138,7 @@ void thran_weapon_character_update_us(struct Moby *obj) {
         u8 *hp = &hero_us.pos;
         aim = 1;
         if (vec_distance_xy_us(&obj->position, hp) < 8.0f &&
-            aim_3A9788(obj, hp - 0x80) < 1.5707964f &&
+            aim_3A9788(obj, hp - 0x80) < DEG_TO_RAD(90.0f) &&
             (D_00142C54[0] & 0x200000)) {
             if (0.01f < vec_length_us(&hero_us.vel))
                 p->timer_114 = 0x78;
@@ -150,8 +150,8 @@ void thran_weapon_character_update_us(struct Moby *obj) {
         }
         if (timer_tick_us(&p->timer_118) != 0) {
             p->timer_118 = (s32)rand_range_us(180.0f, 300.0f);
-            ry = angle_add_us(obj->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
-            rp = rand_range_us(0.0f, 30.0f) * 0.017453292f;
+            ry = angle_add_us(obj->rotation.z, rand_range_us(-90.0f, 90.0f) * DEG_TO_RAD(1.0f));
+            rp = rand_range_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             dir_from_angles_us(&p->look_target, 6.0f, ry, rp);
             {
                 vu0_q qa, qb, qr;
@@ -175,14 +175,14 @@ void thran_weapon_character_update_us(struct Moby *obj) {
         vec_sub_ab(&d, &tgt, &o);
         yaw = angle_sub_us(fast_atan2_us(d.x, d.y), obj->rotation.z);
         pt = -fast_atan2_us(vec_length_xy_us(&d), d.z);
-        if (1.5707964f < yaw)
-            yaw = 1.5707964f;
-        else if (yaw < -1.5707964f)
-            yaw = -1.5707964f;
-        if (0.5235988f < pt)
-            pt = 0.5235988f;
-        else if (pt < -0.5235988f)
-            pt = -0.5235988f;
+        if (DEG_TO_RAD(90.0f) < yaw)
+            yaw = DEG_TO_RAD(90.0f);
+        else if (yaw < -DEG_TO_RAD(90.0f))
+            yaw = -DEG_TO_RAD(90.0f);
+        if (DEG_TO_RAD(30.0f) < pt)
+            pt = DEG_TO_RAD(30.0f);
+        else if (pt < -DEG_TO_RAD(30.0f))
+            pt = -DEG_TO_RAD(30.0f);
         p->layer_80.target.y = pt;
         p->layer_80.target.z = yaw * 0.6f;
         p->layer_0.target.z = yaw * 0.4f;

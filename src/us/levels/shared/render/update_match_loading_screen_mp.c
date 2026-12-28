@@ -1,9 +1,13 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/mp_loading_types.h"
 
 /* localdecomp:start func_L39_00675F10 */
+extern u8 font_color_codes_locked;
+__asm__(".extern font_color_codes_locked, 16");
+extern void font_color_codes_set(s32);
 extern s32 timer_tick_us(void *);
 extern void screen_fade_set_us(f32);
 extern MpLoadingFade D_L39_00352DE0_00675F10;
@@ -39,9 +43,13 @@ s32 update_match_loading_screen_mp_us(s32 a0) {
         if (a0 != 0) {
             if (timer_tick_us(&d->timer)) {
                 r = 1;
+#ifdef VERSION_ASIA
+                font_color_codes_locked = 0;
+                font_color_codes_set(1);
+#endif
             }
         }
-        screen_fade_set_us(1.0f - (f32)d->timer / 30.0f);
+        screen_fade_set_us(1.0f - (f32)ASIA_OR(D_L39_00352DE0_00675F10.timer, d->timer) / 30.0f);
         break;
     }
     return r;

@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 /* Adapted from the NTSC decomp. */
 #include "common.h"
+#include "version.h"
 #include "structs/globals_ui.h"
 
 /* localdecomp:start func_U_003C18B0 */
@@ -45,7 +46,7 @@ s32 results_panel_setup_us(s32 value, s32 enabled) {
         results_screen_state_us->timer = 0;
         results_screen_state_us->duration = 0x3C;
         *(s32 *)&results_screen_state_us->value50 = 0;
-        *(s32 *)0x001D4B4C = 0;
+        *(s32 *)CORE_ADDRESS(0x001D4B4C) = 0;
     } else {
         results_screen_state_us->timer = 0;
         results_screen_state_us->duration = 0x3C;

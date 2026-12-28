@@ -72,7 +72,7 @@ extern void camera_fov_set(void *, s32, s32, f32, f32, f32, f32);
 void camera_volume_remove(void *player, struct CameraZoneVolume *volume) {
     volume->unk_1D = 0;
     if (volume->unk_10 >= 0.0f) {
-        camera_fov_set(player, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set(player, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
     }
 }
 /* localdecomp:end func_L01_003F2AF8 */
@@ -146,7 +146,7 @@ s32 camera_volumes_update(s32 player) {
         if (old >= 0 && best != old &&
             ((CameraVolume *)(camera_volume_slots + (player << 11)))[old].fov >= 0.0f &&
             ((CameraVolume *)(camera_volume_slots + (player << 11)))[best].fov < 0.0f) {
-            camera_fov_set((void *)player, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+            camera_fov_set((void *)player, 0, 3, DEG_TO_RAD(63.6f), 0.005f, 0.2f, 0.0f);
         }
     }
     camera_active_volume[player] = best;
@@ -199,11 +199,11 @@ s32 camera_volumes_update(s32 player) {
             camera_fov_set((void *)player, 0, 3, v->fov, 0.005f, 0.2f, 0.0f);
         }
         if (v->steer > 0.0f) {
-            camera_steer_at(player, v->direction, v->steer_speed * 0.017453292f /* degrees to radians */, 0.0f);
+            camera_steer_at(player, v->direction, v->steer_speed * DEG_TO_RAD(1.0f) /* degrees to radians */, 0.0f);
         }
         if (v->steer_when_idle > 0.0f) {
             if (timer_tick_short(&v->idle_count)) {
-                camera_steer_at(player, v->direction, v->steer_speed * 0.017453292f, 0.0f);
+                camera_steer_at(player, v->direction, v->steer_speed * DEG_TO_RAD(1.0f), 0.0f);
             }
             if (__builtin_fabsf(hero_pad_l01->rx) > 0.01f || __builtin_fabsf(hero_pad_l01->ry) > 0.01f) {
                 /* the right stick moved: restart the rest count */
@@ -228,10 +228,10 @@ void camera_fov_reset(s32 player) {
     struct CameraTransform *player_camera = &camera_transform[player];
     f32 sine;
     player_camera->unk_439 = 0;
-    player_camera->fov = 1.11002934f;
-    player_camera->unk_428 = 1.11002934f;
-    sine = fast_sin(0.55501467f);
-    camera_half_fov_tangent[0] = sine / fast_cos(0.55501467f);
+    player_camera->fov = DEG_TO_RAD(63.6f);
+    player_camera->unk_428 = DEG_TO_RAD(63.6f);
+    sine = fast_sin(DEG_TO_RAD(31.8f));
+    camera_half_fov_tangent[0] = sine / fast_cos(DEG_TO_RAD(31.8f));
     view_projection_setup();
     player_camera->unk_42C = 0.00499999989f;
     player_camera->unk_430 = 0.200000003f;

@@ -467,9 +467,9 @@ void transport_set_parts(struct Moby *moby, s32 end, s32 mode) {
     angle = (f32 *)((end << 7) + (s32)pvars);
     for (k = 0; k < 4; k++) {
         if (mode == 1) {
-            *angle = (f32)k * 0.0047996556f + 0.39269909f;
+            *angle = (f32)k * (DEG_TO_RAD(16.5f) * NTSC_FRAME_TIME) + DEG_TO_RAD(22.5f);
         } else {
-            *angle = (f32)k * -0.39269909f;
+            *angle = (f32)k * -DEG_TO_RAD(22.5f);
         }
         angle += 8;
     }
@@ -597,8 +597,8 @@ void transport_spread_parts(struct Moby *moby, s32 end, s32 next_state) {
    slight offset. */
 f32 transport_part_goal_angle(s32 part, s32 mode) {
     if (mode == 1) {
-        return (f32)(part - 1) * -0.39269909262657166f + 0.0047996556386351585f;
+        return (f32)(part - 1) * -DEG_TO_RAD(22.5f) + (DEG_TO_RAD(16.5f) * NTSC_FRAME_TIME);
     }
-    return (f32)part * -0.39269909262657166f;
+    return (f32)part * -DEG_TO_RAD(22.5f);
 }
 /* localdecomp:end func_L03_00399218 */

@@ -380,7 +380,7 @@ void vehicle_camera_exit(struct VehicleCameraExitRecord *camera) {
         view->unk_24C = 0;
         hero_camera_request[0] = 0;
         cam_table->unk_20[player] = 0;
-        camera_fov_set(player, 0x1E, 3, 63.6f * 0.017453292f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set(player, 0x1E, 3, (DEG_TO_RAD(13118441.0f) * NTSC_FRAME_TIME_SQUARED) * 0.017453292f, 0.005f, 0.2f, 0.0f);
     }
 }
 /* localdecomp:end func_L09_00408178 */

@@ -139,12 +139,12 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
             n = rand_range_signed_us(2.0f, 5.0f);
             size = rand_range_us(0.6f, 1.0f) * 0.1f;
             speed = rand_range_us(9.0f, 12.0f);
-            dir = angle_add_us(ang, rand_range_signed_us(0.0f, 1.3962634f));
-            speed *= 0.0166666675f;
+            dir = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            speed *= NTSC_FRAME_TIME;
             a.x = fast_cos_us(dir) * speed;
             a.y = fast_sin_us(dir) * speed;
             a.z = 0.0f;
-            a.z = rand_range_us(0.0f, 12.0f) * 0.0166666675f;
+            a.z = rand_range_us(0.0f, 12.0f) * NTSC_FRAME_TIME;
             particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, fe_func_00382498(30, 50), colors->first, n, 0x7F, 0x7F, size * 210000.0f,
                                   0.01f * 210000.0f, 0.000833333354f, 1);
             g2 = particle_type_textures_us;

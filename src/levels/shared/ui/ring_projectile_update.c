@@ -65,9 +65,9 @@ void ring_projectile_update(struct Moby *moby) {
         vec_sub_ba(&path, &vars->end, &vars->start);
         vec_set_length(&path, &path, vars->progress);
         vec_add_ba(&moby->position, &vars->start, &path);
-        moby->rotation.x = angle_add(moby->rotation.x, 0.034906585f);
-        moby->rotation.y = angle_add(moby->rotation.y, 0.034906585f);
-        moby->rotation.z = angle_add(moby->rotation.z, 0.034906585f);
+        moby->rotation.x = angle_add(moby->rotation.x, DEG_TO_RAD(2.0f));
+        moby->rotation.y = angle_add(moby->rotation.y, DEG_TO_RAD(2.0f));
+        moby->rotation.z = angle_add(moby->rotation.z, DEG_TO_RAD(2.0f));
         mat3_from_euler_vu0(&moby->matrix[0], &moby->rotation.x);
         if (vec_distance_xy(&moby->position, vars) <= vars->speed * 0.88f) {
             if (vars->kind == 0 && moby->parent != 0 && moby->parent->oclass == 0x1AE0) {
@@ -87,9 +87,9 @@ void ring_projectile_update(struct Moby *moby) {
         break;
     case 1:
         moby->collision = 0;
-        moby->rotation.x = angle_add(moby->rotation.x, 0.034906585f);
-        moby->rotation.y = angle_add(moby->rotation.y, 0.034906585f);
-        moby->rotation.z = angle_add(moby->rotation.z, 0.034906585f);
+        moby->rotation.x = angle_add(moby->rotation.x, DEG_TO_RAD(2.0f));
+        moby->rotation.y = angle_add(moby->rotation.y, DEG_TO_RAD(2.0f));
+        moby->rotation.z = angle_add(moby->rotation.z, DEG_TO_RAD(2.0f));
         draw_callback2_add(ring_projectile_draw, moby);
         break;
     case 4:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -24,9 +25,9 @@ void save_screen_start_card_work(void) {
     s32 mode = save_screen_mode;
     s32 card_state = overlay_message_id[0];
     save_card_is_load = (mode == 1);
-    if (card_state == 0xB || ((u32)(card_state - 6) < 2U && mode == 1)) {
+    if (card_state == 0xB || (ASIA_OR(card_state == 7, (u32)(card_state - 6) < 2U) && mode == 1)) {
         save_screen_recheck_card();
-    } else if ((u32)(card_state - 6) < 2U) {
+    } else if (ASIA_OR(card_state == 7, (u32)(card_state - 6) < 2U)) {
         save_screen_create_data();
     } else if (card_state == 0xE && mode != 1 && (mode == 0 || mode == 3)) {
         save_screen_create_data_alt();

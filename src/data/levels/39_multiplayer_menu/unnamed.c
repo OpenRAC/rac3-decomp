@@ -2,24 +2,8 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
-u32 mp_block_movie_callback[] = {
-#include "data_inc/D_001DBC50_sda.inc"
-};
-
-u32 mp_active_visibility_mask[] = {
-#include "data_inc/D_001DBC70_sda.inc"
-};
-
 u32 mp_menu_fade_colour[] = {
 #include "data_inc/D_L39_00247A38.inc"
-};
-
-u32 D_001DC630_sda[] = {
-#include "data_inc/D_001DC630_sda.inc"
-};
-
-u32 D_001DC640_sda[] = {
-#include "data_inc/D_001DC640_sda.inc"
 };
 
 u32 mp_keyboard_row0_x[] = {
@@ -52,6 +36,26 @@ u32 mp_keyboard_row1_spacing[] = {
 
 u32 mp_keyboard_row3_spacing[] = {
 #include "data_inc/D_L39_00248A44.inc"
+};
+
+u32 mp_skill_delta_callback[] = {
+#include "data_inc/D_L39_0024A0D4.inc"
+};
+
+u32 mp_block_movie_callback[] = {
+#include "data_inc/D_001DBC50_sda.inc"
+};
+
+u32 mp_active_visibility_mask[] = {
+#include "data_inc/D_001DBC70_sda.inc"
+};
+
+u32 D_001DC630_sda[] = {
+#include "data_inc/D_001DC630_sda.inc"
+};
+
+u32 D_001DC640_sda[] = {
+#include "data_inc/D_001DC640_sda.inc"
 };
 
 u32 D_001DD26C_sda[] = {
@@ -218,16 +222,8 @@ u32 D_L39_002495AC_006BE7E0[] = {
 #include "data_inc/D_L39_002495AC_006BE7E0.inc"
 };
 
-u32 mp_skill_delta_callback[] = {
-#include "data_inc/D_L39_0024A0D4.inc"
-};
-
 u32 mp_skill_delta_callback_us[] = {
 #include "data_inc/D_L39_0024A1E4.inc"
-};
-
-u32 level_data_start[] = {
-#include "data_inc/level_data_start.inc"
 };
 
 u32 dnas_exit_operations[] = {
@@ -354,42 +350,42 @@ u32 mp_keyboard_chars_restricted[] = {
 #include "data_inc/D_L39_004B0890.inc"
 };
 
-u32 mp_keyboard_chars_restricted_us[] = {
-#include "data_inc/D_L39_004B0918.inc"
-};
-
 u32 mp_keyboard_chars_default[] = {
 #include "data_inc/D_L39_004B0A98.inc"
-};
-
-u32 mp_keyboard_chars_language_2_us[] = {
-#include "data_inc/D_L39_004B0B20.inc"
 };
 
 u32 mp_keyboard_chars_language_2[] = {
 #include "data_inc/D_L39_004B0CA0.inc"
 };
 
-u32 mp_keyboard_chars_language_3_us[] = {
-#include "data_inc/D_L39_004B0D28.inc"
-};
-
 u32 mp_keyboard_chars_language_3[] = {
 #include "data_inc/D_L39_004B0EA8.inc"
-};
-
-u32 mp_keyboard_chars_language_4_us[] = {
-#include "data_inc/D_L39_004B0F30.inc"
 };
 
 u32 mp_keyboard_chars_language_4[] = {
 #include "data_inc/D_L39_004B10B0.inc"
 };
 
-u32 mp_keyboard_chars_language_5_us[] = {
-#include "data_inc/D_L39_004B1138.inc"
-};
-
 u32 mp_keyboard_chars_language_5[] = {
 #include "data_inc/D_L39_004B12B8.inc"
+};
+
+u32 mp_keyboard_chars_restricted_us[] = {
+#include "data_inc/D_L39_004B0918.inc"
+};
+
+u32 mp_keyboard_chars_language_2_us[] = {
+#include "data_inc/D_L39_004B0B20.inc"
+};
+
+u32 mp_keyboard_chars_language_3_us[] = {
+#include "data_inc/D_L39_004B0D28.inc"
+};
+
+u32 mp_keyboard_chars_language_4_us[] = {
+#include "data_inc/D_L39_004B0F30.inc"
+};
+
+u32 mp_keyboard_chars_language_5_us[] = {
+#include "data_inc/D_L39_004B1138.inc"
 };

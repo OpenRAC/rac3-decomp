@@ -46,9 +46,9 @@ void ryno_missile_v2_burst_us(u8 *owner, f32 *origin) {
         rand_range_us(0.05f, 0.2f);
         {
             f32 units = 210000.0f;
-            pitch = rand_range_us(0.0f, 1.3962633609771729f);
-            angle = angle_add_us(heading, rand_range_signed_us(0.0f, 1.3962633609771729f));
-            dir_from_angles_us(v, speed * 0.0166666675f, angle, pitch);
+            pitch = rand_range_us(0.0f, DEG_TO_RAD(80.0f));
+            angle = angle_add_us(heading, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+            dir_from_angles_us(v, speed * NTSC_FRAME_TIME, angle, pitch);
             point[0] = origin[0] + rand_range_signed_us(0.0f, 0.1f);
             point[1] = origin[1] + rand_range_signed_us(0.0f, 0.1f);
             point[2] = origin[2] + rand_range_signed_us(0.0f, 0.1f);

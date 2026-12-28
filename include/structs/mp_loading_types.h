@@ -3,6 +3,7 @@
 
 /* Types that several mp loading files use. */
 
+#include "version.h"
 #include "common.h"
 
 typedef struct {
@@ -72,41 +73,44 @@ typedef struct {
     /* 0x034 */ f32 rotation_y;
     /* 0x038 */ f32 rotation_z;
     /* 0x03C */ u8 pad3C[4];
-    /* 0x040 */ char unk_40[0x20];
-    /* 0x060 */ char unk_60[0x20];
-    /* 0x080 */ char unk_80[0x20];
-    /* 0x0A0 */ char unk_A0[0x20];
-    /* 0x0C0 */ char unk_C0[0x20];
-    /* 0x0E0 */ char unk_E0[0x20];
-    /* 0x100 */ char unk_100[0x20];
-    /* 0x120 */ char unk_120[0x20];
-    /* 0x140 */ char unk_140[0x20];
-    /* 0x160 */ char unk_160[0x20];
-    /* 0x180 */ char unk_180[0x20];
-    /* 0x1A0 */ char unk_1A0[0x20];
-    /* 0x1C0 */ char unk_1C0[0x20];
-    /* 0x1E0 */ char unk_1E0[0x20];
-    /* 0x200 */ char unk_200[0x20];
-    /* 0x220 */ char unk_220[0x20];
-    /* 0x240 */ char unk_240[0x20];
-    /* 0x260 */ char unk_260[0x20];
-    /* 0x280 */ char unk_280[0x20];
-    /* 0x2A0 */ char unk_2A0[0x20];
-    /* 0x2C0 */ char unk_2C0[0x20];
-    /* 0x2E0 */ char unk_2E0[0x20];
-    /* 0x300 */ char unk_300[0x20];
-    /* 0x320 */ char unk_320[0x20];
-    /* 0x340 */ char unk_340[0x20];
-    /* 0x360 */ char unk_360[0x20];
-    /* 0x380 */ char unk_380[0x20];
-    /* 0x3A0 */ char unk_3A0[0x20];
-    /* 0x3C0 */ char unk_3C0[0x20];
-    /* 0x3E0 */ char unk_3E0[0x20];
-    /* 0x400 */ char unk_400[0x20];
-    /* 0x420 */ char unk_420[0x20];
-    /* 0x440 */ u8 pad440[0x160];
-    /* 0x5A0 */ char unk_5A0[0x20];
-    /* 0x5C0 */ u8 pad5C0[0xE0];
+    /* 0x040 */ char unk_40[MP_LOADING_LABEL_SIZE];
+    /* 0x060 */ char unk_60[MP_LOADING_LABEL_SIZE];
+    /* 0x080 */ char unk_80[MP_LOADING_LABEL_SIZE];
+    /* 0x0A0 */ char unk_A0[MP_LOADING_LABEL_SIZE];
+    /* 0x0C0 */ char unk_C0[MP_LOADING_LABEL_SIZE];
+    /* 0x0E0 */ char unk_E0[MP_LOADING_LABEL_SIZE];
+    /* 0x100 */ char unk_100[MP_LOADING_LABEL_SIZE];
+    /* 0x120 */ char unk_120[MP_LOADING_LABEL_SIZE];
+    /* 0x140 */ char unk_140[MP_LOADING_LABEL_SIZE];
+    /* 0x160 */ char unk_160[MP_LOADING_LABEL_SIZE];
+    /* 0x180 */ char unk_180[MP_LOADING_LABEL_SIZE];
+    /* 0x1A0 */ char unk_1A0[MP_LOADING_LABEL_SIZE];
+    /* 0x1C0 */ char unk_1C0[MP_LOADING_LABEL_SIZE];
+    /* 0x1E0 */ char unk_1E0[MP_LOADING_LABEL_SIZE];
+    /* 0x200 */ char unk_200[MP_LOADING_LABEL_SIZE];
+    /* 0x220 */ char unk_220[MP_LOADING_LABEL_SIZE];
+    /* 0x240 */ char unk_240[MP_LOADING_LABEL_SIZE];
+#ifdef VERSION_ASIA
+    /* 0x480 */ u8 unk_480;
+#endif
+    /* 0x260 */ char unk_260[MP_LOADING_LABEL_SIZE];
+    /* 0x280 */ char unk_280[MP_LOADING_LABEL_SIZE];
+    /* 0x2A0 */ char unk_2A0[MP_LOADING_LABEL_SIZE];
+    /* 0x2C0 */ char unk_2C0[MP_LOADING_LABEL_SIZE];
+    /* 0x2E0 */ char unk_2E0[MP_LOADING_LABEL_SIZE];
+    /* 0x300 */ char unk_300[MP_LOADING_LABEL_SIZE];
+    /* 0x320 */ char unk_320[MP_LOADING_LABEL_SIZE];
+    /* 0x340 */ char unk_340[MP_LOADING_LABEL_SIZE];
+    /* 0x360 */ char unk_360[MP_LOADING_LABEL_SIZE];
+    /* 0x380 */ char unk_380[MP_LOADING_LABEL_SIZE];
+    /* 0x3A0 */ char unk_3A0[MP_LOADING_LABEL_SIZE];
+    /* 0x3C0 */ char unk_3C0[MP_LOADING_LABEL_SIZE];
+    /* 0x3E0 */ char unk_3E0[MP_LOADING_LABEL_SIZE];
+    /* 0x400 */ char unk_400[MP_LOADING_LABEL_SIZE];
+    /* 0x420 */ char unk_420[MP_LOADING_LABEL_SIZE];
+    /* 0x440 */ u8 pad440[11 * MP_LOADING_LABEL_SIZE];
+    /* 0x5A0 */ char unk_5A0[MP_LOADING_LABEL_SIZE];
+    /* 0x5C0 */ u8 pad5C0[ASIA_OR(0xC3, 0xE0)];
     /* 0x6A0 */ s32 unk_6A0;
     /* 0x6A4 */ s32 time_limit;
     /* 0x6A8 */ u8 unk_6A8;
@@ -131,7 +135,7 @@ typedef struct {
     /* 0x008 */ u8 unk_08;
     /* 0x009 */ u8 unk_09;
     /* 0x00A */ u8 unk_0A;
-    /* 0x00B */ u8 pad[0x6A4 - 0xB];
+    /* 0x00B */ u8 pad[0x6A4 - 0xB + MP_LOADING_SHIFT];
     /* 0x6A4 */ s32 time_limit;
 } MpPreviewHiddenRows;
 

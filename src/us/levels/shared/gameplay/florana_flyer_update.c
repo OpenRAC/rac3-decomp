@@ -152,8 +152,8 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
             *(vu0_q *)&axis = 0;
             axis.z = 1.0f;
             for (i = 0; i < flying_enemy_death_splash_count_us; i++) {
-                vec_set_length_us(&a, &axis, rand_range_us(flying_enemy_death_splash_speed_min_us, flying_enemy_death_splash_speed_max_us) * 0.01666666753590107f);
-                vec_jitter_us(&a, flying_enemy_death_splash_velocity_jitter_us * 0.01666666753590107f);
+                vec_set_length_us(&a, &axis, rand_range_us(flying_enemy_death_splash_speed_min_us, flying_enemy_death_splash_speed_max_us) * NTSC_FRAME_TIME);
+                vec_jitter_us(&a, flying_enemy_death_splash_velocity_jitter_us * NTSC_FRAME_TIME);
                 vec_set_length_us(&b, &axis, flying_enemy_death_splash_height_offset_us);
                 vec_add_ab(&b, &b, &self->pos);
                 vec_jitter_us(&b, flying_enemy_death_splash_position_jitter_us);
@@ -166,11 +166,11 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 ang2 = rand_angle_us();
                 rad = rand_range_us(D_L02_001DDCF8_003A1BA8, D_L02_001DDCFC_003A1BA8);
                 hgt = rand_range_us(D_L02_001DDD00_003A1BA8, D_L02_001DDD04_003A1BA8);
-                rad = rad * 0.01666666753590107f;
+                rad = rad * NTSC_FRAME_TIME;
                 qzero(&b);
                 b.x += fast_cos_us(ang2) * rad;
                 b.y += fast_sin_us(ang2) * rad;
-                b.z += hgt * 0.01666666753590107f;
+                b.z += hgt * NTSC_FRAME_TIME;
                 c = b;
                 c.z -= D_L02_001DDD08_003A1BA8 * 0.00027777778450399637f * (f32)(D_L02_001DDD28_003A1BA8);
                 for (j = 0; j < D_L02_001DDCE8_003A1BA8; j++) {
@@ -179,7 +179,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                     b.w = r1 * D_L02_001DDD0C_003A1BA8;
                     c.w = r1 * D_L02_001DDD10_003A1BA8;
                     vec_jitter_us(&a, D_L02_001DDCF0_003A1BA8);
-                    vec_jitter_us(&c, D_L02_001DDCF4_003A1BA8 * 0.01666666753590107f);
+                    vec_jitter_us(&c, D_L02_001DDCF4_003A1BA8 * NTSC_FRAME_TIME);
                     s16v = colour_lerp_us(rand_range_us(0.0f, 1.0f), D_L02_001DDD14_003A1BA8, D_L02_001DDD1C_003A1BA8);
                     s17v = colour_lerp_us(rand_range_us(0.0f, 1.0f), D_L02_001DDD18_003A1BA8, D_L02_001DDD20_003A1BA8);
                     r2 = rand_range_us((f32)flying_enemy_death_chunk_fade_out_frames_us * 0.5f, (f32)flying_enemy_death_chunk_fade_out_frames_us * 2.5f);
@@ -227,7 +227,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 approach_float_us(&self->pos.z, hero_us.body_center.z, 0.05000000447034836f);
             }
         } else {
-            approach_float_us(&self->pos.z, d->unk_220.z, 0.01666666753590107f);
+            approach_float_us(&self->pos.z, d->unk_220.z, NTSC_FRAME_TIME);
         }
         if (d->unk_234 != 1) {
             if (moby_substate_entered(self) == 0) {
@@ -242,7 +242,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
     case 3:
         r = enemy_knockback_update(self, d->hit_block);
         if (d->unk_30 <= 0.0f) {
-            self->angle = angle_add_us(self->angle, 0.6981317f);
+            self->angle = angle_add_us(self->angle, DEG_TO_RAD(40.0f));
             if (self->unk_BC == 0) {
                 moby_play_sound_us(3, 0, self);
                 self->unk_BC = 1;
@@ -255,8 +255,8 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 *(vu0_q *)&axis = 0;
                 axis.z = 1.0f;
                 for (i = 0; i < flying_enemy_death_splash_count_us; i++) {
-                    vec_set_length_us(&a, &axis, rand_range_us(flying_enemy_death_splash_speed_min_us, flying_enemy_death_splash_speed_max_us) * 0.01666666753590107f);
-                    vec_jitter_us(&a, flying_enemy_death_splash_velocity_jitter_us * 0.01666666753590107f);
+                    vec_set_length_us(&a, &axis, rand_range_us(flying_enemy_death_splash_speed_min_us, flying_enemy_death_splash_speed_max_us) * NTSC_FRAME_TIME);
+                    vec_jitter_us(&a, flying_enemy_death_splash_velocity_jitter_us * NTSC_FRAME_TIME);
                     vec_set_length_us(&b, &axis, flying_enemy_death_splash_height_offset_us);
                     vec_add_ab(&b, &b, &self->pos);
                     vec_jitter_us(&b, flying_enemy_death_splash_position_jitter_us);
@@ -269,11 +269,11 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                     ang2 = rand_angle_us();
                     rad = rand_range_us(D_L02_001DDCF8_003A1BA8, D_L02_001DDCFC_003A1BA8);
                     hgt = rand_range_us(D_L02_001DDD00_003A1BA8, D_L02_001DDD04_003A1BA8);
-                    rad = rad * 0.01666666753590107f;
+                    rad = rad * NTSC_FRAME_TIME;
                     qzero(&b);
                     b.x += fast_cos_us(ang2) * rad;
                     b.y += fast_sin_us(ang2) * rad;
-                    b.z += hgt * 0.01666666753590107f;
+                    b.z += hgt * NTSC_FRAME_TIME;
                     c = b;
                     c.z -= D_L02_001DDD08_003A1BA8 * 0.00027777778450399637f * (f32)(D_L02_001DDD28_003A1BA8);
                     for (j = 0; j < D_L02_001DDCE8_003A1BA8; j++) {
@@ -282,7 +282,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                         b.w = r1 * D_L02_001DDD0C_003A1BA8;
                         c.w = r1 * D_L02_001DDD10_003A1BA8;
                         vec_jitter_us(&a, D_L02_001DDCF0_003A1BA8);
-                        vec_jitter_us(&c, D_L02_001DDCF4_003A1BA8 * 0.01666666753590107f);
+                        vec_jitter_us(&c, D_L02_001DDCF4_003A1BA8 * NTSC_FRAME_TIME);
                         s16v = colour_lerp_us(rand_range_us(0.0f, 1.0f), D_L02_001DDD14_003A1BA8, D_L02_001DDD1C_003A1BA8);
                         s17v = colour_lerp_us(rand_range_us(0.0f, 1.0f), D_L02_001DDD18_003A1BA8, D_L02_001DDD20_003A1BA8);
                         r2 = rand_range_us((f32)flying_enemy_death_chunk_fade_out_frames_us * 0.5f, (f32)flying_enemy_death_chunk_fade_out_frames_us * 2.5f);
@@ -318,12 +318,12 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 d->point = d->point2;
             }
             d->unk_2DC = rand_int_us(300, 530);
-            walker_set_params(self, 0.004444444552063942f, 0.10000000894069672f, 0.0038785096257925034f, 0.2908882200717926f);
+            walker_set_params(self, 0.004444444552063942f, 0.10000000894069672f, (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME);
         }
         walker_step(self, &d->point, self->yaw);
         rot = &self->yaw;
         ang = fast_atan2_us(d->point.x - self->pos.x, d->point.y - self->pos.y);
-        angle_approach(rot, d->rate, ang, 0.0038785096257925034f, 0.0038785096257925034f, 0.2908882200717926f, 0);
+        angle_approach(rot, d->rate, ang, (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(800.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(1000.0f) * NTSC_FRAME_TIME, 0);
         if (vec_distance_xy_us(&self->pos, &d->point) < 0.75f) {
             f20 = rand_angle_us();
             f21 = rand_range_us(1.0f, 3.0f);
@@ -339,7 +339,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
     case 3:
         if (moby_state_entered(self) != 0) {
             nav_goal_set_moby(self, d->target, &d->nav_goal.waypoint.x);
-            walker_set_params(self, 0.0047222222201526165f, 0.11666667461395264f, 0.0069813174195587635f, 0.20943953096866608f);
+            walker_set_params(self, 0.0047222222201526165f, 0.11666667461395264f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         nav_goal_update_us(self, &d->nav_goal.waypoint.x, 0, 0);
         walker_step_weaving(self, &d->nav_goal.waypoint.x, d->yaw);
@@ -362,7 +362,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
         }
         break;
     case 4:
-        walker_set_params(self, 0.013333333656191826f, 0.30000001192092896f, 0.0069813174195587635f, 0.20943953096866608f);
+        walker_set_params(self, 0.013333333656191826f, 0.30000001192092896f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         if (vec_distance_xy_us(&self->pos, &d->unk_220) > 1.2f && self->unk_42 == 3 && moby_anim_frame_number(self) > 8.0f) {
             self->unk_48 = 1.0f;
         } else if (self->unk_42 == 3) {
@@ -380,7 +380,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 moby_anim_blend_us(self, 1, 0, 6);
             }
             moby_set_state(self, 5, -1);
-            walker_set_params(self, 0.004444444552063942f, 0.10000000894069672f, 0.0069813174195587635f, 0.20943953096866608f);
+            walker_set_params(self, 0.004444444552063942f, 0.10000000894069672f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             if (d->target != (s32)hero_us.body_moby) {
                 moby_set_state(self, 3, -1);
             }

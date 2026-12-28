@@ -34,27 +34,17 @@ extern f32 museum_hover_wobble_max_speed_us;
 void vehicle_bob_us(struct Moby *obj) {
     struct VehicleL24Vars *s = obj->pvar;
     f32 v;
-    f32 y;
     f32 w;
-    f32 u;
-    f32 a;
-    f32 b;
-    f32 c;
 
-    w = museum_hover_bob_rate_us * 0.017453292f * 0.0166666675f;
-    y = obj->position.z;
+    w = museum_hover_bob_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     w = w * s->unk_154;
-    u = s->old_phase;
-    s->last_z = y;
-    v = angle_add_us(u, w);
+    s->last_z = obj->position.z;
+    v = angle_add_us(s->old_phase, w);
     s->old_phase = v;
     v = fast_sin_us(v);
-    b = museum_hover_wobble_accel_us * 0.017453292f * 0.0166666675f;
-    c = museum_hover_wobble_max_speed_us * 0.017453292f * 0.0166666675f;
-    a = museum_hover_wobble_angle_us * 0.017453292f;
     s->unk_134 = v * museum_hover_bob_height_us * s->unk_154;
     obj->position.z = obj->position.z + s->unk_134 * s->unk_154;
-    moby_wobble(obj, s->phase, s->turn, a, b * s->unk_154, c * s->unk_154);
+    moby_wobble(obj, s->phase, s->turn, museum_hover_wobble_angle_us * DEG_TO_RAD(1.0f), (museum_hover_wobble_accel_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME) * s->unk_154, (museum_hover_wobble_max_speed_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME) * s->unk_154);
     vec_add_ab(&obj->rotation, &obj->rotation, &s->unk_120);
 }
 /* localdecomp:end func_L24_0034E5F0 */

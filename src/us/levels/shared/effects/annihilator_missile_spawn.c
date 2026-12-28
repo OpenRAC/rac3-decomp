@@ -75,7 +75,7 @@ struct Moby *annihilator_missile_spawn_us(struct Moby *owner, vu0_v4 *position, 
         }
         s->trail = annihilator_missile_next_trail_us;
         annihilator_missile_next_trail_us = (annihilator_missile_next_trail_us + 1) % 8;
-        speed = (weapon_table_l01_us + item_weapon_rows_us[0x3F])->shot_speed * 0.0166666675f;
+        speed = (weapon_table_l01_us + item_weapon_rows_us[0x3F])->shot_speed * NTSC_FRAME_TIME;
         *(vu0_q *)&obj->position = *(vu0_q *)position;
         destination = *end;
         if (hero_us.gun_points_up != 0 && hero_us.look_cam_mode != 2) {
@@ -92,7 +92,7 @@ struct Moby *annihilator_missile_spawn_us(struct Moby *owner, vu0_v4 *position, 
             u8 *camera = hero_aim_dir_us;
             *(vu0_q *)&obj->matrix[0] = *(vu0_q *)camera;
             if (((AnnihilatorMissileSpawnCamera *)camera)->unk_FC0 != 0) {
-                aim_bend_to_point(&obj->matrix[0], position, 1.0f, 75.0f, 1.3962634f);
+                aim_bend_to_point(&obj->matrix[0], position, 1.0f, 75.0f, DEG_TO_RAD(80.0f));
             }
             vec3_cross_us(&obj->matrix[1], &obj->matrix[0], camera - 0x10);
             vec_set_length_us(&obj->matrix[1], &obj->matrix[1], 1.0f);

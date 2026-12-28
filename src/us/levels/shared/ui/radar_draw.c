@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -129,7 +130,7 @@ void radar_draw_us(void) {
     vars = (((RadarDrawMissionControllerGet *)mission_controller_get())->unk_68);
     tex = fx_tex0_us(radar_blip_texture_index_us);
     qzero(&ang);
-    ang.z = -1.5707964f;
+    ang.z = -DEG_TO_RAD(90.0f);
     mat3_from_euler_vu0_us(mat, &ang);
     cam = ((struct Moby *)hero_moby[0])->matrix[2];
     *(vu0_q *)&v190 = radar_reference_axis_us;
@@ -143,12 +144,19 @@ void radar_draw_us(void) {
         f32 h;
         s32 iy;
         s32 ih;
+#ifdef VERSION_ASIA
+        e.x = (radar_dial_center_x_us - radar_dial_half_width_us) * (f32)screen_width_us;
+        e.y = (radar_dial_center_y_us - radar_dial_half_height_us) * (f32)screen_height_us;
+        w = (radar_dial_half_width_us + radar_dial_half_width_us) * (f32)screen_width_us;
+        h = (radar_dial_half_height_us + radar_dial_half_height_us) * (f32)screen_height_us;
+#else
         e.x = (radar_dial_center_x_us - radar_dial_half_width_us) * (f32)screen_width_us;
         { f32 z0 = 0.0f, z1 = 0.0f; iy = (s32)((radar_dial_center_y_us - radar_dial_half_height_us) * (f32)screen_height_us * D_L01_001E1224 + 0.5f + (screen_height_us_l01 == 1 ? z0 : z1)); }
         e.y = iy;
         w = (radar_dial_half_width_us + radar_dial_half_width_us) * (f32)screen_width_us;
         { f32 z0 = 0.0f, z1 = 0.0f; ih = (s32)((radar_dial_half_height_us + radar_dial_half_height_us) * (f32)screen_height_us * D_L01_001E1224 + 0.5f + (screen_height_us_l01 == 1 ? z0 : z1)); }
         h = ih;
+#endif
         d.w[3] = radar_dial_color_us;
         d.w[2] = radar_dial_color_us;
         d.w[1] = radar_dial_color_us;

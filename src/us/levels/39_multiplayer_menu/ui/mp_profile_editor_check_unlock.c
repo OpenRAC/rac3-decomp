@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -69,7 +70,7 @@ void mp_profile_editor_check_unlock_us(struct MpProfileEditorScreen *p) {
         if (m & r) {
             if (++p->counter == 8) {
                 d = D_L39_00247914_6B8D88;
-                mp_menu_message_box(d, text_get_us(0x1A5E), D_L39_002492B0, 4, 0, 0.6f);
+                mp_menu_message_box(d, text_get_us(0x1A5E), D_L39_002492B0, 4, 0, BY_VERSION(0.6f, 0.6f, 0.0f));
                 rec = mp_profile_working_copy_us + D_001DDA04_sda * 0x1F0;
                 rec[0x50] |= 0x80;
                 obj = p->selector;
@@ -88,7 +89,7 @@ void mp_profile_editor_check_unlock_us(struct MpProfileEditorScreen *p) {
         if (m & r) {
             if (++p->counter2 == 8) {
                 d = D_L39_00247914_6B8D88;
-                mp_menu_message_box(d, text_get_us(0x1A5D), D_L39_002492B0, 4, 0, 0.6f);
+                mp_menu_message_box(d, text_get_us(0x1A5D), D_L39_002492B0, 4, 0, BY_VERSION(0.6f, 0.6f, 0.0f));
                 rec = mp_profile_working_copy_us + D_001DDA04_sda * 0x1F0;
                 rec[0x50] |= 0x40;
                 obj = p->selector;

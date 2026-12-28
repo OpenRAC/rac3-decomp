@@ -92,8 +92,8 @@ void thrown_explosive_update_us(struct Moby *m) {
         f32 speed;
 
         thrown_explosive_move_us(m);
-        m->rotation.x = angle_add_us(m->rotation.x, 0.20943953f);
-        m->rotation.y = angle_add_us(m->rotation.y, 0.24725498f);
+        m->rotation.x = angle_add_us(m->rotation.x, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
+        m->rotation.y = angle_add_us(m->rotation.y, DEG_TO_RAD(850.0f) * NTSC_FRAME_TIME);
         thrown_explosive_tint_us(m);
         vec_scale_us(&pos, vars, -0.75f);
         p = particle_spawn_ember_us(&*(vu0_q *)&m->position, D_L08_001D66B0_003A7CE8, 6, 0x2F, 0xFF90, (s32)rand_angle_us(), 157500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
@@ -127,12 +127,12 @@ void thrown_explosive_update_us(struct Moby *m) {
             angle = rand_angle_us();
             speed = rand_range_us(thrown_explosive_burst_speed_min_us, thrown_explosive_burst_speed_max_us);
             z = rand_range_us(thrown_explosive_burst_rise_min_us, thrown_explosive_burst_rise_max_us);
-            speed *= 0.016666668f;
-            len = rand_range_us(0.0f, D_L08_001DE344) * 0.016666668f;
+            speed *= NTSC_FRAME_TIME;
+            len = rand_range_us(0.0f, D_L08_001DE344) * NTSC_FRAME_TIME;
             vec_scale_us(&vel, D_L08_001D66B0_003A7CE8, len);
             vel.x += fast_cos_us(angle) * speed;
             vel.y += fast_sin_us(angle) * speed;
-            vel.z += z * 0.016666668f;
+            vel.z += z * NTSC_FRAME_TIME;
             end = vel;
             end.z -= thrown_explosive_burst_gravity_us * 0.00027777778f * (f32)thrown_explosive_particle_blend_ticks_us;
             for (j = 0; j < D_L08_001DE2F8_003A7CE8; j++) {
@@ -140,7 +140,7 @@ void thrown_explosive_update_us(struct Moby *m) {
                 vel.w = r * thrown_explosive_particle_start_size_us;
                 end.w = r * thrown_explosive_particle_end_size_us;
                 vec_jitter_us(&pos, D_L08_001DE300_003A7CE8);
-                vec_jitter_us(&end, D_L08_001DE304_003A7CE8 * 0.016666668f);
+                vec_jitter_us(&end, D_L08_001DE304_003A7CE8 * NTSC_FRAME_TIME);
                 c1 = colour_lerp_us(thrown_explosive_start_color_from_us, thrown_explosive_start_color_to_us, rand_range_us(0.0f, 1.0f));
                 c2 = colour_lerp_us(thrown_explosive_end_color_from_us, thrown_explosive_end_color_to_us, rand_range_us(0.0f, 1.0f));
                 p = particle_spawn_three_phase_us(&pos, &vel, &end, c1, c2, thrown_explosive_particle_fade_in_ticks_us, thrown_explosive_particle_blend_ticks_us,

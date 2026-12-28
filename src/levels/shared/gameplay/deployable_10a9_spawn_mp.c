@@ -372,17 +372,21 @@ void deployable_10a9_draw_mp(struct Moby *moby) {
             if (pvars != 0) {
                 
                 team = ((Deployable10a9SpawnMpUnk18 *)(*(u8 **)&pvars->unk_18[20]))->unk_2548;
-                pvars->roll_44 = angle_add(pvars->roll_44, rand_range_mp(-0.5f, -1.0f) * 0.017453292f);
-                pvars->texture_turn_34 = angle_add(pvars->texture_turn_34, rand_range_mp(-1.0f, -2.0f) * 0.017453292f);
-                pvars->roll_48 = angle_add(pvars->roll_48, rand_range_mp(-1.0f, -1.5f) * 0.017453292f);
-                pvars->push = angle_add(pvars->push, rand_range_mp(-1.5f, -2.5f) * 0.017453292f);
-                pvars->roll_4C = angle_add(pvars->roll_4C, rand_range_mp(-0.5f, -1.5f) * 0.017453292f);
-                pvars->texture_turn_3C = angle_add(pvars->texture_turn_3C, rand_range_mp(-0.5f, -1.5f) * 0.017453292f);
+                pvars->roll_44 = angle_add(pvars->roll_44, rand_range_mp(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+                pvars->texture_turn_34 = angle_add(pvars->texture_turn_34, rand_range_mp(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+                pvars->roll_48 = angle_add(pvars->roll_48, rand_range_mp(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+                pvars->push = angle_add(pvars->push, rand_range_mp(-1.5f, -2.5f) * DEG_TO_RAD(1.0f));
+                pvars->roll_4C = angle_add(pvars->roll_4C, rand_range_mp(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+                pvars->texture_turn_3C = angle_add(pvars->texture_turn_3C, rand_range_mp(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
                 distance = dist2_xy(&moby->position, view_camera_mp);
                 r = distance < deployable_10a9_near_fade_end ? (distance - deployable_10a9_near_fade_start) / (deployable_10a9_near_fade_end - deployable_10a9_near_fade_start) : 1.0f;
                 near_fade = r < 0.0f ? 0.0f : r;
                 r = distance < deployable_10a9_far_fade_end ? (distance - deployable_10a9_far_fade_start) / (deployable_10a9_far_fade_end - deployable_10a9_far_fade_start) : 1.0f;
-                far_fade = r < 0.0f ? 0.0f : r;
+                if (r < 0.0f) {
+                    far_fade = 0.0f;
+                } else {
+                    far_fade = r;
+                }
                 if (deployable_10a9_billboard_on) {
                     fx_billboard(&moby->position, 0x39, deployable_10a9_billboard_colors[team], 1, 0.1875f, 0.0f, pvars->texture_turn_34);
                     fx_billboard(&moby->position, 0x39, deployable_10a9_billboard_colors[team], 1, 0.1875f, 0.0f, -pvars->texture_turn_3C);
@@ -482,12 +486,12 @@ void deployable_10a9_draw_state4_mp(struct Moby *moby) {
             pvars = moby->pvar;
             if (pvars != 0) {
                 team = ((Deployable10A9PvarsUnk2C *)pvars->unk_2C)->unk_2548;
-                pvars->angle = angle_add(pvars->angle, rand_range_mp(-0.5f, -1.0f) * 0.017453292f);
-                pvars->unk_34 = angle_add(pvars->unk_34, rand_range_mp(-1.0f, -2.0f) * 0.017453292f);
-                pvars->unk_48 = angle_add(pvars->unk_48, rand_range_mp(-1.0f, -1.5f) * 0.017453292f);
-                pvars->unk_38 = angle_add(pvars->unk_38, rand_range_mp(-1.5f, -2.5f) * 0.017453292f);
-                pvars->unk_4C = angle_add(pvars->unk_4C, rand_range_mp(-0.5f, -1.5f) * 0.017453292f);
-                pvars->unk_3C = angle_add(pvars->unk_3C, rand_range_mp(-0.5f, -1.5f) * 0.017453292f);
+                pvars->angle = angle_add(pvars->angle, rand_range_mp(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+                pvars->unk_34 = angle_add(pvars->unk_34, rand_range_mp(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+                pvars->unk_48 = angle_add(pvars->unk_48, rand_range_mp(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+                pvars->unk_38 = angle_add(pvars->unk_38, rand_range_mp(-1.5f, -2.5f) * DEG_TO_RAD(1.0f));
+                pvars->unk_4C = angle_add(pvars->unk_4C, rand_range_mp(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+                pvars->unk_3C = angle_add(pvars->unk_3C, rand_range_mp(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
                 if (deployable_10a9_billboard_on != 0) {
                     fx_billboard(&moby->position, 0x39, deployable_10a9_billboard_colors[team], 1, 0.2f, 0.0f, pvars->unk_34);
                     fx_billboard(&moby->position, 0x39, deployable_10a9_billboard_colors[team], 1, 0.2f, 0.0f, -pvars->unk_3C);
@@ -557,17 +561,21 @@ void deployable_10a9_draw_dying_mp(struct Moby *moby) {
             pvars = moby->pvar;
             if (pvars != 0) {
                 team = ((Deployable10a9SpawnMpUnk18 *)(*(u8 **)&pvars->unk_18[20]))->unk_2548;
-                pvars->roll_44 = angle_add(pvars->roll_44, rand_range_mp(-0.5f, -1.0f) * 0.017453292f);
-                pvars->texture_turn_34 = angle_add(pvars->texture_turn_34, rand_range_mp(-1.0f, -2.0f) * 0.017453292f);
-                pvars->roll_48 = angle_add(pvars->roll_48, rand_range_mp(-1.0f, -1.5f) * 0.017453292f);
-                pvars->push = angle_add(pvars->push, rand_range_mp(-1.5f, -2.5f) * 0.017453292f);
-                pvars->roll_4C = angle_add(pvars->roll_4C, rand_range_mp(-0.5f, -1.5f) * 0.017453292f);
-                pvars->texture_turn_3C = angle_add(pvars->texture_turn_3C, rand_range_mp(-0.5f, -1.5f) * 0.017453292f);
+                pvars->roll_44 = angle_add(pvars->roll_44, rand_range_mp(-0.5f, -1.0f) * DEG_TO_RAD(1.0f));
+                pvars->texture_turn_34 = angle_add(pvars->texture_turn_34, rand_range_mp(-1.0f, -2.0f) * DEG_TO_RAD(1.0f));
+                pvars->roll_48 = angle_add(pvars->roll_48, rand_range_mp(-1.0f, -1.5f) * DEG_TO_RAD(1.0f));
+                pvars->push = angle_add(pvars->push, rand_range_mp(-1.5f, -2.5f) * DEG_TO_RAD(1.0f));
+                pvars->roll_4C = angle_add(pvars->roll_4C, rand_range_mp(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
+                pvars->texture_turn_3C = angle_add(pvars->texture_turn_3C, rand_range_mp(-0.5f, -1.5f) * DEG_TO_RAD(1.0f));
                 distance = dist2_xy(&moby->position, view_camera_mp);
                 r = distance < deployable_10a9_near_fade_end ? (distance - deployable_10a9_near_fade_start) / (deployable_10a9_near_fade_end - deployable_10a9_near_fade_start) : 1.0f;
                 near_fade = r < 0.0f ? 0.0f : r;
                 r = distance < deployable_10a9_far_fade_end ? (distance - deployable_10a9_far_fade_start) / (deployable_10a9_far_fade_end - deployable_10a9_far_fade_start) : 1.0f;
-                far_fade = r < 0.0f ? 0.0f : r;
+                if (r < 0.0f) {
+                    far_fade = 0.0f;
+                } else {
+                    far_fade = r;
+                }
                 if (deployable_10a9_billboard_on) {
                     u32 color = deployable_10a9_billboard_colors[team];
                     fx_billboard(&moby->position, 0x39, ((0x4F - pvars->unk_14 * 2) << 24) | (color & 0xFFFFFF), 1, 0.1875f, 0.0f, pvars->texture_turn_34);

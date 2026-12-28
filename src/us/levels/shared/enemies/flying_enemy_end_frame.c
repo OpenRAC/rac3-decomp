@@ -44,7 +44,7 @@ void flying_enemy_end_frame_us(struct FlyingEnemyEndRecord *a0)
             a0->shadow_range = 0x16;
         }
     }
-    moby_bob(a0, p + 0x308, p + 0x30C, flying_enemy_bob_amplitude_us, flying_enemy_bob_step_degrees_us * 0.017453292f * 0.0166666675f, -1.0f);
+    moby_bob(a0, p + 0x308, p + 0x30C, flying_enemy_bob_amplitude_us, flying_enemy_bob_step_degrees_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME, -1.0f);
     moby_bank_to_velocity_us(a0, p + 0x110, ((FlyingEnemyEndFrameData *)p)->unk_124);
 }
 /* localdecomp:end func_L02_003A3110 */

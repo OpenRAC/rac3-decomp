@@ -6,20 +6,20 @@ f32 aquatos_base_pulse_phase_class_1dee[] = {
 #include "data_inc/D_L27_001D6AE0.inc"
 };
 
-f32 D_L27_001D6AE0_003FA300[] = {
-#include "data_inc/D_L27_001D6AE0_003FA300.inc"
-};
-
 f32 aquatos_base_pulse_phase_class_1977[] = {
 #include "data_inc/D_L27_001D6AE4.inc"
 };
 
-f32 D_L27_001D6AE4_003FA300[] = {
-#include "data_inc/D_L27_001D6AE4_003FA300.inc"
-};
-
 u8 aquatos_base_pulse_phase_class_1766[] = {
 #include "data_inc/D_L27_001D6AE8.inc"
+};
+
+f32 D_L27_001D6AE0_003FA300[] = {
+#include "data_inc/D_L27_001D6AE0_003FA300.inc"
+};
+
+f32 D_L27_001D6AE4_003FA300[] = {
+#include "data_inc/D_L27_001D6AE4_003FA300.inc"
 };
 
 u8 D_L27_001D6AE8_003FA300[] = {

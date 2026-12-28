@@ -22,6 +22,22 @@ u32 D_L08_001DBBAC[] = {
 #include "data_inc/D_L08_001DBBAC.inc"
 };
 
+u32 D_L08_001DBC84[] = {
+#include "data_inc/D_L08_001DBC84.inc"
+};
+
+u32 D_L08_001DBCB0[] = {
+#include "data_inc/D_L08_001DBCB0.inc"
+};
+
+u32 D_L08_001DBCB8[] = {
+#include "data_inc/D_L08_001DBCB8.inc"
+};
+
+u32 D_L08_001DE818[] = {
+#include "data_inc/D_L08_001DE818.inc"
+};
+
 u32 hero_first_level_jump_height_aquatos_us[] = {
 #include "data_inc/D_L08_001DBBB0.inc"
 };
@@ -40,22 +56,6 @@ u32 hero_state86_jump_height_aquatos_us[] = {
 
 u32 hero_state86_jump_gravity_aquatos_us[] = {
 #include "data_inc/D_L08_001DBBEC.inc"
-};
-
-u32 D_L08_001DBC84[] = {
-#include "data_inc/D_L08_001DBC84.inc"
-};
-
-u32 D_L08_001DBCB0[] = {
-#include "data_inc/D_L08_001DBCB0.inc"
-};
-
-u32 D_L08_001DBCB8[] = {
-#include "data_inc/D_L08_001DBCB8.inc"
-};
-
-u32 D_L08_001DE818[] = {
-#include "data_inc/D_L08_001DE818.inc"
 };
 
 u32 D_L08_002F5D70[] = {

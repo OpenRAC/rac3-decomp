@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -125,7 +126,7 @@ void mp_local_players_open(LocalPlayersScreen *screen) {
     mp_menu_slot_push(0x410000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xFF4));
-    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
     mp_menu_footer_centre_set(screen, mp_local_players_footer_text, 0x706EC8FF, 1.0f, 1.0f);
     mp_menu_set_footer_right(screen, text_get(0xCD5));
     mp_menu_scroll_arrow_set(screen, 0, 0x332299DE, D_001DD3F4_sda, D_001DD3F8_sda, D_001DD3FC_sda, D_001DD400_sda);
@@ -239,6 +240,8 @@ void mp_local_players_close(void *screen) {
 /* localdecomp:end func_L39_006AE208 */
 
 /* localdecomp:start func_L39_006AE238 */
+extern s32 *local_player_count_ptr_lui;
+__asm__(".extern local_player_count_ptr_lui, 16");
 typedef struct LocalPlayersKindData {
     s32 kind;
     s32 type;
@@ -275,7 +278,7 @@ s32 mp_local_players_input(LocalPlayersScreen11 *screen, s32 event) {
 
     mp_local_players_enable_start((u8 *)screen);
     mp_local_players_refresh_rows(screen);
-    if (event == 7 && screen->focus == 3) {
+    if ((event == 7 ASIA_ONLY(|| event == 6)) && screen->focus == 3) {
         mp_local_players_start(screen);
         return 1;
     }
@@ -288,6 +291,11 @@ s32 mp_local_players_input(LocalPlayersScreen11 *screen, s32 event) {
         return 1;
     }
     mp_local_players_poll_pads(screen);
+#ifdef VERSION_ASIA
+    if (*local_player_count_ptr_lui == 0) {
+        mp_local_players_leave(screen, 1, 0, -1);
+    }
+#endif
     focus = screen->items[screen->focus];
     focus->vtable->get_position(focus, &x, &y);
     first = -1;

@@ -2,6 +2,90 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+s32 shrub_debris_colour[] = {
+#include "data_inc/D_L23_001DE120.inc"
+};
+
+s32 shrub_debris_source_class_1bd6[] = {
+#include "data_inc/D_L23_001DE124.inc"
+};
+
+s32 shrub_debris_source_class_1bd7[] = {
+#include "data_inc/D_L23_001DE128.inc"
+};
+
+s32 shake_duration_holostar[] = {
+#include "data_inc/D_L23_001DE130.inc"
+};
+
+u32 falling_scenery_smoke_offsets[] = {
+#include "data_inc/D_L23_001DE140.inc"
+};
+
+f32 holostar_boss_max_speeds[] = {
+#include "data_inc/D_L23_001DE2E8.inc"
+};
+
+f32 holostar_boss_accelerations[] = {
+#include "data_inc/D_L23_001DE2F8.inc"
+};
+
+f32 holostar_boss_turn_speeds[] = {
+#include "data_inc/D_L23_001DE308.inc"
+};
+
+f32 holostar_boss_turn_accelerations[] = {
+#include "data_inc/D_L23_001DE318.inc"
+};
+
+s32 arc_prop_center_offset[] = {
+#include "data_inc/D_L23_001DE400.inc"
+};
+
+s32 arc_prop_arc_timer[] = {
+#include "data_inc/D_L23_001DE414.inc"
+};
+
+u32 arc_prop_arc_targets[] = {
+#include "data_inc/D_L23_001DE418.inc"
+};
+
+f32 enemy_1be3_max_speeds[] = {
+#include "data_inc/D_L23_001DE448.inc"
+};
+
+f32 enemy_1be3_accelerations[] = {
+#include "data_inc/D_L23_001DE460.inc"
+};
+
+f32 D_L23_001DE474[] = {
+#include "data_inc/D_L23_001DE474.inc"
+};
+
+f32 enemy_1be3_arrive_radius[] = {
+#include "data_inc/D_L23_001DE478.inc"
+};
+
+f32 enemy_1be3_retreat_speed_scale[] = {
+#include "data_inc/D_L23_001DE47C.inc"
+};
+
+f32 enemy_1be3_jump_height[] = {
+#include "data_inc/D_L23_001DE498.inc"
+};
+
+s32 enemy_1be3_windup_frames[] = {
+#include "data_inc/D_L23_001DE4A4.inc"
+};
+
+f32 enemy_1be3_leap_standoff[] = {
+#include "data_inc/D_L23_001DE4A8.inc"
+};
+
+f32 enemy_1be3_keep_distance[] = {
+#include "data_inc/D_L23_001DE4B0.inc"
+};
+
 f32 spline_flyer_step[] = {
 #include "data_inc/D_L23_001DE0B8.inc"
 };
@@ -86,26 +170,6 @@ s32 shrub_broken_textures[] = {
 #include "data_inc/D_L23_001DE118.inc"
 };
 
-s32 shrub_debris_colour[] = {
-#include "data_inc/D_L23_001DE120.inc"
-};
-
-s32 shrub_debris_source_class_1bd6[] = {
-#include "data_inc/D_L23_001DE124.inc"
-};
-
-s32 shrub_debris_source_class_1bd7[] = {
-#include "data_inc/D_L23_001DE128.inc"
-};
-
-s32 shake_duration_holostar[] = {
-#include "data_inc/D_L23_001DE130.inc"
-};
-
-u32 falling_scenery_smoke_offsets[] = {
-#include "data_inc/D_L23_001DE140.inc"
-};
-
 s32 shrub_debris_colour_us[] = {
 #include "data_inc/D_L23_001DE160.inc"
 };
@@ -134,32 +198,16 @@ s32 holostar_boss_skip_stage_request[] = {
 #include "data_inc/D_L23_001DE2E0.inc"
 };
 
-f32 holostar_boss_max_speeds[] = {
-#include "data_inc/D_L23_001DE2E8.inc"
-};
-
-f32 holostar_boss_accelerations[] = {
-#include "data_inc/D_L23_001DE2F8.inc"
-};
-
-f32 holostar_boss_turn_speeds[] = {
-#include "data_inc/D_L23_001DE308.inc"
-};
-
-f32 holostar_boss_turn_accelerations[] = {
-#include "data_inc/D_L23_001DE318.inc"
-};
-
 f32 D_L23_001DE328_003B22B0[] = {
 #include "data_inc/D_L23_001DE328_003B22B0.inc"
 };
 
-f32 holostar_boss_sight_height[] = {
-#include "data_inc/D_L23_001DE32C.inc"
-};
-
 f32 D_L23_001DE338_003B22B0[] = {
 #include "data_inc/D_L23_001DE338_003B22B0.inc"
+};
+
+u32 holostar_boss_sight_height[] = {
+#include "data_inc/D_L23_001DE32C.inc"
 };
 
 s32 arc_prop_arc_settings[] = {
@@ -170,20 +218,24 @@ s32 arc_prop_smoke_offset[] = {
 #include "data_inc/D_L23_001DE3F0.inc"
 };
 
-s32 arc_prop_center_offset[] = {
-#include "data_inc/D_L23_001DE400.inc"
+s32 D_L23_001DE430_003B31C8[] = {
+#include "data_inc/D_L23_001DE430_003B31C8.inc"
+};
+
+s32 enemy_1be3_slow_motion[] = {
+#include "data_inc/D_L23_001DE440.inc"
 };
 
 u32 arc_prop_arc_controller[] = {
 #include "data_inc/D_L23_001DE410.inc"
 };
 
-s32 arc_prop_arc_timer[] = {
-#include "data_inc/D_L23_001DE414.inc"
+s32 arc_prop_arc_timer_us[] = {
+#include "data_inc/D_L23_001DE454.inc"
 };
 
-u32 arc_prop_arc_targets[] = {
-#include "data_inc/D_L23_001DE418.inc"
+u32 arc_prop_arc_targets_us[] = {
+#include "data_inc/D_L23_001DE458.inc"
 };
 
 s32 arc_prop_arc_glow_sprite[] = {
@@ -206,42 +258,6 @@ s32 arc_prop_diamond_textures[] = {
 #include "data_inc/D_L23_001DE430.inc"
 };
 
-s32 D_L23_001DE430_003B31C8[] = {
-#include "data_inc/D_L23_001DE430_003B31C8.inc"
-};
-
-s32 enemy_1be3_slow_motion[] = {
-#include "data_inc/D_L23_001DE440.inc"
-};
-
-f32 enemy_1be3_max_speeds[] = {
-#include "data_inc/D_L23_001DE448.inc"
-};
-
-s32 arc_prop_arc_timer_us[] = {
-#include "data_inc/D_L23_001DE454.inc"
-};
-
-u32 arc_prop_arc_targets_us[] = {
-#include "data_inc/D_L23_001DE458.inc"
-};
-
-f32 enemy_1be3_accelerations[] = {
-#include "data_inc/D_L23_001DE460.inc"
-};
-
-f32 D_L23_001DE474[] = {
-#include "data_inc/D_L23_001DE474.inc"
-};
-
-f32 enemy_1be3_arrive_radius[] = {
-#include "data_inc/D_L23_001DE478.inc"
-};
-
-f32 enemy_1be3_retreat_speed_scale[] = {
-#include "data_inc/D_L23_001DE47C.inc"
-};
-
 s32 enemy_1be3_slow_motion_us[] = {
 #include "data_inc/D_L23_001DE480.inc"
 };
@@ -250,24 +266,8 @@ f32 enemy_1be3_max_speeds_us[] = {
 #include "data_inc/D_L23_001DE488.inc"
 };
 
-f32 enemy_1be3_jump_height[] = {
-#include "data_inc/D_L23_001DE498.inc"
-};
-
 f32 enemy_1be3_accelerations_us[] = {
 #include "data_inc/D_L23_001DE4A0.inc"
-};
-
-s32 enemy_1be3_windup_frames[] = {
-#include "data_inc/D_L23_001DE4A4.inc"
-};
-
-f32 enemy_1be3_leap_standoff[] = {
-#include "data_inc/D_L23_001DE4A8.inc"
-};
-
-f32 enemy_1be3_keep_distance[] = {
-#include "data_inc/D_L23_001DE4B0.inc"
 };
 
 f32 D_L23_001DE4B4[] = {

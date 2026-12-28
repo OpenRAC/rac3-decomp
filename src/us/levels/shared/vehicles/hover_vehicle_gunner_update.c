@@ -168,11 +168,11 @@ void hover_vehicle_gunner_update_us(struct Moby *a0) {
                 f = 0.0f;
             }
             pitch = angle_add_us(pitch, f);
-            if (hover_gunner_pitch_max_degrees_us * 0.017453292f < pitch) {
-                pitch = hover_gunner_pitch_max_degrees_us * 0.017453292f;
+            if (hover_gunner_pitch_max_degrees_us * DEG_TO_RAD(1.0f) < pitch) {
+                pitch = hover_gunner_pitch_max_degrees_us * DEG_TO_RAD(1.0f);
             }
-            if (pitch < D_L39_0024B03C_00545290 * 0.017453292f) {
-                pitch = D_L39_0024B03C_00545290 * 0.017453292f;
+            if (pitch < D_L39_0024B03C_00545290 * DEG_TO_RAD(1.0f)) {
+                pitch = D_L39_0024B03C_00545290 * DEG_TO_RAD(1.0f);
             }
             dir_from_angles_us(&v, D_L39_0024B038_00545290, yaw, pitch);
             vec_add_ab(&v, &v, &o->position);

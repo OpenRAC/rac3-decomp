@@ -40,7 +40,7 @@ void vidcomic4_ring_boss_strike_sparks_us(struct Moby *moby) {
         ang = rand_angle_us();
         r = rand_range_us(0.0f, ring_strike_particle_radius_us);
         qzero(&w);
-        k = rand_range_us(D_L32_001DE8DC_003A2428 * 0.5f, D_L32_001DE8DC_003A2428) * 0.016666668f;
+        k = rand_range_us(D_L32_001DE8DC_003A2428 * 0.5f, D_L32_001DE8DC_003A2428) * NTSC_FRAME_TIME;
         qzero(&v);
         w.z = (ring_strike_particle_radius_us - r) * k;
         v.x = r * fast_cos_us(ang);

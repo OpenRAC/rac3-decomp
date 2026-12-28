@@ -158,7 +158,7 @@ s32 soldier_bot_l20_init_us(void *arg) {
     p->unk_19C = 0.15f;
     p->unk_17C = 0.25f;
     p->unk_184 = 0.004166666883975267f;
-    p->unk_180 = 0.01666666753590107f;
+    p->unk_180 = NTSC_FRAME_TIME;
     p->unk_188 = 0.01805555634200573f;
     p->unk_18C = 0.0005555555690079927f;
     p->unk_1BC = 0.5f;
@@ -167,12 +167,12 @@ s32 soldier_bot_l20_init_us(void *arg) {
     p->unk_70 = D_001DF63C_sda_003FC0E0 * 0.55f;
     p->unk_74 = D_001DF63C_sda_003FC0E0 * 0.25f;
     p->unk_7C = D_001DF63C_sda_003FC0E0 * 1.75f;
-    p->unk_80 = 1.6580628f;
+    p->unk_80 = DEG_TO_RAD(95.0f);
     p->unk_198 = 0;
-    p->unk_A0 = 0.34906584f;
+    p->unk_A0 = DEG_TO_RAD(20.0f);
     p->unk_9C = 0.0027222223579883575f;
-    walker_set_params(a0, D_001DF604_sda * 0.00027777778450399637f, D_001DF600_sda_003FC0E0 * 0.01666666753590107f,
-                      D_001DF60C_sda * 0.017453292f * 0.00027777778450399637f, D_001DF608_sda * 0.017453292f * 0.01666666753590107f);
+    walker_set_params(a0, D_001DF604_sda * 0.00027777778450399637f, D_001DF600_sda_003FC0E0 * NTSC_FRAME_TIME,
+                      D_001DF60C_sda * DEG_TO_RAD(1.0f) * 0.00027777778450399637f, D_001DF608_sda * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     p->unk_58 = 0x14;
     p->unk_5A = 0xE;
     if (p->unk_34 == 0) {
@@ -253,7 +253,7 @@ s32 soldier_bot_l20_init_us(void *arg) {
         p->unk_78 = 0.7f;
         p->unk_7C = 0.7f;
         a0->unk_34 |= 0x100;
-        p->unk_80 = 12.566371f;
+        p->unk_80 = DEG_TO_RAD(720.0f);
         p->unk_A8 |= 1;
     }
     if (p->unk_3FC != 0) {

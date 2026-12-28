@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/save/save_screen_draw_card_dialog.h"
 #include "structs/globals_ui.h"
@@ -144,6 +145,10 @@ extern s32 save_card_request_create(s32, s32);
 extern void request_level_1(void);
 extern void save_screen_new_game_done();
 extern s32 memory_card_type[];
+extern s32 save_screen_restore_slot;
+extern s32 save_screen_restore_state;
+__asm__(".extern save_screen_restore_slot, 4");
+extern void save_screen_restore(s32);
 
 /* Handles the buttons of the card dialog. Depending on the card state (`overlay_message_id`) a press
    answers the prompt, starts a card operation, leaves the screen or moves it to another screen
@@ -151,13 +156,16 @@ extern s32 memory_card_type[];
 void save_screen_handle_card_dialog(void) {
     s32 t1, t2, t3, t4, t5, t6;
 
-    if (pad_player->pressed2 & 0x50) {
+    if (pad_player->pressed2 & ASIA_OR(0x30, 0x50)) {
         level_sound_play(4, 0, 0);
     }
     switch (overlay_message_id_003B8430) {
     case 3:
-        if (pad_player->pressed2 & 0x40) {
+        if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
             overlay_message_flags.unk_00 = 0;
+#ifdef VERSION_ASIA
+            overlay_message_flags.b10 = 0;
+#endif
             save_card_next_step = 5;
         }
         break;
@@ -168,11 +176,22 @@ void save_screen_handle_card_dialog(void) {
             break;
         }
         if (t1 & 0x10) {
+#ifdef VERSION_ASIA
+            if (D_001D5BDD != 0) {
+                overlay_message_flags.b6 = 0;
+                overlay_message_flags.b10 = 0;
+                overlay_message_flags.b1 = 0;
+                overlay_message_flags.b2 = 0;
+                save_card_next_step = 6;
+                break;
+            }
+#else
             if (D_001D5BDD != 0) {
                 challenge_mode_reset(-1);
                 request_level_1();
                 return;
             }
+#endif
             save_card_answer_no();
             save_card_clear_requests();
             overlay_message_flags.b1 = 0;
@@ -208,7 +227,7 @@ void save_screen_handle_card_dialog(void) {
         }
         save_card_answer_no();
         return;
-    case 33:
+    case ASIA_OR(31, 33):
         t3 = pad_player->pressed2;
         if (t3 & 0x20) {
             save_card_answer_yes();
@@ -218,13 +237,17 @@ void save_screen_handle_card_dialog(void) {
         save_card_answer_no();
         save_card_clear_requests();
         if (D_001D5BDD != 0) {
+#ifdef VERSION_ASIA
+            save_screen_restore(save_screen_restore_slot);
+#else
             save_data_restore(save_backup_buffer);
+#endif
             message_screen_preset_clear();
             save_screen_recheck_card();
         }
         return;
     case 22:
-        if (pad_player->pressed2 & 0x40) {
+        if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
             save_card_answer_no();
             save_card_clear_requests();
             save_card_take_trouble_flag();
@@ -238,8 +261,19 @@ void save_screen_handle_card_dialog(void) {
     case 19:
     case 20:
     case 24:
-        if (!(pad_player->pressed2 & 0x40)) break;
+        if (!(pad_player->pressed2 & ASIA_OR(0x20, 0x40))) break;
+#ifdef VERSION_ASIA
+        if (D_001D5BDD != 0) {
+            overlay_message_flags.b6 = 0;
+            overlay_message_flags.b10 = 0;
+            overlay_message_flags.b1 = 0;
+            overlay_message_flags.b2 = 0;
+            save_card_next_step = 6;
+            break;
+        }
+#else
         if (D_001D5BDD != 0) return;
+#endif
         if (front_end_active_003B8430 != 0) {
             save_card_next_step = 6;
             save_card_clear_requests();
@@ -277,9 +311,16 @@ void save_screen_handle_card_dialog(void) {
             break;
         }
     case 4:
+#ifdef VERSION_ASIA
+        if (D_001D5BDD != 0) save_card_clear_requests();
+#endif
     case 5:
     case 7:
+#ifdef VERSION_ASIA
+        if ((save_screen_mode == 2 || save_screen_mode == 0) && overlay_message_id_003B8430 != 4) {
+#else
         if (save_screen_mode == 2 || save_screen_mode == 0) {
+#endif
             save_screen_create_data();
         }
         if (!(pad_player->pressed2 & 0x10)) return;
@@ -290,7 +331,7 @@ void save_screen_handle_card_dialog(void) {
     case 21:
         if (front_end_active_003B8430 != 0 && save_card_is_load_003B8430 == 0) {
             t4 = pad_player->pressed2;
-            if (t4 & 0x40) {
+            if (t4 & ASIA_OR(0x20, 0x40)) {
                 game_reset_to_new();
                 save_card_answer_yes();
                 save_card_clear_requests();
@@ -306,14 +347,14 @@ void save_screen_handle_card_dialog(void) {
             break;
         }
         if (D_001D5BDD != 0) {
-            if (pad_player->pressed2 & 0x40) {
+            if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
                 challenge_mode_reset(-1);
                 request_level_1();
             }
             return;
         }
         t5 = pad_player->pressed2;
-        if (((t5 & 0x40) && save_card_is_load_003B8430 == 0) || ((t5 & 0x10) && save_card_is_load_003B8430 != 0)) {
+        if (((t5 & ASIA_OR(0x20, 0x40)) && save_card_is_load_003B8430 == 0) || ((t5 & 0x10) && save_card_is_load_003B8430 != 0)) {
             overlay_message_flags.b1 = 0;
             overlay_message_flags.b2 = 0;
             save_card_next_step = 6;
@@ -322,7 +363,7 @@ void save_screen_handle_card_dialog(void) {
     case 26:
     case 27:
         t6 = pad_player->pressed2;
-        if (t6 & 0x40) {
+        if (t6 & ASIA_OR(0x20, 0x40)) {
             game_reset_to_new();
             save_card_answer_yes();
             save_card_clear_requests();
@@ -337,7 +378,7 @@ void save_screen_handle_card_dialog(void) {
     case 6:
         if (front_end_active_003B8430 != 0) {
             if (save_card_is_load_003B8430 == 0) {
-                if (pad_player->pressed2 & 0x40) {
+                if (pad_player->pressed2 & ASIA_OR(0x20, 0x40)) {
                     game_reset_to_new();
                     overlay_message_flags.b1 = 0;
                     overlay_message_flags.b2 = 0;

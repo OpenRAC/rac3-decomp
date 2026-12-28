@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -535,7 +536,7 @@ s32 mp_text_field_input(struct MpTextField *self, s32 event) {
 
     used = 0;
 
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         level_sound_play_now(4, 0, 0);
         mp_strcpy(saved_name, self->text);
         mp_menu_text_input(mp_menu_manager, mp_text_field_keyboard_title, self->text, 0, self->max_length, self->unk_4A4, self->unk_4A5);

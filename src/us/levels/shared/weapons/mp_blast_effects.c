@@ -124,8 +124,8 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
         n--;
         v = (V4_0051EB38){rand_range_mp_us(-1.0f, 1.0f), rand_range_mp_us(-1.0f, 1.0f), rand_range_mp_us(-1.0f, 1.0f)};
         diff.z += len * 0.5f;
-        vec_set_length_us(&v, &v, len / 5.0f * 0.016666668f);
-        vec_set_length_us(&diff, &diff, (len + len) * 0.016666668f);
+        vec_set_length_us(&v, &v, len / 5.0f * NTSC_FRAME_TIME);
+        vec_set_length_us(&diff, &diff, (len + len) * NTSC_FRAME_TIME);
         vec_add_ab(&v, &v, &diff);
         clamp_vector_length(&v, &v, 0.16666667f);
         vec_rotate_by_matrix_us(&v, &v, a0->matrix);
@@ -143,7 +143,7 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
         s32 t1;
         f32 s;
         {
-            s = rand_range_mp_us(8.0f, 10.0f) * 0.016666668f;
+            s = rand_range_mp_us(8.0f, 10.0f) * NTSC_FRAME_TIME;
             a = mp_blast_fireball_start_colors_us;
             b = mp_blast_fireball_end_colors_us;
             pa = &a.c[rand_below_mp_us(6)];
@@ -163,7 +163,7 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
         struct Particle *r;
         MpBlastEffectsData *g = particle_texture_table_mp_us;
         {
-            vel = (V4_0051EB38){0, 0, rand_range_mp_us(D_L39_0024A9E8_0051EB60 * 0.5f, D_L39_0024A9E8_0051EB60) * 0.016666668f};
+            vel = (V4_0051EB38){0, 0, rand_range_mp_us(D_L39_0024A9E8_0051EB60 * 0.5f, D_L39_0024A9E8_0051EB60) * NTSC_FRAME_TIME};
             vec_rotate_by_matrix_us(&vel, &vel, a0->matrix);
             {
                 V4_0051EB38 pos;
@@ -184,9 +184,9 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
         f32 pitch, yaw;
         struct Particle *r;
         {
-            pitch = rand_range_mp_us(0.13962634f, 0.61086524f);
+            pitch = rand_range_mp_us(DEG_TO_RAD(8.0f), DEG_TO_RAD(35.0f));
             yaw = func_L39_005B25C8_0051EB60();
-            dir_from_angles_us(&w, rand_range_mp_us(16.0f, 30.0f) * 0.016666668f, yaw, pitch);
+            dir_from_angles_us(&w, rand_range_mp_us(16.0f, 30.0f) * NTSC_FRAME_TIME, yaw, pitch);
             colour_swap_channels(0x4F007FFF, 0);
             colour_swap_channels(0x1F00007F, 0);
             vec_rotate_by_matrix_us(&w, &w, a0->matrix);

@@ -98,8 +98,8 @@ void homing_l24_missile_update_us(struct Moby *obj) {
         t = &s->target_18->bsphere;
         if (t == 0 || t->oclass != s->oclass || t->state == 0xFE || t->state == 0xFD) {
             s->target_18 = 0;
-            obj->rotation.z = angle_spring_step(obj->rotation.z, s->start_yaw, (f32 *)&s->target_24, 0.02617994f, 0.0f, 0.0f);
-            obj->rotation.y = angle_spring_step(obj->rotation.y, s->start_pitch, (f32 *)&s->target_28, 0.02617994f, 0.0f, 0.0f);
+            obj->rotation.z = angle_spring_step(obj->rotation.z, s->start_yaw, (f32 *)&s->target_24, DEG_TO_RAD(1.5f), 0.0f, 0.0f);
+            obj->rotation.y = angle_spring_step(obj->rotation.y, s->start_pitch, (f32 *)&s->target_28, DEG_TO_RAD(1.5f), 0.0f, 0.0f);
         } else {
             f32 v60[4];
             f32 v70[4];
@@ -135,8 +135,8 @@ void homing_l24_missile_update_us(struct Moby *obj) {
             if (0.0f < k) {
                 vec_scale_us(v90, v70, k);
                 vec_add_ab(v90, v90, v60);
-                obj->rotation.z = angle_spring_step(obj->rotation.z, fast_atan2_us(v90[0], v90[1]), (f32 *)&s->target_24, 0.02617994f, 0.0f, 0.0f);
-                obj->rotation.y = angle_spring_step(obj->rotation.y, -fast_atan2_us(vec_length_xy_us(v90), v90[2]), (f32 *)&s->target_28, 0.02617994f, 0.0f, 0.0f);
+                obj->rotation.z = angle_spring_step(obj->rotation.z, fast_atan2_us(v90[0], v90[1]), (f32 *)&s->target_24, DEG_TO_RAD(1.5f), 0.0f, 0.0f);
+                obj->rotation.y = angle_spring_step(obj->rotation.y, -fast_atan2_us(vec_length_xy_us(v90), v90[2]), (f32 *)&s->target_28, DEG_TO_RAD(1.5f), 0.0f, 0.0f);
             }
         }
     } else {
@@ -155,8 +155,8 @@ void homing_l24_missile_update_us(struct Moby *obj) {
         v70[1] = rand_range_us(-1.0f, 1.0f);
         v70[2] = rand_range_us(-1.0f, 1.0f);
         *(vu0_q *)v60 = *(vu0_q *)v70;
-        vec_set_length_us(v60, v60, rand_range_us(0.1f, 0.2f) * 0.016666668f);
-        vec_set_length_us(v40, v50, -rand_range_us(0.0016666668f, 0.016666668f));
+        vec_set_length_us(v60, v60, rand_range_us(0.1f, 0.2f) * NTSC_FRAME_TIME);
+        vec_set_length_us(v40, v50, -rand_range_us(0.0016666668f, NTSC_FRAME_TIME));
         vec_add_ba(v60, v60, v40);
         vec_set_length_us(v40, v50, rand_range_us(0.0f, 1.0f) * s->length);
         vec_add_ba(v40, v40, &obj->position);

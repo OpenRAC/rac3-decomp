@@ -253,7 +253,7 @@ void amoeboid_update_us(struct Moby *a) {
                 st->target = st->target2;
             }
             st->timer_304 = rand_int_us(300, 530);
-            walker_set_params(a, 0.002777777845f, 0.06666667014f, 0.001260515652f, 0.1047197655f);
+            walker_set_params(a, 0.002777777845f, 0.06666667014f, (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         }
         if (st->unk_3D0 != 0) {
             walker_step_facing_point(a, (&st->target));
@@ -261,7 +261,7 @@ void amoeboid_update_us(struct Moby *a) {
             walker_step(a, &st->target, a->rotation.z);
             rot = &a->rotation.z;
             angle_approach(rot, fast_atan2_us(st->target.x - a->position.x, st->target.y - a->position.y),
-                              0.001260515652f, 0.001260515652f, 0.01745329425f, st->top, 0);
+                              (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), (DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME_SQUARED), DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, st->top, 0);
         }
         if (vec_distance_xy_us(&a->position, (&st->target)) < 0.75f) {
             ang = rand_angle_us();
@@ -285,7 +285,7 @@ void amoeboid_update_us(struct Moby *a) {
         if (moby_state_entered(a) != 0) {
             amoeboid_destroy_group_minions(a);
             st->walker.flags |= 0x400;
-            walker_set_params(a, 0.006666666828f, 0.1875000149f, 0.00698131742f, 0.209439531f);
+            walker_set_params(a, 0.006666666828f, 0.1875000149f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         if (walker_follow_path_by_index(a, st->path_index) != 0
             || (vec_distance_xy_us(&a->position, &st->target_info.position) < 6.0f && st->target_info.target == hero_moby[0])) {
@@ -308,7 +308,7 @@ void amoeboid_update_us(struct Moby *a) {
         break;
     case 7:
         if (moby_state_entered(a) != 0) {
-            walker_set_params(a, 0.002777777845f, 0.03333333507f, 0.00698131742f, 0.209439531f);
+            walker_set_params(a, 0.002777777845f, 0.03333333507f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         moby_joint_matrix_us(a, 0, m);
         {
@@ -326,7 +326,7 @@ void amoeboid_update_us(struct Moby *a) {
         vec_add_ab(&v120, &v120, &vE0);
         vF0.f[2] -= 0.1f;
         v100.f[2] -= 0.1f;
-        vec_set_length_us(&v130, &m[1], -(rand_range_us(20.0f, 25.0f) * 0.0166666675f));
+        vec_set_length_us(&v130, &m[1], -(rand_range_us(20.0f, 25.0f) * NTSC_FRAME_TIME));
         ball_damage_pushed(a, vF0.f, 0.5f, 0x10001, (f32)st->damage_record.damage2, 1.0f, 0, 1, 0);
         ball_damage_pushed(a, v100.f, 0.75f, 0x10001, (f32)st->damage_record.damage2, 1.0f, 0, 1, 0);
         ball_damage_pushed(a, v110.f, 0.75f, 0x10001, (f32)st->damage_record.damage2, 1.0f, 0, 1, 0);
@@ -350,8 +350,8 @@ void amoeboid_update_us(struct Moby *a) {
         if (vec_distance_xy_us((&a->position), (&st->target_info.position)) > 7.0f) {
             walker_step_facing_point(a, (&st->target_info.position));
         } else if (vec_distance_xy_us((&a->position), (&st->target_info.position)) < 6.0f) {
-            v140.f[0] = fast_cos_us(angle_add_us(a->rotation.z, 3.1415927f)) * 6.0f;
-            v140.f[1] = fast_sin_us(angle_add_us(a->rotation.z, 3.1415927f)) * 6.0f;
+            v140.f[0] = fast_cos_us(angle_add_us(a->rotation.z, DEG_TO_RAD(180.0f))) * 6.0f;
+            v140.f[1] = fast_sin_us(angle_add_us(a->rotation.z, DEG_TO_RAD(180.0f))) * 6.0f;
             v140.i[2] = 0;
             vec_add_ab(&v140, &v140, &a->position);
             walker_turn_towards(a, fast_atan2_us(st->target_info.position.x - a->position.x, st->target_info.position.y - a->position.y));
@@ -361,7 +361,7 @@ void amoeboid_update_us(struct Moby *a) {
     case 4:
         if (moby_state_entered(a) != 0) {
             amoeboid_destroy_group_minions(a);
-            walker_set_params(a, 0.004444444552f, 0.125f, 0.00698131742f, 0.209439531f);
+            walker_set_params(a, 0.004444444552f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         walker_step_facing_point(a, &st->target_info.position);
         if (vec_distance_xy_us(&a->position, &st->target_info.position) < 10.0f) {
@@ -380,7 +380,7 @@ void amoeboid_update_us(struct Moby *a) {
     case 6:
         if (moby_state_entered(a) != 0) {
             amoeboid_destroy_group_minions(a);
-            walker_set_params(a, 0.004444444552f, 0.125f, 0.00698131742f, 0.209439531f);
+            walker_set_params(a, 0.004444444552f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
             q0 = cuboids_aquatos_us + (*rec_of(st)->list << 7);
             *(vu0_q *)&st->target = *(vu0_q *)&q0->position;
             st->first_cuboid = q0;
@@ -458,7 +458,7 @@ void amoeboid_update_us(struct Moby *a) {
         if (anim_frame_reached_us(a, 1.0f) != 0 && a->prev_seq == 22) {
             moby_point_position_us(a, 0, m);
             vec_sub_ab(&v90, &st->target_info.position, m);
-            vec_set_length_us(&v90, &v90, amoeboid_spit_speed_us * 0.0166666675f);
+            vec_set_length_us(&v90, &v90, amoeboid_spit_speed_us * NTSC_FRAME_TIME);
             amoeboid_spit_us(a, &v90, m, 0, 0, (f32)st->damage_record.damage);
         }
         if (a->anim_flags & 2) {
@@ -481,7 +481,7 @@ void amoeboid_update_us(struct Moby *a) {
     case 5:
         if (moby_state_entered(a) != 0) {
             amoeboid_destroy_group_minions(a);
-            walker_set_params(a, 0.004444444552f, 0.125f, 0.00698131742f, 0.209439531f);
+            walker_set_params(a, 0.004444444552f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
         p = cuboids_aquatos_us + (st->cuboid_index << 7) + 0x30;
         walker_step_facing_point(a, p);
@@ -501,10 +501,10 @@ void amoeboid_update_us(struct Moby *a) {
     case 8:
         if (moby_state_entered(a) != 0) {
             amoeboid_destroy_group_minions(a);
-            walker_set_params(a, 0.004444444552f, 0.125f, 0.00698131742f, 0.209439531f);
+            walker_set_params(a, 0.004444444552f, 0.125f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         }
-        v90.f[0] = fast_cos_us(angle_add_us(a->rotation.z, 3.1415927f)) * 6.0f;
-        v90.f[1] = fast_sin_us(angle_add_us(a->rotation.z, 3.1415927f)) * 6.0f;
+        v90.f[0] = fast_cos_us(angle_add_us(a->rotation.z, DEG_TO_RAD(180.0f))) * 6.0f;
+        v90.f[1] = fast_sin_us(angle_add_us(a->rotation.z, DEG_TO_RAD(180.0f))) * 6.0f;
         v90.i[2] = 0;
         vec_add_ab(&v90, &v90, &a->position);
         walker_turn_towards(a, fast_atan2_us(st->target_info.position.x - a->position.x, st->target_info.position.y - a->position.y));
@@ -594,7 +594,7 @@ void amoeboid_update_us(struct Moby *a) {
         if (anim_frame_reached_us(a, 1.0f) != 0 && a->prev_seq == 22) {
             moby_point_position_us(a, 0, m);
             vec_sub_ab(&v90, &st->target_info.position, m);
-            vec_set_length_us(&v90, &v90, amoeboid_spit_speed_us * 0.0166666675f);
+            vec_set_length_us(&v90, &v90, amoeboid_spit_speed_us * NTSC_FRAME_TIME);
             amoeboid_spit_us(a, &v90, m, 0, 0, 5.0f);
         }
         if (st->first_cuboid != 0) {

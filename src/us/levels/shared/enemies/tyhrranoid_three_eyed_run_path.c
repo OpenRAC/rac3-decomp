@@ -46,14 +46,14 @@ s32 tyhrranoid_three_eyed_run_path_us(struct Moby *a0) {
     TyhrranoidThreeEyedRunPathRow *row;
     TyhrranoidThreeEyedRunPathNav *nav;
     if (moby_state_entered(a0) != 0) {
-        walker_set_params(a0, 0.00444444455f, 0.100000009f, 0.00698131742f, 0.209439531f);
+        walker_set_params(a0, 0.00444444455f, 0.100000009f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         if (a0->cur_seq != 3) {
             moby_anim_blend_us(a0, 3, 0, 10);
         }
     }
     if (pv->unk_4E4 != 0) {
-        if (walker_l04_follow_path(a0, map_path_table_marcadia_us[pv->path_index2]) == 0
-            && (!(vec_distance_xy_us(&a0->position, &pv->target_info.position) < 6.0f) || pv->unk_4A4 != 0)) {
+        if (walker_l04_follow_path(a0, map_path_table_marcadia_us[pv->path_index2]) != 0 || (vec_distance_xy_us(&a0->position, &pv->target_info.position) < 6.0f && pv->unk_4A4 == 0)) {
+        } else {
             return 0;
         }
         if (pv->unk_508 != 0) {
@@ -82,8 +82,8 @@ s32 tyhrranoid_three_eyed_run_path_us(struct Moby *a0) {
         }
         return 1;
     }
-    if (walker_follow_path_by_index(a0, pv->path_index2) == 0
-        && (!(vec_distance_xy_us(&a0->position, &pv->target_info.position) < 6.0f) || pv->unk_4A4 != 0)) {
+    if (walker_follow_path_by_index(a0, pv->path_index2) != 0 || (vec_distance_xy_us(&a0->position, &pv->target_info.position) < 6.0f && pv->unk_4A4 == 0)) {
+    } else {
         return 0;
     }
     if (pv->unk_508 != 0) {

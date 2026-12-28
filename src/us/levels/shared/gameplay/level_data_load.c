@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -26,7 +27,7 @@ typedef struct {
     /* 0x0650 */ char pad650[0x18];
     /* 0x0668 */ int grind_high_frames;
     /* 0x066C */ int unk_66C;
-    /* 0x0670 */ char pad670[0x79A4 - 0x670];
+    /* 0x0670 */ char pad670[0x79A4 - 0x670 + DISC_TOC_SHIFT];
     /* 0x79A4 */ int unk_79A4;
     /* 0x79A8 */ char pad79A8[0x18];
     /* 0x79C0 */ int unk_79C0;

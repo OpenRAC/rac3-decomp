@@ -3,6 +3,7 @@
 
 /* Types that several system files use. */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/audio_types.h"
@@ -135,29 +136,29 @@ typedef struct {
 
 typedef union {
     struct {
-        u8 p[0x1284];
+        u8 p[0x1284 + DISC_TOC_SHIFT];
         s32 base;
     } d;
     struct {
-        u8 p[0x1E78];
+        u8 p[0x1E78 + DISC_TOC_SHIFT];
         struct DiscTocUnk1E78 t[1];
     } c;
     struct {
-        u8 p[0x224C];
+        u8 p[0x224C + DISC_TOC_SHIFT];
         s32 base;
         s32 t[1];
     } g;
     struct {
-        u8 p[0x2648];
+        u8 p[0x2648 + DISC_TOC_SHIFT];
         s32 t[1][400];
     } a;
     struct {
-        u8 p[0x7A04];
+        u8 p[0x7A04 + DISC_TOC_SHIFT];
         s32 base;
         struct DiscTocUnk1E78 e[1];
     } b;
     struct {
-        u8 p[0x921C];
+        u8 p[0x921C + DISC_TOC_SHIFT];
         s32 base;
     } h;
 } BankLoadStoreCallbackView;
@@ -168,14 +169,14 @@ typedef struct {
 } ClampF32BootView;
 
 typedef struct {
-    /* 0x0000 */ u8 unk_00[0x79A4];
+    /* 0x0000 */ u8 unk_00[0x79A4 + DISC_TOC_SHIFT];
     /* 0x79A4 */ s32 unk_79A4;
     /* 0x79A8 */ u8 p1[0x10];
     /* 0x79B8 */ s32 unk_79B8;
 } CommonBankToc;
 
 typedef struct {
-    /* 0x0000 */ u8 pad[0x1284];
+    /* 0x0000 */ u8 pad[0x1284 + DISC_TOC_SHIFT];
     /* 0x1284 */ s32 unk_1284;
     /* 0x1288 */ u8 unk_1288[0xB0];
     /* 0x1338 */ struct DiscTocUnk1338 e[1];
@@ -262,7 +263,7 @@ typedef struct {
 } ImgHdr;
 
 typedef struct {
-    u8 unk_00[0x1284];
+    u8 unk_00[0x1284 + DISC_TOC_SHIFT];
     s32 unk_1284;
     u8 p1[0xAF0];
     struct {
@@ -499,7 +500,7 @@ typedef struct {
 } SkyHeader;
 
 typedef struct {
-    u8 unk_00[0x1284];
+    u8 unk_00[0x1284 + DISC_TOC_SHIFT];
     s32 base;
     u8 p1[0xAD8];
     struct {
@@ -532,7 +533,7 @@ typedef struct {
 } Slot_3A;
 
 typedef struct {
-    u8 pad[0x7A04];
+    u8 pad[0x7A04 + DISC_TOC_SHIFT];
     s32 base;
     struct {
         s32 a;

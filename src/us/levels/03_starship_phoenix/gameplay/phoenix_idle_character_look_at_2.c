@@ -45,7 +45,7 @@ void phoenix_idle_character_look_at_us(struct Moby *s) {
         if (vec_distance_xy_us(&s->position, &hero_us.pos) < 8.0f) {
             h = &hero_us;
             ang = fast_atan2_us(h->pickup_point.x - s->position.x, h->pickup_point.y - s->position.y);
-            if (angle_between_us(s->rotation.z, ang) < 1.5707964f) {
+            if (angle_between_us(s->rotation.z, ang) < DEG_TO_RAD(90.0f)) {
                 if (vec_length_us(&hero_us.vel) > 0.01f) {
                     t->timer_114 = 120;
                 } else {
@@ -61,8 +61,8 @@ void phoenix_idle_character_look_at_us(struct Moby *s) {
     timer:
         if (timer_tick_us(&t->timer_118)) {
             t->timer_118 = (s32)rand_range_us(180.0f, 300.0f);
-            dyaw = angle_add_us(s->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
-            dpitch = rand_range_us(0.0f, 30.0f) * 0.017453292f;
+            dyaw = angle_add_us(s->rotation.z, rand_range_us(-90.0f, 90.0f) * DEG_TO_RAD(1.0f));
+            dpitch = rand_range_us(0.0f, 30.0f) * DEG_TO_RAD(1.0f);
             dir_from_angles_us(&t->target, 6.0f, dyaw, dpitch);
             vec_add_ab(&t->target, &t->target, &s->position);
         }
@@ -80,10 +80,10 @@ void phoenix_idle_character_look_at_us(struct Moby *s) {
         vec_sub_ab(dir, tgt, pos);
         yaw = angle_sub_us(fast_atan2_us(dir[0], dir[1]), s->rotation.z);
         pitch = -fast_atan2_us(vec_length_xy_us(dir), dir[2]);
-        if (yaw > 1.5707964f) yaw = 1.5707964f;
-        else if (yaw < -1.5707964f) yaw = -1.5707964f;
-        if (pitch > 0.5235988f) pitch = 0.5235988f;
-        else if (pitch < -0.5235988f) pitch = -0.5235988f;
+        if (yaw > DEG_TO_RAD(90.0f)) yaw = DEG_TO_RAD(90.0f);
+        else if (yaw < -DEG_TO_RAD(90.0f)) yaw = -DEG_TO_RAD(90.0f);
+        if (pitch > DEG_TO_RAD(30.0f)) pitch = DEG_TO_RAD(30.0f);
+        else if (pitch < -DEG_TO_RAD(30.0f)) pitch = -DEG_TO_RAD(30.0f);
         t->layer_0.target.y = pitch;
         t->layer_0.target.z = yaw * 0.6f;
         t->layer_80.target.z = yaw * 0.4f;

@@ -31,15 +31,18 @@ void refractor_beam_ribbons_draw_us(struct RefractorBeamRibbonsRecord *data) {
     s32 color;
     f32 progress, phase;
 
-    color = colour_lerp_us(data->unk_08, data->unk_0C,
-          (fast_sin_us(fast_fmod((f32)D_L01_001DFBC0_003676F0, 135.0f) / 135.0f * 6.2831855f) + 1.0f) * 0.5f);
+    {
+        f32 part = fast_fmod((f32)D_L01_001DFBC0_003676F0, 135.0f) / 135.0f;
+        color = colour_lerp_us(data->unk_08, data->unk_0C,
+              (fast_sin_us(part * DEG_TO_RAD(360.0f)) + 1.0f) * 0.5f);
+    }
     progress = fast_fmod((f32)D_L01_001DFBC0_003676F0, data->unk_04 * 60.0f)/
              (data->unk_04 * 60.0f);
     phase = fast_fmod((f32)D_L01_001DFBC0_003676F0, data->unk_04 * 60.0f * 10.0f)/
-          (data->unk_04 * 60.0f * 10.0f) * 6.2831855f;
+          (data->unk_04 * 60.0f * 10.0f) * DEG_TO_RAD(360.0f);
     vec_sub_ba(&delta, &data->unk_30, &data->unk_20);
     angles.x = 0.0f;
-    angles.y = -fast_atan2_us(vec_length_xy_us(&delta), delta.z) + 1.5707964f;
+    angles.y = -fast_atan2_us(vec_length_xy_us(&delta), delta.z) + DEG_TO_RAD(90.0f);
     angles.z = fast_atan2_us(delta.x, delta.y);
     angles.w = 1.0f;
     matrix_from_angles_us(basis, &angles);

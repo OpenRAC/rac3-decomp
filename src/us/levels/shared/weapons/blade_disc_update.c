@@ -137,8 +137,8 @@ void blade_disc_update_us(struct Moby *m) {
     if (v->unk_184 == v->hit) {
         v->unk_184 = 0;
     }
-    vec_rotate_axis_us(&m->matrix[0], &m->matrix[0], &m->matrix[2], 1.0471976f);
-    vec_rotate_axis_us(&m->matrix[1], &m->matrix[1], &m->matrix[2], 1.0471976f);
+    vec_rotate_axis_us(&m->matrix[0], &m->matrix[0], &m->matrix[2], DEG_TO_RAD(60.0f));
+    vec_rotate_axis_us(&m->matrix[1], &m->matrix[1], &m->matrix[2], DEG_TO_RAD(60.0f));
     if (v->level > 0) {
         if (m->scale <= 0.035f) {
             m->scale = m->scale + 0.001f;
@@ -152,7 +152,7 @@ void blade_disc_update_us(struct Moby *m) {
     if (v->spin_reversed != 0) {
         s = -2.0f;
     }
-    quaternion_from_axis_angle_us(&rot, &v->flat_velocity, s * 0.017453292f);
+    quaternion_from_axis_angle_us(&rot, &v->flat_velocity, s * DEG_TO_RAD(1.0f));
     quat_rotate_vec_us(&m->matrix[0], &m->matrix[0], &rot);
     quat_rotate_vec_us(&m->matrix[1], &m->matrix[1], &rot);
     quat_rotate_vec_us(&m->matrix[2], &m->matrix[2], &rot);

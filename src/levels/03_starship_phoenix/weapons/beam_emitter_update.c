@@ -135,7 +135,7 @@ void beam_emitter_init(struct Moby *moby_arg) {
         if (pvars->cuboid_index != -1) {
             vec_sub_ba(&pvars->unk_10, cuboids[pvars->cuboid_index].unk_00 + 0x30, &moby->position);
         }
-        pvars->unk_44 = pvars->unk_38 / (f32)pvars->unk_40 * 0.017453292f;
+        pvars->unk_44 = pvars->unk_38 / (f32)pvars->unk_40 * DEG_TO_RAD(1.0f);
         pvars->unk_4C = 1.0f / (f32)pvars->unk_50;
         moby_set_state(moby_arg, 1, -1);
     }

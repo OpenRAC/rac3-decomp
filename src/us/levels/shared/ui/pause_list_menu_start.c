@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -54,7 +55,7 @@ void pause_list_menu_start_us(void) {
     if (width > high) width = high;
     else if (width < low) width = low;
     gui_frame_build_us(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005,
-        0xD0008, text_get_us(0x162), 0xD0006, 0x124, 0xD0007, 0xCD5, width);
+        0xD0008, text_get_us(0x162), 0xD0006, ASIA_OR(0x1FE1, 0x124), 0xD0007, 0xCD5, width);
     gui_text_create_us(0xD0009, text_get_us(0x1B80), 0x8066CCFF, 0.035f, 0.5f, 1.0f, 1.0f);
     gui_element_set_font_us(0xD0009, 1);
     gui_container_add_us(0xD000B, 0xD0009);

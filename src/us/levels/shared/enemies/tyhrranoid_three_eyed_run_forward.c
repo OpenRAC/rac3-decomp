@@ -27,7 +27,7 @@ s32 tyhrranoid_three_eyed_run_forward_us(struct Moby *a0) {
     struct TyhrranoidThreeEyed2Vars *pv = a0->pvar;
     vu0_v4 d;
     if (moby_state_entered(a0) != 0) {
-        walker_set_params(a0, 0.004444444552063942f, 0.10000000894069672f, 0.0069813174195587635f, 0.20943953096866608f);
+        walker_set_params(a0, 0.004444444552063942f, 0.10000000894069672f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         if (a0->cur_seq != 3) {
             moby_anim_blend_us(a0, 3, 0, rand_int_us(8, 0xE));
         }
@@ -37,7 +37,7 @@ s32 tyhrranoid_three_eyed_run_forward_us(struct Moby *a0) {
     vec_add_ab(&d, &d, &a0->position);
     walker_frame_move_to(a0, &d);
     if (level_current_us != 0x16 && vec_distance_xy_us(&a0->position, &pv->unk_220) < 15.0f
-        && angle_between_us(a0->rotation.z, fast_atan2_us(pv->unk_220.x - a0->position.x, pv->unk_220.y - a0->position.y)) < 0.17453292f) {
+        && angle_between_us(a0->rotation.z, fast_atan2_us(pv->unk_220.x - a0->position.x, pv->unk_220.y - a0->position.y)) < DEG_TO_RAD(10.0f)) {
         moby_set_state(a0, 0xD, -1);
         return 1;
     }

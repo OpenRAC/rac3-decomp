@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 
 /*
@@ -16,7 +17,7 @@ extern s32 stream_voice_play_preloaded(void);
 extern void load_cutscene_chunk(void);
 extern s32 disc_read_update(s32);
 typedef struct {
-    /* 0x0000 */ u8 pad[0x1284];
+    /* 0x0000 */ u8 pad[0x1284 + DISC_TOC_SHIFT];
     /* 0x1284 */ s32 unk_1284;
     /* 0x1288 */ u8 pad1288[0x1300 - 0x1288];
     /* 0x1300 */ CutsceneTocEntry r[1];

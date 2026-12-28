@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -161,7 +162,7 @@ void mp_profiles_screen_refresh(MpProfilesScreen *menu)
     s32 mode;
 
     if (mp_net_signed_in == 0) {
-        mp_menu_footer_centre_set(menu, text_get(0x185C), 0x706EC8FF, 1.0f, 1.0f);
+        mp_menu_footer_centre_set(menu, text_get(ASIA_OR(0x1FE6, 0x185C)), 0x706EC8FF, 1.0f, 1.0f);
     }
     if (mp_memcard_words.state != 2 || (mp_memcard_words.unk_15C < 3 && mp_memcard_words.unk_164 < 0 && card_dialog_state_mp != 1)) {
         func_L39_00195010();

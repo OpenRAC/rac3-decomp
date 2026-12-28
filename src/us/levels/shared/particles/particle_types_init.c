@@ -35,8 +35,9 @@ void particle_update_falling_streak_us(Particle *particle) {
     if(particle->timer!=2 && (x!=(s32)particle->data.falling_streak.tail.x || y!=(s32)particle->data.falling_streak.tail.y)) {
         vu0_v4 first,second;
         first=particle->data.falling_streak.tail;
-        if(height_map_at(&first)<D_L01_001E0330_0045FB90) floor=D_L01_001E0330_0045FB90;
-        else {second=particle->data.falling_streak.tail;floor=height_map_at(&second);}
+        if (!(height_map_at(&first)<D_L01_001E0330_0045FB90)) {second=particle->data.falling_streak.tail;floor=height_map_at(&second);} else {
+            floor=D_L01_001E0330_0045FB90;
+        }
         if(particle->data.falling_streak.tail.z<floor) {
 kill:
             particle_free_us(particle);

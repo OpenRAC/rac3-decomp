@@ -21,15 +21,15 @@ void hover_drone_bank_us(struct Moby *p, u8 *q, f32 t) {
     st = p->pvar;
     p->rotation.x = p->rotation.x - t;
     if (vec3_dot_us(q, &p->matrix[1]) / 0.16666667f < 1.0f) {
-        g = (vec3_dot_us(q, &p->matrix[1]) / 0.16666667f) * -0.34906584f;
+        g = (vec3_dot_us(q, &p->matrix[1]) / 0.16666667f) * -DEG_TO_RAD(20.0f);
     } else {
-        g = -0.34906584f;
+        g = -DEG_TO_RAD(20.0f);
     }
     p->rotation.x = p->rotation.x * 0.97f + g * 0.029999971f;
     if (vec3_dot_us(q, p->matrix) / 0.16666667f < 1.0f) {
-        h = (vec3_dot_us(q, p->matrix) / 0.16666667f) * 0.34906584f;
+        h = (vec3_dot_us(q, p->matrix) / 0.16666667f) * DEG_TO_RAD(20.0f);
     } else {
-        h = 0.34906584f;
+        h = DEG_TO_RAD(20.0f);
     }
     p->rotation.y = p->rotation.y * 0.97f + h * 0.029999971f;
     st->layer_1A0.target.y = h * 1.5f;

@@ -65,7 +65,7 @@ void lobbed_shot_update_us(struct Moby *self)
     }
 
     moby = self;
-    rotation = angle_add_us(moby->rotation.x, 0.104719765f);
+    rotation = angle_add_us(moby->rotation.x, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
     distance = frame_load_ratio_l01_us;
     moby->rotation.x = rotation;
     vec_add_ba(&frame.predicted, &self->position, vars);
@@ -78,7 +78,7 @@ void lobbed_shot_update_us(struct Moby *self)
         frame.hit.unk_20.v.z = rand_range_us(-1.0f, 1.0f);
         frame.hit.unk_10.v = frame.hit.unk_20.v;
         vec_set_length_us(&frame.hit.unk_10.v, &frame.hit.unk_10.v,
-                      rand_range_us(0.04f, 0.08f) * 0.016666668f);
+                      rand_range_us(0.04f, 0.08f) * NTSC_FRAME_TIME);
         vec_scale_us(&frame.hit.pos, vars, rand_range_us(0.2f, 0.99f));
         vec_add_ba(&frame.hit.unk_10.v, &frame.hit.unk_10.v, &frame.hit.pos);
         vec_set_length_us(&frame.hit.pos, vars, rand_range_us(0.0f, 1.0f) * len);

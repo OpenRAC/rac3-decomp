@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -901,7 +902,10 @@ extern s32 miniturret_out_count[];
    predicted landing point (not on two of the surface materials, and not when too many are out)
    and draws the landing marker if so. */
 void miniturret_marker_draw(struct Moby *moby) {
-    struct MiniturretMarkerVars *pvars = moby->pvar;
+    struct MiniturretMarkerVars *pvars;
+
+    RETURN_IF_REMOVED(moby);
+    pvars = moby->pvar;
 
     if (pvars->surface != 0) {
         if ((u32)(material_class(pvars->surface) - 1) < 2) {

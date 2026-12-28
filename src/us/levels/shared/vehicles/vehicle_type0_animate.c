@@ -68,7 +68,7 @@ void vehicle_type0_animate_us(struct Moby *m) {
     p->unk_6F0 = angle_add_us(p->unk_6F0, p->unk_6F4);
     if (g->unk_2D8 != 0) {
         angle_spring((s32)&p->unk_74C, ((VehicleType0AnimRecordUnk2D8 *)g->unk_2D8)->unk_110 * vehicle_type0_part_steer_gain_us, (s32)&p->unk_750,
-                          vehicle_type0_part_steer_spring_gain_us * 0.017453292f * 0.000277777785f, vehicle_type0_part_steer_spring_damping_us * 0.017453292f * 0.000277777785f, 0.0f, 0);
+                          vehicle_type0_part_steer_spring_gain_us * (3.1415927f / 180.0f) * 0.000277777785f, vehicle_type0_part_steer_spring_damping_us * (3.1415927f / 180.0f) * 0.000277777785f, 0.0f, 0);
         if (vehicle_type0_part_steer_limit_us < p->unk_74C) {
             p->unk_74C = vehicle_type0_part_steer_limit_us;
         }

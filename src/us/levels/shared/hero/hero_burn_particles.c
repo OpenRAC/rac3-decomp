@@ -46,7 +46,7 @@ void hero_burn_particles_us(void) {
     if (timer_tick_short_us(trail)) {
         HeroBurn *hero = (HeroBurn *)((u8 *)trail - 0x4EE);
         *(vu0_q *)position = *(vu0_q *)((u8 *)trail - 0x46E);
-        angle = angle_add_us(hero->rotation[2], 1.5707964f);
+        angle = angle_add_us(hero->rotation[2], DEG_TO_RAD(90.0f));
         radius = rand_range_signed_us(0.0033333336f, 0.011666667f);
         velocity[0] = fast_cos_us(angle) * radius;
         velocity[1] = fast_sin_us(angle) * radius;

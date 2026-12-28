@@ -57,7 +57,7 @@ void suck_shot_trail_us(struct Moby *moby, void *first, void *second) {
     }
     for (i = 0; i < count; i++) {
         spin = (s32)rand_range_signed_us(1.0f, 3.0f);
-        speed = rand_range_us(0.1f, 0.2f) * 0.016666668f;
+        speed = rand_range_us(0.1f, 0.2f) * NTSC_FRAME_TIME;
         vec_scale_us((vu0_q *)&velocity, (vu0_q *)hero_gravity_down_us, -speed);
         life = rand_int_us(12, 15);
         if (random_next_us() & 2) {

@@ -3,6 +3,7 @@
 
 /* Types that several audio files use. */
 
+#include "version.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -189,7 +190,7 @@ typedef struct {
 } StreamStartFromTableSoundEntry;
 
 typedef struct {
-    /* 0x0000 */ char pad[0x7a04];
+    /* 0x0000 */ char pad[0x7a04 + DISC_TOC_SHIFT];
     /* 0x7A04 */ int base;
     /* 0x7A08 */ StreamStartFromTableSoundEntry entries[1];
 } StreamStartFromTableSoundTable;

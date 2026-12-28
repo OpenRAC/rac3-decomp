@@ -27,7 +27,7 @@ void red_glow_update_us(RedGlowMoby *m) {
   *(vu0_q *)&v=m->pos;
   v.w=m->scale/m->cls->scale/1.5f*1.4f;
   if(sphere_frustum_classify_us(&v,40.0f)==-1) return;
-  m->angles[2]=angle_add_us(m->angles[2],0.02617994137108326f);
+  m->angles[2]=angle_add_us(m->angles[2],DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
   mat3_from_euler_vu0_us(m->rot,m->angles);
   func_L01_004026A0_003683D8(red_glow_draw_us,m);
   break;

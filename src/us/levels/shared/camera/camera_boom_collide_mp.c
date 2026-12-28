@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/shared_camera_records.h"
@@ -55,7 +56,7 @@ void camera_boom_collide_mp_us(struct CameraBoomCollideCam *o, vu0_v4 *a, vu0_v4
     vec_sub_ab(&v20, &v0, &v10);
     d = vec3_dot_us(&v20, &v20);
     len = vec_length_us(&o->boom);
-    if (fabs_asm(d) > 0.01f) {
+    if (fabs_asm(d) > 0.01f ASIA_ONLY(&& fabs_asm(d) < 8.0f)) {
         t = coll_sphere_cast(pv10, &v0, 0x84, D_001D7168_sda_00595380, o->skip_moby);
         if (t < 1.0f) {
             if (D_L39_0025F840_00595380.unk_18 == 0 || t > 0.0f) {

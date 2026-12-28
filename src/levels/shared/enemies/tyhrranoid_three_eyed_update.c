@@ -622,8 +622,8 @@ void tyhrranoid_three_eyed_guard_move(struct Moby *moby, struct TyhrranoidThreeE
     vec_set_length(&point, &pvars->unk_330, tyhrranoid_three_eyed_post_step_distance * distance);
     vec_add_ab(&point, &point, &pvars->start_position);
     vec_sub_ab(&to_aim, &pvars->target_info.position, &point);
-    swing = 3.1415927f - angle_between(pvars->yaw, fast_atan2(to_aim.x, to_aim.y));
-    max_swing = tyhrranoid_three_eyed_yaw_limit_degrees * 0.017453292f;
+    swing = DEG_TO_RAD(180.0f) - angle_between(pvars->yaw, fast_atan2(to_aim.x, to_aim.y));
+    max_swing = tyhrranoid_three_eyed_yaw_limit_degrees * DEG_TO_RAD(1.0f);
     if (max_swing < swing) {
         swing = max_swing;
     }
@@ -651,7 +651,7 @@ s32 tyhrranoid_three_eyed_target_behind_post(struct Moby *moby, struct Tyhrranoi
         return 0;
     }
     vec_sub_ba(&to_aim, &pvars->target_info.position, &pvars->start_position);
-    if (3.1415927f - angle_between(pvars->yaw, fast_atan2(to_aim.x, to_aim.y)) < tyhrranoid_three_eyed_yaw_limit_degrees * 0.017453292f) {
+    if (DEG_TO_RAD(180.0f) - angle_between(pvars->yaw, fast_atan2(to_aim.x, to_aim.y)) < tyhrranoid_three_eyed_yaw_limit_degrees * DEG_TO_RAD(1.0f)) {
         return 1;
     }
     return 0;

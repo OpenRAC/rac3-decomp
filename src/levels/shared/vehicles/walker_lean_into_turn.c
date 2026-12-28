@@ -39,7 +39,7 @@ void walker_lean_into_turn(struct Moby *moby, LeanWalker *walker, float yaw)
     scale = 1.0f / (left_weight + right_weight);
     left_weight *= scale;
     right_weight *= scale;
-    half_pi = 1.5707964f;
+    half_pi = DEG_TO_RAD(90.0f);
     turn = angle_sub(yaw, moby->rotation.z);
     if (half_pi < turn)
         turn = half_pi;

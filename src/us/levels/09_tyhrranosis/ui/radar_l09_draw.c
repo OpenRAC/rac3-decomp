@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
@@ -66,7 +67,7 @@ void radar_l09_draw_us(void) {
     u8 *e;
 
     qzero(&rot);
-    rot.z = -1.57079637f;
+    rot.z = -DEG_TO_RAD(90.0f);
     mat3_from_euler_vu0_us(&mtx, &rot);
     pos = hero_us.body_moby->matrix[2];
     a = radar_reference_axis_tyhrranosis_us;
@@ -75,6 +76,14 @@ void radar_l09_draw_us(void) {
     vec_set_length_us(&dir, &dir, 1.0f);
     matrix_multiply_us(&dir, &dir, &mtx);
     matrix_invert_rotation(&dir, &dir);
+#ifdef VERSION_ASIA
+    /* the Asian discs do not correct the radar for a wide picture */
+    s.x = (f32)screen_width_us * 0.86650002f;
+    s.y = (f32)screen_height_us * 0.838999987f;
+    sx = (f32)screen_width_us * 0.0130000003f;
+    sy = (f32)screen_height_us * 0.0160000008f;
+    c = radar_dial_colour_tyhrranosis_us;
+#else
     s.x = (f32)screen_width_us * 0.86650002f;
     {
         f32 z0 = 0.0f, z1 = 0.0f;
@@ -88,6 +97,7 @@ void radar_l09_draw_us(void) {
     }
     c = radar_dial_colour_tyhrranosis_us;
     sy = (f32)h;
+#endif
     s.c[3] = c;
     s.c[2] = c;
     s.c[1] = c;

@@ -155,7 +155,7 @@ void mp_homing_shot_update_us(MpHomingShotMoby *self) {
                 f32 f = rand_range_mp_us(0.1f, 0.3f) * v->unk_20;
                 s32 c = rand_below_mp_us(0xFF);
                 vec_random_direction_length(pt, 0.0f, 0.1f);
-                vec_add_ba(pt, pt, base);
+                vec_add_ab(pt, pt, base);
                 particle_spawn_flame(pt, &zero_vector_mp_us, 15, v->color, c, 0x20, 0, f * 210000.0f, f * 0.2f * 210000.0f, 0.0f, 0);
                 vec_add_ab(base, base, step);
             }

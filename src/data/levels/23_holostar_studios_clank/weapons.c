@@ -2,6 +2,66 @@
 
 /* Initialised data (tools/data_in_c.py). The values come from your own disc. */
 
+u32 breakable_scenery_spray_height[] = {
+#include "data_inc/D_L23_001DE2A0.inc"
+};
+
+s32 holostar_boss_forced_attack[] = {
+#include "data_inc/D_L23_001DE2D4.inc"
+};
+
+u16 holostar_boss_health[] = {
+#include "data_inc/D_L23_001DE330.inc"
+};
+
+f32 holostar_boss_knockback_step[] = {
+#include "data_inc/D_L23_001DE33C.inc"
+};
+
+f32 holostar_boss_retreat_damage[] = {
+#include "data_inc/D_L23_001DE340.inc"
+};
+
+f32 holostar_boss_shot_speed[] = {
+#include "data_inc/D_L23_001DE344.inc"
+};
+
+s32 holostar_boss_shot_hit_flags[] = {
+#include "data_inc/D_L23_001DE34C.inc"
+};
+
+f32 holostar_boss_shot_damage[] = {
+#include "data_inc/D_L23_001DE350.inc"
+};
+
+f32 holostar_boss_aim_lead[] = {
+#include "data_inc/D_L23_001DE354.inc"
+};
+
+s32 holostar_boss_shot_count[] = {
+#include "data_inc/D_L23_001DE35C.inc"
+};
+
+s32 holostar_boss_shot_count_late[] = {
+#include "data_inc/D_L23_001DE360.inc"
+};
+
+s32 holostar_boss_shot_count_mode3[] = {
+#include "data_inc/D_L23_001DE364.inc"
+};
+
+f32 holostar_boss_melee_radius[] = {
+#include "data_inc/D_L23_001DE36C.inc"
+};
+
+f32 holostar_boss_melee_damage[] = {
+#include "data_inc/D_L23_001DE374.inc"
+};
+
+f32 holostar_boss_melee_lunge_speed[] = {
+#include "data_inc/D_L23_001DE378.inc"
+};
+
 u8 D_L23_001D6160[] = {
 #include "data_inc/D_L23_001D6160.inc"
 };
@@ -26,6 +86,10 @@ u32 D_L23_001D6178[] = {
 #include "data_inc/D_L23_001D6178.inc"
 };
 
+f32 D_L23_001DC62C[] = {
+#include "data_inc/D_L23_001DC62C.inc"
+};
+
 s32 charge_shot_sound_slot[] = {
 #include "data_inc/D_L23_001DC5F0.inc"
 };
@@ -36,10 +100,6 @@ s32 charge_shot_hero_moby_slot[] = {
 
 s32 charge_shot_other_moby_slot[] = {
 #include "data_inc/D_L23_001DC5F8.inc"
-};
-
-f32 D_L23_001DC62C[] = {
-#include "data_inc/D_L23_001DC62C.inc"
 };
 
 u32 projectile_glow_colour_large[] = {
@@ -82,8 +142,8 @@ f32 projectile_draw_size[] = {
 #include "data_inc/D_L23_001DCB94.inc"
 };
 
-u32 breakable_scenery_spray_height[] = {
-#include "data_inc/D_L23_001DE2A0.inc"
+u32 D_L23_001DE2E0_003AF5B8[] = {
+#include "data_inc/D_L23_001DE2E0_003AF5B8.inc"
 };
 
 f32 breakable_scenery_health[] = {
@@ -106,96 +166,36 @@ f32 breakable_scenery_glow_size[] = {
 #include "data_inc/D_L23_001DE2C8.inc"
 };
 
-s32 holostar_boss_forced_attack[] = {
-#include "data_inc/D_L23_001DE2D4.inc"
+s32 D_L23_001DE314[] = {
+#include "data_inc/D_L23_001DE314.inc"
 };
 
 s32 holostar_boss_debug_draw[] = {
 #include "data_inc/D_L23_001DE2D8.inc"
 };
 
-u32 D_L23_001DE2E0_003AF5B8[] = {
-#include "data_inc/D_L23_001DE2E0_003AF5B8.inc"
-};
-
-s32 D_L23_001DE314[] = {
-#include "data_inc/D_L23_001DE314.inc"
-};
-
-f32 holostar_boss_radius[] = {
-#include "data_inc/D_L23_001DE328.inc"
-};
-
-u16 holostar_boss_health[] = {
-#include "data_inc/D_L23_001DE330.inc"
-};
-
-f32 holostar_boss_knockback_distance[] = {
-#include "data_inc/D_L23_001DE338.inc"
-};
-
-f32 holostar_boss_knockback_step[] = {
-#include "data_inc/D_L23_001DE33C.inc"
-};
-
-f32 holostar_boss_retreat_damage[] = {
-#include "data_inc/D_L23_001DE340.inc"
-};
-
-f32 holostar_boss_shot_speed[] = {
-#include "data_inc/D_L23_001DE344.inc"
-};
-
 f32 holostar_boss_shot_scale[] = {
 #include "data_inc/D_L23_001DE348.inc"
-};
-
-s32 holostar_boss_shot_hit_flags[] = {
-#include "data_inc/D_L23_001DE34C.inc"
-};
-
-f32 holostar_boss_shot_damage[] = {
-#include "data_inc/D_L23_001DE350.inc"
-};
-
-f32 holostar_boss_aim_lead[] = {
-#include "data_inc/D_L23_001DE354.inc"
 };
 
 f32 holostar_boss_aim_lead_late[] = {
 #include "data_inc/D_L23_001DE358.inc"
 };
 
-s32 holostar_boss_shot_count[] = {
-#include "data_inc/D_L23_001DE35C.inc"
-};
-
-s32 holostar_boss_shot_count_late[] = {
-#include "data_inc/D_L23_001DE360.inc"
-};
-
-s32 holostar_boss_shot_count_mode3[] = {
-#include "data_inc/D_L23_001DE364.inc"
+f32 holostar_boss_radius[] = {
+#include "data_inc/D_L23_001DE328.inc"
 };
 
 s32 holostar_boss_shot_count_mode3_late[] = {
 #include "data_inc/D_L23_001DE368.inc"
 };
 
-f32 holostar_boss_melee_radius[] = {
-#include "data_inc/D_L23_001DE36C.inc"
-};
-
 s32 holostar_boss_melee_hit_flags[] = {
 #include "data_inc/D_L23_001DE370.inc"
 };
 
-f32 holostar_boss_melee_damage[] = {
-#include "data_inc/D_L23_001DE374.inc"
-};
-
-f32 holostar_boss_melee_lunge_speed[] = {
-#include "data_inc/D_L23_001DE378.inc"
+u32 holostar_boss_knockback_distance[] = {
+#include "data_inc/D_L23_001DE338.inc"
 };
 
 f32 holostar_boss_beam_length[] = {

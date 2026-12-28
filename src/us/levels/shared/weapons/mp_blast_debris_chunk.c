@@ -55,10 +55,10 @@ void mp_blast_debris_chunk_us(u8 *a0, vu0_v4 *a1) {
 
     v2 = *a1;
     b = rand_range_mp_us(mp_blast_debris_max_speed_us * 0.4f, mp_blast_debris_max_speed_us);
-    b = b * 0.0166666675f;
+    b = b * NTSC_FRAME_TIME;
     b = b * mp_blast_debris_speed_scale_us;
     c = func_L39_005B25C8_0051E710();
-    d = rand_range_mp_us(0.43633232f, 0.78539819f);
+    d = rand_range_mp_us(DEG_TO_RAD(25.0f), DEG_TO_RAD(45.0f));
     dir_from_angles_us(&v1, b, c, d);
     vec_rotate_by_matrix_us(&v1, &v1, a0 + 0xC0);
     col = 0;

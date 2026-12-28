@@ -109,12 +109,12 @@ void final_boss_spawn_update_us(struct Moby *moby) {
         pv->unk_34 = 0.5f;
         pv->unk_38 = 0.5f;
         pv->unk_3C = 1.0f;
-        pv->unk_40 = 0.7853982f;
-        pv->unk_60 = 0.34906584f;
+        pv->unk_40 = DEG_TO_RAD(45.0f);
+        pv->unk_60 = DEG_TO_RAD(20.0f);
         pv->unk_5C = 0.0069444445f;
         pv->unk_1C = &pv->unk_30;
         pv->flags |= 3;
-        walker_set_params(moby, 0.277777791f, 1.66666675f, 0.00349065871f, 0.104719765f);
+        walker_set_params(moby, 0.277777791f, 1.66666675f, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME);
         pv->child = (FinalBossThrownMoby *)moby_spawn_us(0x1CAF, 0x130);
         moby_follow_parent((u8 *)pv->child, (u8 *)moby);
         pv->child->mode |= 2;
@@ -164,7 +164,7 @@ void final_boss_spawn_update_us(struct Moby *moby) {
     }
 
     if (pv->child != 0) {
-        pv->angle = angle_add_us(pv->angle, 0.017453292f);
+        pv->angle = angle_add_us(pv->angle, DEG_TO_RAD(1.0f));
         pv->child->pos = moby->position;
         pv->child->rot = moby->rotation;
         pv->child->scale = pv->child->pclass->scale * 1.03f;

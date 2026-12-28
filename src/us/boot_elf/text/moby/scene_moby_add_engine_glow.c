@@ -36,7 +36,7 @@ void scene_engine_glow_add_us(struct Moby *p) {
     k = p->oclass;
     if (k == 10) m = 1; else { s32 e = k ^ 0x259; m = e ? 0 : 8; }
     moby_point_position(p, m, &v);
-    f = ((f32 (*)(f32, f32))angle_add)(engine_glow_pulse_phase_us, 0.0669042915f);
+    f = ((f32 (*)(f32, f32))angle_add)(engine_glow_pulse_phase_us, DEG_TO_RAD(230.0f) * NTSC_FRAME_TIME);
     engine_glow_pulse_phase_us = f;
     f = (fast_sin(f) * 0.5f + 0.5f) * 13.0f;
     *(vu0_q *)engine_glow_position_us = v;

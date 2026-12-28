@@ -19,14 +19,14 @@ void hover_vehicle_bob_us(struct Moby *a0) {
     struct HoverVehicle3Vars *s = a0->pvar;
     f32 t;
 
-    s->unk_358 = angle_add_us(s->unk_358, 0.02036217600107193f);
+    s->unk_358 = angle_add_us(s->unk_358, DEG_TO_RAD(70.0f) * NTSC_FRAME_TIME);
     t = fast_sin_us(s->unk_358) * 0.02f;
     s->bob = t;
     if (s->unk_3BC != 0) {
         vu0_v4 old;
         a0->position.z = s->position_z + t;
         old = a0->rotation;
-        moby_wobble(a0, s->unk_360, s->unk_364, 0.02617994f, 0.008144870400428772f, 0.03723369166254997f);
+        moby_wobble(a0, s->unk_360, s->unk_364, DEG_TO_RAD(1.5f), 0.008144870400428772f, DEG_TO_RAD(128.0f) * NTSC_FRAME_TIME);
         if (((struct HoverVehicleBobVehicle *)s->vehicle)->unk_2D8 != 0) {
             a0->rotation.x = angle_add_us(a0->rotation.x, old.x);
             a0->rotation.y = angle_add_us(a0->rotation.y, old.y);
@@ -39,7 +39,7 @@ void hover_vehicle_bob_us(struct Moby *a0) {
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(tmp));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(a0->position) : "j"(qa));
-        moby_wobble_rows(a0, s->unk_360, s->unk_364, 0.02617994f, 0.008144870400428772f, 0.03723369166254997f);
+        moby_wobble_rows(a0, s->unk_360, s->unk_364, DEG_TO_RAD(1.5f), 0.008144870400428772f, DEG_TO_RAD(128.0f) * NTSC_FRAME_TIME);
     }
 }
 /* localdecomp:end func_L39_00544C08 */

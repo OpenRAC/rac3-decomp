@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -67,7 +68,7 @@ void pause_option_menu_update(void *screen) {
             }
         } while (!found);
         level_sound_play(3, 0, 0);
-    } else if (pressed & 0x40) {
+    } else if (pressed & PAD_CONFIRM) {
         if (((PauseOptionRow *)pause_option_menu_rows)[pause_option_menu_selection].on) {
             void (*action)(void) = (void (*)(void))pause_option_menu_row_actions[pause_option_menu_selection * 4];
             if (action != 0) {

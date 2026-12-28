@@ -37,7 +37,7 @@ void particle_tuned_puff_update_us(Particle *particle) {
     drag = -vec_length_us(&data->velocity);
     approach_eased_us(&particle->data.tuned_puff.slowing, &drag, 0.0f, 0.0f, tuned_puff_drag_us * 0.00027777778450399637f, drag);
     vec_set_length_us(&data->velocity, &data->velocity, -drag);
-    particle->position.z += tuned_puff_rise_us * 0.01666666753590107f;
+    particle->position.z += tuned_puff_rise_us * NTSC_FRAME_TIME;
     ratio = (f32)particle->timer / (f32)data->total_life;
     if (data->flags & 1) {
         f32 start = tuned_puff_add_end_size_us;

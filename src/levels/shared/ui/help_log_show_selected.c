@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -173,7 +174,7 @@ void help_log_list_create(void) {
 
 /* localdecomp:start func_L01_004A2E88 */
 typedef struct {
-    /* 0x0000 */ u8 unk_00[0x4954];
+    /* 0x0000 */ u8 unk_00[0x4954 + DISC_TOC_SHIFT];
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 p1[0x6188 - 0x4958];
     /* 0x6188 */ struct DiscTocUnk6188 unk_6188[1];
@@ -209,7 +210,11 @@ s32 help_log_load_step(void) {
             return 1;
         }
         {
+#ifdef VERSION_ASIA
+            next_step = disc_read(help_log_text_buffer, disc_toc.unk_6188[ASIA_LANGUAGE].unk_00 + disc_toc.unk_4954, disc_toc.unk_6188[ASIA_LANGUAGE].count);
+#else
             next_step = disc_read(help_log_text_buffer, disc_toc.unk_6188[movie_language[0]].unk_00 + disc_toc.unk_4954, disc_toc.unk_6188[movie_language[0]].count);
+#endif
             if (next_step != 0) {
                 next_step = 1;
             } else {
@@ -304,7 +309,7 @@ void help_log_build(void) {
     } else if (frame_width < min_frame_width) {
         frame_width = min_frame_width;
     }
-    gui_frame_build(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, text_get(0x1CF), 0xD0006, 0x124, 0xD0007, 0xCD5, frame_width);
+    gui_frame_build(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, text_get(0x1CF), 0xD0006, ASIA_OR(0x1FE1, 0x124), 0xD0007, 0xCD5, frame_width);
     gui_element_set_text(0xD0006, D_L01_001D9728);
     if (title_shrunk != 0) {
         gui_element_set_size(0xD0005, title_scale, title_scale);

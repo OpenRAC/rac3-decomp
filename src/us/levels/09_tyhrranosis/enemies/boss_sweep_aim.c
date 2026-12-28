@@ -33,16 +33,16 @@ void boss_sweep_aim_us(struct Moby *a0) {
 
     e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     v = *(vu0_v4 *)&D_L09_001D66B0_003BDB60;
-    v.y = -0.017453292f;
+    v.y = -DEG_TO_RAD(1.0f);
     v.x = p->unk_CDC;
-    a = angle_sub_us(a0->rotation.z, 1.5707964f);
+    a = angle_sub_us(a0->rotation.z, DEG_TO_RAD(90.0f));
     if (p->old_direction == -1) {
         a = angle_sub_us(angle_add_us(fast_atan2_us(hero_us.pos.x - e->unk_10,
                                                       hero_us.pos.y - e->unk_14),
-                                        3.1415927f),
+                                        DEG_TO_RAD(180.0f)),
                           a);
-        angle_approach(&v, a, p->goal, 0.0034906587097793818f, 0.0034906587097793818f, 0.024725498631596565f, p->old_direction);
-        if (angle_between_us(v.x, a) < 0.017453292f) {
+        angle_approach(&v, a, p->goal, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(85.0f) * NTSC_FRAME_TIME, p->old_direction);
+        if (angle_between_us(v.x, a) < DEG_TO_RAD(1.0f)) {
             s8 old = p->old_direction;
             p->old_direction = 1;
             if (old != 1) {
@@ -53,8 +53,8 @@ void boss_sweep_aim_us(struct Moby *a0) {
         a = angle_sub_us(fast_atan2_us(hero_us.pos.x - e->unk_10,
                                         hero_us.pos.y - e->unk_14),
                           a);
-        angle_approach(&v, a, p->goal, 0.0034906587097793818f, 0.0034906587097793818f, 0.024725498631596565f, p->old_direction);
-        if (angle_between_us(v.x, a) < 0.017453292f) {
+        angle_approach(&v, a, p->goal, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(12.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(85.0f) * NTSC_FRAME_TIME, p->old_direction);
+        if (angle_between_us(v.x, a) < DEG_TO_RAD(1.0f)) {
             s8 old = p->old_direction;
             p->old_direction = -1;
             if (old != -1) {

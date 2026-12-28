@@ -269,38 +269,35 @@ typedef struct {
     vu0_v4 pos[4];
     s32 color[4];
     f32 uv[4][2];
-    u8 data[32]; /* +0x70..+0x8F: `fx_quad_setup` stores 64-bit words at +0x70/+0x78/+0x80/+0x88 */
+    u8 data[32]; /* +0x70..+0x8F: func_003D93B0 stores 64-bit words at +0x70/+0x78/+0x80/+0x88 */
 } FxMobyQuadPacket;
 typedef struct {
     vu0_v4 m[4];
     FxMobyQuadPacket pkt;
 } FxMobyQuadFrame;
-extern void vec_rotate_by_matrix(void *, void *, void *);
+extern void func_0038D000(void *, void *, void *);
 /* Draws a quad along the moby's first axis, turned towards the camera, at each of count points
    given in the moby's frame. */
-void fx_moby_quad(struct Moby *moby, vu0_v4 *offsets, f32 width, f32 length, f32 scroll, s32 count, s32 near_colour, s32 far_colour, s32 tex) {
+void func_L01_0040A4A0(struct Moby *moby, vu0_v4 *offsets, f32 width, f32 length, f32 scroll, s32 count, s32 near_colour, s32 far_colour, s32 tex) {
     FxMobyQuadFrame f;
-    f32 lo, hi;
     s32 i, j;
     vu0_v4 *v;
-    vec_scale(&f.m[0], moby->matrix, -1.0f);
-    vec_sub_ba(&f.m[1], &camera_position, &moby->position);
-    vec3_cross(&f.m[2], &f.m[1], &f.m[0]);
-    vec_set_length(&f.m[2], &f.m[2], width);
-    vec_set_length(&f.m[0], &f.m[0], length);
+    func_0038CE20(&f.m[0], moby->matrix, -1.0f);
+    vec_sub_ba(&f.m[1], &D_L01_001E29C0, &moby->position);
+    func_0038CE90(&f.m[2], &f.m[1], &f.m[0]);
+    func_0038CF68(&f.m[2], &f.m[2], width);
+    func_0038CF68(&f.m[0], &f.m[0], length);
     f.m[0].w = 0.0f;
     f.m[1].w = 0.0f;
     f.m[2].w = 0.0f;
-    fx_quad_setup(&f.pkt, tex, 1, 128);
-    lo = scroll + 0.0f;
-    hi = scroll + 1.0f;
-    f.pkt.uv[0][0] = lo;
+    func_003D93B0(&f.pkt, tex, 1, 128);
+    f.pkt.uv[0][0] = scroll + 0.0f;
     f.pkt.uv[0][1] = 0.0f;
-    f.pkt.uv[1][0] = lo;
+    f.pkt.uv[1][0] = scroll + 0.0f;
     f.pkt.uv[1][1] = 1.0f;
-    f.pkt.uv[2][0] = hi;
+    f.pkt.uv[2][0] = scroll + 1.0f;
     f.pkt.uv[2][1] = 0.0f;
-    f.pkt.uv[3][0] = hi;
+    f.pkt.uv[3][0] = scroll + 1.0f;
     f.pkt.uv[3][1] = 1.0f;
     v = f.pkt.pos;
     for (i = 0; i < 4; i++) {
@@ -320,10 +317,10 @@ void fx_moby_quad(struct Moby *moby, vu0_v4 *offsets, f32 width, f32 length, f32
         f.pkt.color[i] = (i < 2) ? near_colour : far_colour;
     }
     for (j = 0; j < count; j++) {
-        vec_rotate_by_matrix(&f.m[3], &offsets[j], moby->matrix);
+        func_0038D000(&f.m[3], &offsets[j], moby->matrix);
         vec_add_ab(&f.m[3], &f.m[3], &moby->position);
         f.m[3].w = 1.0f;
-        fx_quad_draw(&f.pkt, &f.m[0], 0);
+        func_003D2DA0(&f.pkt, &f.m[0], 0);
     }
 }
 /* localdecomp:end func_L01_0040A4A0 */

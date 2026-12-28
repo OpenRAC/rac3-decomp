@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -64,7 +65,7 @@ void mp_stats_fill_choices(struct MpMainMenuInputItem *screen, s32 tab) {
     if (tab == 6) {
         (*(StatsWidget **)&screen->unk_12C)->methods->setScale(screen->unk_12C, D_001DDFFC_sda);
     } else {
-        (*(StatsWidget **)&screen->unk_12C)->methods->setScale(screen->unk_12C, D_001DE000_sda);
+        (*(StatsWidget **)&screen->unk_12C)->methods->setScale(screen->unk_12C, BY_VERSION(D_001DE000_sda, D_001DE000_sda, 0.7f));
     }
     lastRow = count - 1;
     if (lastRow >= 13) {

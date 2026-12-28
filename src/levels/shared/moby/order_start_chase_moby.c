@@ -518,7 +518,7 @@ void controller_set_entry_move(struct Moby *controller,f32 yaw,f32 offset,f32 di
  struct ControllerSetEntryActorData *actor_data=class_vtable_get(vars->class_id,4,156)->fn(moby_array+(vars->moby_index<<8));
  vars->unk_6C=rand_int(1,6);
  actor_data->distance=distance;
- actor_data->unk_484=angle_add(yaw,rand_range(-0.008726646f,0.008726646f));
+ actor_data->unk_484=angle_add(yaw,rand_range(-DEG_TO_RAD(0.5f),DEG_TO_RAD(0.5f)));
  actor_data->unk_488=angle_add(yaw,offset);
  actor_data->unk_48C=rand_range(4.0f,6.0f);
 }
@@ -568,26 +568,26 @@ typedef struct {
     u8 pad[0x158];
     f32 yaw;
 } VendorDrawCamera;
-extern VendorDrawCamera game_camera;
-extern vu0_v4 vendor_draw_vertices[];
-extern f32 vendor_draw_uvs[][2];
-extern u32 vendor_draw_colors[];
-extern s32 vendor_draw_face_indices[4][4] __attribute__((section(".sdata")));
+extern VendorDrawCamera D_L01_001E2880;
+extern vu0_v4 D_L01_002AF4C0[];
+extern f32 D_L01_002AF550[][2];
+extern u32 D_L01_002AF598[];
+extern s32 D_L01_001DCF38[4][4] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DCF38, 4");
-extern f32 vendor_draw_texture_scroll;
+extern f32 D_L01_001DCF78;
 __asm__(".extern D_L01_001DCF78, 4");
-extern f32 vendor_draw_square_phase;
+extern f32 D_L01_001DCF7C;
 __asm__(".extern D_L01_001DCF7C, 4");
 /* Draw callback for the vendor (probably): draws four textured faces of its scaled,
    camera-turned shape with a scrolling texture, using a second color set for vendor type 2, then
    a square that rises and fades in a loop. */
-void vendor_draw(struct Moby *moby)
+void func_L01_003365C0(struct Moby *moby)
 {
-    extern void mat3_from_euler_vu0(void *, void *);
-    extern void vec_rotate_by_matrix(void *, void *, void *);
-    extern void vec_scale(void *, void *, f32);
-    extern unsigned long fx_tex0(s32);
-    extern void fx_quad_draw(void *, void *, s32);
+    extern void func_0038D308(void *, void *);
+    extern void func_0038D000(void *, void *, void *);
+    extern void func_0038CE20(void *, void *, f32);
+    extern unsigned long func_00389598(s32);
+    extern void func_003D2DA0(void *, void *, s32);
     VendorQuadPacket packet;
     vu0_v4 corners[4];
     vu0_v4 up;
@@ -602,22 +602,22 @@ void vendor_draw(struct Moby *moby)
     vars = moby->pvar;
     up.x = 0.0f;
     up.y = 0.0f;
-    up.z = game_camera.yaw;
-    mat3_from_euler_vu0(mat, &up);
-    vendor_draw_texture_scroll += 0.01f;
-    if (1.0f < vendor_draw_texture_scroll) vendor_draw_texture_scroll -= 1.0f;
+    up.z = D_L01_001E2880.yaw;
+    func_0038D308(mat, &up);
+    D_L01_001DCF78 += 0.01f;
+    if (1.0f < D_L01_001DCF78) D_L01_001DCF78 -= 1.0f;
     packet.unk_70 = 0;
     packet.unk_80 = 1;
     packet.unk_88 = 0x4000000044UL;
-    packet.tex0 = fx_tex0(0x18);
+    packet.tex0 = func_00389598(0x18);
     for (i = 0; i < 4; i++) {
-        vec_rotate_by_matrix(&corners[0], &vendor_draw_vertices[vendor_draw_face_indices[i][0]], mat);
-        vec_rotate_by_matrix(&corners[1], &vendor_draw_vertices[vendor_draw_face_indices[i][1]], mat);
-        cols = (u8 *)vendor_draw_colors;
-        vec_rotate_by_matrix(&corners[2], &vendor_draw_vertices[vendor_draw_face_indices[i][2]], mat);
-        vec_rotate_by_matrix(&corners[3], &vendor_draw_vertices[vendor_draw_face_indices[i][3]], mat);
+        func_0038D000(&corners[0], &D_L01_002AF4C0[D_L01_001DCF38[i][0]], mat);
+        func_0038D000(&corners[1], &D_L01_002AF4C0[D_L01_001DCF38[i][1]], mat);
+        cols = (u8 *)D_L01_002AF598;
+        func_0038D000(&corners[2], &D_L01_002AF4C0[D_L01_001DCF38[i][2]], mat);
+        func_0038D000(&corners[3], &D_L01_002AF4C0[D_L01_001DCF38[i][3]], mat);
         for (j = 0; j < 4; j++) {
-            vec_scale(&corners[j], &corners[j], 0.5f);
+            func_0038CE20(&corners[j], &corners[j], 0.5f);
         }
         packet.pos[0].x = moby->position.x + corners[0].x * vars->unk_90;
         packet.pos[0].y = moby->position.y + corners[0].y * vars->unk_90;
@@ -631,51 +631,46 @@ void vendor_draw(struct Moby *moby)
         packet.pos[3].x = moby->position.x + corners[3].x * vars->unk_90;
         packet.pos[3].y = moby->position.y + corners[3].y * vars->unk_90;
         packet.pos[3].z = ((moby->position.z + corners[3].z) - 1.0f) + 1.45f;
-        q0 = vendor_draw_face_indices[i][0];
-        q1 = vendor_draw_face_indices[i][1];
-        q2 = vendor_draw_face_indices[i][2];
-        q3 = vendor_draw_face_indices[i][3];
+        q0 = D_L01_001DCF38[i][0];
+        q1 = D_L01_001DCF38[i][1];
+        q2 = D_L01_001DCF38[i][2];
+        q3 = D_L01_001DCF38[i][3];
         { s32 k = q0 * 4 + 36; if (vars->kind != 2) k = q0 * 4; packet.color[0] = *(u32 *)(k + (s32)cols); }
         { s32 k = q1 * 4 + 36; if (vars->kind != 2) k = q1 * 4; packet.color[1] = *(u32 *)(k + (s32)cols); }
         { s32 k = q2 * 4 + 36; if (vars->kind != 2) k = q2 * 4; packet.color[2] = *(u32 *)(k + (s32)cols); }
         { s32 k = q3 * 4 + 36; if (vars->kind != 2) k = q3 * 4; packet.color[3] = *(u32 *)(k + (s32)cols); }
-        packet.uv[0][0] = vendor_draw_uvs[q0][0];
-        packet.uv[0][1] = vendor_draw_uvs[q0][1] + vendor_draw_texture_scroll;
-        packet.uv[1][0] = vendor_draw_uvs[q1][0];
-        packet.uv[1][1] = vendor_draw_uvs[q1][1] + vendor_draw_texture_scroll;
-        packet.uv[2][0] = vendor_draw_uvs[q2][0];
-        packet.uv[2][1] = vendor_draw_uvs[q2][1] + vendor_draw_texture_scroll;
-        packet.uv[3][0] = vendor_draw_uvs[q3][0];
-        packet.uv[3][1] = vendor_draw_uvs[q3][1] + vendor_draw_texture_scroll;
-        fx_quad_draw(&packet, 0, 1);
+        packet.uv[0][0] = D_L01_002AF550[q0][0];
+        packet.uv[0][1] = D_L01_002AF550[q0][1] + D_L01_001DCF78;
+        packet.uv[1][0] = D_L01_002AF550[q1][0];
+        packet.uv[1][1] = D_L01_002AF550[q1][1] + D_L01_001DCF78;
+        packet.uv[2][0] = D_L01_002AF550[q2][0];
+        packet.uv[2][1] = D_L01_002AF550[q2][1] + D_L01_001DCF78;
+        packet.uv[3][0] = D_L01_002AF550[q3][0];
+        packet.uv[3][1] = D_L01_002AF550[q3][1] + D_L01_001DCF78;
+        func_003D2DA0(&packet, 0, 1);
     }
-    packet.tex0 = fx_tex0(0x1B);
-    vendor_draw_square_phase += 0.01f;
-    if (1.0f < vendor_draw_square_phase) vendor_draw_square_phase = 0.0f;
-    t = vendor_draw_square_phase;
-    far_edge = t * 1.2f;
-    near_edge = -t * 1.2f;
-    z_near = t * 1.4f + 1.1f;
-    z_far = z_near - 0.2f;
+    packet.tex0 = func_00389598(0x1B);
+    D_L01_001DCF7C += 0.01f;
+    if (1.0f < D_L01_001DCF7C) D_L01_001DCF7C = 0.0f;
+    t = D_L01_001DCF7C;
     {
         vu0_v4 quad_corners[4] = {
-            { near_edge * vars->unk_90, near_edge * vars->unk_90, z_near },
-            { far_edge * vars->unk_90, near_edge * vars->unk_90, z_far },
-            { near_edge * vars->unk_90, far_edge * vars->unk_90, z_near },
-            { far_edge * vars->unk_90, far_edge * vars->unk_90, z_far },
+            { (-t * 1.2f) * vars->unk_90, (-t * 1.2f) * vars->unk_90, (t * 1.4f + 1.1f) },
+            { (t * 1.2f) * vars->unk_90, (-t * 1.2f) * vars->unk_90, ((t * 1.4f + 1.1f) - 0.2f) },
+            { (-t * 1.2f) * vars->unk_90, (t * 1.2f) * vars->unk_90, (t * 1.4f + 1.1f) },
+            { (t * 1.2f) * vars->unk_90, (t * 1.2f) * vars->unk_90, ((t * 1.4f + 1.1f) - 0.2f) },
         };
         up.x = 0.0f;
         up.y = 0.0f;
-        up.z = game_camera.yaw;
-        mat3_from_euler_vu0(mat, &up);
-        vec_rotate_by_matrix(&corners[0], &quad_corners[0], mat);
-        vec_rotate_by_matrix(&corners[1], &quad_corners[1], mat);
-        vec_rotate_by_matrix(&corners[2], &quad_corners[2], mat);
-        vec_rotate_by_matrix(&corners[3], &quad_corners[3], mat);
+        up.z = D_L01_001E2880.yaw;
+        func_0038D308(mat, &up);
+        func_0038D000(&corners[0], &quad_corners[0], mat);
+        func_0038D000(&corners[1], &quad_corners[1], mat);
+        func_0038D000(&corners[2], &quad_corners[2], mat);
+        func_0038D000(&corners[3], &quad_corners[3], mat);
         { s32 k; for (k = 0; k < 4; k++) {
-            vec_scale(&corners[k], &corners[k], 0.5f);
+            func_0038CE20(&corners[k], &corners[k], 0.5f);
         } }
-        color = ((s32)((1.0f - vendor_draw_square_phase) * 128.0f) << 24) | 0x808080;
         packet.pos[0].x = moby->position.x + corners[0].x;
         packet.pos[0].y = moby->position.y + corners[0].y;
         packet.pos[0].z = ((moby->position.z + corners[0].z) - 1.0f) + 1.45f;
@@ -688,10 +683,10 @@ void vendor_draw(struct Moby *moby)
         packet.pos[3].x = moby->position.x + corners[3].x;
         packet.pos[3].y = moby->position.y + corners[3].y;
         packet.pos[3].z = ((moby->position.z + corners[3].z) - 1.0f) + 1.45f;
-        packet.color[0] = color;
-        packet.color[1] = color;
-        packet.color[2] = color;
-        packet.color[3] = color;
+        packet.color[0] = ((s32)((1.0f - D_L01_001DCF7C) * 128.0f) << 24) | 0x808080;
+        packet.color[1] = ((s32)((1.0f - D_L01_001DCF7C) * 128.0f) << 24) | 0x808080;
+        packet.color[2] = ((s32)((1.0f - D_L01_001DCF7C) * 128.0f) << 24) | 0x808080;
+        packet.color[3] = ((s32)((1.0f - D_L01_001DCF7C) * 128.0f) << 24) | 0x808080;
         packet.uv[0][0] = 0.0f;
         packet.uv[0][1] = 0.0f;
         packet.uv[1][0] = 1.0f;
@@ -700,7 +695,7 @@ void vendor_draw(struct Moby *moby)
         packet.uv[2][1] = 1.0f;
         packet.uv[3][0] = 1.0f;
         packet.uv[3][1] = 1.0f;
-        fx_quad_draw(&packet, 0, 1);
+        func_003D2DA0(&packet, 0, 1);
     }
 }
 /* localdecomp:end func_L01_003365C0 */
@@ -1360,7 +1355,7 @@ void wrench_pickup_sweep(u8 *wrench) {
         if (state==253) break;
         if (moby && (u8 *)moby->pclass && moby->pclass->kind==19) {
             if (vec_distance(&moby->position,wrench+0x10)<range) {
-                taken=bolt_coin_start_collect(moby,(void *)hero_003384B0.body_moby,0,rand_range(-30.0f,30.0f)*0.017453292f,0.0f);
+                taken=bolt_coin_start_collect(moby,(void *)hero_003384B0.body_moby,0,rand_range(-30.0f,30.0f)*DEG_TO_RAD(1.0f),0.0f);
             } else goto next;
         } else {
             if (!moby_is_class_cdb(moby)) goto next;
@@ -1386,7 +1381,7 @@ extern void vec_set_length(void *out, void *in, f32 s);
  */
 void wrench_line_shorten(f32 *line)
 {
-    f32 shorten_at = 1.8325957f; /* 105 degrees */
+    f32 shorten_at = DEG_TO_RAD(105.0f); /* 105 degrees */
     f32 out_yaw;
     f32 off;
 

@@ -70,7 +70,7 @@ struct Moby *shrub_debris_spawn_us(u8 *src, u8 *pos, s32 arg)
         m->update = drop_piece_update;
         m->collision = 0;
         ((ShrubDebrisSpawnVars *)m->pvar)->unk_54 = 0;
-        s = fast_sin_us(0.0058177644f);
+        s = fast_sin_us(DEG_TO_RAD(20.0f) * NTSC_FRAME_TIME);
         vec_random_direction_length(q, s, s);
         q[3] = sqrt_asm(1.0f - s * s);
         debris_init_us(m, 2, 0, arg, q, 0xFF, 0xB4, 15.0f);

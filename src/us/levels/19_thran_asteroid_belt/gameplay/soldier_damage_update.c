@@ -68,7 +68,7 @@ void soldier_late_update_us(struct Moby *obj) {
                 joint_layer_hook(obj, 0xB, &v->layer_410);
             if (v->layer_450.layer.active == 0)
                 joint_layer_hook(obj, 4, &v->layer_450);
-            f = f * -2.7925267f;
+            f = f * -DEG_TO_RAD(160.0f);
             *(vu0_q *)&u = 0;
             u.z = 1.0f;
             vec3_cross_us(&b, &a, &u);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_09.h"
 #include "names/levels/frontbin.h"
@@ -126,7 +127,7 @@ void hover_vehicle_try_mount(struct Moby *vehicle) {
             }
             if (hero_data->guise_timer == 0) {
                 message_slot_show(0, 4, 0x8C2, 1, 0, 0, 0);
-                if (((HoverVehicleSeatHeroX1D52FC *)(*(u8 **)0x1D52FC))->unk_1A4 & 0x10) {
+                if (((HoverVehicleSeatHeroX1D52FC *)(*(u8 **)LEVEL_ADDRESS(0x1D52FC)))->unk_1A4 & 0x10) {
                     hover_vehicle_reset(vehicle);
                     hero_change_state_tyhrranosis(0x31, 1);
                     hover_vehicle_seat_hero(vehicle);

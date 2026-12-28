@@ -32,7 +32,7 @@ s32 tyhrranoid_three_eyed_return_to_start_us(struct Moby *a0) {
         if (a0->cur_seq != 2) {
             moby_anim_blend_us(a0, 2, 0, 10);
         }
-        walker_set_params(a0, 0.00166666671f, 0.0333333351f, 0.00698131742f, 0.209439531f);
+        walker_set_params(a0, 0.00166666671f, 0.0333333351f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         p = pv->unk_490;
         nav_goal_set_point(a0, &p, &pv->nav_goal.waypoint.x);
     }

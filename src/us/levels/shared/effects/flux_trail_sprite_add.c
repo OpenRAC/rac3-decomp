@@ -91,13 +91,13 @@ void flux_trail_sprite_add_us(struct Moby *shot, vu0_q *pos)
             sprite->life = fe_func_00382498(D_L01_001DD3D8_00348A38, D_L01_001DD3DC_00348A38);
             sprite->per_tick = 1.0f / sprite->life;
             sprite->roll = rand_angle_us();
-            sprite->spin = rand_range_signed_us(D_L01_001DD3E0_00348A38, D_L01_001DD3E4_00348A38) * 0.017453292f;
+            sprite->spin = rand_range_signed_us(D_L01_001DD3E0_00348A38, D_L01_001DD3E4_00348A38) * DEG_TO_RAD(1.0f);
             sprite->size_a = rand_range_us(D_L01_001DD3E8_00348A38, D_L01_001DD3EC_00348A38);
             sprite->grow_a = rand_range_us(D_L01_001DD3F0_00348A38, D_L01_001DD3F4_00348A38);
             sprite->size_b = rand_range_us(D_L01_001DD3E8_00348A38, D_L01_001DD3EC_00348A38);
             sprite->grow_b = rand_range_us(D_L01_001DD3F0_00348A38, D_L01_001DD3F4_00348A38);
             sprite->age = 0;
-            sprite->swing = rand_range_us(D_L01_001DD408_00348A38, D_L01_001DD40C_00348A38) * 0.017453292f;
+            sprite->swing = rand_range_us(D_L01_001DD408_00348A38, D_L01_001DD40C_00348A38) * DEG_TO_RAD(1.0f);
             sprite->unk_38 = rand_range_us(D_L01_001DD410_00348A38, D_L01_001DD414_00348A38);
             return;
         }

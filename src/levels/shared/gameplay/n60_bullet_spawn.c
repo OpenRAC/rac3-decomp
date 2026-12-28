@@ -60,7 +60,7 @@ struct Moby *n60_bullet_spawn(s32 gun, vu0_q *pos, vu0_q *velocity, f32 damage, 
         /* the hero's camera mode: not the follow camera */
         if (hero.look_cam_mode != 0) {
             /* within 35 u, turned at most 80 degrees */
-            aim_bend_to_point(vars, pos, vec_length(vars), 35.0f, 1.3962634f);
+            aim_bend_to_point(vars, pos, vec_length(vars), 35.0f, DEG_TO_RAD(80.0f));
         }
         vars->curve_slot = projectile_curve_acquire(bullet, 0, size, 1.0f, 1.0f);
         bullet->collision = 0;

@@ -73,7 +73,7 @@ void item_presentation_pickup_update_us(struct Moby *a0) {
 
     switch (a0->state) {
     case 1:
-        a0->rotation.z = angle_add_us(a0->rotation.z, 0.07563094f);
+        a0->rotation.z = angle_add_us(a0->rotation.z, DEG_TO_RAD(260.0f) * NTSC_FRAME_TIME);
         sparkle_burst_at_moby_us(a0);
         if (dist2_xy(hero_position_us, &a0->position) < 25.0f) {
             item_presentation_start_us(a0);
@@ -135,7 +135,7 @@ void item_presentation_pickup_update_us(struct Moby *a0) {
         do { D_L04_001DF7DC = 0; } while (0);
         b = hero_position_us + 0x10;
         v = *(vu0_v4 *)b;
-        v.z = angle_add_us(v.z, 3.1415927f);
+        v.z = angle_add_us(v.z, DEG_TO_RAD(180.0f));
         hero_teleport(b - 0x10, &v, 0, 0);
         camera_end_current(0, 0);
         autosave_request_us(0, -1);

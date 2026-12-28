@@ -146,12 +146,12 @@ s32 megabot_walk_update_us(struct Moby *moby)
             func_L06_00350AC8_00355F80((u8 *)moby, (u8 *)vars, 0x14);
         }
     } else if (moby->cur_seq != 5) {
-        func_L01_00458A70_00355F80(moby, 0.004166666883975267f, 0.1666666716337204f, 0.0069813174195587635f,
-                          0.20943953096866608f);
+        func_L01_00458A70_00355F80(moby, 0.004166666883975267f, 0.1666666716337204f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME,
+                          DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
         func_L06_00350D70_00355F80((u8 *)moby, (u8 *)vars, 5);
     }
     if (moby->cur_seq == 0x15)
-        f = angle_add_us(fast_atan2_us(pt.x - moby->position.x, pt.y - moby->position.y), 3.1415927410125732f);
+        f = angle_add_us(fast_atan2_us(pt.x - moby->position.x, pt.y - moby->position.y), DEG_TO_RAD(180.0f));
     else
         f = fast_atan2_us(pt.x - moby->position.x, pt.y - moby->position.y);
     func_L01_00457590_00355F80(moby, &pt, f);

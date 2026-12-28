@@ -73,9 +73,7 @@ f32 shape_group_depth_xz(s32 group_index, vu0_v4 *point) {
                             value = length / sqrt_asm(2.0f);
                         }
                         value = 1.0f - value;
-                        if (value < depth) {
-                            value = depth;
-                        }
+                        value = value < depth ? depth : value;
                         depth = value;
                     }
                 }

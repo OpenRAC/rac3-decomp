@@ -51,7 +51,7 @@ void koros_blast_breakable_particles_us(struct KorosBlastBreakableRecord *a0, f3
     for (i = 14; i >= 0; i--) {
         col = 0x625D34;
         r = rand_range_us(0.004166666883975267f, 0.010000000707805157f);
-        ang = angle_add_us(base, rand_range_signed_us(0.0f, -6.2831855f));
+        ang = angle_add_us(base, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
         v.x = fast_cos_us(ang) * r;
         v.y = fast_sin_us(ang) * r;
         v.z = 0.0f;
@@ -76,7 +76,7 @@ void koros_blast_breakable_particles_us(struct KorosBlastBreakableRecord *a0, f3
             p.x = a0->unk_10 + rand_range_signed_us(0.0f, 0.15f);
             p.y = a0->unk_14 + rand_range_signed_us(0.0f, 0.15f);
             p.z = a0->unk_18 + 0.2f;
-            ang2 = angle_add_us(base, rand_range_signed_us(0.0f, -6.2831855f));
+            ang2 = angle_add_us(base, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
             v.x = fast_cos_us(ang2) * 0.10000000894069672f;
             v.y = fast_sin_us(ang2) * 0.10000000894069672f;
             v.z = 0.0f;

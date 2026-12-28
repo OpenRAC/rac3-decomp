@@ -421,11 +421,11 @@ void final_l20_boss_update_us(struct Moby *m) {
             moby_play_sound_us(2, 0, m);
             moby_point_position_us(pv->cannon, 1, &v90);
             a = m->rotation.z;
-            a = angle_add_us(a, rand_range_signed_us(15.0f, 65.0f) * 0.0174532924f);
+            a = angle_add_us(a, rand_range_signed_us(15.0f, 65.0f) * DEG_TO_RAD(1.0f));
             vA0.f[0] = fast_cos_us(a);
             vA0.f[1] = fast_sin_us(a);
             vA0.i[2] = 0;
-            vA0.f[2] = rand_range_signed_us(vA0.f[2], 45.0f) * 0.0174532924f;
+            vA0.f[2] = rand_range_signed_us(vA0.f[2], 45.0f) * DEG_TO_RAD(1.0f);
             vec_set_length_us(&vA0, &vA0, 0.8333333730697632f);
             if (hero_us.vehicle_moby != 0) {
                 t = *(struct Moby **)&hero_us.body_moby;
@@ -465,12 +465,12 @@ void final_l20_boss_update_us(struct Moby *m) {
                 u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->moby_index << 8)))->position;
             }
             vec_add_ba(&u.s.b0, &u.s.b0, &u.s.c0);
-            sp = D_L20_001DE338 * 0.01666666753590107f;
+            sp = D_L20_001DE338 * NTSC_FRAME_TIME;
             r = rand_range_us(D_L20_001DE33C, D_L20_001DE340) * 0.00027777778450399637f;
             vec_sub_ab(&u.s.d0, &u.s.b0, &vA0);
             u.s.d0.f[2] = 0.0f;
             vec_set_length_us(&u.s.d0, &u.s.d0, sp);
-            u.s.d0.f[2] = ballistic_launch_vz(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * 0.01666666753590107f, -r);
+            u.s.d0.f[2] = ballistic_launch_vz(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * NTSC_FRAME_TIME, -r);
             func_L01_0032FE90_003AE0E8(&vA0, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 1, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
@@ -554,12 +554,12 @@ void final_l20_boss_update_us(struct Moby *m) {
             vec_scale_us(&u.s.b0, &v90, 3.0f);
             u.s.b0.f[2] = 0.0f;
             vec_add_ba(&u.s.b0, &u.s.b0, &u.s.c0);
-            sp = D_L20_001DE338 * 0.01666666753590107f;
+            sp = D_L20_001DE338 * NTSC_FRAME_TIME;
             r = rand_range_us(D_L20_001DE33C, D_L20_001DE340) * 0.00027777778450399637f;
             vec_sub_ab(&u.s.d0, &u.s.b0, &vA0);
             u.s.d0.f[2] = 0.0f;
             vec_set_length_us(&u.s.d0, &u.s.d0, sp);
-            u.s.d0.f[2] = ballistic_launch_vz(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * 0.01666666753590107f, -r);
+            u.s.d0.f[2] = ballistic_launch_vz(vA0.f, u.s.b0.f, 0, D_L20_001DE338 * NTSC_FRAME_TIME, -r);
             func_L01_0032FE90_003AE0E8(&vA0, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 1, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
@@ -649,7 +649,7 @@ void final_l20_boss_update_us(struct Moby *m) {
         if (2.5f < pv->unk_2FC) {
             pv->unk_2FC = 2.5f;
         }
-        pv->unk_2F8 += 0.01666666753590107f;
+        pv->unk_2F8 += NTSC_FRAME_TIME;
         if (2.5f < pv->unk_2F8) {
             pv->unk_2F8 = 2.5f;
         }

@@ -404,16 +404,16 @@ static __inline__ void St19_00656F28(struct MpHero *s) {
     vu0_v4 v;
     f32 x;
 
-    x = 1.5707964f;
+    x = DEG_TO_RAD(90.0f);
     v = s->position;
     if (DecEq_00656F28(&s->state, 0x1A)) {
-        x = -1.5707964f;
+        x = -DEG_TO_RAD(90.0f);
     }
     v.x += fast_cos_us(angle_add_us(s->rotation.z, x)) * 0.3f;
     v.y += fast_sin_us(angle_add_us(s->rotation.z, x)) * 0.3f;
     hero_stick_move_mp(s, 0, 1.0f);
     if ((s->stick_mag < 0.5f ||
-         angle_between_us(s->move_yaw, angle_add_us(s->rotation.z, x)) > 0.7853982f ||
+         angle_between_us(s->move_yaw, angle_add_us(s->rotation.z, x)) > DEG_TO_RAD(45.0f) ||
          hero_ledge_search_mp_us(s, &v, &s->rotation, 0) == 0) &&
         (s->anim_flags & 2)) {
         SetState_00656F28(s, 0x18);
@@ -422,7 +422,7 @@ static __inline__ void St19_00656F28(struct MpHero *s) {
     if (s->stick_mag > 0.5f &&
         pad_pressed_within(hero_pad_button_for_mp_us(0x40, s->player_index), 9, 0,
                           s->pad) != 0 &&
-        angle_between_us(s->move_yaw, s->rotation.z) > 2.3561945f) {
+        angle_between_us(s->move_yaw, s->rotation.z) > DEG_TO_RAD(135.0f)) {
         SetState_00656F28(s, 6);
         s->no_firing = 1;
         s->timer_308 = 0x28;
@@ -576,7 +576,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                                 hero_stick_move_mp(s, 0, 1.0f);
                             }
                         }
-                        if (hero_strafe_facing_away_mp(s, 0.17453292f) != 0 || s->stick_mag > 0.22f) {
+                        if (hero_strafe_facing_away_mp(s, DEG_TO_RAD(10.0f)) != 0 || s->stick_mag > 0.22f) {
                             f = s->ground_sound_class;
                             hero_footstep_sound_mp(s, f, 0, 0, 0x1E);
                             hero_footstep_sound_mp(s, f, 1, 0, 0x1E);
@@ -810,7 +810,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                         s32 n;
 
                         if (s->on_ice_ground == 0 ||
-                            (s->flat_speed < 0.033333335f && s->ground_slope < 0.08726646f)) {
+                            (s->flat_speed < 0.033333335f && s->ground_slope < DEG_TO_RAD(5.0f))) {
                             if ((((struct MenuReadButtonsRepeatRecord *)s->pad)->unk_1A0 & hero_pad_button_for_mp_us(4, s->player_index)) &&
                                 s->state_timer > 0 &&
                                 (mp_player_settings_us.time[s->player_index] != 2 || s->item_in_hand == 3)) {
@@ -826,10 +826,10 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                             SetState_00656F28(s, 4);
                             break;
                         }
-                        n = hero_strafe_facing_away_mp(s, 0.034906585f);
+                        n = hero_strafe_facing_away_mp(s, DEG_TO_RAD(2.0f));
                         if (DecEq_00656F28(&s->state, 2)) {
                             if ((s->stick_mag < 0.17f || s->timer_320 != 0) && n == 0 &&
-                                (s->release_flag == 0 || fabs_asm(s->yaw_error) < 0.017453292f)) {
+                                (s->release_flag == 0 || fabs_asm(s->yaw_error) < DEG_TO_RAD(1.0f))) {
                                 if (hero_stand_fire_anim_start_mp_us(s) == 0) {
                                     if (s->firing == 0 || s->unk_3FC >= 3) {
                                         if (((MpHeroMethods *)s->vtable)->unk_34(s, 0, 0, 0, 1) != 0) {
@@ -908,7 +908,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                 case 0x64:
                     if (vec_distance_xy_us(&s->position, &s->target_pose) < 0.2f) {
                         if (s->full_speed < 0.045f &&
-                            angle_between_us(s->rotation.z, s->target_pose.w) < 0.034906585f) {
+                            angle_between_us(s->rotation.z, s->target_pose.w) < DEG_TO_RAD(2.0f)) {
                             SetState_00656F28(s, 0x66);
                         }
                     } else {
@@ -1043,7 +1043,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                     if ((s->stick_mag > 0.5f &&
                          pad_pressed_within(hero_pad_button_for_mp_us(0x40, s->player_index), 9, 0,
                                            s->pad) != 0 &&
-                         angle_between_us(s->move_yaw, s->rotation.z) > 2.3561945f) ||
+                         angle_between_us(s->move_yaw, s->rotation.z) > DEG_TO_RAD(135.0f)) ||
                         (((struct MenuReadButtonsRepeatRecord *)s->pad)->unk_1A4 & hero_pad_button_for_mp_us(8, s->player_index))) {
                         SetState_00656F28(s, 6);
                         s->no_firing = 1;
@@ -1057,15 +1057,15 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                     }
                     if (s->stick_mag > 0.5f &&
                         angle_between_us(s->move_yaw,
-                                      angle_add_us(s->rotation.z, 1.5707964f)) < 0.7853982f) {
-                        if (Step_00656F28(s, 1.5707964f) != 0) {
+                                      angle_add_us(s->rotation.z, DEG_TO_RAD(90.0f))) < DEG_TO_RAD(45.0f)) {
+                        if (Step_00656F28(s, DEG_TO_RAD(90.0f)) != 0) {
                             SetState_00656F28(s, 0x19);
                             break;
                         }
                     } else if (s->stick_mag > 0.5f &&
                                angle_between_us(s->move_yaw,
-                                             angle_add_us(s->rotation.z, -1.5707964f)) < 0.7853982f) {
-                        if (Step_00656F28(s, -1.5707964f) != 0) {
+                                             angle_add_us(s->rotation.z, -DEG_TO_RAD(90.0f))) < DEG_TO_RAD(45.0f)) {
+                        if (Step_00656F28(s, -DEG_TO_RAD(90.0f)) != 0) {
                             SetState_00656F28(s, 0x1A);
                             break;
                         }
@@ -1349,7 +1349,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                             if (DecEq_00656F28(&s->state, 9) && s->jump_land_frame - s->anim_frame > 6.0f &&
                                 (hero_body_anim_id_mp(s, s23->unk_42) == 8 || hero_body_anim_id_mp(s, s23->unk_42) == 9) &&
                                 s23->unk_42 == s23->sequence &&
-                                s->target_speed < mp_hero_state_tuning_us.unk_10[0] * 0.016666668f * 0.1f &&
+                                s->target_speed < mp_hero_state_tuning_us.unk_10[0] * NTSC_FRAME_TIME * 0.1f &&
                                 s->flat_speed < 0.041666668f) {
                                 f32 x = 9.0f / s->anim_speed;
 
@@ -1384,7 +1384,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                             }
                             if (s->target_speed > mp_hero_state_tuning_us.unk_04[0] &&
                                 angle_between_us(s->move_yaw, s->rotation.z) < 1.0471976f &&
-                                mp_hero_state_tuning_us.unk_10[0] * 0.016666668f * 0.85f < s->flat_speed) {
+                                mp_hero_state_tuning_us.unk_10[0] * NTSC_FRAME_TIME * 0.85f < s->flat_speed) {
                                 SetState_00656F28(s, 9);
                             } else {
                                 SetState_00656F28(s, 7);

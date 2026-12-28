@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/text/font_draw_string.h"
 #include "structs/boot_elf_records.h"
@@ -46,6 +47,7 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                    unsigned long shadow_color, f32 shadow_dx, f32 shadow_dy) {
     s32 code;
     s32 next_code;
+    s32 following;
     s32 i;
     s32 more;
     s32 first_glyph;
@@ -130,10 +132,12 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
             if (font_colour_codes_enabled) {
                 current_color = (color & 0xFF000000) | (font_text_colors[str[i] - 8] & 0xFFFFFF);
             }
+#ifndef VERSION_ASIA
         } else if (str[i] == 0x20) {
             x += (f32)(((font_current_glyphs[0x20].unk_04 >> 29) + 2) & 0xFC) * quarter_x
                 + (f32)((font_current_glyphs[0x20].unk_04 >> 23) & 0x3F) * scale_x;
             kern = 0.0f;
+#endif
         } else {
             f32 b;
             f32 glyph_width;
@@ -159,7 +163,11 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                 } else {
                     color = current_color;
                 }
+#ifdef VERSION_ASIA
+                if (((u16)glyph->unk_00 & 0xF) != page && code != 0x20) {
+#else
                 if (((u16)glyph->unk_00 & 0xF) != page) {
+#endif
                     FontHeaderPages *font;
                     s32 tex_index;
                     s32 clut_index;
@@ -192,7 +200,11 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                     if (r) {
                         quad_count += 2;
                     }
+#ifdef VERSION_ASIA
+                } else if (code != 0x20) {
+#else
                 } else {
+#endif
                     r = draw_font_sprite((glyph->unk_00 >> 16) & 0x1FF, glyph->unk_04 & 0x1FF, (glyph->unk_04 >> 23) & 0x3F, (glyph->unk_04 >> 17) & 0x3F,
                                       color, tex0, snap, x + kern, y + y_offset,
                                       glyph_width, glyph_height);
@@ -202,14 +214,19 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
                 }
                 x += advance;
                 kern = 0.0f;
+#ifdef VERSION_ASIA
+                if ((glyph->unk_00 & 0xFFF0) && i != len && code != 0x20) {
+#else
                 if ((glyph->unk_00 & 0xFFF0) && i != len) {
+#endif
                     font_decode_char(str, i + 1, &next_code);
-                    if (next_code != 0) {
+                    following = next_code;
+                    if (following != 0) {
                         FontKerningPair *k = (FontKerningPair *)(font_current_kerning + ((glyph->unk_00 >> 2) & 0x3FFC));
                         if (k != 0) {
                             s32 j;
                             for (j = 0; k[j].end == 0; j++) {
-                                if (k[j].ch == next_code) { r = k[j].adj; goto done; }
+                                if (k[j].ch == following) { r = k[j].adj; goto done; }
                             }
                         }
                         r = 0;

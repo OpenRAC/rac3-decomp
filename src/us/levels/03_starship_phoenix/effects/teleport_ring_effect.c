@@ -59,19 +59,19 @@ void teleport_ring_effect_us(TeleportPadMoby *m) {
     struct Particle *p;
 
     s = m->s;
-    b = func_U_003FA0E8(s->angle2, 0.7853982f);
+    b = func_U_003FA0E8(s->angle2, DEG_TO_RAD(45.0f));
     BB8_BURST(s->angle2, unk_1C, 40, 45, BB8_NEWV)
-    BB8_BURST(func_U_003FA0E8(s->angle2, 3.1415927f), unk_1C, 40, 45, BB8_SAMEV)
-    BB8_BURST(func_U_003FA0E8(s->angle2, 4.712389f), unk_1C, 40, 45, BB8_SAMEV)
-    BB8_BURST(func_U_003FA0E8(s->angle2, 1.5707964f), unk_1C, 40, 45, BB8_SAMEV)
+    BB8_BURST(func_U_003FA0E8(s->angle2, DEG_TO_RAD(180.0f)), unk_1C, 40, 45, BB8_SAMEV)
+    BB8_BURST(func_U_003FA0E8(s->angle2, DEG_TO_RAD(270.0f)), unk_1C, 40, 45, BB8_SAMEV)
+    BB8_BURST(func_U_003FA0E8(s->angle2, DEG_TO_RAD(90.0f)), unk_1C, 40, 45, BB8_SAMEV)
     BB8_BURST(b, unk_20, 20, 25, BB8_NEWV)
-    BB8_BURST(func_U_003FA0E8(b, 3.1415927f), unk_20, 20, 25, BB8_SAMEV)
-    BB8_BURST(func_U_003FA0E8(b, 4.712389f), unk_20, 20, 25, BB8_SAMEV)
-    BB8_BURST(func_U_003FA0E8(b, 1.5707964f), unk_20, 20, 25, BB8_SAMEV)
+    BB8_BURST(func_U_003FA0E8(b, DEG_TO_RAD(180.0f)), unk_20, 20, 25, BB8_SAMEV)
+    BB8_BURST(func_U_003FA0E8(b, DEG_TO_RAD(270.0f)), unk_20, 20, 25, BB8_SAMEV)
+    BB8_BURST(func_U_003FA0E8(b, DEG_TO_RAD(90.0f)), unk_20, 20, 25, BB8_SAMEV)
 
     s->angle2 = func_U_003FA0E8(s->angle2, s->angle);
     s->unk_1C = s->unk_1C - 0.0066666672937572f;
-    s->angle = s->angle + 0.0012120342580601573f;
+    s->angle = s->angle + (DEG_TO_RAD(250.0f) * NTSC_FRAME_TIME_SQUARED);
     if (s->unk_1C < 0.1f) s->unk_1C = 0.1f;
     s->unk_20 = s->unk_20 - 0.0016666668234393f;
     if (s->unk_20 < 0.2f) s->unk_20 = 0.2f;

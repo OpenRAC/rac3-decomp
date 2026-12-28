@@ -47,8 +47,8 @@ struct Moby *moby_1099_piece_spawn_us(s32 a0, Moby1099PieceSpawnData *a1, u8 *a2
         obj->glow_color = 0;
         obj->mode_flags |= 0x10;
         *(vu0_q *)&obj->position = *(vu0_q *)a2;
-        state->unk_38 = rand_range_mp_us(0.017453294f, 0.052359883f);
-        second = rand_range_mp_us(0.017453294f, 0.052359883f);
+        state->unk_38 = rand_range_mp_us(DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
+        second = rand_range_mp_us(DEG_TO_RAD(60.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(180.0f) * NTSC_FRAME_TIME);
         d = frame_count_mp_us;
         state->second = second;
         state->unk_6C = state->unk_70 = state->unk_60 = state->unk_64 = 0.0f;

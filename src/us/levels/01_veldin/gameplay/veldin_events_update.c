@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -10,6 +11,7 @@
 #include "structs/globals_gameplay.h"
 
 /* localdecomp:start func_L01_003135C0 */
+struct HelpSlotsAsia { /* 0x10000 into help_slots */ u8 pad_0[0x7F34]; u16 unk_7F34; };
 #include "vu0.h"
 
 
@@ -89,15 +91,12 @@ void veldin_events_update_us(struct Moby *a0) {
     f32 t;
     struct VeldinEventsHelpData *e;
     u8 *ent;
-    u32 tt;
     unsigned long bits;
     unsigned long bits2; /* own variable: sharing `bits` moves the second lui to $v0 */
     u32 n;
     struct HelpSlot *q1;
     struct HelpSlot *q2;
     u16 *p;
-    u32 m;
-    s32 x;
 
     s = a0->pvar;
     switch (a0->state) {
@@ -137,8 +136,7 @@ void veldin_events_update_us(struct Moby *a0) {
                     help_show(0xB7F, 0x22);
                 }
             } else {
-                x = ((struct HeroPosition *)hero_position_us)->unk_1630;
-                if (x == 1 && !(help_record_319_flags_us[0] & (x << level_current_us))) {
+                if ((((struct HeroPosition *)hero_position_us)->unk_1630) == 1 && !(help_record_319_flags_us[0] & ((((struct HeroPosition *)hero_position_us)->unk_1630) << level_current_us))) {
                     help_show(0x1708, 0x13F);
                 }
             }
@@ -177,6 +175,18 @@ void veldin_events_update_us(struct Moby *a0) {
                     }
                 }
             }
+#ifdef VERSION_ASIA
+            else {
+                struct HelpSlotsAsia *late = (struct HelpSlotsAsia *)(help_slots_us + 0x10000);
+
+                if (late->unk_7F34 == 0) {
+                    help_queue_add(0x1FEF, 0x164);
+                    if (late->unk_7F34 == 0) {
+                        late->unk_7F34 = 1;
+                    }
+                }
+            }
+#endif
         }
         if (D_001426E0_003135C0[1] == 0) {
             bits2 = D_00142C04_b[0];
@@ -206,9 +216,8 @@ void veldin_events_update_us(struct Moby *a0) {
                             if (ent == 0) {
                                 break;
                             }
-                            tt = ent[0x20];
-                            if (tt != 0xFE) {
-                                if (tt != 0xFD) {
+                            if ((ent[0x20]) != 0xFE) {
+                                if ((ent[0x20]) != 0xFD) {
                                     moby_remove_us(ent);
                                 }
                             }
@@ -228,9 +237,8 @@ void veldin_events_update_us(struct Moby *a0) {
             }
         }
         if (challenge_mode_active()) {
-            m = 1 << level_current_us;
             q1 = help_slots_us;
-            if (!(q1->unk_61DC & m)) {
+            if (!(q1->unk_61DC & (1 << level_current_us))) {
                 if (s->moby_index3 != -1) {
                     u8 *o = D_001E009C_sda_003135C0 + (s->moby_index3 << 8);
                     if (o == 0 || o[0x20] == 0xFE || o[0x20] == 0xFD) {

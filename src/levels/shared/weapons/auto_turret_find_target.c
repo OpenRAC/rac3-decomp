@@ -95,10 +95,10 @@ void auto_turret_aim(struct Moby *moby, struct AutoTurretAimVars *pvars) {
         }
     }
     vec_sub_ab(&delta, &aim_point, &muzzle_pos);
-    pvars->angle = angle_add(fast_atan2(delta.x, delta.y), auto_turret_yaw_offset * 0.017453292f);
+    pvars->angle = angle_add(fast_atan2(delta.x, delta.y), auto_turret_yaw_offset * DEG_TO_RAD(1.0f));
     pvars->angle2 = -fast_atan2(vec_length_xy(&delta), delta.z);
-    pvars->angle = angle_add(pvars->angle, rand_range(-0.017453292f, 0.017453292f));
-    pvars->angle2 = angle_add(pvars->angle2, rand_range(-0.017453292f, 0.017453292f));
+    pvars->angle = angle_add(pvars->angle, rand_range(-DEG_TO_RAD(1.0f), DEG_TO_RAD(1.0f)));
+    pvars->angle2 = angle_add(pvars->angle2, rand_range(-DEG_TO_RAD(1.0f), DEG_TO_RAD(1.0f)));
 }
 /* localdecomp:end func_L04_003E26C8 */
 

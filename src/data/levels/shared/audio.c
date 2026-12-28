@@ -30,24 +30,16 @@ s32 sound_duck_request_mp[] = {
 #include "data_inc/D_L39_002428F0.inc"
 };
 
-s32 mp_level_sound_count[] = {
-#include "data_inc/D_L39_00242918.inc"
-};
-
-u8 D_L39_002429AC[] = {
-#include "data_inc/D_L39_002429AC.inc"
-};
-
 s32 D_L39_00242A70[] = {
 #include "data_inc/D_L39_00242A70.inc"
 };
 
-s32 mp_music_range_first[] = {
-#include "data_inc/D_L39_00243478.inc"
+s32 mp_level_sound_count[] = {
+#include "data_inc/D_L39_00242918.inc"
 };
 
-s32 mp_music_range_count[] = {
-#include "data_inc/D_L39_0024347C.inc"
+u8 mp_front_end_card_prompts[] = {
+#include "data_inc/D_00241DAC.inc"
 };
 
 f32 D_001D7CF0_sda[] = {
@@ -64,6 +56,14 @@ s32 D_001D7CF8_sda[] = {
 
 s32 D_001D7D40_sda[] = {
 #include "data_inc/D_001D7D40_sda.inc"
+};
+
+s32 mp_music_range_first[] = {
+#include "data_inc/D_L39_00243478.inc"
+};
+
+s32 mp_music_range_count[] = {
+#include "data_inc/D_L39_0024347C.inc"
 };
 
 s32 D_001D8430_sda[] = {

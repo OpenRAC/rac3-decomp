@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/mp_widgets.h"
@@ -158,7 +159,7 @@ s32 mp_titled_list_input(struct MpTitledListScreen *screen, s32 event)
         mp_titled_list_down(screen);
         return 1;
     }
-    if (event == 7) {
+    if (event == 7 KOREA_ONLY(|| event == 6)) {
         level_sound_play_now(4, 0, 0);
         mp_menu_manager->goto_id = 0x2C;
         return 1;

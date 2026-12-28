@@ -137,7 +137,7 @@ void hero_body_twist_us(void)
         f32 c;
 
         if (hero_us.stick_mag < 0.800000012f && hero_us.state_timer < 40) {
-            step = (f32)(40 - hero_us.state_timer) * 0.0872664601f;
+            step = (f32)(40 - hero_us.state_timer) * DEG_TO_RAD(5.0f);
             approach_float_us(&turn_copy, 0.0f, step);
         }
         c = turn_copy * 0.5f;
@@ -229,21 +229,21 @@ void hero_body_twist_us(void)
             hero_joint_springs_us.neck.target_z = -0.600000024f;
         }
         hero_joint_springs_us.neck.target_x = fabs_asm(c) * 0.159999996f;
-        hero_joint_springs_us.root.target_y = angle_add_us(hero_joint_springs_us.root.target_y, -0.122173049f);
+        hero_joint_springs_us.root.target_y = angle_add_us(hero_joint_springs_us.root.target_y, -DEG_TO_RAD(7.0f));
         if (0.100000001f < hero_us.stick_mag) {
             a = angle_sub_us(hero_us.move_angle, hero_us.rot.z);
-            step = hero_us.stick_mag * 0.610865235f;
+            step = hero_us.stick_mag * DEG_TO_RAD(35.0f);
             hero_joint_springs_us.root.target_x = -fast_sin_us(a) * step;
             hero_joint_springs_us.root.target_y = angle_add_us(hero_joint_springs_us.root.target_y, fast_cos_us(a) * step);
-            if (0.471238881f < hero_joint_springs_us.root.target_x) {
-                hero_joint_springs_us.root.target_x = 0.471238881f;
-            } else if (hero_joint_springs_us.root.target_x < -0.471238881f) {
-                hero_joint_springs_us.root.target_x = -0.471238881f;
+            if (DEG_TO_RAD(27.0f) < hero_joint_springs_us.root.target_x) {
+                hero_joint_springs_us.root.target_x = DEG_TO_RAD(27.0f);
+            } else if (hero_joint_springs_us.root.target_x < -DEG_TO_RAD(27.0f)) {
+                hero_joint_springs_us.root.target_x = -DEG_TO_RAD(27.0f);
             }
-            if (0.471238881f < hero_joint_springs_us.root.target_y) {
-                hero_joint_springs_us.root.target_y = 0.471238881f;
-            } else if (hero_joint_springs_us.root.target_y < -0.471238881f) {
-                hero_joint_springs_us.root.target_y = -0.471238881f;
+            if (DEG_TO_RAD(27.0f) < hero_joint_springs_us.root.target_y) {
+                hero_joint_springs_us.root.target_y = DEG_TO_RAD(27.0f);
+            } else if (hero_joint_springs_us.root.target_y < -DEG_TO_RAD(27.0f)) {
+                hero_joint_springs_us.root.target_y = -DEG_TO_RAD(27.0f);
             }
         }
         hero_joint_springs_us.other_clavicle.gain = 0.0250000004f;
@@ -260,31 +260,31 @@ void hero_body_twist_us(void)
                 arm_one = 0;
                 arm_two = 0;
             }
-            lean = angle_add_us(hero_us.vel.z * 5.0f, 0.296705961f);
+            lean = angle_add_us(hero_us.vel.z * 5.0f, DEG_TO_RAD(17.0f));
             if (arm_one != 0) {
-                hero_joint_springs_us.other_clavicle.target_z = -0.34906584f;
+                hero_joint_springs_us.other_clavicle.target_z = -DEG_TO_RAD(20.0f);
                 hero_joint_springs_us.other_clavicle.target_x = -lean;
-                if (0.610865235f < -lean) {
-                    hero_joint_springs_us.other_clavicle.target_x = 0.610865235f;
-                } else if (-lean < -0.610865235f) {
-                    hero_joint_springs_us.other_clavicle.target_x = -0.610865235f;
+                if (DEG_TO_RAD(35.0f) < -lean) {
+                    hero_joint_springs_us.other_clavicle.target_x = DEG_TO_RAD(35.0f);
+                } else if (-lean < -DEG_TO_RAD(35.0f)) {
+                    hero_joint_springs_us.other_clavicle.target_x = -DEG_TO_RAD(35.0f);
                 }
             }
             if (arm_two != 0) {
                 hero_joint_springs_us.gun_clavicle.target_x = lean;
-                hero_joint_springs_us.gun_clavicle.target_z = 0.34906584f;
-                if (0.610865235f < lean) {
-                    hero_joint_springs_us.gun_clavicle.target_x = 0.610865235f;
-                } else if (lean < -0.610865235f) {
-                    hero_joint_springs_us.gun_clavicle.target_x = -0.610865235f;
+                hero_joint_springs_us.gun_clavicle.target_z = DEG_TO_RAD(20.0f);
+                if (DEG_TO_RAD(35.0f) < lean) {
+                    hero_joint_springs_us.gun_clavicle.target_x = DEG_TO_RAD(35.0f);
+                } else if (lean < -DEG_TO_RAD(35.0f)) {
+                    hero_joint_springs_us.gun_clavicle.target_x = -DEG_TO_RAD(35.0f);
                 }
             }
         }
         hero_joint_springs_us.neck.target_y = -hero_us.vel.z * 7.69999981f;
-        if (0.645771801f < hero_joint_springs_us.neck.target_y) {
-            hero_joint_springs_us.neck.target_y = 0.645771801f;
-        } else if (hero_joint_springs_us.neck.target_y < -0.645771801f) {
-            hero_joint_springs_us.neck.target_y = -0.645771801f;
+        if (DEG_TO_RAD(37.0f) < hero_joint_springs_us.neck.target_y) {
+            hero_joint_springs_us.neck.target_y = DEG_TO_RAD(37.0f);
+        } else if (hero_joint_springs_us.neck.target_y < -DEG_TO_RAD(37.0f)) {
+            hero_joint_springs_us.neck.target_y = -DEG_TO_RAD(37.0f);
         }
         hero_joint_springs_us.tail[0].target_z = -c * 0.349999994f;
         hero_joint_springs_us.tail[1].target_z = -c * 0.300000012f;

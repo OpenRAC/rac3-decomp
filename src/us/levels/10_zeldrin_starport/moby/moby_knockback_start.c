@@ -137,8 +137,8 @@ s32 moby_knockback_start_us(struct Moby *m, struct MobyKnockbackStartKnock *hit,
         } else {
             ok = 0;
         }
-        hit->unk_90 = 0.104719765f;
-        hit->unk_94 = 0.41887906f;
+        hit->unk_90 = DEG_TO_RAD(360.0f) * NTSC_FRAME_TIME;
+        hit->unk_94 = DEG_TO_RAD(1440.0f) * NTSC_FRAME_TIME;
         break;
     }
     func_003BF4F8(m, hit);
@@ -164,7 +164,7 @@ s32 moby_knockback_start_us(struct Moby *m, struct MobyKnockbackStartKnock *hit,
         vec_set_length_us(&buf[2], &buf[1], -o.b * f20);
         vec_add_ab(&hit->bsphere_class, &hit->bsphere_class, &buf[2]);
     } else {
-        steer_reaction_direction_us(m, vec, vec, 5.0f, 0.7853982f, 4.0f);
+        steer_reaction_direction_us(m, vec, vec, 5.0f, DEG_TO_RAD(45.0f), 4.0f);
         f20 = 1.0f;
         if (vec_length_xy_us(vec) < f20) {
             set_vector_length_xy_us(vec, vec, f20);

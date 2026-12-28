@@ -77,13 +77,13 @@ void megabot_init_us(struct Moby *m, void *vars) {
     v->unk_74 = 1.2f;
     v->unk_78 = 1.0f;
     v->unk_7C = 1.5f;
-    v->unk_80 = 1.3962634f;
-    v->unk_A0 = 0.34906584f;
+    v->unk_80 = DEG_TO_RAD(80.0f);
+    v->unk_A0 = DEG_TO_RAD(20.0f);
     v->unk_A4 = 0.5f;
     v->unk_9C = 0.0027222223f;
     v->unk_A8 |= 0x80;
     v->unk_158 = 0x14;
-    walker_set_params(m, 0.003888889f, 0.083333336f, 0.0069813174f, 0.20943953f);
+    walker_set_params(m, 0.003888889f, 0.083333336f, DEG_TO_RAD(24.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(720.0f) * NTSC_FRAME_TIME);
     v->unk_394 = 0;
     v->unk_398 = 0;
     v->unk_1A8 = 0xFF;

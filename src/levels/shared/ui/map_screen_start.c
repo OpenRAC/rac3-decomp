@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -44,10 +45,13 @@ extern struct DiscToc disc_toc;
 /* Start callback of the map screen: builds the frame, button legends, planet name, map image and
    outlines, and gives an image loader its buffers for the planet picture. */
 void map_screen_start(void) {
-    f32 scale = 0.8f;
+    f32 scale = ASIA_OR(0.7f, 0.8f);
     f32 left = 0.1f;
     f32 top = 0.785f;
     f32 right = 0.9f;
+#ifdef VERSION_ASIA
+    f32 lower_scale = 0.8f;
+#endif
     f32 bottom = 0.825f;
     f32 box_x = 0.5f;
     f32 box_width = 0.827f;
@@ -68,10 +72,10 @@ void map_screen_start(void) {
     gui_text_create(0x180002, text_get(0x171), 0x8066CCFF, right, top, scale, scale);
     gui_element_set_shadow_enabled(0x180002, 1);
     gui_element_set_flags_level(0x180002, 2, 3);
-    gui_text_create(0x180008, text_get(0x11A), 0x8066CCFF, left, bottom, scale, scale);
+    gui_text_create(0x180008, text_get(0x11A), 0x8066CCFF, left, bottom, ASIA_OR(lower_scale, scale), ASIA_OR(lower_scale, scale));
     gui_element_set_shadow_enabled(0x180008, 1);
     gui_element_set_flags_level(0x180008, 1, 3);
-    gui_text_create(0x180009, text_get(0x11B), 0x8066CCFF, right, bottom, scale, scale);
+    gui_text_create(0x180009, text_get(0x11B), 0x8066CCFF, right, bottom, ASIA_OR(lower_scale, scale), ASIA_OR(lower_scale, scale));
     gui_element_set_shadow_enabled(0x180009, 1);
     gui_element_set_flags_level(0x180009, 2, 3);
     gui_text_create(0x180007, 0, 0x8066CCFF, 0.89f, 0.32f, 1.25f, 1.25f);

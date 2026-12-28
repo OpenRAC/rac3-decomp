@@ -57,12 +57,12 @@ void bolt_update_mp_us(struct Moby *obj) {
     vu0_v4 *pos;
 
     t = p->age + 1.0f;
-    s = p->unk_3C;
+    scale = p->unk_3C;
     p->age = t;
     if (t > 32.0f) {
-        s *= 1.0f - (t - 32.0f) / 6.0f;
+        scale *= 1.0f - (t - 32.0f) / 6.0f;
     }
-    scale = (s > 1.0f) ? s : 1.0f;
+    scale = (scale > 1.0f) ? scale : 1.0f;
     if (t > 2.0f) {
         seg[0] = *(vu0_q *)&p->position;
     } else {
@@ -75,13 +75,13 @@ void bolt_update_mp_us(struct Moby *obj) {
                           obj->scale * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
     }
     if (p->age < 15.0f) {
-        p->unk_34 += p->unk_4C * 0.0166666675f;
+        p->unk_34 += p->unk_4C * NTSC_FRAME_TIME;
         vec_set_length_us(&p->position, &p->unk_20, p->unk_34);
         vec_set_length_us(&dir, &p->unk_20, 0.0666666701f);
         damage_info_fill(&hit, obj, 0x10001, scale, &dir);
         hit.oclass = obj->oclass;
         vec_add_ba(&p->position, &((ShieldStillActiveBoltVars *)p)->unk_00, &p->position);
-        vec_set_length_us(&hit.unk_30, &p->unk_20, -(p->unk_4C * 0.0166666675f));
+        vec_set_length_us(&hit.unk_30, &p->unk_20, -(p->unk_4C * NTSC_FRAME_TIME));
         vec_add_ab(&hit.unk_30, &hit.unk_30, &p->position);
         team = -1;
         if (mp_local_player_us != 0) {
@@ -107,7 +107,7 @@ void bolt_update_mp_us(struct Moby *obj) {
         draw_callback_add(straight_shot_trail_callback, obj);
     } else if (p->age < 38.0f) {
         f32 d = vec_distance_xy_us(p, &p->position);
-        step = p->unk_4C * 0.0166666675f;
+        step = p->unk_4C * NTSC_FRAME_TIME;
         if (step < d) {
             p->unk_34 += step;
             vec_set_length_us(&p->position, &p->unk_20, p->unk_34);
@@ -115,7 +115,7 @@ void bolt_update_mp_us(struct Moby *obj) {
             damage_info_fill(&hit, obj, 0x10001, scale, &dir);
             hit.oclass = obj->oclass;
             vec_add_ba(&p->position, &((ShieldStillActiveBoltVars *)p)->unk_00, &p->position);
-            vec_set_length_us(&hit.unk_30, &p->unk_20, -(p->unk_4C * 0.0166666675f));
+            vec_set_length_us(&hit.unk_30, &p->unk_20, -(p->unk_4C * NTSC_FRAME_TIME));
             vec_add_ab(&hit.unk_30, &hit.unk_30, &p->position);
             team = -1;
             if (mp_local_player_us != 0) {
@@ -140,7 +140,7 @@ void bolt_update_mp_us(struct Moby *obj) {
                     return;
                 }
             }
-            vec_set_length_us(&back, &p->unk_20, p->unk_4C * 2.0f * 0.0166666675f);
+            vec_set_length_us(&back, &p->unk_20, p->unk_4C * 2.0f * NTSC_FRAME_TIME);
             vec_add_ab(&((ShieldStillActiveBoltVars *)p)->unk_00, &((ShieldStillActiveBoltVars *)p)->unk_00, &back);
             draw_callback_add(straight_shot_trail_callback, obj);
         }

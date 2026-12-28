@@ -43,9 +43,9 @@ s32 beam_cannon_turn_to_aim_us(struct Moby *a0, struct BeamCannonTurnVars *a1) {
     s32 idx;
     struct SoundSlot *e;
     f32 t;
-    angle_approach(&a0->rotation.z, &a1->rate_20, 0, a1->slew_1C, D_L14_001DD884_00360A28 * 0.017453292f * 0.000277777785f, D_L14_001DD884_00360A28 * 0.017453292f * 0.000277777785f, D_L14_001DD880_00360A28 * 0.017453292f * 0.0166666675f);
+    angle_approach(&a0->rotation.z, &a1->rate_20, 0, a1->slew_1C, D_L14_001DD884_00360A28 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L14_001DD884_00360A28 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L14_001DD880_00360A28 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     mat3_from_euler_vu0_us(&a0->matrix[0], &a0->rotation);
-    angle_approach(&a1->unk_1F4, &a1->rate_24, 0, a1->slew_18, D_L14_001DD88C_00360A28 * 0.017453292f * 0.000277777785f, D_L14_001DD88C_00360A28 * 0.017453292f * 0.000277777785f, D_L14_001DD888_00360A28 * 0.017453292f * 0.0166666675f);
+    angle_approach(&a1->unk_1F4, &a1->rate_24, 0, a1->slew_18, D_L14_001DD88C_00360A28 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L14_001DD88C_00360A28 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L14_001DD888_00360A28 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     a1->unk_214 = a1->unk_1F4;
     if (fabs_asm(angle_between_us(a1->slew_1C, a0->rotation.z)) < D_L14_001DD89C_00360A28) {
         a1->rate_20 = 0;

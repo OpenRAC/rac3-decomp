@@ -56,10 +56,10 @@ void homing_l09_shot_update_us(struct Moby *a0) {
             d = angle_sub_us(fast_atan2_us(v->position.x - a0->position.x,
                                             v->position.y - a0->position.y),
                               a0->rotation.z);
-            if (d > 0.00872664712f) {
-                d = 0.00872664712f;
-            } else if (d < -0.00872664712f) {
-                d = -0.00872664712f;
+            if (d > (DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME)) {
+                d = DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME;
+            } else if (d < -(DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME)) {
+                d = -(DEG_TO_RAD(30.0f) * NTSC_FRAME_TIME);
             }
             a0->rotation.z = angle_add_us(a0->rotation.z, d);
         }

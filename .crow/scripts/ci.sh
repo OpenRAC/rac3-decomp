@@ -53,12 +53,15 @@ PY
 # report, as the old GitHub artifact had it.
 stage_reports() {
     rm -rf "$reports"
-    mkdir -p "$reports/us"
+    mkdir -p "$reports/us" "$reports/jp" "$reports/kr"
     cp progress/report.json "$reports/"
     cp progress/us/report.json "$reports/us/"
+    cp progress/jp/report.json "$reports/jp/"
+    cp progress/kr/report.json "$reports/kr/"
     cp nonmatching/functional.tsv "$reports/functional.tsv"
     python3 .crow/scripts/reports.py index "$reports" SCES_524.56 \
-        SCES_524.56=report.json,functional.tsv SCUS_973.53=us/report.json
+        SCES_524.56=report.json,functional.tsv SCUS_973.53=us/report.json \
+        SCPS_150.84=jp/report.json SCKA_200.37=kr/report.json
 }
 
 # The committed reports (progress/, tools/progress.py). They count from src/ and the committed
@@ -69,6 +72,11 @@ job_progress() {
     echo "pal: current"
     quiet progress-us python3 tools/progress.py --version us --check
     echo "us: current"
+    # the Japanese and Korean discs: from their committed tables (docs/build/asian-versions.md)
+    for v in jp kr; do
+        quiet "progress-$v" python3 tools/progress.py --version "$v" --check
+        echo "$v: current"
+    done
     stage_reports
     check_reports
 }

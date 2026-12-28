@@ -48,13 +48,13 @@ void quick_select_camera_orbit_boot_us(void) {
         vec_add_ab(&b, &b, &quick_select_orbit_us.unk_10);
     }
     if (quick_select_pause_active() != 0 && D_001D5471[3] != 0 && quick_select_orbit_us.unk_50 == 0) {
-        if (quick_select_orbit_us.unk_48 < 0.0261799414f) {
-            quick_select_orbit_us.unk_48 = quick_select_orbit_us.unk_48 + scale * 0.000145444108f;
+        if (quick_select_orbit_us.unk_48 < (DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME)) {
+            quick_select_orbit_us.unk_48 = quick_select_orbit_us.unk_48 + scale * (DEG_TO_RAD(0.5f) * NTSC_FRAME_TIME);
         } else {
-            quick_select_orbit_us.unk_48 = 0.0261799414f;
+            quick_select_orbit_us.unk_48 = DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME;
         }
         p = &quick_select_orbit_us;
-        p->unk_4C = p->unk_48 / 0.0261799414f;
+        p->unk_4C = p->unk_48 / (DEG_TO_RAD(90.0f) * NTSC_FRAME_TIME);
         d = p->unk_54 - p->unk_40;
         if (fabs_asm(d) > 0.1f) {
             vec_sub_ba(D_U_00222480_003E37B0, D_U_00222480_003E37B0, &p->unk_10);

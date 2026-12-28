@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/frontbin.h"
 #include "structs/frontbin_records.h"
 #include "structs/globals_save.h"
@@ -32,6 +33,8 @@ extern s32 texture_upload_count_us;
 extern s32 screen_offset_x_us;
 extern s32 screen_offset_y_us;
 extern WidgetCameraExtents D_U_00225980_003A4E70;
+extern u8 widget3d_wide_correction_on;
+__asm__(".extern widget3d_wide_correction_on, 1");
 extern struct D00143950B D_00143950_b_003AA3C8;
 extern void func_U_003886E8_003A4E70(f32 *, f32 *, f32);
 extern void func_U_003A4860_003A4E70(Widget3dModelDraw *, void *, f32);
@@ -90,7 +93,11 @@ void draw_native_quads_us(WidgetModelHeaderUs *oa, f32 x, f32 y, s32 flag, f32 z
             b = -((f32)(screen_height_us >> 1) / D_U_00225980_003A4E70.unk_B4);
             widget3d_projection_matrix_us = a;
             (&widget3d_projection_matrix_us)[9] = b;
+#ifdef VERSION_ASIA
+            if (widget3d_wide_correction_on != 0 && D_00143950_b_003AA3C8.unk_AD != 0) (&widget3d_projection_matrix_us)[9] = b * 0.75000006f;
+#else
             if (D_00143950_b_003AA3C8.unk_AD != 0) (&widget3d_projection_matrix_us)[9] = b * 0.75000006f;
+#endif
             mat4_multiply(s, p, m);
         }
         s[12] += (f32)screen_offset_x_us + x * 16.0f;

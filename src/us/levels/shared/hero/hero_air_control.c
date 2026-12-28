@@ -85,7 +85,7 @@ void hero_air_control_us(void) {
         f32 d;
 
         if (hero_us.state_timer >= 41) {
-            hero_turn_towards(0, 0.0399999991f, 0.200000003f, 0.250163883f);
+            hero_turn_towards(0, 0.0399999991f, 0.200000003f, DEG_TO_RAD(860.0f) * NTSC_FRAME_TIME);
             hero_air_steer_us(0.00555555569f);
         }
         d = hero_us.anim_frame;
@@ -124,7 +124,7 @@ void hero_air_control_us(void) {
         } else {
             hero_us.move_angle = hero_us.flip_yaw;
             hero_us.move_dir = hero_us.flip_facing_vec;
-            hero_turn_towards(0, 0.0399999991f, 0.200000003f, 0.116355292f);
+            hero_turn_towards(0, 0.0399999991f, 0.200000003f, DEG_TO_RAD(400.0f) * NTSC_FRAME_TIME);
         }
         if (hero_us.flip_direction != 3) {
             hero_us.speed = hero_us.flip_target_speed;
@@ -192,7 +192,7 @@ void hero_air_control_us(void) {
         hero_us.move_angle = hero_us.wall_jump_normal.w;
         hero_us.move_dir = hero_us.wall_jump_normal;
         if (hero_us.state_timer >= 10) {
-            hero_turn_towards(-1, 0.0419999994f, 0.200000003f, 0.197803989f);
+            hero_turn_towards(-1, 0.0419999994f, 0.200000003f, DEG_TO_RAD(680.0f) * NTSC_FRAME_TIME);
         }
         if (hero_us.state_timer >= 9) {
             if (hero_us.gravity_boots_on == 0) {
@@ -215,7 +215,7 @@ void hero_air_control_us(void) {
             f32 r;
 
             a50 = hero_us.rot.z;
-            hero_us.turn_left = angle_spring(&a50, hero_us.move_angle, &hero_us.yaw_rate, 0.0179999992f, 0.200000003f, 0.122173056f, 0);
+            hero_us.turn_left = angle_spring(&a50, hero_us.move_angle, &hero_us.yaw_rate, 0.0179999992f, 0.200000003f, DEG_TO_RAD(420.0f) * NTSC_FRAME_TIME, 0);
             r = angle_sub_us(a50, hero_us.rot.z);
             hero_rotate_about_centre(0.0f, 0.0f, r);
         } else {
@@ -241,7 +241,7 @@ void hero_air_control_us(void) {
         speed = 0.00555555569f;
         hero_push_decay(0.7f, 0.0f);
         *(vu0_q *)&hero_us.momentum = *(vu0_q *)&hero_us.move_impulse;
-        if (hero_us.speed_target < hero_walk_speed_factor_us * 0.0166666675f * 0.2f) {
+        if (hero_us.speed_target < hero_walk_speed_factor_us * NTSC_FRAME_TIME * 0.2f) {
             if (hero_us.state_type == 2) {
                 f32 rate;
 
@@ -279,9 +279,9 @@ void hero_air_control_us(void) {
                 speed = 0.000833333354f;
                 hero_stick_move(0, 0.0416666679f);
             }
-            if (hero_us.ground_slope > 0.2617994f) {
+            if (hero_us.ground_slope > (DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME)) {
                 hero_us.speed_target = 0.0f;
-                speed = hero_us.ground_slope * 0.00249999994f / 0.7853982f;
+                speed = hero_us.ground_slope * 0.00249999994f / DEG_TO_RAD(45.0f);
             }
         }
         hero_air_steer_us(speed);
