@@ -434,11 +434,16 @@ f32 target_score(struct Moby *moby, f32 aim_yaw, f32 range, f32 cone, f32 rise, 
     if (g->state == 1 || g->state == 29) {
         t = angle_between(fast_atan2(moby->position.x - camera_transform.pos, moby->position.y - camera_transform.y), camera_transform.yaw);
         pitch = angle_between(fast_atan2(vec_distance_xy(&*(vu0_v4 *)&camera_transform.pos, &moby->position), moby->position.z - camera_transform.z), -camera_transform.pitch);
+#ifdef VERSION_KR
+        yaw_off = t + pitch;
+        angle = t > pitch ? t : pitch;
+#else
         angle = pitch;
         yaw_off = t + pitch;
         if (pitch < t) {
             angle = t;
         }
+#endif
     }
     if (0.0f < cone && cone < angle) {
         *rejected = 1;
@@ -500,9 +505,14 @@ f32 target_score_first_person(struct Moby *moby, struct HeroRotation *forward, f
         vec4_transform(&camera_direction, &camera_direction, view_matrix);
         angle = fast_atan2(camera_direction.unk_00, camera_direction.pitch);
         pitch = fast_atan2(vec_length_xy(&camera_direction), camera_direction.unk_08);
+#ifdef VERSION_KR
+        yaw = angle + pitch;
+        limit = pitch < angle ? angle : pitch;
+#else
         limit = pitch;
         yaw = angle + pitch;
         if (pitch < angle) limit = angle;
+#endif
     }
     if (0.0f < cone && cone < limit) *out = 1;
     if (0.0f < rise && rise < pitch) *out = 1;

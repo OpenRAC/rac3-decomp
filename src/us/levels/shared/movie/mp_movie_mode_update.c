@@ -24,7 +24,7 @@ extern s32 D_L39_002405E8_005F91C8;
 extern void packet_buffers_reset_us(void);
 
 /* localdecomp:start func_L39_005F91C8 */
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
 extern s32 queued_movie_size;
 extern s32 popup_queue[];
 extern void packet_wait_flags();
@@ -110,8 +110,12 @@ void mp_movie_mode_update_us(void)
         } else {
             cutscene_playback.subtitles = 0;
         }
+#ifdef VERSION_KR
+        cutscene_playback.frame = movie_without_subtitles = 0;
+#else
         cutscene_playback.frame = 0;
         movie_without_subtitles = 0;
+#endif
         init_movie_buffers(buffer_a, packet_buffer_size << 1, buffer_b, 0xF8000);
         result = movie_play(queued_movie_sector, queued_movie_size, (s32 (*)(s32, s32))movie_buffer_alloc, queued_movie_language, queued_movie_special);
         {
@@ -233,7 +237,9 @@ void mp_movie_mode_update_us(void) {
     end = spB + 0xF8000;
     packet_wait_flags_us(1);
     D_001D4BE0_sda_005F91C8 = texture_allocation_base_mp_us;
+#ifndef VERSION_KR
     func_L01_00478CA8_005F91C8();
+#endif
     display_list_send();
     packet_wait_flags_us(1);
     mp_flush_cache_us(0);

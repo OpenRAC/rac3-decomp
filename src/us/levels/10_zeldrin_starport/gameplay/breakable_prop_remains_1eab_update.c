@@ -41,12 +41,27 @@ void breakable_prop_debris_update_starport_us(struct Moby *a0) {
         vec_scale_us(&a, &a, 21.81024932861328f);
         *(vu0_q *)&b = 0;
         b.z = -0.11666667461395264f;
+#ifdef VERSION_KR
+        {
+            f32 size = a0->scale * 1.5f;
+            moby_particle_spray_us(a0, &a, 0.1f, &b, 0x14, 0, 0, 0.15f, size * 21.81024932861328f, 20.0f, 1.0f);
+        }
+#else
         moby_particle_spray_us(a0, &a, 0.1f, &b, 0x14, 0, 0, 0.15f, a0->scale * 32.71537399291992f, 20.0f, 1.0f);
+#endif
         vec_scale_us(&a, &a, a0->scale);
         vec_rotate_by_matrix_us(&a, &a, a0->matrix);
         vec_add_ab(&a, &a, &a0->position);
+#ifdef VERSION_KR
+        {
+            f32 size = breakable_explosion_size_starport_us * 21.81024932861328f;
+            explosion_spawn_us(&a, 0, 0, 0, 0, 2, 5, 0, size * a0->scale, 0.0f, 0.0f, 0.0f,
+                          0, 1, 0, 0, 0, 0, 0x1000000, 0, 0xFF, 0x9090FF, 0, 0, 0, 0, 0x5186FF, 0x2A5CFF, 0, 0);
+        }
+#else
         explosion_spawn_us(&a, 0, 0, 0, 0, 2, 5, 0, breakable_explosion_size_starport_us * 21.81024932861328f * a0->scale, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x1000000, 0, 0xFF, 0x9090FF, 0, 0, 0, 0, 0x5186FF, 0x2A5CFF, 0, 0);
+#endif
         bolts_drop_level(a0, 1, 0.0f);
         moby_remove_us(a0);
     }

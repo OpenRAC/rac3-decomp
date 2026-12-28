@@ -117,7 +117,14 @@ void lightning_bolt_step_us(struct Moby *obj) {
             damage_queue(&state->struck_moby->bsphere, &hit);
         }
     }
+#ifdef VERSION_KR
+    {
+        f32 part = (f32)state->timer / 6.0f;
+        step = (distance + (0.01f - distance) * part) / 10.0f;
+    }
+#else
     step = (distance + ((0.07f / 7.0f) - distance) * ((f32)state->timer / 6.0f)) / 10.0f;
+#endif
     {
     f32 r;
     f32 d;

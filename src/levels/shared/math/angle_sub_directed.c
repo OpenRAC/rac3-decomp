@@ -127,16 +127,28 @@ f32 angle_approach(f32 *angle, f32 *rate, f32 goal, f32 slew, f32 accel, f32 top
             }
         }
         vel = *rate;
+#ifdef VERSION_KR
+        if ((__builtin_fabsf(vel) < __builtin_fabsf(d)) == 0) {
+#else
         if (!(__builtin_fabsf(vel) < __builtin_fabsf(d))) {
+#endif
             *angle = goal;
             return d;
         }
     } else {
+#ifdef VERSION_KR
+        if (0.0f <= vel) {
+            vel -= accel;
+        } else {
+            vel += accel;
+        }
+#else
         if (vel < 0.0f) {
             vel += accel;
         } else {
             vel -= accel;
         }
+#endif
         *rate = vel;
     }
     *angle = angle_add(vel, *angle);

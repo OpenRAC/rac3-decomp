@@ -1100,6 +1100,11 @@ void memcard_l39_update_us(void) {
     case 31:
         if (mp_memcard_block_us.result >= 0x2800) {
             MemcardL39UpdateMemcardRecord *ent;
+#ifdef VERSION_KR
+            /* The Korean version gives these two bits to every save of this size. */
+            mp_card_unlock_state_us.unlock_bits |= 0x41;
+            mp_memcard_block_us.c[mp_memcard_block_us.port].unk_1C++;
+#endif
             if (sce_mc_close_us(mp_memcard_block_us.file) != 0) return;
             if (func_0039E788_005A43D8(mp_unlock_record_buffer_us) != 0) {
                 ent = (MemcardL39UpdateMemcardRecord *)(mp_unlock_record_buffer_us + 8);

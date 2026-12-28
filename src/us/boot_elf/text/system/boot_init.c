@@ -165,6 +165,9 @@ void boot_system_init_us(void)
         }
     }
 #endif
+#ifdef VERSION_KR
+    display_is_50hz_us.language = 2;
+#endif
     if (!boot_recognised_argument_count_us) {
 #ifdef VERSION_ASIA
         switch(sce_scf_get_screen_type()) {

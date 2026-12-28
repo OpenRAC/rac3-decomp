@@ -74,12 +74,17 @@ void challenge_opening_sparks_us(void *console) {
     s32 ax;
     s32 sg;
 
+#ifdef VERSION_KR
+    y = 2.0f - p->unk_F8;
+    y = y < 1.0f ? y : 1.0f;
+#else
     t = 2.0f - p->unk_F8;
     if (1.0f < t) {
         y = 1.0f;
     } else {
         y = t;
     }
+#endif
     for (i = 0; i < 5; i++) {
         n = 4;
         if (!((p->unk_F7 >> i) & 1)) continue;

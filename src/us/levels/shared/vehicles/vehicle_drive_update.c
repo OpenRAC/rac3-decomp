@@ -100,7 +100,7 @@ s32 vehicle_drive_update_us(void *moby) {
         s = -1.0f;
     }
     g->ground_frames = 0;
-#ifndef VERSION_ASIA
+#ifndef VERSION_JP
     if (sel == 0) {
         s = 1.0f;
     }

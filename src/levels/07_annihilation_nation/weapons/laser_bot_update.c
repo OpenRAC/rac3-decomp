@@ -856,7 +856,11 @@ void laser_bot_aim_beam(struct Moby *moby) {
     vec_add_ab(&destination,&muzzle,&destination);
     {
         f32 z=vars->target_info.position.z-0.3f;
+#ifdef VERSION_KR
+        z = muzzle.z < z ? muzzle.z : z;
+#else
         if(muzzle.z<z) z=muzzle.z;
+#endif
         destination.z=z;
     }
     vec_sub_ab(&delta,&destination,&muzzle);

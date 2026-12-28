@@ -77,7 +77,7 @@ void vendor_draw_weapons_us(void)
     s32 i;
     s32 a;
     s32 b;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
     s32 visible;
 #endif
     u32 color;
@@ -152,6 +152,9 @@ void vendor_draw_weapons_us(void)
         vs = (VendorDiscountMessagesVendorScreen *)&vendor_screen_us;
         gui_element_set_text(0x480026, text_get_us(0x135A));
         gui_element_set_text(0x480027, 0);
+#ifdef VERSION_KR
+        gui_element_set_size(0x48002B, 0.75f, 0.75f);
+#endif
         func_L01_004BB0F0_004BEED8(D_L01_001E1070_004BEED8, vs->total);
         if (player_bolts_us[0] < vs->total) {
             can_afford = 0;
@@ -224,7 +227,7 @@ void vendor_draw_weapons_us(void)
         if (memory_card_state.unk_15C < 3 && memory_card_state.unk_164 < 0 && memory_card_state.pad[1].type == 2) {
             b = ASIA_OR(vendor_second_card_unused == 0, memory_card_state.pad[1].val != 0);
         }
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
         visible = a | b;
         gui_element_set_visible(0x48002B, visible);
 #else
@@ -232,10 +235,10 @@ void vendor_draw_weapons_us(void)
 #endif
         gui_element_set_font_us(0x48002B, 1);
         gui_element_set_text(0x48002B, ASIA_OR(help_text_get, text_get_us)(0x17FB));
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
         if (visible == 0) {
             gui_element_set_visible(0x48002B, 1);
-            gui_element_set_text(0x48002B, text_get_us(BY_VERSION(0x1FDE, 0x1FDE, 0x17FB)));
+            gui_element_set_text(0x48002B, text_get_us(0x1FDE));
         }
 #endif
     } else {

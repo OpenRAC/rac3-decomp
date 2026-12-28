@@ -83,8 +83,12 @@ void ride_fire_shot_us(u8 *obj,struct RideFireRecord *state,void *target)
         vec_set_length_us(&delta,&delta,ride_aimed_shot_distance_us);
         vec_add_ba(&pos,&delta,&hero_us.pos);
         spread=rand_range_us(ride_aimed_spread_min_us*DEG_TO_RAD(1.0f),ride_aimed_spread_max_us*DEG_TO_RAD(1.0f));
+#ifdef VERSION_KR
+        if(ride_aimed_shot_pitch_limit_us*DEG_TO_RAD(1.0f)*0.3f<angle) spread*= (angle-ride_aimed_shot_pitch_limit_us*DEG_TO_RAD(1.0f)*0.3f)/(ride_aimed_shot_pitch_limit_us*DEG_TO_RAD(1.0f)*0.7f);
+#else
         limit=ride_aimed_shot_pitch_limit_us*DEG_TO_RAD(1.0f);
         if(limit*0.3f<angle) spread*= (angle-limit*0.3f)/(limit*0.7f);
+#endif
     } else {
         vec_scale_us((f32 *)&pos,(f32 *)(obj+0xC0),rand_range_us(ride_stray_forward_min_us,ride_stray_forward_max_us));
         pitch=rand_range_signed_us(ride_stray_side_min_us,ride_stray_side_max_us);

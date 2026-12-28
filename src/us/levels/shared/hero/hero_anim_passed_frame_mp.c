@@ -17,7 +17,7 @@ extern void hero_stick_move_mp(State *, s32, f32);
 void hero_stick_move_scaled_mp_us(State *state) {
     hero_stick_move_mp(state, 0, 1.0f);
     if (0.0f < state->elapsed) {
-        state->elapsed = *(f32 *)BY_VERSION(0x00246190, 0x0024C5D0, 0x00246190) * NTSC_FRAME_TIME * state->speed;
+        state->elapsed = *(f32 *)BY_VERSION(0x00246190, 0x0024C5D0, 0x0028C910) * NTSC_FRAME_TIME * state->speed;
     }
 }
 /* localdecomp:end func_L39_00630918 */

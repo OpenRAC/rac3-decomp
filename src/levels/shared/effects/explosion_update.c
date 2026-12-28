@@ -465,11 +465,23 @@ void explosion_flash_draw(struct Moby *moby) {
     if (vars->ring != 0) {
         s32 remaining = vars->duration - vars->frame;
         if (remaining < 10) {
+#ifdef VERSION_KR
+            f32 part = (f32)remaining / 10.0f;
+            distortion_l01_quad_draw(&moby->position, 0x3B,
+                vars->inner + (vars->outer - vars->inner) * part, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#else
             distortion_l01_quad_draw(&moby->position, 0x3B,
                 vars->inner + (vars->outer - vars->inner) * ((f32)remaining / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#endif
         } else if ((u16)(vars->frame - 46) < 4) {
+#ifdef VERSION_KR
+            f32 part = (f32)(vars->frame - 45) / 10.0f;
+            distortion_l01_quad_draw(&moby->position, 0x3B,
+                vars->inner + (vars->outer - vars->inner) * part, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#else
             distortion_l01_quad_draw(&moby->position, 0x3B,
                 vars->inner + (vars->outer - vars->inner) * ((f32)(vars->frame - 45) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#endif
         }
     }
     if (vars->beam != 0 && vars->alpha != 0) {

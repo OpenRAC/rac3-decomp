@@ -79,7 +79,14 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
         if (t > 2.0f) {
             t = 2.0f;
         }
+#ifdef VERSION_KR
+        {
+            f32 half = t * 0.5f;
+            p60->unk_104 = (D_L39_0024B7A0_0056A3A8 - 0.002f) * half + 0.002f;
+        }
+#else
         p60->unk_104 = (D_L39_0024B7A0_0056A3A8 - 0.002f) * (t * 0.5f) + 0.002f;
+#endif
         if (st->unk_11C != 0) {
             timer_tick_us(&p60->timer);
         } else {
@@ -145,7 +152,10 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
                     if (e2->unk_144.w148 >= 0x191) {
                         e2->unk_144.w148 = 0x190;
                     }
-                    camera_lock_on_turn(player, e2->unk_144.w144 + 0x10, (f32)e2->unk_144.w148 / 400.0f * DEG_TO_RAD(90.0f), 0.0f);
+                    {
+                        f32 part = (f32)e2->unk_144.w148 / 400.0f;
+                        camera_lock_on_turn(player, e2->unk_144.w144 + 0x10, part * DEG_TO_RAD(90.0f), 0.0f);
+                    }
                     camera_look_blend_on(player);
                     camera_look_springs_h(player, 0.03f, 0.2f);
                 }
@@ -209,7 +219,7 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
             D_L39_00242508_0056A3A8[player] = 0.0f;
         } else if (c->timer2 != 0) {
             timer_tick_short_us(&c->timer2);
-            D_L39_00242508_0056A3A8[player] = (f32)c->timer2 / 45.0f * ASIA_OR(-0.7f, -0.85f) + BY_VERSION(0.85f, 0.7f, 0.85f);
+            D_L39_00242508_0056A3A8[player] = (f32)c->timer2 / 45.0f * BY_VERSION(-0.85f, -0.7f, -0.85f) + BY_VERSION(0.85f, 0.7f, 0.85f);
             c->unk_16 = 0;
         } else {
             c->unk_16 = 0;

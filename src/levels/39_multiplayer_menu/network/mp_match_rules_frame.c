@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -72,7 +73,7 @@ void mp_match_rules_open(MatchRulesScreen *screen) {
         } else {
             screen->items[0]->vtable->set_name(screen->items[0], text_get(0x166F));
         }
-        mp_menu_row_bars_set(screen, 0, 7, 0x332299DE, 0.502f, 0.2706f, 0.05859998f, 0.45499998f);
+        mp_menu_row_bars_set(screen, 0, 7, 0x332299DE, 0.502f, BY_VERSION(0.2706f, 0.2706f, 0.27059996f), BY_VERSION(0.05859998f, 0.05859998f, 0.05860001f), 0.45499998f);
     } else if (screen->mode == 0) {
         screen->items[0]->vtable->set_name(screen->items[0], text_get(0x1024));
         screen->items[7]->vtable->on_state_change(screen->items[7], 0, 0);
@@ -81,7 +82,7 @@ void mp_match_rules_open(MatchRulesScreen *screen) {
         } else {
             screen->items[0]->vtable->set_name(screen->items[0], text_get(0x185B));
         }
-        mp_menu_row_bars_set(screen, 0, 6, 0x332299DE, 0.502f, 0.2706f, 0.05859998f, 0.45499998f);
+        mp_menu_row_bars_set(screen, 0, 6, 0x332299DE, 0.502f, BY_VERSION(0.2706f, 0.2706f, 0.27059996f), BY_VERSION(0.05859998f, 0.05859998f, 0.05860001f), 0.45499998f);
     } else {
         if (screen->teams != 0) {
             screen->items[0]->vtable->set_name(screen->items[0], text_get(0x162A));
@@ -95,7 +96,7 @@ void mp_match_rules_open(MatchRulesScreen *screen) {
             mp_sprintf(limitText, text_get(0x168D), screen->killLimit);
             screen->items[7]->vtable->set_name(screen->items[7], limitText);
         }
-        mp_menu_row_bars_set(screen, 0, 7, 0x332299DE, 0.502f, 0.2706f, 0.05859998f, 0.45499998f);
+        mp_menu_row_bars_set(screen, 0, 7, 0x332299DE, 0.502f, BY_VERSION(0.2706f, 0.2706f, 0.27059996f), BY_VERSION(0.05859998f, 0.05859998f, 0.05860001f), 0.45499998f);
     }
     if (screen->minutes == 0) {
         screen->items[1]->vtable->set_name(screen->items[1], text_get(0x1672));

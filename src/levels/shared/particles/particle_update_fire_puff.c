@@ -586,8 +586,20 @@ void particle_update_follow_parent(Particle *particle) {
                 data->alpha_add = 0.0f;
             } else {
                 if (data->alpha_add > 1.0f) data->alpha_add = 1.0f;
+#ifdef VERSION_KR
+                {
+                    f32 alpha = particle->data.follow_parent.parent->rgba[3];
+                    f32 part = alpha * 0.00390625f;
+                    alpha = part * data->alpha_scale;
+                    alpha = alpha + data->alpha_add;
+                    alpha = alpha * 256.0f;
+                    particle->color = (particle->color & 0xFFFFFF) |
+                        ((s32)alpha << 24);
+                }
+#else
                 particle->color = (particle->color & 0xFFFFFF) |
                     ((s32)((particle->data.follow_parent.parent->rgba[3] * (data->alpha_scale * 0.00390625f) + data->alpha_add) * 256.0f) << 24);
+#endif
             }
         }
     }

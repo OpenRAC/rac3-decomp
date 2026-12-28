@@ -91,6 +91,9 @@ void spawn_splash_burst_us(vu0_q *a0) {
     s32 c1;
     s32 c2;
     f32 ang;
+#ifdef VERSION_KR
+    f32 way_x, way_y;
+#endif
     f32 f19;
     f32 f20;
     f32 f21;
@@ -115,10 +118,18 @@ void spawn_splash_burst_us(vu0_q *a0) {
         ang = rand_angle_us();
         f20 = rand_range_us(D_001D6BDC_sda, D_001D6BC0_sda);
         f21 = rand_range_us(D_001D6BC4_sda, D_001D6BC8_sda);
+#ifdef VERSION_KR
+        qzero(&v40);
+        way_x = fast_cos_us(ang) * NTSC_FRAME_TIME;
+        v40.x += way_x * f20;
+        way_y = fast_sin_us(ang) * NTSC_FRAME_TIME;
+        v40.y += way_y * f20;
+#else
         f20 = f20 * NTSC_FRAME_TIME;
         qzero(&v40);
         v40.x += fast_cos_us(ang) * f20;
         v40.y += fast_sin_us(ang) * f20;
+#endif
         v40.z += f21 * NTSC_FRAME_TIME;
         v50 = v40;
         v50.z -= rand_range_us(D_001D6BBC_sda * 0.7f, D_001D6BBC_sda * 1.3f) * 0.000277777778f * (f32)D_001D6BB4_sda;

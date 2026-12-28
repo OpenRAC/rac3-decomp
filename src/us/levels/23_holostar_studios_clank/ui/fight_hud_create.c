@@ -269,15 +269,29 @@ void holostar_fight_update_us(struct Moby *o)
     case 6:
         p = moby_damage_record_us(moby_array_holostar_us + (v->boss_moby_index << 8));
         if (p != 0 && ((FightHudCreateData *)p)->unk_04 != 0) {
+#ifdef VERSION_KR
+            f32 ratio = *(f32 *)p / (f32)((FightHudCreateData *)p)->unk_04;
+            ratio = ratio > 0.0f ? ratio : 0.0f;
+            v->opponent_health_ratio = ratio;
+        } else {
+            v->opponent_health_ratio = 1.0f;
+        }
+#else
             f = *(f32 *)p / (f32)((FightHudCreateData *)p)->unk_04;
             if (f < 0.0f) f = 0.0f;
         } else {
             f = 1.0f;
         }
         v->opponent_health_ratio = f;
+#endif
         f = (f32)hero_us.vehicle_health / 1500.0f;
+#ifdef VERSION_KR
+        f = f > 0.0f ? f : 0.0f;
+        v->hero_health_ratio = f;
+#else
         if (f < 0.0f) f = 0.0f;
         v->hero_health_ratio = f;
+#endif
         if (moby_state_entered(o)) {
             r = D_L23_001DDFE0_003A08B0++;
             switch (r) {

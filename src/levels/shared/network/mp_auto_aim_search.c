@@ -148,7 +148,14 @@ void mp_auto_aim_search(MpAutoAimState *self) {
         MpAutoAimMoby **entry;
         s32 k;
 
+#ifdef VERSION_KR
+        {
+            f32 zoom = (mp_game_cameras + self->view_index)->fov / DEG_TO_RAD(63.6f);
+            cone_cos = fast_cos(self->cone_angle * zoom);
+        }
+#else
         cone_cos = fast_cos(self->cone_angle * ((mp_game_cameras + self->view_index)->fov / DEG_TO_RAD(63.6f)));
+#endif
         candidate_count = 0;
         best_score = 3.7e7f;
         entry = autoaim_targets;
@@ -180,7 +187,11 @@ void mp_auto_aim_search(MpAutoAimState *self) {
             score = distance + (distance + distance) * (1.0f - alignment);
             o = moby_get_guber(candidate);
             if (o != 0 && self->unk_130 != 0 && o->vt->fn(o, self->unk_130->team)) continue;
+#ifdef VERSION_KR
+            if ((score < best_score) == 0) continue;
+#else
             if (!(score < best_score)) continue;
+#endif
             if (o != 0 && mp_auto_aim_moby_excluded(candidate, o)) continue;
             best_score = score;
             candidates[candidate_count] = candidate;

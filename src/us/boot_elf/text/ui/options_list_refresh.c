@@ -45,7 +45,7 @@ void options_refresh_values(void) {
     void *text;
     libc_sprintf(base, fmt, text_get(b->unk_AD == 0 ? 0x176 : yes));
     no = 0x176;
-        libc_sprintf(p1, fmt, text_get(b->unk_00[6] ? yes : no));
+        libc_sprintf(p1, fmt, text_get(BY_VERSION(0, b->unk_00[6], D_001D5520_003B6220) ? yes : no));
     ((s32 (*)())libc_sprintf)(p2, fmt, text_get(b->unk_08 ? 0x237 : 0x236));
     if (OPTION_ROWS[0].unk_00) {
       p = base;

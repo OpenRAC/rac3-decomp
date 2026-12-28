@@ -10,6 +10,11 @@ void mp_menu_destroy(void *, s32);
 /* localdecomp:start func_L39_006B15F8 */
 
 
+#ifdef VERSION_KR
+extern f32 mp_online_help_offset; /* Korea only: a height of the help text, which mp_online_input moves */
+__asm__(".extern mp_online_help_offset, 4");
+#endif
+
 typedef struct {
     char pad0[0x110];
     struct MpWidget *items[8];
@@ -55,7 +60,7 @@ void mp_online_open(OnlineScreen *screen)
     mp_menu_scroll_arrow_set(screen, 1, 0.688f, 0.34f, 0.445f, 0.405f, 0x332299DE);
     mp_menu_scroll_arrow_set(screen, 2, 0.312f, 0.706f, 0.45f, 0.31f, 0x332299DE);
     mp_menu_scroll_arrow_set(screen, 3, 0.728f, 0.706f, 0.367f, 0.31f, 0x332299DE);
-    mp_menu_row_bars_set(screen, 0, 6, 0x332299DE, 0.272f, 0.2025f, 0.054999992f, 0.33200002f);
+    mp_menu_row_bars_set(screen, 0, 6, 0x332299DE, 0.272f, 0.2025f, BY_VERSION(0.054999992f, 0.054999992f, 0.055000007f), 0.33200002f);
     mp_menu_enter(screen);
     {
         char *second[2] = { mp_online_empty_text, text_get(0x100C) };
@@ -81,5 +86,8 @@ void mp_online_open(OnlineScreen *screen)
     screen->lastAction = 0;
     screen->requestBuddies = 1;
     screen->searchState = 0;
+#ifdef VERSION_KR
+    mp_online_help_offset = 0.3f;
+#endif
 }
 /* localdecomp:end func_L39_006B15F8 */

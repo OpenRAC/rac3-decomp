@@ -53,7 +53,11 @@ void swivel_lamp_update_us(struct Moby *obj) {
     delta=angle_wrap_us(state->angle+delta+3.1415927f);
     angle_approach(delta,DEG_TO_RAD(0.75f) * NTSC_FRAME_TIME,DEG_TO_RAD(0.75f) * NTSC_FRAME_TIME,DEG_TO_RAD(45.0f) * NTSC_FRAME_TIME,&obj->rotation.z,(f32 *)state->top,0);
     phase=state->pulse;
+#ifdef VERSION_KR
+    phase=fast_cos_us((phase<=1.0f)==0 ? 2.0f-phase : phase);
+#else
     phase=fast_cos_us(phase>1.0f ? 2.0f-phase : phase);
+#endif
     obj->glow_color=colour_lerp_us(0x202020,0xFF0000FF,(1.0f-phase)*0.5f);
     if(obj->in_view) draw_callback2_add(swivel_lamp_draw_callback_us,obj);
 }

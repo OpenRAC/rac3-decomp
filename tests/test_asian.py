@@ -52,6 +52,12 @@ class AsianTest(unittest.TestCase):
         with mock.patch.object(asian, "Code", lambda program, v: Code([0x00851021] * 6)):
             return asian.join_copies(found, "kr"), found
 
+    def test_division_nops_after_a_move(self):
+        mtc1, add_s, div_s = 0x44810000, 0x46000000, 0x46000003
+        words = [mtc1, 0, 0, div_s, add_s, 0, 0, div_s]
+        self.assertEqual(asian.division_nops(words), [2, 2])
+        self.assertEqual(asian.division_nops(words, after_move=True), [1, 2])
+
     def test_copies_take_the_pair_that_is_the_same_code(self):
         changed, found = self.join({
             "level_01": [("a", "func_hero", "same")], "level_27": [("b", "func_other", "changed")]})

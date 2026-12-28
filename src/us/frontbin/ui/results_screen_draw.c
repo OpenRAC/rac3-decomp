@@ -58,10 +58,20 @@ void results_screen_draw_us(void) {
         f32 t1, t2, x;
         begin_dma_section(1);
         fx_screen_rect_textured(0, 0, w, h, 0, 0, 0x100, 0x100, ((s32)(results_screen_state_us.state * 128.0f) << 24) | 0x808080, fx_tex0(0x20));
+#ifdef VERSION_KR
+        {
+            f32 front = results_screen_state_us.state + results_screen_state_us.state;
+            f32 back;
+            t1 = (front <= 1.0f) == 0 ? 1.0f : front;
+            back = (results_screen_state_us.state - 0.5f) * 2.0f;
+            t2 = (0.0f <= back) == 0 ? 0.0f : back;
+        }
+#else
         x = results_screen_state_us.state + results_screen_state_us.state;
         if (1.0f < x) t1 = 1.0f; else t1 = x;
         x = (results_screen_state_us.state - 0.5f) * 2.0f;
         if (x < 0.0f) t2 = 0.0f; else t2 = x;
+#endif
         fx_screen_rect_textured_rotated(cx - a / 2, cy - a / 2, a, a, 0, 0, 0x100, 0x100, results_screen_state_us.value50, ((s32)(t2 * 128.0f) << 24) | 0x808080, fx_tex0(0x22));
         fx_screen_rect_textured_rotated(cx - b / 2, cy - b / 2, b, b, 0, 0, 0x100, 0x100, results_emblem_front_angle_us, ((s32)(t1 * 128.0f) << 24) | 0x808080, fx_tex0(0x21));
         dma_close_draw_section();

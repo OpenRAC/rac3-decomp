@@ -440,7 +440,7 @@ mp_sprintf_us(D_L39_00372940_0067AC48, text_get_us(D_L39_00246900_0067D758.id[8]
         gui_element_set_position(0x45000E, 0.5f, 0.2f);
         gui_element_set_colour(0x45000E, 0x8066CCFF);
         gui_element_set_size(0x45001F, 0.82f, D_001DB1B8_sda);
-        gui_element_set_text(0x45000A, (s32)text_get_us(0x124));
+        gui_element_set_text(0x45000A, (s32)text_get_us(BY_VERSION(0x124, 0x124, 0x1FE9)));
         gui_element_set_flags(0x45000A, 1, 1);
         gui_element_set_flags(0x450010, 1, 1);
         fe_func_0038E150(1);
@@ -501,7 +501,11 @@ mp_sprintf_us(D_L39_00372940_0067AC48, text_get_us(D_L39_00246900_0067D758.id[8]
     case 8:
     case 9:
     case 10:
+#ifdef VERSION_KR
+        ang = (f32)(mp_menu_frame_count_l39_us % 60) * -0.104719765f + 3.1415927f;
+#else
         ang = (f32)(mp_menu_frame_count_l39_us % 60) * -DEG_TO_RAD(360.0f) / 60.0f + 3.1415927f;
+#endif
         gui_element_set_flags(0x45000C, 1, 1);
         gui_element_set_rotation(0x45000C, ang);
         mp_sprintf_us(mp_text_list_rows_us, D_L39_00372940_0067AC48);
@@ -516,9 +520,15 @@ mp_sprintf_us(D_L39_00372940_0067AC48, text_get_us(D_L39_00246900_0067D758.id[8]
     case 11:
         mp_sprintf_us(mp_text_list_rows_us, text_get_us(D_L39_00246900_0067D758.id[9]));
         gui_element_set_flags(0x45000E, 1, 1);
+#ifdef VERSION_KR
+        gui_element_set_position(0x45000E, 0.15f, 0.166f);
+        gui_element_set_colour(0x45000E, 0x8066CCFF);
+        mp_sprintf_us(mp_net_message_box_text_us, D_L39_00372940_0067AC48);
+#else
         gui_element_set_position(0x45000E, 0.15f, 0.2f);
         gui_element_set_colour(0x45000E, 0x8066CCFF);
         mp_sprintf_us(mp_net_message_box_text_us, D_L39_00372940_0067AC48);
+#endif
         gui_element_set_flags(0x45001E, 1, 1);
         gui_element_set_position(0x45001E, 0.5f, 0.3f);
         gui_element_set_size(0x45001E, 0.8f, 0.2f);

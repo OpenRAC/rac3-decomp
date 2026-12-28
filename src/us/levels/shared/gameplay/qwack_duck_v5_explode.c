@@ -77,10 +77,21 @@ void qwack_duck_v5_explode_us(struct Moby *self) {
         velocity.z = self->position.z + rand_range_signed_us(0.0f, 0.15f);
         speed = rand_range_us(3.0f, 7.0f);
         pitch = rand_range_signed_us(0.0f, DEG_TO_RAD(150.0f));
+#ifdef VERSION_KR
+        angle = angle_add_us(yaw, pitch);
+        {
+            f32 part = fast_cos_us(angle) * NTSC_FRAME_TIME;
+            position.x = part * speed;
+            part = fast_sin_us(angle) * NTSC_FRAME_TIME;
+            part = part * speed;
+            position.y = part;
+        }
+#else
         speed *= NTSC_FRAME_TIME;
         angle = angle_add_us(yaw, pitch);
         position.x = fast_cos_us(angle) * speed;
         position.y = fast_sin_us(angle) * speed;
+#endif
         position.z = 0.0f;
         position.z = rand_range_us(5.0f, 10.0f) * NTSC_FRAME_TIME;
         particle_spawn_ash_flake_us(&velocity, &position, 0xAA);

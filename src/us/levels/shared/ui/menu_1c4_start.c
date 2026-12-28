@@ -55,9 +55,14 @@ void menu_1c4_start_us(void) {
     f32 width;
     f32 ratio;
     f32 maxWidth = 0.49f;
+#ifdef VERSION_KR
+    f32 zoom = 0.0f;
+#endif
     f32 low = 6.0f;
     f32 high = 11.0f;
+#ifndef VERSION_KR
     f32 zoom = 0.0f;
+#endif
     f32 zero = 0.0f;
     s32 selected;
     struct Menu1c4Rows *row;

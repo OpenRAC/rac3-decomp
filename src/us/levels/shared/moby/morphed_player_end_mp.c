@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -153,10 +154,21 @@ void morphed_player_end_mp_us(void *moby, s32 a1, s32 a2) {
         b.z = a0->position.z + rand_range_signed_mp_us(0.0f, 0.15f);
         r = rand_range_mp_us(3.0f, 7.0f);
         t = rand_range_signed_mp_us(0.0f, DEG_TO_RAD(150.0f));
+#ifdef VERSION_KR
+        h = angle_add_us(ang, t);
+        {
+            f32 part = fast_cos_us(h) * NTSC_FRAME_TIME;
+            a.x = part * r;
+            part = fast_sin_us(h) * NTSC_FRAME_TIME;
+            part = part * r;
+            a.y = part;
+        }
+#else
         r *= NTSC_FRAME_TIME;
         h = angle_add_us(ang, t);
         a.x = fast_cos_us(h) * r;
         a.y = fast_sin_us(h) * r;
+#endif
         a.z = 0.0f;
         a.z = rand_range_mp_us(5.0f, 10.0f) * NTSC_FRAME_TIME;
         particle_spawn_fluttering_scrap_us(&b, &a, 0xAA);

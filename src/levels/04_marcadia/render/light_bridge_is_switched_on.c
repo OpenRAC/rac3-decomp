@@ -338,17 +338,32 @@ void light_bridge_draw(struct Moby *moby) {
     s32 j;
     s32 k;
     s32 next_corner;
-    s32 face_color;
+#ifdef VERSION_KR
     s32 edge_color;
-    s32 off_face_color;
     s32 off_edge_color;
+#endif
+    s32 face_color;
+#ifndef VERSION_KR
+    s32 edge_color;
+#endif
+    s32 off_face_color;
+#ifndef VERSION_KR
+    s32 off_edge_color;
+#endif
 
     quad.gif[1] = fx_tex0(light_bridge_quad_texture);
+#ifdef VERSION_KR
+    quad.gif[2] = 0xFF9000000260L;
+    quad.gif[3] = ((long)light_bridge_alpha_blend_b << 2) | ((long)light_bridge_alpha_blend_d << 6) | 0x8000000000L;
+    quad.gif[0] = 0;
+#endif
     view = view_position;
+#ifndef VERSION_KR
     quad.gif[2] = 0xFF9000000260L;
     quad.gif[0] = 0;
     quad.gif[3] = ((long)light_bridge_alpha_blend_b << 2) | ((long)light_bridge_alpha_blend_d << 6) | 0x8000000000L;
-    uv_offset = (Vec2f){ view->unk_154 / BY_VERSION(3.14159f, 3.14159f, -1.0f), view->unk_158 / 3.14159f };
+#endif
+    uv_offset = (Vec2f){ view->unk_154 / 3.14159f, view->unk_158 / 3.14159f };
     for (i = 0; i < 4; i++) {
         quad.corners[i] = light_bridge_quad_corners[i];
         quad.uv[i][0] = light_bridge_quad_uvs[i * 2] + uv_offset.x;

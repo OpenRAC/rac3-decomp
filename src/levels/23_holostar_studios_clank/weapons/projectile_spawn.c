@@ -138,6 +138,9 @@ void projectile_draw_holostar(struct Moby *moby) {
     float scroll;
     float step_length;
     float glow_size;
+#ifdef VERSION_KR
+    float size_scale;
+#endif
 
     *(vu0_q *)zero_vec = 0;
     zero_vec[3] = 1.0f;
@@ -147,9 +150,18 @@ void projectile_draw_holostar(struct Moby *moby) {
         vars->tex = scroll + 8.0f;
     }
     step_length = vec_length(vars);
+#ifdef VERSION_KR
+    glow_size = projectile_draw_size;
+#else
     glow_size = projectile_draw_size * 0.2f;
+#endif
     vars->unk_18 = vars->unk_18 + step_length;
+#ifdef VERSION_KR
+    size_scale = moby->scale * 0.2f;
+    glow_size = glow_size * size_scale;
+#else
     glow_size = glow_size * moby->scale;
+#endif
     fx_billboard(&moby->position, 0x31, projectile_glow_colour_large, 1, glow_size, 0.0f, rand_angle());
     fx_billboard(&moby->position, 0x31, projectile_glow_colour_middle, 1, projectile_draw_size * 0.1f * moby->scale, 0.0f, rand_angle());
     fx_billboard(&moby->position, 0x2F, projectile_glow_colour_core, 1, projectile_draw_size * 0.05f * moby->scale, 0.0f, rand_angle());

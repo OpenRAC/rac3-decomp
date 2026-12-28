@@ -48,7 +48,7 @@ void orbit_boss_move_us(struct Moby *a0) {
     f = angle_sub_us(q->turn, f);
     if (f * q->turn < 0.0f) {
         f32 t = 1.0f - fabs_asm(q->turn) / (DEG_TO_RAD(40.0f) * NTSC_FRAME_TIME);
-        f = angle_sub_us(((f < 0.0f) ? -t : t) * 0.17453292f, a0->rotation.x);
+        f = angle_sub_us(BY_VERSION(((f < 0.0f) ? -t : t) * 0.17453292f, ((f < 0.0f) ? -t : t) * 0.17453292f, t * ((f < 0.0f) ? -0.17453295f : 0.17453295f)), a0->rotation.x);
         a0->rotation.x = angle_add_us(a0->rotation.x, f * 0.00999999046f);
     } else {
         a0->rotation.x *= 0.99000001f;

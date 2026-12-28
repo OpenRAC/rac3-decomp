@@ -48,11 +48,25 @@ void exploding_breakable_starport_update_us(struct Moby *m) {
         vec_scale_us(&p, &p, 6.016847f);
         *(vu0_q *)&a = z;
         a.z = -0.116666675f;
+#ifdef VERSION_KR
+        {
+            f32 size = m->scale * 1.5f;
+            moby_particle_spray_us(m, &p, 0.1f, &a, 0x14, 0, 0, 0.15f, size * 6.016847f, 20.0f, 1.0f);
+        }
+#else
         moby_particle_spray_us(m, &p, 0.1f, &a, 0x14, 0, 0, 0.15f, m->scale * 9.02527f, 20.0f, 1.0f);
+#endif
         vec_scale_us(&p, &p, m->scale);
         vec_rotate_by_matrix_us(&p, &p, m->matrix);
         vec_add_ab(&p, &p, &m->position);
+#ifdef VERSION_KR
+        {
+            f32 size = exploding_breakable_explosion_scale_starport_us * 6.016847f;
+            func_L01_0032FE90_003C5F98(&p, 0, 0, 0, 0, 2, 5, 0, size * m->scale, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x1000000, 0, 0xFFA939, 0xFFD092, 0, 0, 0, 0, 0x7FFFA939, 0x28FFD092, 0, 0);
+        }
+#else
         func_L01_0032FE90_003C5F98(&p, 0, 0, 0, 0, 2, 5, 0, exploding_breakable_explosion_scale_starport_us * 6.016847f * m->scale, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x1000000, 0, 0xFFA939, 0xFFD092, 0, 0, 0, 0, 0x7FFFA939, 0x28FFD092, 0, 0);
+#endif
         bolts_drop_level(m, 1, 0.0f);
         moby_remove_us(m);
     }

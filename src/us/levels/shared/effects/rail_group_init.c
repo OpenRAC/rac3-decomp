@@ -65,10 +65,17 @@ void rail_group_init_us(struct Moby *self, s32 idx) {
     f32 d;
     f32 sp1;
     f32 q;
+#ifdef VERSION_KR
+    f32 km16;
+    f32 k55;
+    f32 km015;
+    f32 km55;
+#else
     f32 km015;
     f32 km55;
     f32 km16;
     f32 k55;
+#endif
     f32 k10;
     f32 k20;
     f32 km50;

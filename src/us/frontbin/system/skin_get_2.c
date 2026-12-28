@@ -232,7 +232,7 @@ void frontend_run_boot_us(void) {
         switch (D_00143950.language) {
         case 0:
         case 1:
-            p = (u8 *)base + base->buffer;
+            p = (u8 *)base + BY_VERSION(base->buffer, base->buffer, base->unk_08);
             break;
         case 2:
             p = (u8 *)base + base->unk_08;
@@ -311,12 +311,13 @@ void frontend_run_boot_us(void) {
             if (boot_prompt_active_us != 0) {
                 front_end_message_update_us();
             } else {
+#ifndef VERSION_KR
                 s32 t = boot_demo_combo_cooldown_us;
                 if (t < 0) t = 0;
                 t = t - 1;
                 boot_demo_combo_cooldown_us = t;
                 if (t <= 0 && (((struct Pad *)hero_pad_us)->held & 0xF) == 0xF) {
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                     /* Holding all four shoulder buttons plays movie 0x20 at once. */
                     boot_demo_combo_cooldown_us = 180;
                     boot_demo_movie_wanted = 1;
@@ -327,12 +328,14 @@ void frontend_run_boot_us(void) {
                     boot_demo_combo_cooldown_us = 0;
                     boot_prompt_frames_us = 0;
 #endif
-                } else {
+                } else
+#endif
+                {
                     s32 st;
                     if (boot_screen_step_get() == 7) {
                         boot_screen_step_set(5);
                         D_001D4D40 = 1;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         if (boot_demo_movie_wanted != 0) {
                             boot_demo_movie_wanted = 0;
                             boot_movie_queue_us[0] = 0;
@@ -348,7 +351,7 @@ void frontend_run_boot_us(void) {
                         popup_queue_show_next(boot_movie_queue_us);
                         boot_screen_step_set(9);
                         boot_idle_frames_us = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         boot_demo_combo_cooldown_us = 180;
 #endif
                     } else if (boot_idle_frames_us++ > 0x1C20 && boot_screen_step_get() == 0) {
@@ -406,13 +409,13 @@ void frontend_run_boot_us(void) {
                             boot_screen_step_set(0);
                         }
                         boot_idle_frames_us = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         boot_demo_combo_cooldown_us = 180;
 #endif
                         break;
                     case 9:
                         boot_idle_frames_us = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         boot_demo_combo_cooldown_us = 180;
 #endif
                         boot_screen_step_set(10);

@@ -2360,8 +2360,15 @@ void mission_menu_update_details(void) {
             gui_element_set_text(0x1A000F,mission_menu_empty_text);
             gui_element_set_text(0x1A0010,mission_menu_unknown_text);
         }
+#ifdef VERSION_KR
         if(pvars->unk_24)
             gui_element_set_text(0x1A0011,text_get(pvars->unk_24));
+        else if(pvars->unk_1C==0xC8B)
+            gui_element_set_text(0x1A0011,text_get(0xC8B));
+#else
+        if(pvars->unk_24)
+            gui_element_set_text(0x1A0011,text_get(pvars->unk_24));
+#endif
         else gui_element_set_text(0x1A0011,0);
         if(pvars->unk_54) {
             gui_element_set_flags(0x1A0015,1,1);

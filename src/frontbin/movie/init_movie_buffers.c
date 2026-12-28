@@ -102,7 +102,7 @@ void queue_movie(s32 movie_id) {
     s32 movie_table;
     struct DiscToc2 *toc;
     s32 is_movie_1f;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
     s32 movie_size;
 #endif
     if (movie_id < 0) {
@@ -117,17 +117,21 @@ void queue_movie(s32 movie_id) {
     movie_table = (s32)toc + 8;
     entry_offset = (movie_index * 4 + 2) << 2;
     movie_sector = *(s32 *)(entry_offset + movie_table);
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
     movie_size = *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C;
 #endif
     language = current_language[0];
     if (popup_queue[0]) language = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
     movie_without_subtitles = movie_id == 0x2B;
     is_movie_1f = (u32)(movie_index - 0x1F) < 2;
     set_queued_movie(movie_sector + toc->unk_04, movie_size, (movie_index << 4) + movie_table, language, is_movie_1f);
 #else
+#ifdef VERSION_KR
+    is_movie_1f = (u32)(movie_index - 0x1F) < 2;
+#else
     is_movie_1f = movie_index == 0x1F;
+#endif
     set_queued_movie(movie_sector + toc->unk_04, *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C, (movie_index << 4) + movie_table, language, is_movie_1f);
 #endif
 }

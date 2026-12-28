@@ -47,8 +47,11 @@ void vendor_list_buttons_us(void) {
     s32 buy;
     VendorButtonRow *e;
 
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
     vendor_second_card_unused = 0;
+#endif
+#ifdef VERSION_KR
+    vendor_second_card_unused = mtap_get_connection(1) != 0;
 #endif
     if (((VendorListButtonsView *)vendor_screen_us)->unk_84 == 0 && D_L01_001E0FE0_004B9A80 < 2) {
         if ((hero_pad_us->menu_pressed & 0x2000) ||

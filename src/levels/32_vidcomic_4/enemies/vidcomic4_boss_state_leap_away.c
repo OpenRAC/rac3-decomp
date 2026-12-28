@@ -962,12 +962,20 @@ void vidcomic4_boss_state_turn(struct Moby *moby) {
     forward_speed = vidcomic4_boss_walk_speed_max * fabs_asm(forward_speed);
     if (forward_speed > 0.0f && pvars->state != 2 && pvars->state != -1 && pvars->state != 0) {
         velocity = pvars->velocity_90;
+#ifdef VERSION_KR
+        if (target_yaw != vidcomic4_boss_yaw_facing_pos_x) {
+            pvars->velocity_90 = velocity - vidcomic4_boss_walk_acceleration;
+        } else {
+            pvars->velocity_90 = velocity + vidcomic4_boss_walk_acceleration;
+        }
+#else
         if (target_yaw != vidcomic4_boss_yaw_facing_pos_x) {
             accel = -vidcomic4_boss_walk_acceleration;
         } else {
             accel = vidcomic4_boss_walk_acceleration;
         }
         pvars->velocity_90 = velocity + accel;
+#endif
     }
     abs_error = fabs_asm(yaw_error);
     collision = sphere_move_collide(moby, &moby->position, &pvars->velocity_90, &pvars->gravity, vidcomic4_boss_collision_radius, vidcomic4_boss_collision_radius,

@@ -64,7 +64,7 @@ void mp_create_open_us(CreateScreen *menu)
     mp_menu_scroll_arrow_set(menu, 1, 0.708000004f, 0.266000003f, 0.405000001f, 0.254999995f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 2, 0.708000004f, 0.630999982f, 0.405000001f, 0.460999995f, 0x332299DE);
     mp_menu_row_bars_set(menu, 0, 10, 0.293000013f, BY_VERSION(0.19685711f, 0.19685711f, 0.19685708f), BY_VERSION(0.050357163f, 0.050357163f, 0.050357193f), 0.389999986f, 0x332299DE);
-    mp_menu_row_bars_set(menu, 1, 2, 0.293000013f, 0.700428605f, 0.050357163f, 0.389999986f, 0x332299DE);
+    mp_menu_row_bars_set(menu, 1, 2, 0.293000013f, 0.700428605f, BY_VERSION(0.050357163f, 0.050357163f, 0.050357193f), 0.389999986f, 0x332299DE);
     mp_menu_highlight_set(menu, 0, 3, 3, 1.5f, 1.5f, 0.389999986f, 0.0350000001f, 0.0410000011f, 0.100000001f);
     mp_menu_enter(menu);
     mp_menu_select_item_us(menu, 0, 0);

@@ -959,6 +959,11 @@ void memcard_update(void) {
     case 31:
         if (memory_card_state.result >= 0x2800) {
             SaveChunk *ent;
+#ifdef VERSION_KR
+            /* The Korean version gives these two bits to every save of this size. */
+            old_save_bonus_record.unk_48 |= 0x41;
+            memory_card_state.c[memory_card_state.port].counter2++;
+#endif
             if (func_12DE00(memory_card_state.file) != 0) return;
             if (save_checksum_ok(save_global_image_chunks) != 0) {
                 ent = (SaveChunk *)(save_global_image_chunks + 8);

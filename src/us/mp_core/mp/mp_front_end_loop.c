@@ -120,7 +120,7 @@ void mp_front_end_loop_us(void) {
     } while (done == 0);
     mem = func_U_0012B9B0(0, 0x26000, 0);
     func_U_00198388(0x1000000, mem);
-#ifndef VERSION_ASIA
+#ifndef VERSION_JP
     func_U_00136D58();
     func_U_001371F8();
 #endif

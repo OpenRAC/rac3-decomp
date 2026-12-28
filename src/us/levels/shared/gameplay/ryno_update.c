@@ -247,7 +247,11 @@ void ryno_update_us(struct Moby *m) {
                     if (o->in_view == 0 || o->draw_dist <= 0 || o == 0 || o->state == 0xFE || o->state == 0xFD || rec == 0) {
                         continue;
                     }
+#ifdef VERSION_KR
+                    if ((0.0f < rec->health) == 0 && moby_is_class_500_to_540_us(o) == 0) {
+#else
                     if (!(0.0f < rec->health) && moby_is_class_500_to_540_us(o) == 0) {
+#endif
                         continue;
                     }
                     if (o->pclass == 0 || o->pclass->kind != 5) {
@@ -366,8 +370,13 @@ tail:
             c1 = x * 0.5f * 0.33333334f;
         } else {
             f32 x = (f32)v->glow;
+#ifdef VERSION_KR
+            c0 = x * 0.083333336f;
+            c2 = x * 0.8f * 0.083333336f;
+#else
             c2 = x * 0.8f * 0.083333336f;
             c0 = x * 0.083333336f;
+#endif
             c1 = x * 0.5f * 0.083333336f;
         }
         /* The muzzle point in each arm, as the rac2 twin writes it (UpdateLockOnWeapon, rac2's

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -53,9 +54,19 @@ void morphed_critter_burst_mp_us(struct MorphedCritterBurstRecord *self) {
         b.z = self->unk_10.z + rand_range_signed_mp_us(0.0f, 0.15f);
         s = rand_range_mp_us(3.0f, 7.0f);
         ang = angle_add_us(dir, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(150.0f)));
+#ifdef VERSION_KR
+        {
+            f32 part = fast_cos_us(ang) * NTSC_FRAME_TIME;
+            a.x = part * s;
+            part = fast_sin_us(ang) * NTSC_FRAME_TIME;
+            part = part * s;
+            a.y = part;
+        }
+#else
         s *= NTSC_FRAME_TIME;
         a.x = fast_cos_us(ang) * s;
         a.y = fast_sin_us(ang) * s;
+#endif
         a.z = 0.0f;
         a.z = rand_range_mp_us(5.0f, 10.0f) * NTSC_FRAME_TIME;
         particle_spawn_fluttering_scrap_us(&b, &a, 0xAA);

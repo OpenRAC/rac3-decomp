@@ -809,10 +809,12 @@ def own_objects(only=()):
 
 
 DIV_S = {3, 4}                  # the function codes of div.s and sqrt.s
+MTC1 = 0x11 << 5 | 4            # opcode and rs of mtc1
 
 
-def division_nops(words):
-    """How many nops stand in front of each div.s and sqrt.s of a function (tools/asm_filter.py)."""
+def division_nops(words, after_move=False):
+    """How many nops stand in front of each div.s and sqrt.s of a function (tools/asm_filter.py).
+    With `after_move`, without the one that the @ps2as assembler puts after an mtc1 by itself."""
     out = []
     for i, w in enumerate(words):
         if w >> 26 == 0x11 and w >> 21 & 31 == 16 and w & 0x3F in DIV_S:
@@ -822,6 +824,8 @@ def division_nops(words):
             n = i - 1 - j
             if n and j >= 0 and is_branch(words[j]):
                 n -= 1              # the first one is in the branch's delay slot
+            if n and after_move and words[j] >> 21 == MTC1:
+                n -= 1
             out.append(n)
     return out
 
@@ -924,15 +928,18 @@ def objects(jobs, only=(), reuse=True):
 
     # the padding of the divisions on this disc, for the functions that do not match without it
     divisions, padding, own_padding = {}, os.path.join(tmp, "divs_nops.txt"), os.path.join(tmp, "divs_nops_own.txt")
-    with open(padding, "w") as f, open(own_padding, "w") as g:
+    ps2as_padding = os.path.join(tmp, "divs_nops_ps2as.txt")
+    with open(padding, "w") as f, open(own_padding, "w") as g, open(ps2as_padding, "w") as h:
         for row in todo:
             base, data = next((b, d) for b, d in row[7] if b <= row[6] < b + len(d))
             i = row[6] - base
-            nops = division_nops(struct.unpack("<%dI" % (row[9] // 4), data[i:i + row[9] // 4 * 4]))
+            words = struct.unpack("<%dI" % (row[9] // 4), data[i:i + row[9] // 4 * 4])
+            nops = division_nops(words)
             if nops:
                 divisions[(row[0], row[1])] = nops
                 f.write("%s %s\n" % (row[5], " ".join("%dw" % n for n in nops)))
                 g.write("%s %s\n" % (row[5], " ".join("%d" % n for n in nops)))    # the div.s stay instructions
+                h.write("%s %s\n" % (row[5], " ".join("%d" % n for n in division_nops(words, after_move=True))))
 
     def one(row):
         done = compiled(row, "worker", {})
@@ -943,8 +950,9 @@ def objects(jobs, only=(), reuse=True):
             done = padded if padded[1] else done
         if done[1] is None and version.V == "kr":
             # Korea's build used the @ps2as assembler for files that the others gave to gcc's
-            for kind in ("worker", "padding_worker")[:1 + ((row[0], row[1]) in divisions)]:
-                other = compiled(row, kind, {"UYA_DIVS_NOPS": padding}, ["--as", "ps2as"])
+            for kind, table in (("worker", None), ("padding_worker", padding), ("ps2as_padding_worker", ps2as_padding))[
+                    :3 if (row[0], row[1]) in divisions else 1]:
+                other = compiled(row, kind, {"UYA_DIVS_NOPS": table} if table else {}, ["--as", "ps2as"])
                 if other[1]:
                     return other
         return done

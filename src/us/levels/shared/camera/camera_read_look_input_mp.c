@@ -21,7 +21,11 @@ void camera_read_look_input_mp_us(MpLookCamera *o, f32 *a1, f32 *a2) {
     struct MpGameCameraHeroes *e = &mp_game_camera_heroes_us[o->player];
     s32 idx = ((struct MpHero *)hero_local_get_us(o->player))->player_index;
     f32 f;
+#ifdef VERSION_KR
+    f32 k = 1.0f / DEG_TO_RAD(40.0f);
+#else
     f32 k = DEG_TO_RAD(40.0f);
+#endif
 
     if (q->unk_10 & 1) {
         *a1 = 0;
@@ -36,7 +40,11 @@ void camera_read_look_input_mp_us(MpLookCamera *o, f32 *a1, f32 *a2) {
     }
     if (q->unk_10 & 2) {
         *a2 = 0;
+#ifdef VERSION_KR
+        if (*a2 == 0) *a2 = q->unk_24 * k;
+#else
         if (*a2 == 0) *a2 = q->unk_24 / k;
+#endif
     } else {
         f = e->unk_134->unk_104;
         *a2 = -f;

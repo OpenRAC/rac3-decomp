@@ -153,6 +153,9 @@ fail:
             blast_pieces_spawn_us(a0, v, 0, 0.0f, 0.0f, 2.0f, 4, 0, 0, 1.0f, -1, 0, 9.0f, 1.0f, 0.0f, 0, -1, 1, 0x1010001);
             for (i = 0; i < 20; i++) {
                 f32 ang, r, z;
+#ifdef VERSION_KR
+                f32 way_x, way_y;
+#endif
                 vu0_v4 *pp = &p;
                 *(vu0_q *)pp = *(vu0_q *)&a0->position;
                 vec_jitter_us(pp, 0.25f);
@@ -160,11 +163,20 @@ fail:
                 ang = rand_angle_us();
                 r = rand_range_us(1.0f, 8.0f);
                 z = rand_range_us(2.0f, 6.0f);
+#ifndef VERSION_KR
                 r *= NTSC_FRAME_TIME;
+#endif
                 /* BUG: both limits are the same, so this is always 0.0. */
                 vec_scale_us(&u.s.d, v, rand_range_us(0.0f, 0.0f) * NTSC_FRAME_TIME);
+#ifdef VERSION_KR
+                way_x = fast_cos_us(ang) * NTSC_FRAME_TIME;
+                u.s.d.x += way_x * r;
+                way_y = fast_sin_us(ang) * NTSC_FRAME_TIME;
+                u.s.d.y += way_y * r;
+#else
                 u.s.d.x += fast_cos_us(ang) * r;
                 u.s.d.y += fast_sin_us(ang) * r;
+#endif
                 u.s.d.z += z * NTSC_FRAME_TIME;
                 u.s.b = u.s.d;
                 u.s.b.z -= 0.1666666716337204f;

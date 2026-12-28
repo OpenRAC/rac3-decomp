@@ -29,11 +29,30 @@ void blade_enemy_die_us(struct Moby *o)
 {
     struct BladeEnemyRecord *v = o->pvar;
     f32 d[4];
+#ifdef VERSION_KR
+    f32 part;
+    f32 reach;
+    f32 part_y;
+    f32 reach_y;
+#endif
 
+#ifdef VERSION_KR
+    part = fast_cos_us(v->angle);
+    part *= 0.5f;
+    reach = v->unk_2B8;
+    reach = blade_enemy_knockback_step_us < reach ? blade_enemy_knockback_step_us : reach;
+    d[0] = part * reach;
+    part_y = fast_sin_us(v->angle);
+    part_y *= 0.5f;
+    reach_y = v->unk_2B8;
+    reach_y = blade_enemy_knockback_step_us < reach_y ? blade_enemy_knockback_step_us : reach_y;
+    d[1] = part_y * reach_y;
+#else
     d[0] = fast_cos_us(v->angle) *
            (blade_enemy_knockback_step_us < v->unk_2B8 ? blade_enemy_knockback_step_us * 0.5f : v->unk_2B8 * 0.5f);
     d[1] = fast_sin_us(v->angle) *
            (blade_enemy_knockback_step_us < v->unk_2B8 ? blade_enemy_knockback_step_us * 0.5f : v->unk_2B8 * 0.5f);
+#endif
     d[2] = 0.0f;
     moby_play_sound_us(0, 0, o);
     moby_debris_throw((s32)o, 0x3FF, (u8 *)d, 3, 3, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 1.0f);

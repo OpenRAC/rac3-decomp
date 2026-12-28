@@ -72,12 +72,14 @@ void shock_cannon_ray_update_us(struct Moby *obj) {
             t=rand_range_us(0.0f,1.0f);
             vec3_lerp_us(&w.spawn,vars,&w.center,t);
             spin=rand_below_us(255);
-            angle=-(vars->unk_60*180.0f/DEG_TO_RAD(180.0f));
+            angle=-BY_VERSION(vars->unk_60 * 180.0f / DEG_TO_RAD(180.0f), vars->unk_60 * 180.0f / DEG_TO_RAD(180.0f), vars->unk_60 * 57.295776f);
             t*=20.0f;
             t-=angle;
+#ifndef VERSION_KR
             angle*=0.01f;
+#endif
             life=t;
-            size=1.8f-angle*5.0f;
+            size=1.8f-BY_VERSION(angle*5.0f, angle*5.0f, angle*0.01f*5.0f);
             if (life>=10) life=9;
             else if (life<2) life=2;
             w.spawn.x+=rand_range_signed_us(0.0f,0.04f);

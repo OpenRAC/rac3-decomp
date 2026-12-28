@@ -39,10 +39,14 @@ void holostar_boss_init(struct Moby *self)
         v->damage.max_health = holostar_boss_default_health;
     if (D_L23_001DDFE0_003B2090 > 0) {
         f = 1.0f - D_L23_001DDFE0_003B2090 * 0.1f;
+#ifdef VERSION_KR
+        s = f > 0.25f ? f : 0.25f;
+#else
         if (f > 0.25f)
             s = f;
         else
             s = 0.25f;
+#endif
         v->damage.max_health = v->damage.max_health * s;
     }
     v->damage.health = v->damage.max_health;

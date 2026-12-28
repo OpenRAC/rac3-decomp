@@ -196,11 +196,16 @@ f32 math_soft_clamp(f32 x, f32 lo, f32 hi) {
         negative = 1;
     }
     if (0.4f < offset) {
+#ifdef VERSION_KR
+        offset = (offset - 0.4f) * 0.5f + 0.4f;
+        offset = offset < 0.5f ? offset : 0.5f;
+#else
         f32 eased = (offset - 0.4f) * 0.5f + 0.4f;
 
         if (0.5f < eased)
             eased = 0.5f;
         offset = eased;
+#endif
     }
     if (negative)
         offset = -offset;

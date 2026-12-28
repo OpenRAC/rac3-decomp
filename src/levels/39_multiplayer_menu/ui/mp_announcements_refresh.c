@@ -331,8 +331,12 @@ void *mp_ignore_list_screen_init(const s32 menu_address) {
     f32 label_y;
     f32 text_x = 0.475f;
     f32 text_width = 0.41f;
+#ifdef VERSION_KR
+    f32 bar_height;
+#else
     f32 bar_height = 0.04f;
     f32 zero = 0.0f;
+#endif
 
     mp_menu_init(menu);
     menu->unk_60 = mp_ignore_list_screen_vtable;
@@ -343,6 +347,9 @@ void *mp_ignore_list_screen_init(const s32 menu_address) {
     label_y += 0.05f;
     A_init_0068E160(&label1, (s32)text_get(0x10ED), 0.687f, label_y, 1.0f, 1.0f);
     label_y += 0.05f;
+#ifdef VERSION_KR
+    bar_height = 0.04f;
+#endif
     A_init_0068E160(&label2, (s32)text_get(0xFC1), 0.687f, label_y, 1.0f, 1.0f);
     A_init_0068E160(&label3, (s32)text_get(0xFC2), 0.27f, 0.185f, 1.0f, 1.0f);
     field_y = 0.182f;
@@ -354,10 +361,10 @@ void *mp_ignore_list_screen_init(const s32 menu_address) {
     field_y += 0.047f;
     T_init_0068E160(&text3, (s32)text_get(0x1101), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
     field_y += 0.047f;
-    C_init_0068E160(&bar0, (s32)mp_ignore_list_empty_string, 0.877f, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
-    C_init_0068E160(&bar1, (s32)mp_ignore_list_empty_string, 0.877f - bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
-    C_init_0068E160(&bar2, (s32)mp_ignore_list_empty_string, 0.877f - 2 * bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
-    C_init_0068E160(&bar3, (s32)mp_ignore_list_empty_string, 0.877f - 3 * bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
+    C_init_0068E160(&bar0, (s32)mp_ignore_list_empty_string, 0.877f, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, BY_VERSION(zero, zero, 0.0f), 1.0f);
+    C_init_0068E160(&bar1, (s32)mp_ignore_list_empty_string, 0.877f - bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, BY_VERSION(zero, zero, 0.0f), 1.0f);
+    C_init_0068E160(&bar2, (s32)mp_ignore_list_empty_string, 0.877f - 2 * bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, BY_VERSION(zero, zero, 0.0f), 1.0f);
+    C_init_0068E160(&bar3, (s32)mp_ignore_list_empty_string, 0.877f - 3 * bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, BY_VERSION(zero, zero, 0.0f), 1.0f);
     T_init_0068E160(&text4, (s32)text_get(0x160B), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
     field_y += 0.047f;
     T_init_0068E160(&text5, (s32)text_get(0x12A4), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);

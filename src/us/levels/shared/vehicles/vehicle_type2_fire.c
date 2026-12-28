@@ -79,9 +79,18 @@ void vehicle_type2_fire_us(struct Moby *self) {
     moby_joint_matrix_us(self, o->muzzle_index, &L);
     if (o->lock_progress >= 0.9f) {
         f32 f21;
+#ifdef VERSION_KR
+        f32 reach;
+#endif
 
         f20 = (o->lock_progress - 0.9f) / 0.100000024f;
+#ifdef VERSION_KR
+        f21 = vec_distance_us(&L.v30, &o->aim_point);
+        reach = 1.2500001192092896f;
+        f21 = f21 / reach;
+#else
         f21 = vec_distance_us(&L.v30, &o->aim_point) / 1.2500001192092896f;
+#endif
         moby_aim_point_mp(o->moby, &L.v50, 0);
         vec_scale_us(&L.v60, o->unk_2A0, f21 * f20);
         vec_add_ab(&L.v50, &L.v50, &L.v60);

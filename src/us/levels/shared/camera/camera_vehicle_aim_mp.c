@@ -102,7 +102,7 @@ void camera_vehicle_aim_mp_us(struct CameraVehicleAimRecord *a0)
             if (net_camera_invert_x_us[b][s] != 0) {
                 sign = -1.0f;
             }
-#ifndef VERSION_ASIA
+#ifndef VERSION_JP
             if (b == 0) {
                 sign = 1.0f;
             }

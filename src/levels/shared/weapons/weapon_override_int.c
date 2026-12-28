@@ -55,7 +55,12 @@ void weapon_override_float(s32 weapon_id, f32 value, f32 *stat) {
     struct MpWeaponTable *weapon = &mp_weapon_table_00672898[weapon_id];
     value = value - (f32)weapon->primary;
     difference = fabs_asm(current - value);
+#ifdef VERSION_KR
+    slack = current * 0.5f;
+    slack = slack > 5.0f ? slack : 5.0f;
+#else
     slack = 5.0f < half ? half : 5.0f;
+#endif
     if (value > 0.0f && (value < current || difference < slack)) *stat = value;
 }
 /* localdecomp:end func_L39_00672898 */

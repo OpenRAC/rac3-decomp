@@ -31,7 +31,7 @@ extern void list_widget_set_panel_style_us(s32 *, s32, f32, f32, f32);
 extern void list_widget_set_column_alignment_us(s32 *, s32, s32, s32);
 extern void options_screen_refresh_rows(void);
 
-/* Sets up the options screen's list of seven rows from a descriptor, with its highlight,
+/* Sets up the options screen's list of rows from a descriptor, with its highlight,
    rectangle, panel style and column alignment, then fills the rows. */
 void options_screen_setup_list_us(void) {
     OptionsScreenCreateElementsOptionsListDesc d;
@@ -41,10 +41,18 @@ void options_screen_setup_list_us(void) {
     D_L01_001D8D90_0048CE58 = ASIA_OR(7, 8);
     d.unk_00 = pause_menu_list_buffer_size();
     d.unk_04 = save_screen_text_buffer_us(0);
+#ifdef VERSION_KR
+    /* The Korean version spreads the rows over a fixed height. */
+    x = D_L01_001D8D90_0048CE58;
+    options_screen_row_spacing_us = (f32)(x + 1) * 0.0532f / (f32)x;
+#endif
     d.unk_18 = 1.0f;
     d.unk_1C = options_screen_menu_top_y_us;
+#ifdef VERSION_KR
+    d.unk_08 = 0x14;
+#endif
     d.unk_20 = options_screen_row_spacing_us;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
     d.unk_08 = 0x14;
     d.unk_14 = 2;
 #endif
@@ -58,6 +66,8 @@ void options_screen_setup_list_us(void) {
     d.visible_rows = n;
 #ifndef VERSION_ASIA
     d.unk_08 = 0x14;
+#endif
+#ifndef VERSION_JP
     d.unk_14 = 2;
 #endif
     d.row_count = x;

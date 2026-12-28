@@ -183,9 +183,23 @@ void explosion_draw(struct Moby *moby) {
     }
     if (pvars->unk_18 != 0) {
         if (pvars->unk_02 - pvars->unk_00 < 10) {
+#ifdef VERSION_KR
+            {
+                f32 part = (pvars->unk_02 - pvars->unk_00) / 10.0f;
+                screen_distortion_quad_draw(&moby->position, 0x3B, pvars->unk_08 + (pvars->unk_0C - pvars->unk_08) * part, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            }
+#else
             screen_distortion_quad_draw(&moby->position, 0x3B, pvars->unk_08 + (pvars->unk_0C - pvars->unk_08) * ((f32)(pvars->unk_02 - pvars->unk_00) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#endif
         } else if ((u16)(pvars->unk_00 - 0x2E) < 4) {
+#ifdef VERSION_KR
+            {
+                f32 part = (pvars->unk_00 - 0x2D) / 10.0f;
+                screen_distortion_quad_draw(&moby->position, 0x3B, pvars->unk_08 + (pvars->unk_0C - pvars->unk_08) * part, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            }
+#else
             screen_distortion_quad_draw(&moby->position, 0x3B, pvars->unk_08 + (pvars->unk_0C - pvars->unk_08) * ((f32)(pvars->unk_00 - 0x2D) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#endif
         }
     }
 }

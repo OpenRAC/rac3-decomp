@@ -64,6 +64,9 @@ void launch_pad_update_us(struct Moby *a0)
     vu0_v4 t[8];
     vu0_q x, y, r;
     f32 f20, f21, f22, d, zz;
+#ifdef VERSION_KR
+    f32 reach;
+#endif
     s32 n;
     char buf[0x20];
 
@@ -139,10 +142,18 @@ void launch_pad_update_us(struct Moby *a0)
                 f20 = hero_state86_jump_gravity_obani_us;
                 __asm__("lqc2 %0, %1" : "=j"(x) : "m"(v->unk_20));
                 __asm__("vsub.xyz %0, %1, %2" : "=j"(r) : "j"(x), "j"(y));
+#ifdef VERSION_KR
+                reach = d * 0.00027777778450399637f;
+#else
                 f20 = f20 * 0.00027777778450399637f;
+#endif
                 __asm__("sqc2 %1, %0" : "=m"(t[0]) : "j"(r));
                 t[0].z = f21;
+#ifdef VERSION_KR
+                f20 = f20 * reach;
+#else
                 f20 = f20 * d;
+#endif
                 f20 = f20 * f22;
                 f20 = f20 / hero_state86_jump_height_obani_us;
                 set_vector_length_xy_us(&v->unk_10, &t[0], sqrt_asm((f20 + f20) * d));

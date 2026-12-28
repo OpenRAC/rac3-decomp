@@ -205,7 +205,11 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
         }
         moby_point_position_us(a0, 0, &tmp);
         v = tmp;
+#ifdef VERSION_KR
+        v.x += a0->matrix[0].x * -0.6f;
+#else
         v.x += -a0->matrix[0].x * 0.6f;
+#endif
         v.y -= 0.24f;
         v.z += 0.15f;
         a = 0x7F - p->timer2 * 4;

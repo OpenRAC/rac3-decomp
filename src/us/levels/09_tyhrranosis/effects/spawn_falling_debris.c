@@ -45,8 +45,13 @@ void spawn_falling_debris_us(struct Moby *a0) {
     ang = rand_angle_us();
     v = *(vu0_v4 *)&a0->position;
     s = fast_cos_us(ang);
+#ifdef VERSION_KR
+    lo = scale * 4.0f;
+    scale = scale * 8.0f;
+#else
     scale = scale * 8.0f;
     lo = scale * 0.5f;
+#endif
     s *= rand_range_us(lo, scale);
     v.x += s;
     c = fast_sin_us(ang);

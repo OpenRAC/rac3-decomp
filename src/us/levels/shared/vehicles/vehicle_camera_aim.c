@@ -91,7 +91,7 @@ void vehicle_camera_aim_us(struct CameraVehicleAimRecord *a0)
             if (camera_invert_h_options_us[b].v != 0) {
                 sign = -1.0f;
             }
-#ifndef VERSION_ASIA
+#ifndef VERSION_JP
             if (b == 0) {
                 sign = 1.0f;
             }

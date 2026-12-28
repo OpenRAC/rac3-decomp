@@ -1791,7 +1791,6 @@ func_0029D088	mp_core	4	remnant
 func_0029D190	mp_core	4	remnant
 func_0029D228	mp_core	156	remnant
 func_0029FDF8	mp_core	4	remnant
-func_0029FE00	mp_core	220	asm
 func_002A0478	mp_core	28	remnant
 func_002A0550	mp_core	4	remnant
 func_002A06D0	mp_core	4	remnant
@@ -2715,7 +2714,6 @@ func_L39_005EBE48	levels	12	remnant
 func_L39_005EDD98	levels	8	asm
 func_L39_005EDDA0	levels	4	remnant
 func_L39_005F85B0	levels	28	remnant
-func_L39_005FFDE8	levels	220	asm
 func_L39_006029F8	levels	116	remnant
 func_L39_00603C38	levels	12	remnant
 func_L39_00604268	levels	4	remnant

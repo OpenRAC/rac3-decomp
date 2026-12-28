@@ -157,9 +157,16 @@ void tether_beam_draw_us(struct Moby *a0) {
         s = rand_range_us(0.4f, 0.6f);
         sc = rand_range_us(4.5f, 6.0f);
         ang = angle_add_us(dang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+#ifdef VERSION_KR
+        vel.x = fast_cos_us(ang) * NTSC_FRAME_TIME;
+        vel.x *= sc;
+        vel.y = fast_sin_us(ang) * NTSC_FRAME_TIME;
+        vel.y *= sc;
+#else
         sc *= NTSC_FRAME_TIME;
         vel.x = fast_cos_us(ang) * sc;
         vel.y = fast_sin_us(ang) * sc;
+#endif
         vel.z = 0.0f;
         vel.z = rand_range_us(0.0f, 0.5f);
         vel.z *= NTSC_FRAME_TIME;
@@ -167,9 +174,11 @@ void tether_beam_draw_us(struct Moby *a0) {
                           s * 210000.0f, 2100.0f, 0.00444444455f, 6);
         n = -(n * 2);
         k = rand_int_us(15, 25);
+#ifndef VERSION_KR
         s *= 3.0f;
+#endif
         r = particle_spawn_sprite_us(&start, &vel, (k), 0xFF20, n, 0x30, 0x30,
-                              s * 210000.0f, 4200.0f, 0.00444444455f, 0);
+                              s * BY_VERSION(210000.0f, 210000.0f, 630000.0f), 4200.0f, 0.00444444455f, 0);
         if (r != 0) {
             r->texture = sparkle_textures_us[0][0];
         }

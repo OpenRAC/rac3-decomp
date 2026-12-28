@@ -184,13 +184,24 @@ s32 ship_flight_step_us(struct Moby *o, struct TransportVars *s) {
         }
         tgt.z = fast_atan2_us(d2.x, d2.y);
     }
+#ifdef VERSION_KR
+    angle_approach(&o->rotation.y, tgt.y, s->unk_134, 0, D_L01_001DECE4_003C64B8 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                      D_L01_001DECE4_003C64B8 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L01_001DECE8_003C64B8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    angle_approach(&o->rotation.z, tgt.z, &s->goal_138, 0, D_L01_001DECEC_003C64B8 * DEG_TO_RAD(1.0f) * 0.000277777785f,
+                      D_L01_001DECEC_003C64B8 * DEG_TO_RAD(1.0f) * 0.000277777785f, D_L01_001DECF0_003C64B8 * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+#else
     lim4 = DEG_TO_RAD(1.0f);
     angle_approach(&o->rotation.y, tgt.y, s->unk_134, 0, D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f,
                       D_L01_001DECE4_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECE8_003C64B8 * lim4 * NTSC_FRAME_TIME);
     angle_approach(&o->rotation.z, tgt.z, &s->goal_138, 0, D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f,
                       D_L01_001DECEC_003C64B8 * lim4 * 0.000277777785f, D_L01_001DECF0_003C64B8 * lim4 * NTSC_FRAME_TIME);
+#endif
     tgt.x = angle_add_us(tgt.x, s->goal_138 * s->dist * D_L01_001DED00_003C64B8);
+#ifdef VERSION_KR
+    lim5 = D_L01_001DECF4_003C64B8 * DEG_TO_RAD(1.0f);
+#else
     lim5 = D_L01_001DECF4_003C64B8 * lim4;
+#endif
     if (lim5 < tgt.x) {
         tgt.x = lim5;
     } else if (tgt.x < -lim5) {

@@ -115,8 +115,18 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
                 VF0.y = moby->position.y + rand_range_signed_us(0.0f, 0.15000000596046448f);
                 VF0.z = moby->position.z - 0.30000001192092896f;
                 yaw = angle_add_us(yaw, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
+#ifdef VERSION_KR
+                {
+                    f32 speed = 10.0f;
+                    f32 part = fast_cos_us(yaw) * NTSC_FRAME_TIME;
+                    V100.x = part * speed;
+                    part = fast_sin_us(yaw) * NTSC_FRAME_TIME;
+                    V100.y = part * speed;
+                }
+#else
                 V100.x = fast_cos_us(yaw) * 0.166666672f;
                 V100.y = fast_sin_us(yaw) * 0.166666672f;
+#endif
                 V100.z = 0.0f;
                 life = (rand_int_us(10, 30));
                 /* BUG: the limits are the wrong way round, so this is always -2. */

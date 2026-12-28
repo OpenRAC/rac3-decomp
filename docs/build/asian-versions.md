@@ -92,6 +92,20 @@ The option also shows how other parts were written. These forms give the same co
 | one product of two constants | `x * a * b` in one expression |
 | two products | `x * a` is in a variable of its own, or is the result of an inline function |
 | the same register for a value before and after its limit | one variable: `v = v < 0.0f ? 0.0f : v;` |
+| `min.s` with its two operands swapped | the same limit the other way round: `K < v ? K : v` |
+| `sqrt.s`, then a multiplication by 1 / r | `d = sqrt_asm(d); ratio = d * (1.0f / r);` |
+| no `nop` in front of a loop where NTSC-U has one | no `do { } while (0)` around the lines, where NTSC-U has one |
+
+A speed along an angle is the most common case. NTSC-U multiplies the speed by the frame time first. Korea does it with
+the cosine and the sine, each in a variable of its own:
+
+    way_x = fast_cos(angle) * NTSC_FRAME_TIME;
+    velocity.x += way_x * speed;
+
+So these places have two versions of the lines.
+
+Some files of Korea were assembled by the SDK's `ps2as` instead of gcc's `as`. That one adds a `nop` between an `mtc1`
+and a `div.s` by itself. `objects` tries both, with a count of the `nop`s that leaves this one out.
 
 Most often, the original writes a value directly in the call that uses it, also a random number or a long product:
 `spawn(&pos, rand_int(-2, 2), scale * 0.15f * 210000.0f)`. Code with a helper variable for each argument gives the same
@@ -101,8 +115,8 @@ bytes on PAL and NTSC-U, but not on the Korean disc.
 
 | | Functions done | Code | Data |
 | --- | --- | --- | --- |
-| Japan | 20,002 of 20,144 | 98.76% | 100% |
-| Korea | 19,671 of 20,234 | 91.27% | 100% |
+| Japan | 20,004 of 20,144 | 98.77% | 100% |
+| Korea | 19,847 of 20,234 | 94.30% | 100% |
 
 Every program of both discs is linked and equals the disc: what does not match in C is linked from assembly. The counts
 include assembly that is assembly on every disc, as on PAL and NTSC-U ([building.md](building.md)). The reports come

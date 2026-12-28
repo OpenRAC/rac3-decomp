@@ -55,12 +55,27 @@ void breakable_prop_small_update_us(struct Moby *m) {
         vec_scale_us(&a, &a, 2.7311213f);
         *(vu0_q *)&b = 0;
         b.z = -0.116666675f;
+#ifdef VERSION_KR
+        {
+            f32 size = m->scale * 1.5f;
+            moby_particle_spray_us(m, &a, 0.1f, &b, 0x14, 0, 0, 0.15f, size * 2.7311213f, 20.0f, 1.0f);
+        }
+#else
         moby_particle_spray_us(m, &a, 0.1f, &b, 0x14, 0, 0, 0.15f, m->scale * 4.096682f, 20.0f, 1.0f);
+#endif
         vec_scale_us(&a, &a, m->scale);
         vec_rotate_by_matrix_us(&a, &a, &m->matrix[0]);
         vec_add_ab(&a, &a, &m->position);
+#ifdef VERSION_KR
+        {
+            f32 size = D_001DF574_sda * 2.7311213f;
+            explosion_spawn_us(&a, 0, 0, 0, 0, 2, 5, 0, size * m->scale, 0.0f, 0.0f, 0.0f,
+                          0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x8EFFFE, 0x40FFFD, 0, 0, 0, 0, 0x8EFFFE, 0x40FFFD, 0, 0);
+        }
+#else
         explosion_spawn_us(&a, 0, 0, 0, 0, 2, 5, 0, D_001DF574_sda * 2.7311213f * m->scale, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x8EFFFE, 0x40FFFD, 0, 0, 0, 0, 0x8EFFFE, 0x40FFFD, 0, 0);
+#endif
         bolts_drop_level(m, 1, 0.0f);
         moby_remove_us(m);
     } else if (frame_counter_tyhrranosis_us == 0) {

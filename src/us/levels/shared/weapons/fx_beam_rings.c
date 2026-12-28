@@ -33,8 +33,17 @@ extern void vec_scale_us(void *, void *, f32);
 void fx_beam_rings_us(W16Line *line, W16Params *p) {
     vu0_v4 dir, cam, cross, from, to;
     W16Draw draw;
+#ifdef VERSION_KR
+    f32 seg;
+#endif
     W16Vals vals;
+#ifdef VERSION_KR
+    f32 layer_offset;
+    f32 t, wide, total, current, firstWide, next, r;
+    f32 period;
+#else
     f32 t, wide, total, current, firstWide, seg, end, next, r;
+#endif
     s32 elapsed;
     if (!line->state) return;
     if (!p) p = &D_L01_002C54F0_00409448;
@@ -66,15 +75,28 @@ void fx_beam_rings_us(W16Line *line, W16Params *p) {
     t = (1.0f / (p->p0 * p->p2));
     vals.v[0] = r / (1.0f / p->p1) - 8.0f;
     r = fast_fmod((f32)D_L01_001DFBC0_00409448, t);
+#ifdef VERSION_KR
+    period = (1.0f / (p->p1 * p->p3));
+#else
     t = (1.0f / (p->p1 * p->p3));
+#endif
     vals.v[3] = r / (1.0f / (p->p0 * p->p2)) - 8.0f;
+#ifdef VERSION_KR
+    r = fast_fmod((f32)D_L01_001DFBC0_00409448, period);
+    layer_offset = r / (1.0f / (p->p1 * p->p3)) - 8.0f;
+#else
     r = fast_fmod((f32)D_L01_001DFBC0_00409448, t);
     t = r / (1.0f / (p->p1 * p->p3)) - 8.0f;
+#endif
     draw.a = &from; draw.b = &to; draw.cross = &cross;
     draw.width = wide; draw.other = wide;
     draw.f0 = &vals.v[0]; draw.f1 = &vals.v[1]; draw.f2 = &vals.v[2]; draw.f3 = &vals.v[3];
     draw.unk_28 = p->a; draw.b2c = p->b;
+#ifdef VERSION_KR
+    vals.v[2] = layer_offset;
+#else
     vals.v[2] = t;
+#endif
     random_point_near_us(8, 0);
     random_point_near_us(20, 0xff9000000260UL);
     random_point_near_us(71, 0x513f1);
@@ -85,10 +107,15 @@ void fx_beam_rings_us(W16Line *line, W16Params *p) {
         if (total < seg) seg = total;
         from = line->from;
         vec_scale_us(&to, &dir, seg);
+#ifndef VERSION_KR
         current = seg + current;
+#endif
         vec_add_ab(&to, &to, &line->from);
         draw.width = firstWide; draw.length = seg;
         beam_piece_draw_lod((BeamPieceParams *)p, (BeamPieceSegment *)&draw);
+#ifdef VERSION_KR
+        current = seg + current;
+#endif
         draw.width = wide;
     }
     while (current < total - 0.05f) {

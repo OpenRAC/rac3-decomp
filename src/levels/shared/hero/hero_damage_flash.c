@@ -857,6 +857,9 @@ void hero_shadow_update(void) {
     vu0_v4 light_dir, from, to;
     f32 target_pitch, pitch_step, f0, f1, f2, half_range, centre_z, bottom_z;
     f32 f20, f21, ground_z, lowest_z, highest_z, light_yaw;
+#ifdef VERSION_KR
+    f32 yaw_cos, yaw_sin;
+#endif
     s32 i, overhead;
 
     if (hero.state_type == 0x12 || hero.state == 0x7F || hero.state == 0x31) {
@@ -901,6 +904,15 @@ void hero_shadow_update(void) {
     (*(HeroShadow *)&(*(struct Hero *)&hero)).light_pitch = angle_add((*(HeroShadow *)&(*(struct Hero *)&hero)).light_pitch, pitch_step);
     get_moby_light_direction((struct Moby *)hero.body_moby, &light_dir);
     light_yaw = fast_atan2(light_dir.x, light_dir.y);
+#ifdef VERSION_KR
+    yaw_cos = fast_cos(light_yaw);
+    yaw_sin = fast_sin(light_yaw);
+    f0 = fast_cos((*(HeroShadow *)&(*(struct Hero *)&hero)).light_pitch);
+    yaw_cos *= f0;
+    yaw_sin *= f0;
+    light_dir.y = yaw_sin;
+    light_dir.x = yaw_cos;
+#else
     f21 = fast_cos(light_yaw);
     f20 = fast_sin(light_yaw);
     f0 = fast_cos((*(HeroShadow *)&(*(struct Hero *)&hero)).light_pitch);
@@ -908,6 +920,7 @@ void hero_shadow_update(void) {
     f20 *= f0;
     light_dir.y = f20;
     light_dir.x = f21;
+#endif
     light_dir.z = -fast_sin((*(HeroShadow *)&(*(struct Hero *)&hero)).light_pitch);
     *(vu0_v4 *)&hero_shadow_light_dir = light_dir;
     ground_z = hero.ground_z;

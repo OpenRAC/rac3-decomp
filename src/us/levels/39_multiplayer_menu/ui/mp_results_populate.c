@@ -217,21 +217,31 @@ void mp_results_populate_us(struct MpResultsPage *a0)
             total = 1.0f;
         }
         if (mp_results_block_us.unk_818 == 1) {
+#ifdef VERSION_KR
+            total += 5.0f;
+            total = total < mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8] ? mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8] : total;
+#else
             f32 f = total + 5.0f;
             f = f < mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8] ? mp_results_block_us.unk_1A0[mp_results_block_us.unk_1A8] : f;
             total = f;
+#endif
         }
     }
 
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
     narrow = (42.0f / 60.0f);
 #endif
     one = 1.0f;
+#ifdef VERSION_KR
+    narrow = 0.7f;
     p->w[0x15]->vt->unk_B8(p->w[0x15], text_get_us(0x1332));
+#else
+    p->w[0x15]->vt->unk_B8(p->w[0x15], text_get_us(0x1332));
+#endif
     p->w[0x16]->vt->unk_B8(p->w[0x16], text_get_us(0x1336));
     p->w[0x17]->vt->unk_B8(p->w[0x17], text_get_us(0x1337));
 #ifdef VERSION_ASIA
-    p->w[0x19]->vt->unk_38(p->w[0x19], narrow, one);
+    p->w[0x19]->vt->unk_38(p->w[0x19], BY_VERSION(one, narrow, one), one);
     p->w[0x18]->vt->unk_38(p->w[0x18], narrow, one);
 #else
     p->w[0x19]->vt->unk_38(p->w[0x19], one, one);

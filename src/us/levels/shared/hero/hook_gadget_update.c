@@ -160,8 +160,13 @@ void hook_gadget_update_us(struct Moby *moby) {
         }
         if (!hero_us.no_firing) {
             if (hero_us.arc_target) {
+#ifdef VERSION_KR
+                f32 part = vec_distance_us(&D_L01_001E2A40_002FE9C8, &hero_us.arc_target->position) / 50.0f;
+                f32 scale = fabs_asm(0.9f - part * 0.65f);
+#else
                 f32 scale = fabs_asm(0.9f - vec_distance_us(&D_L01_001E2A40_002FE9C8,
                                     &hero_us.arc_target->position) / 50.0f * 0.65f);
+#endif
                 frame.work.rgba = *(vu0_q *)&hero_us.arc_target->position;
                 reticle_marker_add(0, (s32)moby, 0xFF0FFF0F, &frame.work.rgba, scale, 0x26, 0.0f, -1, 90.0f, 4, 0.5f, 0.5f, 40.0f, 40.0f);
                 vec_sub_ba(&frame.delta, &hero_us.arc_target->position, &frame.origin);

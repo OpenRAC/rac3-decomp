@@ -161,16 +161,29 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 particle_spawn_cold_splash(&b, &a, f20, D_L02_001DDD38, D_L02_001DDD3C, rand_int_us(120, 240), 0);
             }
             for (k = 0; k < D_L02_001DDCE4_003A1BA8; k++) { f32 ang2, hgt, rad;
+#ifdef VERSION_KR
+            f32 way_x;
+            f32 way_y;
+#endif
                 a = self->pos;
                 vec_jitter_us(&a, D_L02_001DDCEC_003A1BA8);
                 ang2 = rand_angle_us();
                 rad = rand_range_us(D_L02_001DDCF8_003A1BA8, D_L02_001DDCFC_003A1BA8);
                 hgt = rand_range_us(D_L02_001DDD00_003A1BA8, D_L02_001DDD04_003A1BA8);
+#ifdef VERSION_KR
+                qzero(&b);
+                way_x = fast_cos_us(ang2) * NTSC_FRAME_TIME;
+                b.x += way_x * rad;
+                way_y = fast_sin_us(ang2) * NTSC_FRAME_TIME;
+                b.y += way_y * rad;
+                b.z += hgt * NTSC_FRAME_TIME;
+#else
                 rad = rad * NTSC_FRAME_TIME;
                 qzero(&b);
                 b.x += fast_cos_us(ang2) * rad;
                 b.y += fast_sin_us(ang2) * rad;
                 b.z += hgt * NTSC_FRAME_TIME;
+#endif
                 c = b;
                 c.z -= D_L02_001DDD08_003A1BA8 * 0.00027777778450399637f * (f32)(D_L02_001DDD28_003A1BA8);
                 for (j = 0; j < D_L02_001DDCE8_003A1BA8; j++) {
@@ -264,16 +277,29 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                     particle_spawn_cold_splash(&b, &a, f20, D_L02_001DDD38, D_L02_001DDD3C, rand_int_us(120, 240), 0);
                 }
                 for (k = 0; k < D_L02_001DDCE4_003A1BA8; k++) { f32 ang2, hgt, rad;
+#ifdef VERSION_KR
+            f32 way_x;
+            f32 way_y;
+#endif
                     a = self->pos;
                     vec_jitter_us(&a, D_L02_001DDCEC_003A1BA8);
                     ang2 = rand_angle_us();
                     rad = rand_range_us(D_L02_001DDCF8_003A1BA8, D_L02_001DDCFC_003A1BA8);
                     hgt = rand_range_us(D_L02_001DDD00_003A1BA8, D_L02_001DDD04_003A1BA8);
+#ifdef VERSION_KR
+                    qzero(&b);
+                    way_x = fast_cos_us(ang2) * NTSC_FRAME_TIME;
+                    b.x += way_x * rad;
+                    way_y = fast_sin_us(ang2) * NTSC_FRAME_TIME;
+                    b.y += way_y * rad;
+                    b.z += hgt * NTSC_FRAME_TIME;
+#else
                     rad = rad * NTSC_FRAME_TIME;
                     qzero(&b);
                     b.x += fast_cos_us(ang2) * rad;
                     b.y += fast_sin_us(ang2) * rad;
                     b.z += hgt * NTSC_FRAME_TIME;
+#endif
                     c = b;
                     c.z -= D_L02_001DDD08_003A1BA8 * 0.00027777778450399637f * (f32)(D_L02_001DDD28_003A1BA8);
                     for (j = 0; j < D_L02_001DDCE8_003A1BA8; j++) {

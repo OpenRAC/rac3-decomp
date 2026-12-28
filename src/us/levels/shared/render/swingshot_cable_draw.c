@@ -118,11 +118,18 @@ void swingshot_cable_draw_us(struct Self_0052AA00 *self) {
         s = rand_range_mp_us(0.4f, 0.6f);
         sc = rand_range_mp_us(4.5f, 6.0f);
         ang = angle_add_us(dang, rand_range_signed_mp_us(0.0f, DEG_TO_RAD(80.0f)));
+#ifdef VERSION_KR
+        vel.x = fast_cos_us(ang) * NTSC_FRAME_TIME;
+        vel.x *= sc;
+        vel.y = fast_sin_us(ang) * NTSC_FRAME_TIME;
+        vel.y *= sc;
+#else
         sc *= NTSC_FRAME_TIME;
         vel.x = fast_cos_us(ang);
         vel.x *= sc;
         vel.y = fast_sin_us(ang);
         vel.y *= sc;
+#endif
         vel.z = 0.0f;
         vel.z = rand_range_mp_us(0.0f, 0.5f);
         vel.z *= NTSC_FRAME_TIME;
@@ -130,9 +137,11 @@ void swingshot_cable_draw_us(struct Self_0052AA00 *self) {
                           s * 210000.0f, 2100.0f, 0.0044444446f, 6);
         n = -(n * 2);
         k = rand_int_mp_us(15, 25);
+#ifndef VERSION_KR
         s *= 3.0f;
+#endif
         r = particle_spawn_sprite_us(&start, &vel, k, 0xFF20, n, 0x30, 0x30,
-                              s * 210000.0f, 4200.0f, 0.0044444446f, 0);
+                              s * BY_VERSION(210000.0f, 210000.0f, 630000.0f), 4200.0f, 0.0044444446f, 0);
         if (r != 0) {
             r->texture = *sparkle_textures_mp_us;
         }

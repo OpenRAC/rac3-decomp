@@ -45,7 +45,7 @@ s32 moby_shape_sparks_spawn_us(void *moby, s32 arg1, s32 arg2) {
             t = -(t * 2);
             n = rand_int_us(10, 15);
             g = f * 6.0f;
-            out = particle_spawn_sprite_us(&a, zero_vector_us_l01, (n), arg2, t, 0x30, 0x30, g * 210000.0f, 4200.0f, -0.000833333354f, 0);
+            out = particle_spawn_sprite_us(&a, zero_vector_us_l01, (n), arg2, t, 0x30, 0x30, BY_VERSION(g * 210000.0f, g * 210000.0f, f * 1260000.0f), 4200.0f, -0.000833333354f, 0);
             if (out) out->texture = *particle_type_textures_us[0].texture;
         } else {
             f32 f, g;
@@ -63,7 +63,7 @@ s32 moby_shape_sparks_spawn_us(void *moby, s32 arg1, s32 arg2) {
             t = -(t * 2);
             n = rand_int_us(10, 15);
             g = f * 6.0f;
-            out = particle_spawn_sprite_us(&c, zero_vector_us_l01, (n), arg2, t, 0x30, 0x30, g * 210000.0f, 4200.0f, -0.000833333354f, 0);
+            out = particle_spawn_sprite_us(&c, zero_vector_us_l01, (n), arg2, t, 0x30, 0x30, BY_VERSION(g * 210000.0f, g * 210000.0f, f * 1260000.0f), 4200.0f, -0.000833333354f, 0);
             if (out) out->texture = *particle_type_textures_us[0].texture;
         }
     }

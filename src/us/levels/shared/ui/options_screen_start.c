@@ -1,3 +1,4 @@
+#include "version.h"
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
@@ -43,12 +44,22 @@ extern s32 image_loader_get_us(s32);
 extern s32 gui_sprite_set_image_loader_by_id_us(s32, s32);
 extern s32 gui_sprite_set_fade_frames_by_id_us(s32, s32, s32);
 
+/* The heights of the two sliders. The Korean list has one row less above them. */
+#define SLIDER_A_Y (options_screen_menu_top_y_us + options_screen_row_spacing_us * BY_VERSION(2.0f, 2.0f, row))
+#define SLIDER_B_Y (options_screen_menu_top_y_us + options_screen_row_spacing_us * BY_VERSION(3.0f, 3.0f, 2.0f))
+
 /* Start callback of the options screen: creates the image loader buffers and elements, the titled
    frame, the option list and the two slider bars with their knobs. */
 void options_screen_start_us(void) {
     f32 scale;
+#ifdef VERSION_KR
+    f32 row;
+#endif
     f32 val;
 
+#ifdef VERSION_KR
+    row = 1.0f;
+#endif
     scale = 1.0f;
     val = 0.0f;
     options_screen_previous_row_us = -1;
@@ -63,24 +74,24 @@ void options_screen_start_us(void) {
     func_L01_00514D50_0048C378(0x1E0006);
 
     gui_outline_create_us(0x1E0009, 0x706EC8FF, options_screen_list_left_x_us + options_screen_label_column_width_us,
-                      options_screen_menu_top_y_us + options_screen_row_spacing_us * 2.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
+                      SLIDER_A_Y, 0.01953f, 0.040868f, 0.004f, 0.005f);
     gui_outline_create_us(0x1E0008, 0x332299DE,
                       (options_screen_list_left_x_us + options_screen_label_column_width_us + options_screen_list_right_x_us) * 0.5f,
-                      options_screen_menu_top_y_us + options_screen_row_spacing_us * 2.0f,
+                      SLIDER_A_Y,
                       options_screen_list_right_x_us - (options_screen_list_left_x_us + options_screen_label_column_width_us), options_screen_slider_height_us, 0.004f, 0.005f);
     gui_sprite_create_us(0x1E0007, 0x332299DE, 0, options_screen_list_left_x_us + options_screen_label_column_width_us + 0.004f,
-                      options_screen_menu_top_y_us + options_screen_row_spacing_us * 2.0f,
+                      SLIDER_A_Y,
                       options_screen_list_right_x_us - (options_screen_list_left_x_us + options_screen_label_column_width_us) - 0.008f, options_screen_slider_height_us - 0.01f);
     gui_element_set_flags_level(0x1E0007, 1, 3);
 
     gui_outline_create_us(0x1E000C, 0x706EC8FF, options_screen_list_left_x_us + options_screen_label_column_width_us,
-                      options_screen_menu_top_y_us + options_screen_row_spacing_us * 3.0f, 0.01953f, 0.040868f, 0.004f, 0.005f);
+                      SLIDER_B_Y, 0.01953f, 0.040868f, 0.004f, 0.005f);
     gui_outline_create_us(0x1E000B, 0x332299DE,
                       (options_screen_list_left_x_us + options_screen_label_column_width_us + options_screen_list_right_x_us) * 0.5f,
-                      options_screen_menu_top_y_us + options_screen_row_spacing_us * 3.0f,
+                      SLIDER_B_Y,
                       options_screen_list_right_x_us - (options_screen_list_left_x_us + options_screen_label_column_width_us), options_screen_slider_height_us, 0.004f, 0.005f);
     gui_sprite_create_us(0x1E000A, 0x332299DE, 0, options_screen_list_left_x_us + options_screen_label_column_width_us + 0.004f,
-                      options_screen_menu_top_y_us + options_screen_row_spacing_us * 3.0f,
+                      SLIDER_B_Y,
                       options_screen_list_right_x_us - (options_screen_list_left_x_us + options_screen_label_column_width_us) - 0.008f, options_screen_slider_height_us - 0.01f);
 
     gui_element_set_colour(0x1E0008, 0x331465B7);

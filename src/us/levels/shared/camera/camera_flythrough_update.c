@@ -284,8 +284,12 @@ void camera_flythrough_update_us(struct Moby *moby) {
                     total = total + ((CameraFlythroughUpdatePath *)(path + j2 * 16))->unk_1C;
                 }
                 r = cosine_ease_us(keys->vals[i], keys->vals[i + 1], sum / total);
+#ifdef VERSION_KR
+                m = r * DEG_TO_RAD(0.5f);
+#else
                 m = r * DEG_TO_RAD(1.0f);
                 m = m * 0.5f;
+#endif
                 aa = fast_sin_us(m);
                 bb = fast_cos_us(m);
                 fog_flash_view_settings_us.unk_B0 = aa / bb;

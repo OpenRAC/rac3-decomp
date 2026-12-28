@@ -533,9 +533,18 @@ void challenge_draw_opening_fx(struct Moby *console) {
     ChallengeOpeningFxVars *pvars;
     f32 radius;
     f32 alpha;
+#ifndef VERSION_KR
     f32 t;
+#endif
 
     pvars = console->pvar;
+#ifdef VERSION_KR
+    radius = pvars->unk_F8;
+    alpha = 2.0f - radius;
+    radius = radius < 1.0f ? radius : 1.0f;
+    radius = radius * 6.0f;
+    alpha = alpha < 1.0f ? alpha : 1.0f;
+#else
     if (1.0f < pvars->unk_F8) {
         radius = 6.0f;
     } else {
@@ -547,6 +556,7 @@ void challenge_draw_opening_fx(struct Moby *console) {
     } else {
         alpha = t;
     }
+#endif
     challenge_draw_beam_set(console, 0, radius, alpha);
     challenge_draw_beam_set(console, 1, radius, alpha);
 }

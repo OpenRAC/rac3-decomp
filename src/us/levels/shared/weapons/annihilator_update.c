@@ -262,13 +262,23 @@ void annihilator_update_us(struct Moby *self)
         n = v->flash;
         if (n > 12) {
             f32 t = (f32)(15 - n);
+#ifdef VERSION_KR
+            cr = t * 0.33333334f;
+            cg = t * (0.8f / 3.0f);
+#else
             cg = t * (48.0f / 60.0f) * 0.33333334f;
             cr = t * 0.33333334f;
+#endif
             cb = t * 0.5f * 0.33333334f;
         } else {
             f32 t = (f32)n;
+#ifdef VERSION_KR
+            cr = t * 0.0833333358f;
+            cg = t * (0.8f / 12.0f);
+#else
             cg = t * (48.0f / 60.0f) * 0.0833333358f;
             cr = t * 0.0833333358f;
+#endif
             cb = t * 0.5f * 0.0833333358f;
         }
         if (D_001A4BE0_0036E578.gun_points_up != 0) {

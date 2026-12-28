@@ -49,6 +49,13 @@ s32 vidcomic_enemy_has_ground_ahead(struct Moby *moby) {
 
     top = moby->position;
     x = top.x;
+#ifdef VERSION_KR
+    if (vars->unk_180 <= moby->position.x) {
+        ahead_x = x - vidcomic_enemy_ledge_probe_distance;
+    } else {
+        ahead_x = x + vidcomic_enemy_ledge_probe_distance;
+    }
+#else
     if (moby->position.x < vars->unk_180) {
         step = vidcomic_enemy_ledge_probe_distance;
         ahead_x = x + step;
@@ -56,6 +63,7 @@ s32 vidcomic_enemy_has_ground_ahead(struct Moby *moby) {
         step = -vidcomic_enemy_ledge_probe_distance;
         ahead_x = x + step;
     }
+#endif
     top.x = ahead_x;
     bottom = top;
     probe = top;

@@ -1,3 +1,4 @@
+#include "version.h"
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
@@ -140,16 +141,23 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
             size = rand_range_us(0.6f, 1.0f) * 0.1f;
             speed = rand_range_us(9.0f, 12.0f);
             dir = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+#ifdef VERSION_KR
+            a.x = fast_cos_us(dir) * NTSC_FRAME_TIME;
+            a.x *= speed;
+            a.y = fast_sin_us(dir) * NTSC_FRAME_TIME;
+            a.y *= speed;
+#else
             speed *= NTSC_FRAME_TIME;
             a.x = fast_cos_us(dir) * speed;
             a.y = fast_sin_us(dir) * speed;
+#endif
             a.z = 0.0f;
             a.z = rand_range_us(0.0f, 12.0f) * NTSC_FRAME_TIME;
             particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, fe_func_00382498(30, 50), colors->first, n, 0x7F, 0x7F, size * 210000.0f,
                                   0.01f * 210000.0f, 0.000833333354f, 1);
             g2 = particle_type_textures_us;
             n *= -2;
-            p = particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, fe_func_00382498(30, 50), colors->second, n, 0x30, 0x30, (size *= 6.0f) * 210000.0f,
+            p = particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, fe_func_00382498(30, 50), colors->second, n, 0x30, 0x30, BY_VERSION((size *= 6.0f) * 210000.0f, (size *= 6.0f) * 210000.0f, size * 6.0f * 210000.0f),
                                   0.02f * 210000.0f, 0.000833333354f, 0);
             if (p != 0) {
                 p->texture = *g2->unk_D4;

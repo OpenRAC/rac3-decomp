@@ -6,6 +6,10 @@
 #include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B47D0 */
+#ifdef VERSION_KR
+extern u8 mp_profile_editor_is_open; /* Korea only */
+__asm__(".extern mp_profile_editor_is_open, 1");
+#endif
 typedef struct ProfileEditorScreen {
     char _p0[0x110];
     struct MpWidget *first_item;
@@ -35,6 +39,9 @@ extern s32 D_001DDA14_sda;
 /* Screen 29 (profile editor). Prepare the profile widgets, skin choices and preview placement. */
 void mp_profile_editor_open_us(ProfileEditorScreen *menu) {
     f32 f;
+#ifdef VERSION_KR
+    mp_profile_editor_is_open = 1;
+#endif
     mp_menu_slot_push(0x3D0000);
     f = 0.4f;
     mp_menu_frame_reset(0);

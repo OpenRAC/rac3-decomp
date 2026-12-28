@@ -21,6 +21,33 @@ void mp_player_details_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 /* localdecomp:end func_L39_006B41E8 */
 
 /* localdecomp:start func_L39_006B4210 */
+#ifdef VERSION_KR
+__asm__(".extern D_001DD854_sda, 4");
+__asm__(".extern D_001DD858_sda, 4");
+__asm__(".extern D_001DD85C_sda, 4");
+__asm__(".extern D_001DD860_sda, 4");
+__asm__(".extern D_001DD864_sda, 4");
+__asm__(".extern D_001DD868_sda, 4");
+__asm__(".extern D_001DD86C_sda, 4");
+__asm__(".extern D_001DD870_sda, 4");
+__asm__(".extern D_001DD874_sda, 4");
+__asm__(".extern D_001DD878_sda, 4");
+__asm__(".extern D_001DD87C_sda, 4");
+__asm__(".extern D_001DD880_sda, 4");
+__asm__(".extern D_001DD884_sda, 4");
+__asm__(".extern D_001DD888_sda, 4");
+__asm__(".extern D_001DD88C_sda, 4");
+__asm__(".extern D_001DD890_sda, 4");
+__asm__(".extern D_001DD894_sda, 4");
+__asm__(".extern D_001DD898_sda, 4");
+__asm__(".extern D_001DD89C_sda, 4");
+__asm__(".extern D_001DD8A0_sda, 4");
+__asm__(".extern D_001DD8A4_sda, 4");
+__asm__(".extern D_001DD8A8_sda, 4");
+__asm__(".extern D_001DD8AC_sda, 4");
+__asm__(".extern D_001DD8B0_sda, 4");
+__asm__(".extern D_001DD8B4_sda, 4");
+#endif
 typedef struct PlayerDetailsScreen {
     u8 pad0[0x110];
     struct MpWidget *items[26];
@@ -91,12 +118,19 @@ void mp_player_details_open(PlayerDetailsScreen *screen)
     mp_menu_slot_push(0x3B0000);
     mp_menu_frame_reset(0);
     mp_menu_set_title(screen, text_get(0xF88));
+#ifdef VERSION_KR
+    mp_menu_set_footer_left(screen, text_get(0x124));
+    mp_menu_footer_centre_set(screen, text_get(0x1FEB), 0x706EC8FF, 1.0f, 1.0f);
+    mp_menu_set_footer_left(screen, text_get(0x1FE9));
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+#else
     mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
 #ifdef VERSION_ASIA
     mp_menu_set_footer_left(screen, text_get(MP_FOOTER_TEXT));
 #endif
     mp_menu_footer_centre_set(screen, text_get(0x160E), 0x706EC8FF, 1.0f, 1.0f);
-    mp_menu_set_footer_right(screen, text_get(BY_VERSION(0xCD5, 0xCD5, 0x1FEB)));
+    mp_menu_set_footer_right(screen, text_get(0xCD5));
+#endif
     mp_menu_scroll_arrow_set(screen, 0, 0x332299DE, D_001DD854_sda, D_001DD858_sda, D_001DD85C_sda, D_001DD860_sda);
     mp_menu_scroll_arrow_set(screen, 1, 0x332299DE, D_001DD864_sda, D_001DD868_sda, D_001DD86C_sda, D_001DD870_sda);
     mp_menu_scroll_arrow_set(screen, 2, 0x332299DE, D_001DD874_sda, D_001DD878_sda, D_001DD87C_sda, D_001DD880_sda);

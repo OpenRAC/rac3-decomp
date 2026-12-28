@@ -40,6 +40,14 @@ void mp_weapons_frame(void *screen)
 /* localdecomp:end func_L39_0069F128 */
 
 /* localdecomp:start func_L39_0069F168 */
+#ifdef VERSION_KR
+__asm__(".extern D_001DCD40_sda, 4");
+__asm__(".extern D_001DCD74_sda, 4");
+__asm__(".extern D_001DCD78_sda, 4");
+__asm__(".extern D_001DCD7C_sda, 4");
+__asm__(".extern D_001DCD80_sda, 4");
+__asm__(".extern D_001DCD8C_sda, 4");
+#endif
 typedef struct {
     char _p0[0x110];
     struct MpWidget *items[8];

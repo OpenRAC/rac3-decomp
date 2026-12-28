@@ -21,6 +21,10 @@ extern void detail_screen_lower_info_layout(s32 a, s32 b);
 extern void detail_screen_textbox_create(s32 a, s32 b);
 
 /* localdecomp:start func_L01_00497090 */
+#ifdef VERSION_KR
+__asm__(".extern D_L01_001D91F0, 4");
+__asm__(".extern D_L01_001D91F4, 4");
+#endif
 extern f32 detail_screen_text_margin_x;
 extern f32 detail_screen_text_margin_y;
 extern s32 gui_text_box_create(s32, s32, s32, f32, f32, f32, f32, f32);
@@ -30,9 +34,9 @@ extern s32 gui_element_set_font(s32, s32);
 
 /* Shrinks the rectangle by a margin and creates a scrolling text box filling it. */
 void detail_screen_textbox_create(s32 parent_id, s32 rect) {
+    f32 margin_x = detail_screen_text_margin_x * 0.001953125f;
     f32 *area = (f32 *)rect;
     f32 margin_y = detail_screen_text_margin_y / 416.0f;
-    f32 margin_x = detail_screen_text_margin_x * 0.001953125f;
 
     area[2] -= margin_x;
     area[3] -= margin_y;

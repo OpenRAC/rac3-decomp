@@ -162,7 +162,7 @@ void *mp_player_details_init(struct MpStatsScreen *screen) {
     text_006B3308(&item1, (s32)mp_details_empty_text, D_001DD864_sda, D_001DD868_sda, D_001DD86C_sda, D_001DD870_sda, mp_details_empty_text);
 
     plain_006B3308(&item2, text_get(0x15D7), D_001DD894_sda, D_001DD898_sda + (D_001DD8A0_sda - D_001DD8A4_sda) * -2.0f / 5.0f, D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
-    plain_006B3308(&item3, text_get(0xF8D), D_001DD894_sda, D_001DD898_sda + -(D_001DD8A0_sda - D_001DD8A4_sda) / 5.0f, D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
+    plain_006B3308(&item3, text_get(0xF8D), D_001DD894_sda, D_001DD898_sda + BY_VERSION(-(D_001DD8A0_sda - D_001DD8A4_sda) / 5.0f, -(D_001DD8A0_sda - D_001DD8A4_sda) / 5.0f, (D_001DD8A0_sda - D_001DD8A4_sda) * -0.2f), D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
     plain_006B3308(&item4, text_get(0x15CD), D_001DD894_sda, D_001DD898_sda + (D_001DD8A0_sda - D_001DD8A4_sda) * 0.0f / 5.0f, D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
     plain_006B3308(&item5, text_get(0xF8F), D_001DD894_sda, D_001DD898_sda + (D_001DD8A0_sda - D_001DD8A4_sda) * 0.0f / 5.0f, D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
     plain_006B3308(&item6, text_get(0xF90), D_001DD894_sda, D_001DD898_sda + (D_001DD8A0_sda - D_001DD8A4_sda) / 5.0f, D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
@@ -171,7 +171,7 @@ void *mp_player_details_init(struct MpStatsScreen *screen) {
     plain_006B3308(&item9, text_get(0xF93), D_001DD894_sda, D_001DD898_sda + (D_001DD8A0_sda - D_001DD8A4_sda) * 2.0f / 5.0f, D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
     plain_006B3308(&item10, text_get(0xF94), D_001DD894_sda, D_001DD898_sda + (D_001DD8A0_sda - D_001DD8A4_sda) * 2.0f / 5.0f, D_001DD89C_sda - D_001DD8A4_sda, 0.05f);
 
-    text_006B3308(&item11, text_get(0xF8A), D_001DD874_sda - D_001DD87C_sda * 0.5f + D_001DD8A4_sda, D_001DD878_sda + -(D_001DD880_sda - D_001DD8A4_sda) / 3.0f, 0.2f, 0.05f, mp_details_empty_text);
+    text_006B3308(&item11, text_get(0xF8A), D_001DD874_sda - D_001DD87C_sda * 0.5f + D_001DD8A4_sda, D_001DD878_sda + BY_VERSION(-(D_001DD880_sda - D_001DD8A4_sda) / 3.0f, -(D_001DD880_sda - D_001DD8A4_sda) / 3.0f, (D_001DD880_sda - D_001DD8A4_sda) * -0.33333334f), 0.2f, 0.05f, mp_details_empty_text);
     text_006B3308(&item12, text_get(0x10FC), D_001DD874_sda - D_001DD87C_sda * 0.5f + D_001DD8A4_sda, D_001DD878_sda + (D_001DD880_sda - D_001DD8A4_sda) * 0.0f / 3.0f, 0.2f, 0.05f, mp_details_empty_text);
     text_006B3308(&item13, text_get(0xF67), D_001DD874_sda - D_001DD87C_sda * 0.5f + D_001DD8A4_sda, D_001DD878_sda + (D_001DD880_sda - D_001DD8A4_sda) / 3.0f, 0.2f, 0.05f, mp_details_empty_text);
 

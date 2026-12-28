@@ -208,10 +208,18 @@ void energy_tube_draw(void *moby_arg) {
     core_color = colour_lerp(energy_tube_core_colour_low, energy_tube_core_colour_high, pulse);
     outer_color = colour_lerp(energy_tube_outer_colours[0], energy_tube_outer_colours[1], pulse);
     f = pvars->unk_04;
+#ifdef VERSION_KR
+    f = ((f >= 0.2f) == 0) ? 1.0f - f * 5.0f : f;
+#else
     f = (f < 0.2f) ? 1.0f - f * 5.0f : f;
+#endif
     fade_colors[0] = colour_lerp(energy_tube_outer_colours[1], energy_tube_outer_colours[1] & 0xFFFFFF, f);
     f = pvars->unk_08;
+#ifdef VERSION_KR
+    f = ((f >= 0.2f) == 0) ? 1.0f - f * 5.0f : f;
+#else
     f = (f < 0.2f) ? 1.0f - f * 5.0f : f;
+#endif
     fade_colors[1] = colour_lerp(energy_tube_outer_colours[1], energy_tube_outer_colours[1] & 0xFFFFFF, f);
     if (pvars->unk_00 < 1.0f) {
         core_color = colour_lerp(core_color & 0xFFFFFF, core_color, pvars->unk_00);

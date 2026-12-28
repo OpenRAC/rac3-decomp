@@ -50,7 +50,7 @@ void phoenix_teleport_hero_sparks(void *a0, void *b0) {
         f = func_U_0042DBF0(0.05f, 0.1f);
         r = func_U_0045B438(buf, &vec, (s32)((f32)(func_U_0042DBA8(20, 25)) * p[4]), b[0], h, 0x7F, 0x7F, f * 210000.0f, 2100.0f, -0.00083333335f, 1);
         h = -(h * 2);
-        r = func_U_0045B438(buf, &vec, (s32)((f32)(func_U_0042DBA8(20, 25)) * p[4]), b[1], h, 0x30, 0x30, (f *= 4.0f) * 210000.0f, 4200.0f, -0.00083333335f, 0);
+        r = func_U_0045B438(buf, &vec, (s32)((f32)(func_U_0042DBA8(20, 25)) * p[4]), b[1], h, 0x30, 0x30, BY_VERSION((f *= 4.0f) * 210000.0f, (f *= 4.0f) * 210000.0f, f * 840000.0f), 4200.0f, -0.00083333335f, 0);
         if (r) r[2] = *particle_texture_lists_l03_us.unk_D4;
     }
     p[4] = p[4] + 0.029166669f;

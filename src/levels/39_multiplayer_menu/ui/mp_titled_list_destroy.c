@@ -42,6 +42,17 @@ void mp_titled_list_frame(void *screen)
 /* localdecomp:end func_L39_006CA6F0 */
 
 /* localdecomp:start func_L39_006CA730 */
+#ifdef VERSION_KR
+__asm__(".extern D_001DE230_sda, 4");
+__asm__(".extern D_001DE234_sda, 4");
+__asm__(".extern D_001DE238_sda, 4");
+__asm__(".extern D_001DE23C_sda, 4");
+__asm__(".extern D_001DE240_sda, 4");
+__asm__(".extern D_001DE244_sda, 4");
+__asm__(".extern D_001DE248_sda, 4");
+__asm__(".extern D_001DE24C_sda, 4");
+__asm__(".extern D_001DE250_sda, 4");
+#endif
 extern f32 D_001DE230_sda;
 extern f32 D_001DE234_sda;
 extern f32 D_001DE238_sda;

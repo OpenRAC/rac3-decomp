@@ -56,7 +56,7 @@ extern void stream_stop_all();
 extern s32 movie_play_flags;
 
 /* localdecomp:start func_003A8EC8 */
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
 extern s32 popup_queue[];
 extern void func_003A96A8();
 extern s32 front_vram_next_free;
@@ -127,8 +127,12 @@ void run_movie_session(void)
         } else {
             cutscene_playback.subtitles = 0;
         }
+#ifdef VERSION_KR
+        cutscene_playback.frame = movie_without_subtitles = 0;
+#else
         cutscene_playback.frame = 0;
         movie_without_subtitles = 0;
+#endif
         func_003A8B90(buffer_a, packet_buffer_size << 1, buffer_b, 0xF8000);
         result = func_003AFC48(queued_movie_sector, queued_movie_size, (s32 (*)(s32, s32))movie_buffer_alloc, queued_movie_language, queued_movie_special);
         {
@@ -229,7 +233,9 @@ void run_movie_session(void)
     subtitle_buffer = buffer_b + 0xF8000;
     packet_wait_flags(1);
     vram_alloc_ptr = vram_alloc_base;
+#ifndef VERSION_KR
     fonts_upload_forward();
+#endif
     packet_buffer_kick();
     packet_wait_flags(1);
     flush_cache_syscall(0);

@@ -85,11 +85,16 @@ f32 hero_target_score_mp(struct MpHero *ratchet, void *target_ptr, f32 yaw, f32 
         pitch_off = angle_between(fast_atan2(vec_distance_xy(&ratchet->camera_pos, &target->position),
                                          target->position.z - ratchet->camera_pos.z),
                            -ratchet->look_angles.y);
+#ifdef VERSION_KR
+        yaw_off = cam_yaw_off + pitch_off;
+        angle_off = pitch_off < cam_yaw_off ? cam_yaw_off : pitch_off;
+#else
         angle_off = pitch_off;
         yaw_off = cam_yaw_off + pitch_off;
         if (pitch_off < cam_yaw_off) {
             angle_off = cam_yaw_off;
         }
+#endif
     }
     if (0.0f < max_angle && max_angle < angle_off) {
         *rejected = 1;

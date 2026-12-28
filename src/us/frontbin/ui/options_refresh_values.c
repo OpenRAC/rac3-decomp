@@ -51,8 +51,8 @@ void options_refresh_values(void) {
     libc_sprintf(base, fmt, text_get(b->unk_AD == 0 ? 0x176 : yes));
     no = 0x176;
 #ifdef VERSION_ASIA
-    /* These versions have no display mode row and no language row. */
-    libc_sprintf(p1, fmt, text_get(b->unk_00[6] ? yes : no));
+    /* These versions have no language row; Japan has no display mode row, Korea no row after it. */
+    libc_sprintf(p1, fmt, text_get(BY_VERSION(0, b->unk_00[6], D_001D5520_003B0A60) ? yes : no));
     ((s32 (*)())libc_sprintf)(p2, fmt, text_get(b->unk_08 ? 0x237 : 0x236));
 #else
     ((s32 (*)())libc_sprintf)(p1, fmt, text_get(D_001D5520_003B0A60 ? yes : no));

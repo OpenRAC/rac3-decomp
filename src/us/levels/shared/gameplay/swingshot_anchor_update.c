@@ -191,9 +191,17 @@ void swing_anchor_update_mp_us(struct Moby *m) {
                 vec_add_ba(&v->spot[i], &v->spot[i], &tmp);
                 f21 = vec_distance_xy_us(&p->position, &v->spot[i]);
                 f20 = p->pull_length;
+#ifdef VERSION_KR
+                {
+                    f32 part = f21 * 0.000277777785f;
+                    f20 = f20 * part;
+                    f20 = f20 * half;
+                }
+#else
                 f20 = f20 * 0.000277777785f;
                 f20 = f20 * f21;
                 f20 = f20 * half;
+#endif
                 f20 = f20 / p->jump_height_override;
                 vec_sub_ab(&tmp2, &v->spot[i], &p->position);
                 tmp2.z = 0.0f;

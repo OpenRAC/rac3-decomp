@@ -5,6 +5,10 @@
 #include "structs/ui_types.h"
 
 /* localdecomp:start func_L39_006A80B8 */
+#ifdef VERSION_KR
+/* Only the Korean version has this flag. mp_profile_editor_open sets it, mp_profile_editor_close clears it. */
+extern u8 mp_profile_editor_is_open;
+#endif
 typedef struct {
     u8 pad[0x60];
     struct {
@@ -100,8 +104,13 @@ s32 mp_keyboard_input_us(struct MpKeyboardScreen *p, s32 cmd) {
             } else if (v == 0x1B) {
                 setMenuState_006AAA08(0x2C);
             } else if (v == 9) {
-                func_L39_006A8E90_006A80B8(p, 0x20);
-                func_L39_006A8E90_006A80B8(p, 0x20);
+#ifdef VERSION_KR
+                if (mp_profile_editor_is_open == 0)
+#endif
+                {
+                    func_L39_006A8E90_006A80B8(p, 0x20);
+                    func_L39_006A8E90_006A80B8(p, 0x20);
+                }
             } else if (v == 10) {
                 p->unk_2B8 = 1;
                 mp_strcpy_us(p->unk_2C4, mp_keyboard_trim(p));
@@ -114,10 +123,16 @@ s32 mp_keyboard_input_us(struct MpKeyboardScreen *p, s32 cmd) {
                         lo = r & 0xFF;
                         r >>= 8;
                         hi = r;
-                        if (hi & 0x80) {
-                            func_L39_006A8E90_006A80B8(p, hi);
+#ifdef VERSION_KR
+                        /* The profile editor takes no space, quote or percent sign. */
+                        if (mp_profile_editor_is_open == 0 || (lo != 0x20 && lo != 0x27 && lo != 0x22 && lo != 0x25) || (hi & 0x80))
+#endif
+                        {
+                            if (hi & 0x80) {
+                                func_L39_006A8E90_006A80B8(p, hi);
+                            }
+                            func_L39_006A8E90_006A80B8(p, lo);
                         }
-                        func_L39_006A8E90_006A80B8(p, lo);
                     }
                 }
             }
@@ -135,7 +150,12 @@ s32 mp_keyboard_input_us(struct MpKeyboardScreen *p, s32 cmd) {
     }
     if ((cmd == 7 && p->focus == 0x31) || cmd == 0xE) {
         level_sound_play_now(3, 0, 0);
-        func_L39_006A8E90_006A80B8(p, 0x20);
+#ifdef VERSION_KR
+        if (mp_profile_editor_is_open == 0)
+#endif
+        {
+            func_L39_006A8E90_006A80B8(p, 0x20);
+        }
         return 1;
     }
     if ((cmd == 7 && p->focus == 0x32) || cmd == 6) {
@@ -158,9 +178,14 @@ s32 mp_keyboard_input_us(struct MpKeyboardScreen *p, s32 cmd) {
                 {
                     s32 k0 = q[0x14];
                     s32 k1 = q[0x15];
-                    func_L39_006A8E90_006A80B8(p, k0);
-                    if (k0 & 0x80) {
-                        func_L39_006A8E90_006A80B8(p, k1);
+#ifdef VERSION_KR
+                    if (mp_profile_editor_is_open == 0 || (k0 != 0x20 && k0 != 0x27 && k0 != 0x22 && k0 != 0x25))
+#endif
+                    {
+                        func_L39_006A8E90_006A80B8(p, k0);
+                        if (k0 & 0x80) {
+                            func_L39_006A8E90_006A80B8(p, k1);
+                        }
                     }
                 }
                 return 1;

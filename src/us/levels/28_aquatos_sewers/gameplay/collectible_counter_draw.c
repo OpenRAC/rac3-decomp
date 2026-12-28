@@ -59,6 +59,16 @@ static inline s32 sy_003095F8(f32 v, f32 o) {
  * of width scaled by the fade and a number formatted into a text buffer; returns 0. */
 s32 collectible_counter_draw_us(void) {
     CollectibleCounterDrawData *s = D_001DC5A0_sda->pvar;
+#ifdef VERSION_KR
+    f32 f21;
+    s32 h;
+    s32 icon;
+    f32 k;
+    f32 f20;
+    s32 x;
+    CollectibleIconColors col;
+    s32 y;
+#else
     f32 f20;
     f32 f21;
     s32 h;
@@ -67,6 +77,7 @@ s32 collectible_counter_draw_us(void) {
     s32 y;
     f32 k;
     CollectibleIconColors col;
+#endif
     char buf[16];
 
     gs_state_packet_add_1d9d80();
@@ -89,10 +100,16 @@ s32 collectible_counter_draw_us(void) {
     f20 = k * (1.0f - s->unk_04) * 0.5f;
     f21 = (f32)(screen_height_us - sy_003095F8(D_001DC580_sda, 0.0f));
     col = collectible_icon_colors_us;
+#ifdef VERSION_KR
+    icon = collectible_icon_frame();
+    icon = hud_get_texture_us(0xEAA2, icon);
+    hud_draw_sprite_gradient_us(icon, (s32)(D_001DC578_sda + f20), (s32)f21, (s32)(k * s->unk_04), sy_003095F8((f32)(s32)(k * s->unk_04), 0.0f), &col);
+#else
     h = collectible_icon_frame();
     h = hud_get_texture_us(0xEAA2, h);
     w = (s32)(k * s->unk_04);
     hud_draw_sprite_gradient_us(h, (s32)(D_001DC578_sda + f20), (s32)f21, w, sy_003095F8((f32)w, 0.0f), &col);
+#endif
     libc_sprintf(buf, collectible_count_format_us, *(s32 *)s);
     x = (s32)(D_001DC578_sda + (f32)D_001DC594_sda);
     y = (s32)f21 + sy_003095F8((f32)D_001DC598_sda, 4.0f);

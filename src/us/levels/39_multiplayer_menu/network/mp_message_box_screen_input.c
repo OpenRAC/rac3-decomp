@@ -16,7 +16,9 @@ typedef struct {
     void (*unk_30)(S_006992D8_obj *, f32 *, f32 *);
     char pad34[0x4];
     void (*unk_38)(S_006992D8_obj *, f32, f32);
-    char pad3C[0x9C];
+    char pad3C[0x58];
+    void (*set_text_scale)(S_006992D8_obj *, f32);
+    char pad98[0x40];
     void (*unk_D8)(S_006992D8_obj *, f32, f32);
 } S_006992D8_vt;
 
@@ -44,6 +46,10 @@ extern struct MpMenuManager *D_L39_00247A74_00696B10;
 extern struct MpMenuManager *D_001DC1E4_sda;
 extern f32 D_001DC984_sda;
 extern f32 D_001DC988_sda;
+#ifdef VERSION_KR
+/* Only the Korean version has this flag. mp_profile_editor_open sets it, mp_profile_editor_close clears it. */
+extern u8 mp_profile_editor_is_open;
+#endif
 __asm__(".extern D_001DC1E4_sda, 4");
 __asm__(".extern D_001DC984_sda, 4");
 __asm__(".extern D_001DC988_sda, 4");
@@ -68,12 +74,18 @@ s32 mp_message_box_screen_input_us(u8 *arg0, s32 event)
     s32 sel;
 
     if (self->box_size != 0.6f) {
+#ifdef VERSION_KR
+        if (mp_profile_editor_is_open != 0) {
+            o = self->unk_110[0];
+            o->vt->set_text_scale(o, 0.7f);
+        }
+#endif
         o = self->unk_110[0];
-        o->vt->unk_38(o, D_001DC984_sda, 0.288f);
+        o->vt->unk_38(o, D_001DC984_sda, BY_VERSION(0.288f, 0.288f, 0.65f));
         o = self->unk_110[0];
-        o->vt->unk_D8(o, 0.0f, -0.064f);
+        o->vt->unk_D8(o, 0.0f, BY_VERSION(-0.064f, -0.064f, -0.04f));
         o = self->widget;
-        o->vt->unk_28(o, 0.5f, 0.645f);
+        o->vt->unk_28(o, 0.5f, BY_VERSION(0.645f, 0.645f, 0.65f));
     } else {
         o = self->unk_110[0];
         o->vt->unk_38(o, D_001DC984_sda, D_001DC988_sda);
@@ -86,7 +98,7 @@ s32 mp_message_box_screen_input_us(u8 *arg0, s32 event)
         o = self->unk_110[0];
         o->vt->unk_38(o, 0.8f, 0.8f);
         o = self->unk_110[0];
-        o->vt->unk_D8(o, 0.0f, -0.064f);
+        o->vt->unk_D8(o, 0.0f, BY_VERSION(-0.064f, -0.064f, -0.04f));
         o = self->widget;
         o->vt->unk_28(o, 0.5f, 0.7f);
     }

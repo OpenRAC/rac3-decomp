@@ -117,6 +117,9 @@ void thrown_explosive_update_us(struct Moby *m) {
     case 1: {
         struct Particle *p;
         f32 angle, speed, z, r, len;
+#ifdef VERSION_KR
+        f32 way_x, way_y;
+#endif
 
         if (vars->damage > 0.0f) {
             ball_damage_pushed(m, &*(vu0_q *)&m->position, 1, 0, 1, 0, D_L08_001DE2EC_003A7CE8, vars->damage, 1.0f);
@@ -127,11 +130,22 @@ void thrown_explosive_update_us(struct Moby *m) {
             angle = rand_angle_us();
             speed = rand_range_us(thrown_explosive_burst_speed_min_us, thrown_explosive_burst_speed_max_us);
             z = rand_range_us(thrown_explosive_burst_rise_min_us, thrown_explosive_burst_rise_max_us);
+#ifdef VERSION_KR
+            len = rand_range_us(0.0f, D_L08_001DE344) * NTSC_FRAME_TIME;
+#else
             speed *= NTSC_FRAME_TIME;
             len = rand_range_us(0.0f, D_L08_001DE344) * NTSC_FRAME_TIME;
+#endif
             vec_scale_us(&vel, D_L08_001D66B0_003A7CE8, len);
+#ifdef VERSION_KR
+            way_x = fast_cos_us(angle) * NTSC_FRAME_TIME;
+            vel.x += way_x * speed;
+            way_y = fast_sin_us(angle) * NTSC_FRAME_TIME;
+            vel.y += way_y * speed;
+#else
             vel.x += fast_cos_us(angle) * speed;
             vel.y += fast_sin_us(angle) * speed;
+#endif
             vel.z += z * NTSC_FRAME_TIME;
             end = vel;
             end.z -= thrown_explosive_burst_gravity_us * 0.00027777778f * (f32)thrown_explosive_particle_blend_ticks_us;

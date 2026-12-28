@@ -230,6 +230,11 @@ void vendor_weapons_screen_open(void) {
     extern s32 hud_bolts_hide(void);
     extern s32 hud_weapon_dismiss(void);
     extern void gui_table_create(void *);
+#ifdef VERSION_KR
+    extern s32 gui_element_set_position(s32, f32, f32);
+    extern s32 gui_element_set_text_scale(s32, f32);
+    extern s32 gui_element_set_size(s32, f32, f32);
+#endif
     extern ImageLoader *image_loader_get(s32);
     extern s32 image_loader_configure(void *, s32, s32, s32, s32);
     extern s32 *gui_manager_init(void);
@@ -246,6 +251,11 @@ void vendor_weapons_screen_open(void) {
     hud_bolts_hide();
     hud_weapon_dismiss();
     gui_table_create(vendor_weapons_gui_table);
+#ifdef VERSION_KR
+    gui_element_set_position(0x48002C, 0.707f, 0.455f);
+    gui_element_set_text_scale(0x48002C, 0.85f);
+    gui_element_set_size(0x48002B, 0.75f, 0.75f);
+#endif
     image_loader_configure(image_loader_get(0), (s32)vendor_image_buffer, 0, disc_toc[0].base_sector, (s32)disc_toc[0].unk_6A38);
     manager = root_004C2548();
     element = gui_page_find_element(gui_manager_current_page(manager), 0x48001E);
@@ -1409,9 +1419,15 @@ void vendor_skin_screen_update(void) {
         vendor_is_fading = 0;
         ((void (*)(s32, s32, s32))gui_element_set_flags)(0x48000C, 1, 1);
     }
+#ifdef VERSION_KR
+    ((s32 (*)(s32, f32, f32))gui_element_set_position)(0x480012, 0.1f, 0.93f);
+#endif
     if (price == 0) {
         ((s32 (*)(s32, s32))gui_element_set_visible)(0x480012, 1);
         ((void (*)(s32, s32))gui_element_set_text)(0x480012, ((s32 (*)(s32))text_get)(268));
+#ifdef VERSION_KR
+        ((s32 (*)(s32, f32, f32))gui_element_set_position)(0x480012, 0.05f, 0.93f);
+#endif
     } else {
         ((s32 (*)(s32, s32))gui_element_set_visible)(0x480012, 0);
     }

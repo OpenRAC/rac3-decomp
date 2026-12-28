@@ -107,8 +107,13 @@ void hero_ground_move_us(void) {
  if(((struct Hero *)&hero_us)->ground_slope>DEG_TO_RAD(5.0f)) {
   f32 slope_heading,slope_rate,slope_amount;
   slope_heading=fast_atan2_us(((struct Hero *)&hero_us)->ground_normal.x,((struct Hero *)&hero_us)->ground_normal.y);
+#ifdef VERSION_KR
+  slope_amount=((struct Hero *)&hero_us)->ground_slope*0.16976526f;
+  slope_rate=((struct Hero *)&hero_us)->ground_slope*0.0030062597f;
+#else
   slope_amount=((struct Hero *)&hero_us)->ground_slope*0.13333334f/0.7853981852531433f;
   slope_rate=((struct Hero *)&hero_us)->ground_slope*0.00236111111f/0.7853981852531433f;
+#endif
   delta.x=fast_cos_us(slope_heading)*slope_amount;
   delta.y=fast_sin_us(slope_heading)*slope_amount;
   delta.z=0;

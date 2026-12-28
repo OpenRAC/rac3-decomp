@@ -80,7 +80,9 @@ void run_movie_session(void)
     subtitle_buffer = buffer_b + 0xF8000;
     packet_wait_flags(1);
     front_vram_next_free = front_vram_free_start;
+#ifndef VERSION_KR
     fonts_upload_forward();
+#endif
     packet_buffer_kick();
     packet_wait_flags(1);
     flush_cache_syscall(0);
@@ -93,7 +95,7 @@ void run_movie_session(void)
     next_movie = 0;
     quit = 0;
     do {
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
         if (queued_movie_entry && queued_movie_entry->unk_00 && movie_without_subtitles == 0) {
 #else
         if (queued_movie_entry && queued_movie_entry->unk_00) {
@@ -109,7 +111,7 @@ void run_movie_session(void)
             cutscene_playback.subtitles = 0;
         }
         cutscene_playback.frame = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
         movie_without_subtitles = 0;
 #endif
         init_movie_buffers(buffer_a, packet_buffer_size << 1, buffer_b, 0xF8000);

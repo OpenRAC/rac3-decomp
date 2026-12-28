@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/boot_elf.h"
 #include "structs/network_types.h"
 
@@ -38,6 +39,9 @@ s32 message_box_update_boot_us(void *arg0) {
         f32 k23 = 23.5f;
         f32 g = 0.0f;
         f32 zero;
+#ifdef VERSION_KR
+        s32 line_step;
+#endif
         hi = v << 24;
         p = o->bracket;
         q = o->unk_4C;
@@ -45,6 +49,9 @@ s32 message_box_update_boot_us(void *arg0) {
         { s32 *r = o->text_color; *r = (*r & 0xFFFFFF) | hi; }
         { s32 *r = (s32 *)widget_get_color(p); *r = (*r & 0xFFFFFF) | hi; }
         { s32 *r = (s32 *)widget_get_color(q); *r = (*r & 0xFFFFFF) | hi; }
+#ifdef VERSION_KR
+        line_step = 0x15;
+#endif
         switch (o->state) {
         case 0: {
             s32 x;
@@ -53,14 +60,21 @@ s32 message_box_update_boot_us(void *arg0) {
             x = (o->text_width >> 1) + 8;
             o->unk_19C = 8;
             o->unk_1A0 = 6;
-            o->half_height = ((o->line_count * 0x10) >> 1) + 6;
+            o->half_height = ((o->line_count * BY_VERSION(0x10, 0x10, line_step)) >> 1) + 6;
             o->half_width = x;
             { f32 k; f32 t = ((f32)x - 40.0f) / 202.0f; k = 0.5675f; k *= t; widget3d_set_anim_time(q, k + 0.005f); }
             f = message_box_width_fraction_override_us;
             if (zero < f) {
                 widget3d_set_anim_time(q, f);
             }
+#ifdef VERSION_KR
+            {
+                f32 range = 152.0f;
+                g = ((f32)o->half_height - k14) / range;
+            }
+#else
             g = ((f32)o->half_height - k14) / 152.0f;
+#endif
             widget3d_set_anim_time(p, g * 0.85f + 0.03f);
             f = message_box_height_fraction_override_us;
             if (zero <= f) {
@@ -76,14 +90,21 @@ s32 message_box_update_boot_us(void *arg0) {
             x = (o->text_width >> 1) + 8;
             o->unk_19C = 8;
             o->unk_1A0 = 6;
-            o->half_height = ((o->line_count * 0x10) >> 1) + 6;
+            o->half_height = ((o->line_count * BY_VERSION(0x10, 0x10, line_step)) >> 1) + 6;
             o->half_width = x;
             { f32 k; f32 t = ((f32)x - 40.0f) / 202.0f; k = 0.5675f; k *= t; widget3d_set_anim_time(q, k + 0.005f); }
             f = message_box_width_fraction_override_us;
             if (zero < f) {
                 widget3d_set_anim_time(q, f);
             }
+#ifdef VERSION_KR
+            {
+                f32 range = 152.0f;
+                g = ((f32)o->half_height - k14) / range;
+            }
+#else
             g = ((f32)o->half_height - k14) / 152.0f;
+#endif
             widget3d_set_anim_time(p, g * 0.85f + 0.03f);
             f = message_box_height_fraction_override_us;
             if (zero <= f) {

@@ -57,6 +57,20 @@ s32 pause_option_menu_screen(void) {
 /* localdecomp:end func_L01_00484028 */
 
 /* localdecomp:start func_L01_00484080 */
+#ifdef VERSION_KR
+__asm__(".extern D_L01_001D8508, 4");
+__asm__(".extern D_L01_001D8510, 4");
+__asm__(".extern D_L01_001D8514, 4");
+__asm__(".extern D_L01_001D8518, 4");
+__asm__(".extern D_L01_001D851C, 4");
+__asm__(".extern D_L01_001D8520, 4");
+__asm__(".extern D_L01_001E0720, 4");
+__asm__(".extern D_L01_001E0724, 4");
+__asm__(".extern D_L01_001E0728, 4");
+__asm__(".extern D_L01_001E072C, 4");
+__asm__(".extern D_L01_001E0730, 4");
+__asm__(".extern D_L01_001E0734, 4");
+#endif
 extern s32 gui_sprite_create(s32, s32, f32, f32, f32, f32, s32);
 extern s32 gui_element_set_flags_level(s32, s32, s32);
 extern s32 gui_element_set_sprite(s32, s32);

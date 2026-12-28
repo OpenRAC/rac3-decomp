@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
@@ -40,6 +41,9 @@ void vidcomic_enemy_glow_spawn_us(struct Moby *a0) {
     vu0_v4 dir;
     vu0_v4 p;
     f32 f;
+#ifdef VERSION_KR
+    f32 part;
+#endif
     s32 c;
     struct Particle *r;
 
@@ -51,8 +55,11 @@ void vidcomic_enemy_glow_spawn_us(struct Moby *a0) {
             f = 0.6f;
         }
         c = (u8)(s32)(f * 96.0f);
-        r = particle_spawn_sprite_us(&p, &D_L30_001D66B0_003A1358, 2, D_L30_001DE948_003A1358 | (c << 24), 0, c, c, (f * (D_L30_001DE94C * 0.5f) + D_L30_001DE94C * 0.5f) * 210000.0f,
-                              (f * (D_L30_001DE94C * 0.5f) + D_L30_001DE94C * 0.5f) * 210000.0f,
+#ifdef VERSION_KR
+        part = (f + 1.0f) * 0.5f;
+#endif
+        r = particle_spawn_sprite_us(&p, &D_L30_001D66B0_003A1358, 2, D_L30_001DE948_003A1358 | (c << 24), 0, c, c, BY_VERSION((f * (D_L30_001DE94C * 0.5f) + D_L30_001DE94C * 0.5f) * 210000.0f, (f * (D_L30_001DE94C * 0.5f) + D_L30_001DE94C * 0.5f) * 210000.0f, D_L30_001DE94C * part * 210000.0f),
+                              BY_VERSION((f * (D_L30_001DE94C * 0.5f) + D_L30_001DE94C * 0.5f) * 210000.0f, (f * (D_L30_001DE94C * 0.5f) + D_L30_001DE94C * 0.5f) * 210000.0f, D_L30_001DE94C * part * 210000.0f),
                               0.0f, 0);
         if (r != 0) {
             r->texture = D_L30_0021F16C_003A1358[0];

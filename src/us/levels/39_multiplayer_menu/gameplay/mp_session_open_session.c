@@ -124,6 +124,9 @@ s32 mp_session_open_session_us(u8 *a0, s32 online, char *a2, s32 port) {
             if (r != 0) {
                 ((void *(*)(void *, s32, s32))mp_memset_us)(buf, 0, 0x30);
                 ((struct MpSessionOpenSessionBuf *)buf)->unk_28 = 2;
+#ifdef VERSION_KR
+                ((struct MpSessionOpenSessionBuf *)buf)->unk_2C = 4;
+#else
                 switch (mp_menu_language_index_us[0]) {
                 case 0:
                     ((struct MpSessionOpenSessionBuf *)buf)->unk_2C = 1;
@@ -141,6 +144,7 @@ s32 mp_session_open_session_us(u8 *a0, s32 online, char *a2, s32 port) {
                     ((struct MpSessionOpenSessionBuf *)buf)->unk_2C = 5;
                     break;
                 }
+#endif
                 arg0->locale_pending = 1;
                 g->pending = 1;
                 g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);

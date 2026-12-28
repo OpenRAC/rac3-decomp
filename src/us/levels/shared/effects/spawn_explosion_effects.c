@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -105,8 +106,15 @@ void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nS
             nSparks--;
             a = rand_range_mp_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(80.0f));
             b = rand_angle_mp_us();
-            c = rand_range_mp_us(7.0f, 10.5f) * NTSC_FRAME_TIME;
-            dir_from_angles_us(&vel, scale * c, b, a);
+            c = rand_range_mp_us(7.0f, 10.5f);
+#ifdef VERSION_KR
+            {
+                f32 speed = scale * NTSC_FRAME_TIME;
+                dir_from_angles_us(&vel, speed * c, b, a);
+            }
+#else
+            dir_from_angles_us(&vel, scale * (c * NTSC_FRAME_TIME), b, a);
+#endif
             vel.v[2] += 0.050000004f;
             c0 = colour_swap_channels(0x4F007FFF, col);
             c1 = colour_swap_channels(0x1F00007F, col);
@@ -140,8 +148,15 @@ void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nS
         for (j = 0; j < nExtra; j++) {
             a = rand_range_mp_us(DEG_TO_RAD(900.0f) * NTSC_FRAME_TIME, DEG_TO_RAD(75.0f));
             b = rand_angle_mp_us();
-            c = rand_range_mp_us(7.0f, 10.5f) * NTSC_FRAME_TIME;
-            dir_from_angles_us(v.rnd, scale * c, b, a);
+            c = rand_range_mp_us(7.0f, 10.5f);
+#ifdef VERSION_KR
+            {
+                f32 speed = scale * NTSC_FRAME_TIME;
+                dir_from_angles_us(v.rnd, speed * c, b, a);
+            }
+#else
+            dir_from_angles_us(v.rnd, scale * (c * NTSC_FRAME_TIME), b, a);
+#endif
             v.rnd[2] += 0.033333335f;
             k = 0;
             if (j % 3 == 0) {
@@ -195,8 +210,15 @@ void spawn_explosion_effects_mp_us(struct Moby *obj, s32 a1, vu0_v4 *pos, s32 nS
             rnd.y = rand_range_mp_us(-1.0f, 1.0f);
             rnd.z = rand_range_mp_us(-1.0f, 1.0f);
             vel = rnd;
-            c = rand_range_mp_us(0.0f, 3.0f) * NTSC_FRAME_TIME;
-            vec_set_length_us(&vel, &vel, scale * c);
+            c = rand_range_mp_us(0.0f, 3.0f);
+#ifdef VERSION_KR
+            {
+                f32 speed = scale * NTSC_FRAME_TIME;
+                vec_set_length_us(&vel, &vel, speed * c);
+            }
+#else
+            vec_set_length_us(&vel, &vel, scale * (c * NTSC_FRAME_TIME));
+#endif
             c0 = colour_swap_channels(tabA.v[rand_below_mp_us(6)], col);
             c1 = colour_swap_channels(tabB.v[rand_below_mp_us(6)], col);
             life = rand_int_mp_us(30, 45) - mode * 5;

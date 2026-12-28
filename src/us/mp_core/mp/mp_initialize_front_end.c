@@ -45,8 +45,12 @@ typedef struct {
     /* 0x48 */ Seg seg[13];
 } Img;
 typedef struct {
+#ifdef VERSION_KR
+    /* 0x00 */ u8 c[29];
+#else
     /* 0x00 */ u8 c[33];
-} N33;
+#endif
+} ProfileText;
 typedef struct {
     /* 0x00 */ u8 c[32];
 } N32;
@@ -59,8 +63,8 @@ typedef struct {
     s32 startup_id;
     u8 enabled;
     u8 pad181[0x1A2 - 0x181];
-    N33 unk_1A2;
-    u8 pad1C3[0x202 - 0x1C3];
+    ProfileText unk_1A2;
+    u8 pad1C3[0x202 - 0x1A2 - sizeof(ProfileText)];
     N32 unk_202;
     u8 pad222[0x2C4 - 0x222];
     s32 default_value;
@@ -79,7 +83,7 @@ extern u8 D_U_01F2BEF8[];
 extern u8 D_U_01F38000[];
 
 extern Prof D_U_001A5E50;
-extern N33 D_U_002420C8;
+extern ProfileText D_U_002420C8;
 extern N32 D_U_002420F0;
 extern Sizes D_U_001FC5D0;
 extern Cache mp_core_transition_state_us;
@@ -208,7 +212,7 @@ void mp_initialize_front_end_us(void) {
     p->startup_id = 0;
     p->unk_1A2 = D_U_002420C8;
     p->unk_202 = D_U_002420F0;
-    p->default_value = 0x275B;
+    p->default_value = BY_VERSION(0x275B, 0x275B, 0x2747);
     p->skin = p->skin % 22;
     p->team = p->team % 2;
     p->defaults_ready = 1;
@@ -282,6 +286,9 @@ void mp_initialize_front_end_us(void) {
         case 1: default: D_U_001A5990.language = 0; break;
         }
     }
+#endif
+#ifdef VERSION_KR
+    D_U_001A5990.language = 2;
 #endif
     if (!D_U_0024151D) {
         switch (func_U_00192098()) {

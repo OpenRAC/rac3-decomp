@@ -143,14 +143,20 @@ void vec_pack_scaled_bytes(void *vec, void *packed) {
     ax = fabs_asm(x);
     ay = fabs_asm(y);
     az = fabs_asm(z);
+#ifdef VERSION_KR
+    ay = ay < ax ? ax : ay;
+    az = az < ay ? ay : az;
+    scale_byte = (s32)(az * (10000.0f / 63.0f));
+#else
     if (ay < ax) ay = ax;
     largest = ay;
     largest = (az < largest) ? largest : az;
     scale_byte = (s32)(largest * 10000.0f / 63.0f);
+#endif
     if (scale_byte >= 256) scale_byte = 255;
     if (scale_byte <= 0) scale_byte = 1;
     t[3] = scale_byte;
-    s = 1.0f / (t[3] * (0.006f / 60.0f));
+    s = 1.0f / (t[3] * BY_VERSION(0.006f / 60.0f, 0.006f / 60.0f, 0.0001f));
     t[0] = x * s + 127.0f;
     t[1] = y * s + 127.0f;
     t[2] = z * s + 127.0f;

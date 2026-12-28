@@ -105,9 +105,14 @@ void mp_map_move_selection_us(struct MpMapRatchet *p)
                 f32 a = fabs_asm(1.5707964f - fast_asin_us(dot));
                 f32 dist = vec_distance_squared(&pos, &tgt);
                 f32 score;
+#ifdef VERSION_KR
+                a *= 10000.0f;
+                score = dist * 100.0f + dist * a;
+#else
                 dist *= 100.0f;
                 a *= 100.0f;
                 score = dist + dist * a;
+#endif
                 if (best == -1 || score < bestScore) {
                     bestScore = score;
                     best = i;
@@ -128,9 +133,14 @@ void mp_map_move_selection_us(struct MpMapRatchet *p)
                 f32 a = fabs_asm(1.5707964f - fast_asin_us(dot));
                 f32 dist = vec_distance_squared(&pos, &tgt);
                 f32 score;
+#ifdef VERSION_KR
+                a *= 10000.0f;
+                score = dist * 100.0f + dist * a;
+#else
                 dist *= 100.0f;
                 a *= 100.0f;
                 score = dist + dist * a;
+#endif
                 if (best == -1 || score < bestScore) {
                     alt = j;
                     best = -1;

@@ -70,11 +70,28 @@ s32 arena_challenge_weapon(s32 challenge) {
    and above 100 it rises by 18 per 100 from 40. */
 f32 annihilation_scale_curve(s32 value) {
     if (value < 0x2D) {
+#ifdef VERSION_KR
+        f32 part = (f32)(value - 0xA) / 35.0f;
+        return part * 5.2f + 0.8f;
+#else
         return (f32)(value - 0xA) / 35.0f * 5.2f + 0.8f;
+#endif
     }
     if (value < 0x64) {
+#ifdef VERSION_KR
+        f32 part = (f32)(value - 0x2D) / 55.0f;
+        return part * 34.0f + 6.0f;
+#else
         return (f32)(value - 0x2D) / 55.0f * 34.0f + 6.0f;
+#endif
     }
+#ifdef VERSION_KR
+    {
+        f32 part = (f32)(value - 0x64) / 100.0f;
+        return part * 18.0f + 40.0f;
+    }
+#else
     return (f32)(value - 0x64) / 100.0f * 18.0f + 40.0f;
+#endif
 }
 /* localdecomp:end func_L07_00334A98 */

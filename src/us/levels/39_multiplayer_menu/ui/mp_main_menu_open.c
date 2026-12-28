@@ -85,5 +85,9 @@ void mp_main_menu_open_us(S_006B09C0_This *this)
     } else {
         mp_menu_select_item_us(this, 0, 0);
     }
+#ifdef VERSION_KR
+    mp_network_state_us.state = 2;
+    mp_network_state_us.flags = mp_network_state_us.time = 0;
+#endif
 }
 /* localdecomp:end func_L39_006AE070 */

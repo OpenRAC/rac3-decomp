@@ -360,13 +360,21 @@ extern void draw_gradient_rect(s32, s32, s32, s32, unsigned long, s32);
 void bar_widget_draw(GuiBarWidget *widget) {
     f32 x; f32 y; f32 w; f32 h; unsigned long depth; s32 colors[2]; s32 bottom;
     f32 *pos; f32 *size;
+#ifdef VERSION_KR
+    f32 limit;
+#endif
     if (*widget->visibility != 0.0f) {
         pos = widget->position;
         size = widget->size;
         x = pos[0];
         y = pos[1];
         depth = bar_widget_depth;
+#ifdef VERSION_KR
+        limit = (f32)widget->full_width;
+        size[0] = limit < widget->size[0] ? limit : widget->size[0];
+#else
         size[0] = ((f32)widget->full_width < size[0]) ? (f32)widget->full_width : widget->size[0];
+#endif
         w = widget->size[0];
         h = widget->size[1];
         colors[0] = widget->back_color;

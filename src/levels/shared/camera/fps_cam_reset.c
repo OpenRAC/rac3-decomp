@@ -533,7 +533,14 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
         count = 0;
         best_cost = 37000000.0f;
         tab = &camera_transform_00413F48[cam_state->camera_transform_index];
+#ifdef VERSION_KR
+        {
+            f32 zoom = tab->fov / DEG_TO_RAD(63.6f);
+            min_dot = fast_cos(cam_state->assist_angle * zoom);
+        }
+#else
         min_dot = fast_cos(cam_state->assist_angle * (tab->fov / DEG_TO_RAD(63.6f)));
+#endif
         moby = target_mobys[0];
         if (moby != 0) {
             moby_index = 0;

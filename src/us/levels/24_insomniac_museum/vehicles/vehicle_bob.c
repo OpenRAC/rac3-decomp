@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
@@ -36,10 +37,14 @@ void vehicle_bob_us(struct Moby *obj) {
     f32 v;
     f32 w;
 
+#ifdef VERSION_KR
+    w = s->unk_154 * (DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+#else
     w = museum_hover_bob_rate_us * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME;
     w = w * s->unk_154;
+#endif
     s->last_z = obj->position.z;
-    v = angle_add_us(s->old_phase, w);
+    v = angle_add_us(s->old_phase, BY_VERSION(w, w, museum_hover_bob_rate_us * w));
     s->old_phase = v;
     v = fast_sin_us(v);
     s->unk_134 = v * museum_hover_bob_height_us * s->unk_154;

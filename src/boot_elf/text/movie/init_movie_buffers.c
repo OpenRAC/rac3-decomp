@@ -134,7 +134,9 @@ void func_003A8C70(s32 movie_id) {
     movie_sector = *(s32 *)(entry_offset + movie_table);
     language = current_language[0];
     if (popup_queue[0]) language = 0;
+#ifdef VERSION_JP
     movie_without_subtitles = movie_id == 0x2B;
+#endif
     is_movie_1f = (u32)(movie_index - 0x1F) < 2;
     func_003A8D38(movie_sector + toc->unk_04, *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C, (movie_index << 4) + movie_table, language, is_movie_1f);
 }

@@ -30,9 +30,13 @@ void mp_movie_start_us(s32 movie_id) {
     s32 movie_index;
     s32 movie_sector;
     s32 language;
+    s32 entry_offset;
     s32 movie_table;
     struct DiscToc2 *toc;
     s32 is_movie_1f;
+#ifdef VERSION_JP
+    s32 size;
+#endif
     if (movie_id < 0) {
         queued_movie_size = 0;
         return;
@@ -43,14 +47,18 @@ void mp_movie_start_us(s32 movie_id) {
     func_L39_00599130(popup_queue);
     toc = disc_toc;
     movie_table = (s32)toc + 8;
-    movie_sector = (movie_index * 4 + 2) << 2;
-    movie_sector = *(s32 *)(movie_sector + movie_table);
+    entry_offset = (movie_index * 4 + 2) << 2;
+    movie_sector = *(s32 *)(entry_offset + movie_table);
+#ifdef VERSION_JP
+    size = *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C;
+#endif
     language = current_language[0];
-    language = *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + movie_sector))->unk_0C;
     if (popup_queue[0]) language = 0;
+#ifdef VERSION_JP
     movie_without_subtitles = movie_id == 0x2B;
+#endif
     is_movie_1f = (u32)(movie_index - 0x1F) < 2;
-    func_L39_005F9038(movie_sector + toc->unk_04, language, (movie_index << 4) + movie_table, language, is_movie_1f);
+    func_L39_005F9038(movie_sector + toc->unk_04, BY_VERSION(0, size, *(s32 *)&((InitMovieBuffersEntryOffsetView *)(disc_toc + entry_offset))->unk_0C), (movie_index << 4) + movie_table, language, is_movie_1f);
 }
 #else
 extern MovieToc mp_disc_directory_level_us;

@@ -571,8 +571,8 @@ extern void hud_draw_sprite_gradient(s32, s32, s32, s32, s32, s32 *);
    two columns, in one color. The rows are scaled for the video mode. */
 void countdown_draw_digit(u8 *digit, s32 color, f32 top, f32 bottom, f32 left, f32 right) {
     s32 colors[4];
-    f32 height = bottom - top;
     f32 width = right - left;
+    f32 height = bottom - top;
 
     colors[0] = color;
     colors[1] = color;

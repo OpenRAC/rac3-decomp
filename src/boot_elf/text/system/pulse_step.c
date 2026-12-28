@@ -20,6 +20,10 @@ void gui_highlight_step_pulse(void) {
     speed = highlight_pulse_speed;
     if (highlight_pulse_value > 1.0f || highlight_pulse_value < 0.0f) speed = -speed;
     highlight_pulse_speed = speed;
+#ifdef VERSION_KR
+    value = highlight_pulse_value < 1.0f ? highlight_pulse_value : 1.0f;
+    highlight_pulse_value = 0.0f < value ? value : 0.0f;
+#else
     value = (highlight_pulse_value > 1.0f) ? 1.0f : highlight_pulse_value;
     highlight_pulse_value = value;
     {
@@ -27,5 +31,6 @@ void gui_highlight_step_pulse(void) {
         if (!(value < z)) z = value;
         highlight_pulse_value = z;
     }
+#endif
 }
 /* localdecomp:end func_003BB988 */

@@ -327,7 +327,11 @@ void lava_stream_spawn_drip(struct Moby *moby, char *position)
     size = data->unk_40 * 0.25f;
     selected = args.choices.values;
     selected += lava_drip_spawn_count_mp % 2;
+#ifdef VERSION_KR
+    particle_spawn_ember_mp(position, &args.local, *selected, (data->unk_40 * 0.25f) * 0.1f);
+#else
     particle_spawn_ember_mp(position, &args.local, *selected, size * 0.1f);
+#endif
     lava_drip_spawn_count_mp += 1;
 }
 /* localdecomp:end func_L39_005237D0 */

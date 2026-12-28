@@ -38,7 +38,11 @@ void mp_news_licence_part_us(LicencePartReply *arg0) {
     } else {
         ASIA_OR(text_from_utf8_n, mp_strncpy_us)(&t->text[t->len], arg0->text, 0x100);
         if (arg0->end == 0) {
+#ifdef VERSION_KR
+            t->len += mp_strlen_us(&t->text[t->len]);
+#else
             t->len += mp_strlen_us(arg0->text);
+#endif
             return;
         }
     }

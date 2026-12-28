@@ -79,11 +79,18 @@ void sound_line_emitter_update_mp(LineSoundEmitterMp *emitter) {
         }
         return;
     }
+#ifdef VERSION_KR
+    distance_sq = sqrt_asm(distance_sq);
+    distance_ratio = distance_sq * (1.0f / emitter->radius);
+    distance_ratio = distance_ratio < 1.0f ? distance_ratio : 1.0f;
+    loudness = 1.0f - distance_ratio;
+#else
     distance_ratio = sqrt_asm(distance_sq) * (1.0f / emitter->radius);
     loudness = 0.0f;
     if (distance_ratio < 1.0f) {
         loudness = 1.0f - distance_ratio;
     }
+#endif
     volume = (s32)(loudness * 1024.0f);
     if (emitter->voices[0] != -1) {
         struct SoundSlot *g = (struct SoundSlot *)(mp_sound_state + (emitter->voices[0] << 7));

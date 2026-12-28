@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_07.h"
@@ -588,7 +589,7 @@ void arena_group_spread_angle(struct ArenaGroupSpreadAngleController *controller
                 f32 d, ang;
                 struct ArenaGroupSpreadAngleController *p = target_info->target;
                 ang = fast_atan2(controller->angle - p->angle, controller->unk_14 - p->unk_14);
-                distance = distance / wall_margin * 1.5707964f + DEG_TO_RAD(90.0f);
+                distance = distance / wall_margin * BY_VERSION(1.5707964f, 1.5707964f, 1.57079625f) + DEG_TO_RAD(90.0f);
                 d = angle_sub(block->angle, angle_add(ang, distance));
                 if (d < 0.0f) right = angle_to_positive(-d);
                 else right = 0.0f;

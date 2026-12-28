@@ -180,7 +180,7 @@ void frontend_run_boot_us(void) {
     switch (D_00143950_00381280.language) {
     case 0:
     case 1:
-        lang = (u8 *)img + img->buffer;
+        lang = (u8 *)img + BY_VERSION(img->buffer, img->buffer, img->unk_08);
         break;
     case 2:
         lang = (u8 *)img + img->unk_08;
@@ -252,13 +252,14 @@ void frontend_run_boot_us(void) {
             if (boot_prompt_active_us != 0) {
                 update_boot_card_check();
             } else {
+#ifndef VERSION_KR
                 cnt = boot_demo_combo_cooldown_us;
                 if (cnt < 0) {
                     cnt = 0;
                 }
                 boot_demo_combo_cooldown_us = --cnt;
                 if (cnt <= 0 && (D_001D52FC_00381280->held & 0xF) == 0xF) {
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                     /* Holding all four shoulder buttons plays movie 0x20 at once. */
                     boot_demo_combo_cooldown_us = 180;
                     boot_demo_movie_wanted = 1;
@@ -269,11 +270,13 @@ void frontend_run_boot_us(void) {
                     boot_demo_combo_cooldown_us = 0;
                     boot_prompt_frames_us = 0;
 #endif
-                } else {
+                } else
+#endif
+                {
                     if (boot_screen_step_get() == 7) {
                         boot_screen_step_set(5);
                         movie_play_flags_us = 1;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         if (boot_demo_movie_wanted != 0) {
                             boot_demo_movie_wanted = 0;
                             boot_movie_queue_us[0] = 0;
@@ -289,7 +292,7 @@ void frontend_run_boot_us(void) {
                         popup_queue_show_next(boot_movie_queue_us);
                         boot_screen_step_set(9);
                         boot_idle_frames_us = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         boot_demo_combo_cooldown_us = 180;
 #endif
                     } else if (boot_idle_frames_us++ > 7200) {
@@ -352,13 +355,13 @@ void frontend_run_boot_us(void) {
                             boot_screen_step_set(0);
                         }
                         boot_idle_frames_us = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         boot_demo_combo_cooldown_us = 180;
 #endif
                         break;
                     case 9:
                         boot_idle_frames_us = 0;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
                         boot_demo_combo_cooldown_us = 180;
 #endif
                         boot_screen_step_set(10);

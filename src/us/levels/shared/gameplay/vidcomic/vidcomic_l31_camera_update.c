@@ -78,10 +78,19 @@ void vidcomic_l31_camera_update_us(VidcomicCameraZoneL36 *a0, vu0_v4 *a1, vu0_v4
         if (cam->unk_B0 != 0.0f && a0->z_mode != 4) {
             f32 d;
             d = (c.y - c.x) / (cam->unk_B0 + cam->unk_B0);
+#ifdef VERSION_KR
+            {
+                f32 low;
+                if (m <= d) low = d;
+                else low = m;
+                h = low;
+            }
+#else
             if (d < m) {
                 d = m;
             }
             h = d;
+#endif
         }
         if (a0->z_mode == 0) {
             a1->z = e->pos.z;
@@ -94,10 +103,19 @@ void vidcomic_l31_camera_update_us(VidcomicCameraZoneL36 *a0, vu0_v4 *a1, vu0_v4
         if (cam->unk_B4 != 0.0f) {
             f32 d;
             d = (c.w - c.z) / (cam->unk_B4 + cam->unk_B4);
+#ifdef VERSION_KR
+            {
+                f32 low;
+                if (h <= d) low = d;
+                else low = h;
+                h = low;
+            }
+#else
             if (d < h) {
                 d = h;
             }
             h = d;
+#endif
         }
     }
     hpos = &hero_us;

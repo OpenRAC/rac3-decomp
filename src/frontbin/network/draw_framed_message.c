@@ -45,6 +45,9 @@ void draw_framed_message(s32 gui, DrawFramedMessageTextPrintArea *layout, s32 a2
     case 1: ((void (*)(void *, s32, void *, s32, unsigned long, f32, f32))text_box_draw)(layout, a2, message, a6, 0x80000000UL, 1.0f, 1.0f); break;
     case 2: text_box_draw_shadowed_2(layout, a2, message, a6); break;
     }
+#ifdef VERSION_KR
+    layout->unk_0E += 8;
+#endif
     if (center_vertically != 0) {
         s32 c = (*(s32 *)CORE_ADDRESS(0x1D4BC4) - layout->unk_0E) >> 1;
         layout->unk_00 = c;
@@ -65,6 +68,10 @@ void draw_framed_message(s32 gui, DrawFramedMessageTextPrintArea *layout, s32 a2
     left = cx - dx;
     right = cx + dx;
     bottom = cy + dy;
+#ifdef VERSION_KR
+    right += 10;
+    left -= 10;
+#endif
     draw_rounded_box(top, bottom, left, right, 0x60, 0x600E5092);
     draw_box_frame(gui, 0x60, 0x332299DE, top, bottom, left, right);
     layout->unk_18 = 2;

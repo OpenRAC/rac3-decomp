@@ -119,7 +119,14 @@ void font_print_window_mp_us(void *box, f32 sx, f32 sy, long color, char *text, 
                 cont = 1;
                 while (x < (f32)width) {
                     u8 c;
+#ifdef VERSION_KR
+                    if (str[i] == ' ' || str[i] < 0x10) {
+                        brk = i;
+                        first = 1;
+                    }
+#else
                     if (str[i] == ' ' || str[i] < 0x10) brk = i;
+#endif
                     if (D_001D711A_sda_005921C0 != 0 && (u8)(str[i] - 8) < 8) col = str[i] - 8;
                     c = str[i];
                     if (c == 0) {

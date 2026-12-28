@@ -325,10 +325,18 @@ void arena_homing_shot_draw_ribbon(void *moby_arg, f32 age, f32 strength, u8 sid
     a1 = lerp(DEG_TO_RAD(90.0f), 0.0f, blend);
     position = 0.0f;
     f1 = lerp(-0.5f, 4.0f, age);
+#ifdef VERSION_KR
+    if (age >= 0.5f) {
+        color = ((s32)((1.0f - age) * 2.0f * 128.0f) << 24) | 0x808080;
+    } else {
+#else
     if (age < 0.5f) {
+#endif
         color = ((s32)(age * 2.0f * 128.0f) << 24) | 0x808080;
+#ifndef VERSION_KR
     } else {
         color = ((s32)((1.0f - age) * 2.0f * 128.0f) << 24) | 0x808080;
+#endif
     }
     x = age * 2.3f * age * 2.0f;
     phase = x - cvtsw_asm(cvtws_asm(x));

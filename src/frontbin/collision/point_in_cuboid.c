@@ -965,10 +965,10 @@ s32 camera_blend_orbit(struct CameraBlendCam2 *cam, S_00383C48 *blend) {
     vec_scale((f32 *)&plane_point, &basis[2], dot);
     vec_sub_ba(&flat_offset, cam, &plane_point);
     dot = vec3_dot(&basis[0], &flat_offset);
-    angle = DEG_TO_RAD(90.0f) - fast_asin(dot / vec_length(&flat_offset));
+    angle = BY_VERSION(DEG_TO_RAD(90.0f), DEG_TO_RAD(90.0f), 1.5707964f) - fast_asin(dot / vec_length(&flat_offset));
     sign = vec3_dot(&flat_offset, &basis[1]) >= 0.0f ? 1.0f : -1.0f;
     angle *= sign;
-    if (fabs_asm(yaw_diff) > 1.5707964f && ((yaw_diff >= 0.0f && sign < 0.0f) || (yaw_diff < 0.0f && sign >= 0.0f))) {
+    if (fabs_asm(yaw_diff) > BY_VERSION(1.5707964f, 1.5707964f, DEG_TO_RAD(90.0f)) && ((yaw_diff >= 0.0f && sign < 0.0f) || (yaw_diff < 0.0f && sign >= 0.0f))) {
         if (angle < 0.0f) angle += DEG_TO_RAD(360.0f);
         else angle -= DEG_TO_RAD(360.0f);
     }
@@ -987,9 +987,17 @@ s32 camera_blend_orbit(struct CameraBlendCam2 *cam, S_00383C48 *blend) {
     }
     angle = 1.5707964f - fast_asin(vec3_dot(&full, cam));
     dot = vec3_dot(&full, &cam->unk_20);
+#ifdef VERSION_KR
+    {
+        f32 way = -1.0f;
+        if (dot >= 0.0f) way = 1.0f;
+        angle *= way;
+    }
+#else
     sign = -1.0f;
     if (dot >= 0.0f) sign = 1.0f;
     angle *= sign;
+#endif
     vec_rotate_axis(&ta, &ta, &tb, angle * step_fraction);
     vec_set_length((s32)(&camera->unk_380), (s32)&ta, 1.0f);
     vec3_cross(&camera->unk_390, &camera->unk_380, hero_info->unk_80);
@@ -4031,16 +4039,33 @@ __asm__(".extern front_dma_cursor_near, 4");
 void front_pulsing_top_message_draw(void) {
     f32 pulse, text_y;
     s32 saved_state, n;
+#ifdef VERSION_KR
+    s32 color;
+#endif
 
     if (movie_play_flags == 1) {
+#ifdef VERSION_KR
+        n = ((u8 *)game_settings)[0xAD] ? 0x30 : 0x5A;
+        {
+            f32 part = (scene_frame_count[0] % 100) / 50.0f;
+            pulse = part - 1.0f;
+        }
+        if (pulse < -1.0f) pulse = -1.0f;
+        if (!(pulse <= 1.0f)) pulse = 1.0f;
+#else
         n = ((u8 *)game_settings)[0xAD] ? 0x30 : 0x5A;
         pulse = (f32)(scene_frame_count[0] % 100) / 50.0f - 1.0f;
         if (pulse < -1.0f) pulse = -1.0f;
         if (1.0f < pulse) pulse = 1.0f;
+#endif
 
         text_y = n;
         pulse = fast_cos(pulse * 3.1415927f);
+#ifdef VERSION_KR
+        color = ((s32 (*)(s32, s32, f32))colour_lerp)(
+#else
         n = ((s32 (*)(s32, s32, f32))colour_lerp)(
+#endif
             0x7FE0E0E0, 0x5F66CCFF, (pulse + 1.0f) * 0.5f
         );
 
@@ -4057,7 +4082,11 @@ void front_pulsing_top_message_draw(void) {
 #endif
         font_select(0);
         font_draw_string_0038A3B8(
+#ifdef VERSION_KR
+            480.0f, n, 1.0f, color, text_get(0x244), -1,
+#else
             480.0f, text_y, 1.0f, n, text_get(0x244), -1,
+#endif
             1.0f, 2, 1, 0x80000000, 1.0f, 1.0f
         );
         font_select(saved_state);

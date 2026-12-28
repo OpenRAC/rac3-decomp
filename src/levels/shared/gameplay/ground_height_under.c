@@ -98,6 +98,10 @@ f32 segment_closest_point_xy(vu0_v4 *out, vu0_v4 *start, vu0_v4 *end, vu0_v4 *po
     denom = 1.0f / denom;
     t = normal.y * from_point.x - normal.x * from_point.y;
     t *= denom;
+#ifdef VERSION_KR
+    clamped = t > 0.0f ? t : 0.0f;
+    clamped = clamped < 1.0f ? clamped : 1.0f;
+#else
     clamped = t;
     if (clamped < 0.0f) {
         clamped = 0.0f;
@@ -105,6 +109,7 @@ f32 segment_closest_point_xy(vu0_v4 *out, vu0_v4 *start, vu0_v4 *end, vu0_v4 *po
     if (1.0f < clamped) {
         clamped = 1.0f;
     }
+#endif
     vec_scale(out, &segment, clamped);
     vec_add_ba(out, out, start);
     return t;

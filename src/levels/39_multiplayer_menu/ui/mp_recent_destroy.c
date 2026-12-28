@@ -23,6 +23,19 @@ void mp_recent_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 /* localdecomp:end func_L39_006B9F58 */
 
 /* localdecomp:start func_L39_006B9F80 */
+#ifdef VERSION_KR
+__asm__(".extern D_001DDC54_sda, 4");
+__asm__(".extern D_001DDC58_sda, 4");
+__asm__(".extern D_001DDC5C_sda, 4");
+__asm__(".extern D_001DDC60_sda, 4");
+__asm__(".extern D_001DDC64_sda, 4");
+__asm__(".extern D_001DDC68_sda, 4");
+__asm__(".extern D_001DDC6C_sda, 4");
+__asm__(".extern D_001DDC70_sda, 4");
+__asm__(".extern D_001DDC74_sda, 4");
+__asm__(".extern D_001DDC80_sda, 4");
+__asm__(".extern D_001DDC84_sda, 4");
+#endif
 typedef struct RecentScreen {
     u8 pad[0x110];
     RecentWidget *items[27];

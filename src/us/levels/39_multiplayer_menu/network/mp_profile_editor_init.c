@@ -182,7 +182,7 @@ void *mp_profile_editor_init_us(struct MpStatsScreen *self) {
         ProfileEditorSlider n;
         ProfileEditorLabel20 t;
 
-        root.children[4] = select_006B6CC8(&e, text_get_us(0x10CB), mp_profile_editor_field_layout_us[0], y, mp_profile_editor_field_layout_us[2], mp_profile_editor_field_layout_us[3], 3, &options);
+        root.children[4] = select_006B6CC8(&e, text_get_us(0x10CB), mp_profile_editor_field_layout_us[0], y, BY_VERSION(mp_profile_editor_field_layout_us[2], mp_profile_editor_field_layout_us[2], 0.2f), BY_VERSION(mp_profile_editor_field_layout_us[3], mp_profile_editor_field_layout_us[3], 0.21f), 3, &options);
         y += step;
         root.children[9] = number_006B6CC8(&n, &D_L39_002492B0, mp_profile_editor_field_layout_us[0], y, mp_profile_editor_field_layout_us[2], mp_profile_editor_field_layout_us[3], 1024, 64);
         root.children[7] = text_006B6CC8(&t, text_get_us(0x234), mp_profile_editor_field_layout_us[0], y, mp_profile_editor_field_layout_us[2], mp_profile_editor_field_layout_us[3], &D_L39_002492B0);

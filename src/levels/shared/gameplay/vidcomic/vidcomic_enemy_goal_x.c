@@ -9,6 +9,10 @@
 
 
 /* localdecomp:start func_L31_00349380 */
+#ifdef VERSION_KR
+__asm__(".extern D_L31_001DD090, 4");
+__asm__(".extern D_L31_001DD094, 4");
+#endif
 typedef struct {
     u8 pad0[0xB0];
     f32 unk_B0;
@@ -42,13 +46,25 @@ f32 vidcomic_enemy_goal_x(struct Moby *moby) {
     } else if (moby->state == 8) {
         goal.x = *(f32 *)hero_position;
     }
+#ifdef VERSION_KR
+    if ((vec_distance(&from, &goal) < vidcomic_enemy_goal_lookahead) == 0) {
+#else
     if (!(vec_distance(&from, &goal) < vidcomic_enemy_goal_lookahead)) {
+#endif
+#ifdef VERSION_KR
+        if (from.x >= goal.x) {
+            from.x -= vidcomic_enemy_goal_lookahead;
+        } else {
+            from.x += vidcomic_enemy_goal_lookahead;
+        }
+#else
         if (from.x < goal.x) {
             from.x += vidcomic_enemy_goal_lookahead;
         } else {
             gap = -vidcomic_enemy_goal_lookahead;
             from.x += gap;
         }
+#endif
         if (coll_line(&from, &goal, 1, moby, 0) != 0 && (blocker = coll_hit_moby) != 0 && blocker->oclass == 0x1644) {
             gap = vidcomic_enemy_goal_lookahead + vidcomic_enemy_goal_blocker_gap;
             if (moby->position.x < blocker->position.x) {

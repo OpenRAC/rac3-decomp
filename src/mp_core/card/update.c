@@ -1155,6 +1155,11 @@ void mp_update_memory_cards(void) {
     case 31:
         if (mp_memcard_block_short.commandResult >= 0x2800) {
             SaveRecord *record;
+#ifdef VERSION_KR
+            /* The Korean version gives these two bits to every save of this size. */
+            mp_card_unlock_state.unlock_bits |= 0x41;
+            mp_memcard_block_short.cards[mp_memcard_block_short.activeCard].unlockCount++;
+#endif
             if (sce_mc_close(mp_memcard_block_short.file) != 0) return;
             if (mp_validate_save_block(mp_unlock_record_buffer) != 0) {
                 record = (SaveRecord *)(mp_unlock_record_buffer + 8);

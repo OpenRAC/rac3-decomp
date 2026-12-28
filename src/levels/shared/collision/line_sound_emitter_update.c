@@ -80,11 +80,18 @@ void line_sound_emitter_update(LineSoundEmitterMp *emitter) {
         }
         return;
     }
+#ifdef VERSION_KR
+    distance_sq = sqrt_asm(distance_sq);
+    distance_ratio = distance_sq * (1.0f / emitter->radius);
+    distance_ratio = distance_ratio < 1.0f ? distance_ratio : 1.0f;
+    fade = 1.0f - distance_ratio;
+#else
     distance_ratio = sqrt_asm(distance_sq) * (1.0f / emitter->radius);
     fade = 0.0f;
     if (distance_ratio < 1.0f) {
         fade = 1.0f - distance_ratio;
     }
+#endif
     volume = (s32)(fade * 1024.0f);
     if (emitter->s[0] != -1) {
         struct SoundSlot *g = (struct SoundSlot *)(sound_slots_base + (emitter->s[0] << 7));

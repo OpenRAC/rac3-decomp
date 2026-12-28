@@ -282,7 +282,11 @@ void vidcomic_blob_trail_update(VidcomicBlobTrailParticle *trail, VidcomicBlobTr
         if (vidcomic_faces_left(owner)) {
             start_x = edge_x + owner_scale * 0.00024414062f;
         } else {
+#ifdef VERSION_KR
+            start_x = edge_x + owner_scale * -0.00024414062f;
+#else
             start_x = edge_x + -owner_scale * 0.00024414062f;
+#endif
         }
         trail->tail.x = start_x;
         *(vu0_q *)&trail->head = *(vu0_q *)&trail->tail;

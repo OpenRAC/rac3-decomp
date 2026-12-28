@@ -27,28 +27,53 @@ extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, 
    and thrown upwards, faster nearer the middle. */
 void vidcomic4_ring_boss_strike_sparks_us(struct Moby *moby) {
     u8 *o = moby->pvar;
+#ifdef VERSION_KR
+    f32 r;
+#endif
     s32 i;
     f32 ang;
+#ifdef VERSION_KR
+    vu0_v4 v;
+    struct Particle *p;
+#else
     f32 r;
+#endif
     f32 k;
+#ifdef VERSION_KR
+    vu0_v4 w;
+#endif
     s32 n;
+#ifndef VERSION_KR
     struct Particle *p;
     vu0_v4 v;
     vu0_v4 w;
+#endif
 
     for (i = 0; i < D_L32_001DE8E0_003A2428; i++) {
         ang = rand_angle_us();
         r = rand_range_us(0.0f, ring_strike_particle_radius_us);
         qzero(&w);
+#ifdef VERSION_KR
+        w.z = (ring_strike_particle_radius_us - r) * (rand_range_us(D_L32_001DE8DC_003A2428 * 0.5f, D_L32_001DE8DC_003A2428) * NTSC_FRAME_TIME);
+#else
         k = rand_range_us(D_L32_001DE8DC_003A2428 * 0.5f, D_L32_001DE8DC_003A2428) * NTSC_FRAME_TIME;
+#endif
         qzero(&v);
+#ifndef VERSION_KR
         w.z = (ring_strike_particle_radius_us - r) * k;
+#endif
         v.x = r * fast_cos_us(ang);
         v.y = fabs_asm(r * fast_sin_us(ang) * 0.6f) - 0.2f;
         vec_add_ab(&v, &v, o + 0x1C0);
+#ifndef VERSION_KR
         n = rand_int_us(10, 30);
+#endif
         /* BUG: the limits are the wrong way round, so this is always -2. */
+#ifdef VERSION_KR
+        p = particle_spawn_sprite_us(&v, &w, rand_int_us(10, 30), 0x804020, rand_int_us(-2, -4), 0x7F, 0, 210000.0f,
+#else
         p = particle_spawn_sprite_us(&v, &w, n, 0x804020, rand_int_us(-2, -4), 0x7F, 0, 210000.0f,
+#endif
                               84000.0f, 0.0f, 0);
         if (p != 0) {
             p->texture = D_L32_0021F918_003A2428[23][0];

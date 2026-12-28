@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
@@ -91,7 +92,7 @@ void shock_blaster_ray_update_us(struct Moby *obj) {
             t = rand_range_us(0.0f, 1.0f);
             vec3_lerp_us(&point, state, &head, t);
             spin = rand_below_us(255);
-            angle = -(state->unk_60 * 180.0f / DEG_TO_RAD(180.0f));
+            angle = -BY_VERSION(state->unk_60 * 180.0f / DEG_TO_RAD(180.0f), state->unk_60 * 180.0f / DEG_TO_RAD(180.0f), state->unk_60 * 57.295776f);
             size = 1.8f - angle * 0.01f * 5.0f;
             count = (s32)(t * 20.0f - angle);
             if (count >= 10) count = 9;
@@ -99,14 +100,18 @@ void shock_blaster_ray_update_us(struct Moby *obj) {
             point.x += rand_range_signed_us(0.0f, 0.04f);
             point.y += rand_range_signed_us(0.0f, 0.04f);
             point.z += rand_range_signed_us(0.0f, 0.04f);
+#ifndef VERSION_KR
             len = size * 0.2f * 210000.0f;
+#endif
             count = (count);
             angle = angle * 5.0f * 0.000277777785f;
-            { u8 *spark = particle_spawn_flame(&point, &state->velocity, count, 0xFF1010, spin, 48, 0, size * 210000.0f, len, angle, 2);
+            { u8 *spark = particle_spawn_flame(&point, &state->velocity, count, 0xFF1010, spin, 48, 0, size * 210000.0f, BY_VERSION(len, len, size * 0.2f * 210000.0f), angle, 2);
             if (spark) spark[2] = *particle_type_textures_us[91]; }
             size *= 0.5f;
+#ifndef VERSION_KR
             len = size * 0.2f * 210000.0f;
-            { u8 *spark = particle_spawn_flame(&point, &state->velocity, count, 0x808080, spin, 48, 0, size * 210000.0f, len, angle, 2);
+#endif
+            { u8 *spark = particle_spawn_flame(&point, &state->velocity, count, 0x808080, spin, 48, 0, size * 210000.0f, BY_VERSION(len, len, size * 0.2f * 210000.0f), angle, 2);
             if (spark) spark[2] = *particle_type_textures_us[91]; }
         }
     }

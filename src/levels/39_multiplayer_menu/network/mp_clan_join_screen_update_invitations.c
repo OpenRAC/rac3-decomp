@@ -1,3 +1,4 @@
+#include "version.h"
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -67,9 +68,16 @@ extern void text_from_utf8_n(u8 *, u8 *, s32);
 extern u8 *text_get(s32);
 extern void mp_menu_row_bars_set(S_00696010_O *, s32, s32, s32, f32, f32, f32, f32);
 
+#ifdef VERSION_KR
+/* The Korean version keeps the names in a fixed buffer, not on the stack. */
+extern u8 mp_clan_join_name_texts[64][0x50];
+#endif
+
 static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
 {
+#ifndef VERSION_KR
     u8 bufs[64][0x50];
+#endif
     u8 **np;
     u8 *q;
     s32 j;
@@ -77,7 +85,7 @@ static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
     j = 0;
     if (j < menu->invitation_count) {
         np = names;
-        q = bufs[0];
+        q = BY_VERSION(bufs, bufs, mp_clan_join_name_texts)[0];
         do {
             text_from_utf8_n(q, *np, mp_strlen(*np));
             *np = q;

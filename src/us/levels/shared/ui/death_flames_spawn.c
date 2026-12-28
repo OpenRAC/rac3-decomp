@@ -83,7 +83,7 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
                                   0x7F, size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
                 n *= -2;
                 p = particle_spawn_sprite_us(&a, zero_vector_us_l01, rand_int_us(10, 15), 0x20FF, n, 0x30,
-                                      0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
+                                      0x30, BY_VERSION((size *= 6.0f) * 210000.0f, (size *= 6.0f) * 210000.0f, size * 6.0f * 210000.0f), 0.02f * 210000.0f, -0.00083333335f, 0);
                 if (p != 0) {
                     p->texture = *(u8 *)g->unk_198;
                 }
@@ -133,9 +133,16 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
             size = rand_range_us(0.6f, 1.0f) * 0.1f;
             speed = rand_range_us(9.0f, 12.0f);
             dir = angle_add_us(ang, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+#ifdef VERSION_KR
+            a.x = fast_cos_us(dir) * NTSC_FRAME_TIME;
+            a.x *= speed;
+            a.y = fast_sin_us(dir) * NTSC_FRAME_TIME;
+            a.y *= speed;
+#else
             speed *= NTSC_FRAME_TIME;
             a.x = fast_cos_us(dir) * speed;
             a.y = fast_sin_us(dir) * speed;
+#endif
             a.z = 0.0f;
             a.z = rand_range_us(0.0f, 12.0f) * NTSC_FRAME_TIME;
             particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, rand_int_us(30, 50), 0x407FFF, n, 0x7F,
@@ -143,7 +150,7 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
             g2 = particle_type_textures_us;
             n *= -2;
             p = particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, rand_int_us(30, 50), 0x20FF, n, 0x30,
-                                  0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, 0.00083333335f, 0);
+                                  0x30, BY_VERSION((size *= 6.0f) * 210000.0f, (size *= 6.0f) * 210000.0f, size * 6.0f * 210000.0f), 0.02f * 210000.0f, 0.00083333335f, 0);
             if (p != 0) {
                 p->texture = *(u8 *)g2->unk_D4;
             }

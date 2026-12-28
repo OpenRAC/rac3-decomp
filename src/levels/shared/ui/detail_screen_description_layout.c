@@ -64,6 +64,11 @@ void detail_screen_info_layout(s32 parent_id, s32 rect) {
 /* localdecomp:end func_L01_00496E08 */
 
 /* localdecomp:start func_L01_00496E98 */
+#ifdef VERSION_KR
+__asm__(".extern D_L01_001D91B0, 4");
+__asm__(".extern D_L01_001D91B4, 4");
+__asm__(".extern D_L01_001D91E0, 4");
+#endif
 extern f32 detail_screen_outline_thickness_x;
 extern f32 detail_screen_outline_thickness_y;
 extern f32 detail_screen_heading_height_frac;

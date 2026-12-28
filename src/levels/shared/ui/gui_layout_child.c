@@ -29,6 +29,14 @@ extern s32 gui_outline_create(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 gui_element_set_flags(s32, s32, s32);
 
 /* localdecomp:start func_L01_00497680 */
+#ifdef VERSION_KR
+__asm__(".extern D_L01_001D91B0, 4");
+__asm__(".extern D_L01_001D91B4, 4");
+__asm__(".extern D_L01_001D9220, 4");
+__asm__(".extern D_L01_001D9224, 4");
+__asm__(".extern D_L01_001D9228, 4");
+__asm__(".extern D_L01_001D922C, 4");
+#endif
 extern f32 detail_screen_inset_x;
 extern s32 detail_screen_footer_label_offset_x;
 extern f32 detail_screen_footer_icon_shrink;
@@ -68,6 +76,17 @@ void detail_screen_footer_create(s32 parent_id, s32 rect) {
 /* localdecomp:end func_L01_00497680 */
 
 /* localdecomp:start func_L01_004978A8 */
+#ifdef VERSION_KR
+__asm__(".extern D_L01_001D91B0, 4");
+__asm__(".extern D_L01_001D91B4, 4");
+__asm__(".extern D_L01_001D9230, 4");
+__asm__(".extern D_L01_001D9234, 4");
+__asm__(".extern D_L01_001D9238, 4");
+__asm__(".extern D_L01_001D923C, 4");
+__asm__(".extern D_L01_001D9240, 4");
+__asm__(".extern D_L01_001D9244, 4");
+__asm__(".extern D_L01_001D9248, 4");
+#endif
 extern f32 detail_screen_separator_height;
 extern f32 detail_screen_separator_inset_x;
 extern f32 detail_screen_divider_x;

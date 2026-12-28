@@ -9,6 +9,10 @@ extern s32 results_tally_sound_interval_us;
 extern f32 results_panel_angle_step_us;
 extern struct Pad *hero_pad_us;
 __asm__(".extern D_001D52FC, 16");
+#ifdef VERSION_KR
+__asm__(".extern D_U_001D90C4, 4");
+__asm__(".extern D_U_001D9074, 4");
+#endif
 extern void screen_sound_play(s32);
 extern s32 timer_tick(void *);
 extern s32 level_load_past_step_2();

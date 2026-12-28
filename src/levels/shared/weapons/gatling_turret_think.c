@@ -113,8 +113,16 @@ s32 gatling_turret_think(struct Moby *turret, s32 skip) {
             }
         }
         hit = damage_queue_get(turret, 0x10000, 0);
+#ifdef VERSION_KR
+        {
+            f32 full = moby_hit_damage(turret, hit);
+            f32 part = siege_match_state.unk_1F8[vars->unk_27C] * 0.5f;
+            damage = full - full * part;
+        }
+#else
         damage = moby_hit_damage(turret, hit);
         damage = damage - damage * (siege_match_state.unk_1F8[vars->unk_27C] * 0.5f);
+#endif
         if (hit != 0 && ((struct SmallBlastPos *)hit)->moby != 0 && mp_match_settings_l40->options.unk_06 == 0) {
             attacker_player = 0;
             attacker_guber = moby_owner_guber(((struct SmallBlastPos *)hit)->moby);

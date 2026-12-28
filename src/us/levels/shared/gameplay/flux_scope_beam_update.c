@@ -99,8 +99,13 @@ void flux_scope_beam_update_us(struct Moby *m) {
     } else {
         hit = 0;
         for (i = 0; i < 6; i++) {
+#ifdef VERSION_KR
+            if ((m->position.x >= 2.0f) == 0 || (m->position.x <= 1021.0f) == 0 || (m->position.y >= 2.0f) == 0 || (m->position.y <= 1021.0f) == 0 ||
+                (m->position.z >= 2.0f) == 0 || (m->position.z <= 1021.0f) == 0) {
+#else
             if (m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f || 1021.0f < m->position.y ||
                 m->position.z < 2.0f || 1021.0f < m->position.z) {
+#endif
                 continue;
             }
             if (coll_line_us(&old, &m->position, 0, hit, 0)) {

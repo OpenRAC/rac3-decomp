@@ -118,9 +118,17 @@ void light_bridge_segment_update_us(struct Moby *a0) {
     case 4:
         if (a0->prev_seq != a0->cur_seq) break;
         if (54.0f < moby_anim_frame_number(a0)) {
+#ifdef VERSION_KR
+            f0 = rand_range_signed_us(0.0f, D_001DF200_sda) * (DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+#else
             f0 = rand_range_signed_us(0.0f, D_001DF200_sda) * DEG_TO_RAD(1.0f);
+#endif
             s0->unk_7C = 1.0f;
+#ifdef VERSION_KR
+            s0->unk_78 = f0;
+#else
             s0->unk_78 = f0 * NTSC_FRAME_TIME;
+#endif
             if (s0->moby_index != -1 && moby_is_triggered(moby_array_base_marcadia_us + (s0->moby_index << 8)) != 0) {
                 s0->unk_8C = 0.0f;
             } else {

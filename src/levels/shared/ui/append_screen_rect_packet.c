@@ -111,8 +111,15 @@ static __inline__ s32 scale_00421A30(f32 v) {
    faded by the show timer, unless a help message is up or pending. */
 u8 screen_gauge_draw(void) {
     f32 saved_view_width, fade;
+#ifdef VERSION_KR
+    s32 *help;
+    s32 i, c1, c2, c3, limit_y;
+    s32 bar_color;
+    s32 fill_color;
+#else
     s32 i, frame_color, c1, c2, c3, limit_y;
     s32 *help;
+#endif
 
     if (hud_object != 0) {
         help = help_state;
@@ -121,19 +128,19 @@ u8 screen_gauge_draw(void) {
             fog_flash_view_settings.unk_B0 = 0.62f;
             view_projection_setup();
             fade = (f32)screen_gauge_timer * 0.1f;
-            frame_color = colour_lerp(0x1465B7, 0x331465B7, fade);
+            BY_VERSION(frame_color, frame_color, i) = colour_lerp(0x1465B7, 0x331465B7, fade);
             c1 = colour_lerp(0x2299DE, 0x332299DE, fade);
             if (screen_gauge_kind == 3) {
-                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x10), frame_color, 484.0f, (f32)scale_00421A30(174.0f), 1.0f, 1.0f, 0.0f);
+                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x10), BY_VERSION(frame_color, frame_color, i), 484.0f, (f32)scale_00421A30(174.0f), 1.0f, 1.0f, 0.0f);
                 widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x11), c1, 484.0f, (f32)scale_00421A30(174.0f), 1.0f, 1.0f, 0.0f);
             } else {
-                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x10), frame_color, 484.0f, (f32)scale_00421A30(206.0f), 1.0f, 1.0f, 0.0f);
+                widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x10), BY_VERSION(frame_color, frame_color, i), 484.0f, (f32)scale_00421A30(206.0f), 1.0f, 1.0f, 0.0f);
                 widget3d_draw_scaled(widget3d_archive_find(hud_object + 0x7090, 0x11), c1, 484.0f, (f32)scale_00421A30(206.0f), 1.0f, 1.0f, 0.0f);
             }
             switch (screen_gauge_kind) {
             case 3: {
                 f32 a, b, c, k;
-                c1 = colour_lerp(screen_gauge_color & 0xFFFFFF, screen_gauge_color, fade);
+                BY_VERSION(c1, c1, bar_color) = colour_lerp(screen_gauge_color & 0xFFFFFF, screen_gauge_color, fade);
                 a = (f32)scale_00421A30(253.0f);
                 b = (f32)scale_00421A30(253.0f - (1.0f - screen_gauge_fill) * 157.0f);
                 k = (f32)scale_00421A30(96.0f) * 0.2f;
@@ -142,7 +149,7 @@ u8 screen_gauge_draw(void) {
                     if (c <= b) {
                         c = b;
                     }
-                    fx_screen_rect((s32)c, (s32)a, 0x1DD, 0x1E9, c1);
+                    fx_screen_rect((s32)c, (s32)a, 0x1DD, 0x1E9, BY_VERSION(c1, c1, bar_color));
                     a -= k;
                     c -= k;
                     if (a <= b) {
@@ -153,8 +160,13 @@ u8 screen_gauge_draw(void) {
             }
             case 0: {
                 f32 a, b, c, k, k2;
+#ifdef VERSION_KR
+                if (!(screen_gauge_fill < 0.0f) && !(screen_gauge_fill > 1.0f)) {
+                    fill_color = colour_lerp(screen_gauge_color & 0xFFFFFF, screen_gauge_color, fade);
+#else
                 if (screen_gauge_fill >= 0.0f && screen_gauge_fill <= 1.0f) {
                     c2 = colour_lerp(screen_gauge_color & 0xFFFFFF, screen_gauge_color, fade);
+#endif
                     c3 = colour_lerp(screen_gauge_second_color & 0xFFFFFF, screen_gauge_second_color, fade);
                     limit_y = scale_00421A30((f32)(0x11D - (s32)((1.0f - screen_gauge_fill) * 157.0f)));
                     b = (f32)scale_00421A30(128.0f) * 0.25f;
@@ -165,7 +177,7 @@ u8 screen_gauge_draw(void) {
                         if (c <= k) {
                             c = k;
                         }
-                        fx_screen_rect((s32)c, (s32)a, 0x1DD, 0x1E9, c2);
+                        fx_screen_rect((s32)c, (s32)a, 0x1DD, 0x1E9, BY_VERSION(c2, c2, fill_color));
                         a -= b;
                         c -= b;
                         if (a <= k) {

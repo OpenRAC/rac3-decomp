@@ -8,6 +8,21 @@
 #include "structs/globals_movie.h"
 
 /* localdecomp:start func_L39_0059A090 */
+#ifdef VERSION_KR
+__asm__(".extern D_001D7360_sda, 4");
+__asm__(".extern D_001D7364_sda, 4");
+__asm__(".extern D_001D7368_sda, 4");
+__asm__(".extern D_001D736C_sda, 4");
+__asm__(".extern D_001D7370_sda, 4");
+__asm__(".extern D_001D7374_sda, 4");
+__asm__(".extern D_001D7378_sda, 4");
+__asm__(".extern D_001D7384_sda, 4");
+__asm__(".extern D_001D7388_sda, 4");
+__asm__(".extern D_001D738C_sda, 4");
+__asm__(".extern D_001D7390_sda, 4");
+__asm__(".extern D_001D7394_sda, 4");
+__asm__(".extern D_001D739C_sda, 4");
+#endif
 extern struct HelpBoxMp help_box_mp_us;
 extern struct MpPlayerSettings mp_player_settings_us[];
 __asm__(".extern D_001D5A10_sda, 4");
@@ -132,7 +147,11 @@ void help_box_draw_mp_us(void) {
             s32 y0 = 0xF0;
             s32 y1 = 0x1E0;
             s32 x0 = 0x2C;
+#ifdef VERSION_KR
+            s32 h;
+#else
             s32 h = 0x10;
+#endif
             s32 icon_h = 0x3D;
             s32 x1;
             s32 cx;
@@ -154,6 +173,9 @@ void help_box_draw_mp_us(void) {
                 }
                 help_box_mp_us.half_width = 0xD4;
             }
+#ifdef VERSION_KR
+            h = 0x14;
+#endif
             help_box_mp_us.current_half_width = help_box_mp_us.half_width;
             help_box_mp_us.current_half_height = help_box_mp_us.half_height;
             draw_rounded_box_us(help_box_mp_us.center_y - help_box_mp_us.half_height + help_box_mp_us.unk_40 - off,

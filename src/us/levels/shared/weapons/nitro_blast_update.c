@@ -125,8 +125,18 @@ void nitro_blast_update_us(struct Moby *m) {
                 pos.y = v->y + rand_range_signed_us(0.0f, 0.15f);
                 pos.z = v->z + 0.1f;
                 ang = angle_add_us(ang, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
+#ifdef VERSION_KR
+                {
+                    f32 speed = 10.0f;
+                    f32 part = fast_cos_us(ang) * NTSC_FRAME_TIME;
+                    vel.x = part * speed;
+                    part = fast_sin_us(ang) * NTSC_FRAME_TIME;
+                    vel.y = part * speed;
+                }
+#else
                 vel.x = fast_cos_us(ang) * 0.166666672f;
                 vel.y = fast_sin_us(ang) * 0.166666672f;
+#endif
                 vel.z = 0.0f;
                 life = rand_int_us(20, 40);
                 /* BUG: the limits are the wrong way round, so this is always -2. */

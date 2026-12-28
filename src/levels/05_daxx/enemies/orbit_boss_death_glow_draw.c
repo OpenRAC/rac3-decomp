@@ -128,6 +128,9 @@ void orbit_boss_death_flash_draw(struct Moby *moby) {
     OrbitBossFlashQuad quad;
     struct OrbitBossDeathVars *pvars;
     f32 progress;
+#ifdef VERSION_KR
+    f32 shrink;
+#endif
     f32 size;
     f32 angle;
     f32 r;
@@ -183,21 +186,39 @@ void orbit_boss_death_flash_draw(struct Moby *moby) {
     }
     packet_set_gs_register(0x47, 0x31001);
     fx_quad_draw(&quad, 0, 0);
+#ifdef VERSION_KR
+    shrink = 1.0f - progress * 0.25f;
+#else
     progress = 1.0f - progress * 0.25f;
+#endif
     angle = pvars->angle;
     for (j = 0; j < 4; j++) {
         if (j < 2) {
+#ifdef VERSION_KR
+            r = fast_cos(angle) * 0.70710677f;
+            quad.uv[j][0] = shrink * r + 0.5f;
+            r = fast_sin(angle) * 0.70710677f;
+            quad.uv[j][1] = shrink * r + 0.5f;
+#else
             r = progress * 0.70710677f;
             quad.uv[j][0] = r * fast_cos(angle) + 0.5f;
             r *= fast_sin(angle);
             r += 0.5f;
             quad.uv[j][1] = r;
+#endif
         } else {
+#ifdef VERSION_KR
+            r = fast_cos(angle) * 0.70710677f;
+            quad.uv[j ^ 1][0] = shrink * r + 0.5f;
+            r = fast_sin(angle) * 0.70710677f;
+            quad.uv[j ^ 1][1] = shrink * r + 0.5f;
+#else
             r = progress * 0.70710677f;
             quad.uv[j ^ 1][0] = r * fast_cos(angle) + 0.5f;
             r *= fast_sin(angle);
             r += 0.5f;
             quad.uv[j ^ 1][1] = r;
+#endif
         }
         angle = angle_add(angle, 1.5707964f);
     }

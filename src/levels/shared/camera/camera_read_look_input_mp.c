@@ -9,6 +9,7 @@
 #include "structs/globals_movie.h"
 #include "structs/camera_types.h"
 #include "structs/mp_hero.h"
+#include "version.h"
 
 /* localdecomp:start func_L39_0056DF80 */
 extern struct MpGameCameraHeroes mp_game_camera_heroes[];
@@ -92,6 +93,10 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
 
+/* The variables that hold the pitch and the part along the up axis; the Korean version swaps them. */
+#define LOOK_PITCH BY_VERSION(input_y, input_y, f21)
+#define LOOK_ALONG BY_VERSION(f21, f21, input_y)
+
 /* Turns the camera arm from the look input: a smoothed horizontal input rotates it about the up
    axis, and the vertical input, past a 0.3 dead zone, tilts it within a per-frame limit. */
 void camera_look_turn_mp(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
@@ -113,7 +118,7 @@ void camera_look_turn_mp(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
     v = (S_0056E140_Vec *)obj->unk_180;
     obj->unk_1E0[0] = spring_step_mp(obj->unk_1E0[0], &obj->unk_1E0[1], input_x, 2.0f, 4.0f, 0.0f);
     if (*mp_local_player_count >= 2 && frame_step_count_mp == 1) {
-        f21 = f21 * 60.0f / 30.0f;
+        f21 = BY_VERSION(f21 * 60.0f / 30.0f, f21 * 60.0f / 30.0f, f21 * 2.0f);
     }
     v->unk_34 = f21 * w->unk_00;
     if (input_y < -0.3f) {
@@ -137,28 +142,28 @@ void camera_look_turn_mp(S_0056E140_Ctl *camera, f32 input_x, f32 input_y) {
         vec = e->unk_20;
         vec_rotate_axis(v, v, vec, v->unk_34);
     }
-    f21 = vec3_dot(v, vec);
-    input_y = vec_length(v);
+    LOOK_ALONG = vec3_dot(v, vec);
+    LOOK_PITCH = vec_length(v);
     vec3_cross(sp, vec, v);
     vec_set_length(sp, sp, 1.0f);
-    input_y = fast_atan2(input_y, f21);
-    if (__builtin_fabsf(input_y) < __builtin_fabsf(t)) {
+    LOOK_PITCH = fast_atan2(LOOK_PITCH, LOOK_ALONG);
+    if (__builtin_fabsf(LOOK_PITCH) < __builtin_fabsf(t)) {
         if (f23 == 0.01f) {
-            w->velocity = input_y / DEG_TO_RAD(40.0f);
+            w->velocity = LOOK_PITCH / DEG_TO_RAD(40.0f);
         }
     }
-    if (input_y < t) {
+    if (LOOK_PITCH < t) {
         tab = camera_pitch_step_max_mp;
-        if (t < angle_add(input_y, tab[frame_step_count_mp])) {
-            v->angle = angle_sub(t, input_y);
+        if (t < angle_add(LOOK_PITCH, tab[frame_step_count_mp])) {
+            v->angle = angle_sub(t, LOOK_PITCH);
         } else {
             v->angle = tab[frame_step_count_mp];
         }
-    } else if (t < input_y) {
+    } else if (t < LOOK_PITCH) {
         if (camera->obj->unk_248 >= 0) {
             tab = camera_pitch_step_max_mp;
-            if (angle_add(input_y, -tab[frame_step_count_mp]) < t) {
-                v->angle = angle_sub(t, input_y);
+            if (angle_add(LOOK_PITCH, -tab[frame_step_count_mp]) < t) {
+                v->angle = angle_sub(t, LOOK_PITCH);
             } else {
                 v->angle = -tab[frame_step_count_mp];
             }

@@ -52,7 +52,7 @@ void mp_text_list_scene_setup_us(void) {
                       0x450007, 0x450008, 0x450009, text_get_us(0x1000), 0x45000A, MP_FOOTER_TEXT,
                       0x45000B, 0x177, 9.0f);
     gui_l01_container_create(0x45000D);
-    mp_net_status_tables_set(mp_menu_language_index_us[0]);
+    BY_VERSION(mp_net_status_tables_set(mp_menu_language_index_us[0]), mp_net_status_tables_set(mp_menu_language_index_us[0]), mp_net_status_tables_set(0));
     gui_container_add_us(0x450000, 0x45000D);
     p = mp_text_list_rows_us;
     for (i = 0x45000E; i <= 0x45001C; i++) {

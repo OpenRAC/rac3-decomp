@@ -49,21 +49,36 @@ s32 shuttle_fly_path_us(struct Moby *o, ShuttleFlightVars *s) {
     vu0_v4 tgt;
     vu0_v4 d2;
     f32 tmp;
+#ifdef VERSION_KR
+    f32 lim;
+#else
     s32 seg;
+#endif
     struct MapPathTable *path = map_path_table_daxx_us[s->spline_index];
     Cuboid *t = (Cuboid *)(cuboids_us + (s->unk_90[s->unk_15C] << 7));
     f32 f = level_spline_length_get(s->spline_index, 1, s->unk_180.w, s->unk_164, 20.0f);
+#ifndef VERSION_KR
     f32 g;
+#endif
     f32 h;
     f32 dot;
+#ifdef VERSION_KR
+    f32 g;
+    s32 seg;
+#else
     f32 lim;
+#endif
     /* Dead initialiser (sp is set again from dot below). It is the only use of the 20.0 after the
      * call, so cse gives the call's argument and this compare one pseudo that crosses the call:
      * retail's 20.0 in the saved $f20 (mov.s $f14,$f20). Flow drops the dead stores, jump2 the
      * leftover branch and its compare. Precedent: rac2 src/pal/levels/06_notak/L06_00405FA8-hz.c
      * gives a constant a second use with a dead store (velocity[2] = 0.0f) so it stays in a saved
      * register. No live form exists: retail deletes the compare in flow2, after reload. */
+#ifdef VERSION_KR
+    f32 sp = (((20.0f > f) == 0)) ? 20.0f : f;
+#else
     f32 sp = (f < 20.0f) ? f : 20.0f;
+#endif
     f32 u;
     s32 r;
     s32 end;
@@ -96,11 +111,19 @@ s32 shuttle_fly_path_us(struct Moby *o, ShuttleFlightVars *s) {
     s->unk_164 = g;
     end = 0;
     if (seg >= path->count - 1) {
+#ifdef VERSION_KR
+        end = 1;
+#endif
         seg = path->count - 1;
         end = 1;
     }
     u = g - seg;
+#ifdef VERSION_KR
+    if (end && u >= 1.0f) {
+        r = 1;
+#else
     if (end && 1.0f <= u) {
+#endif
         u = 1.0f;
         r = 1;
         s->unk_164 = g - s->distance / path->pts[seg].w;

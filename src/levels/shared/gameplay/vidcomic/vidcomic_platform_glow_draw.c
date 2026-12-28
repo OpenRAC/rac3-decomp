@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/levels/data_30.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_30.h"
@@ -92,10 +93,13 @@ void vidcomic_platform_glow_draw(struct Moby *moby) {
     fx_quad_setup(&quad, -1, 2, 0x80);
     quad.flags = 0x8000000054;
     packet_set_gs_register(0x47, 0x53001);
+#ifdef VERSION_KR
+    quad_size = quad_size / 7.0f;
+#endif
     left = center.x - extent;
     bottom = center.z - extent;
     for (i = 0; i < 8; i++) {
-        f32 k = quad_size * ((f32)i / 7.0f);
+        f32 k = BY_VERSION(quad_size * ((f32)i / 7.0f), quad_size * ((f32)i / 7.0f), quad_size * (f32)i);
         vidcomic_platform_glow_grid_x[i] = left + k;
         vidcomic_platform_glow_grid_z[i] = bottom + k;
     }

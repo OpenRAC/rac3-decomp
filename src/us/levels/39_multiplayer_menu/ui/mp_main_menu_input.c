@@ -8,7 +8,11 @@
 
 /* localdecomp:start func_L39_006AE328 */
 typedef struct S_006B0C90_C {
+#ifdef VERSION_KR
+    u8 b[0x1D];
+#else
     u8 b[0x21];
+#endif
 } S_006B0C90_C;
 typedef struct S_006B0C90_G {
     u8 pad0[0x17C];
@@ -17,7 +21,7 @@ typedef struct S_006B0C90_G {
     u8 unk_181;
     u8 pad182[0x1A2 - 0x182];
     S_006B0C90_C unk_1A2;
-    u8 pad1C3[0x2C4 - 0x1C3];
+    u8 pad1C3[0x2C4 - 0x1A2 - sizeof(S_006B0C90_C)];
     s32 unk_2C4;
     u8 unk_2C8;
 } S_006B0C90_G;
@@ -100,7 +104,7 @@ s32 mp_main_menu_input_us(struct MpMainMenuInputItem *this, s32 arg)
         if (st == 0) {
             c = &mp_network_state_us.unk_1A2;
             *c = mp_master_server_address_us;
-            mp_network_state_us.unk_2C4 = 0x275B;
+            mp_network_state_us.unk_2C4 = BY_VERSION(0x275B, 0x275B, 0x2747);
             mp_network_state_us.unk_17C = 0;
             mp_network_state_us.unk_181 = 0;
             mp_network_state_us.unk_180 = 1;

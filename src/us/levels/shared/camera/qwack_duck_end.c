@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_camera_records.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -62,10 +63,20 @@ void qwack_duck_end_us(void *arg) {
         v.z = obj->unk_10.z + rand_range_signed_us(0.0f, 0.15f);
         r = rand_range_us(3.0f, 7.0f);
         b = rand_range_signed_us(0.0f, DEG_TO_RAD(150.0f));
+#ifdef VERSION_KR
+        a = angle_add_us(a, b);
+        {
+            f32 part = fast_cos_us(a) * NTSC_FRAME_TIME;
+            pos.x = part * r;
+            part = fast_sin_us(a) * NTSC_FRAME_TIME;
+            pos.y = part * r;
+        }
+#else
         r *= NTSC_FRAME_TIME;
         a = angle_add_us(a, b);
         pos.x = fast_cos_us(a) * r;
         pos.y = fast_sin_us(a) * r;
+#endif
         pos.z = 0.0f;
         pos.z = rand_range_us(5.0f, 10.0f) * NTSC_FRAME_TIME;
         particle_spawn_fluttering_scrap_us(&v, &pos, 170);

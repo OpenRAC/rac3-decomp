@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "common.h"
+#include "version.h"
 #include "vu0.h"
 #include "vu0.h"
 #include "structs/particle.h"
@@ -132,8 +133,18 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
                 f.y = moby->position.y + rand_range_signed_us(0.0f, 0.15f);
                 f.z = moby->position.z - 0.3f;
                 angle = angle_add_us(angle, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
+#ifdef VERSION_KR
+                {
+                    f32 speed = 10.0f;
+                    f32 part = fast_cos_us(angle) * NTSC_FRAME_TIME;
+                    h100.x = part * speed;
+                    part = fast_sin_us(angle) * NTSC_FRAME_TIME;
+                    h100.y = part * speed;
+                }
+#else
                 h100.x = fast_cos_us(angle) * 0.166666672f;
                 h100.y = fast_sin_us(angle) * 0.166666672f;
+#endif
                 h100.z = 0.0f;
                 life = (rand_int_us(10, 30));
                 /* BUG: the limits are the wrong way round, so this is always -2. */

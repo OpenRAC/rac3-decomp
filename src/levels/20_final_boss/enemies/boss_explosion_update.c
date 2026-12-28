@@ -462,11 +462,23 @@ void boss_explosion_draw(struct Moby *moby) {
     if (pvars->ring != 0) {
         s32 remaining = pvars->duration - pvars->frame;
         if (remaining < 10) {
+#ifdef VERSION_KR
+            f32 part = (f32)remaining / 10.0f;
+            screen_warp_billboard_draw_003F0088(&moby->position, 0x3B,
+                pvars->inner + (pvars->outer - pvars->inner) * part, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#else
             screen_warp_billboard_draw_003F0088(&moby->position, 0x3B,
                 pvars->inner + (pvars->outer - pvars->inner) * ((f32)remaining / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#endif
         } else if ((u16)(pvars->frame - 46) < 4) {
+#ifdef VERSION_KR
+            f32 part = (f32)(pvars->frame - 45) / 10.0f;
+            screen_warp_billboard_draw_003F0088(&moby->position, 0x3B,
+                pvars->inner + (pvars->outer - pvars->inner) * part, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#else
             screen_warp_billboard_draw_003F0088(&moby->position, 0x3B,
                 pvars->inner + (pvars->outer - pvars->inner) * ((f32)(pvars->frame - 45) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+#endif
         }
     }
     if (pvars->glow != 0 && pvars->alpha != 0) {

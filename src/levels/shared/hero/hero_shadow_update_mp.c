@@ -324,7 +324,11 @@ void hero_shadow_update_mp(u8 *g) {
             max_z = fmax_asm(max_z, hit_z);
         }
     }
+#ifdef VERSION_KR
+    ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_70 = (min_z + max_z) * 0.5f - ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->position.z;
+#else
     ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_70 = (min_z + max_z) * 0.5f - ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->position.z + hero_shadow_height_offset_mp[0];
+#endif
     ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->depth = (max_z - min_z) * 0.5f + 0.12f;
     depth = ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->depth;
     if (1.0f < depth) {

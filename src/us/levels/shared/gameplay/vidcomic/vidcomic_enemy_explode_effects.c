@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
@@ -157,9 +158,18 @@ void vidcomic_enemy_explode_effects_us(struct Moby *m) {
             vA0.f[2] += rand_range_us(-e->a.f[3] * 0.4f, e->a.f[3] * 0.4f);
             k = rand_range_signed_us(2.0f, 5.0f);
             size = rand_range_us(D_L30_001DE9E8_0039FAC8, D_L30_001DE9EC_0039FAC8) * e->a.f[3];
-            particle_spawn_sprite_us(&vA0, &D_L30_001D66B0_0039FAC8, t, D_L30_001DE9E0_0039FAC8, k, 0x7F, 0x7F, size * 210000.0f, 2100.0f, -(0.05f / 60.0f), 1);
+            particle_spawn_sprite_us(&vA0, &D_L30_001D66B0_0039FAC8, t, D_L30_001DE9E0_0039FAC8, k, 0x7F, 0x7F, size * 210000.0f, 2100.0f, BY_VERSION(-(0.05f / 60.0f), -(0.05f / 60.0f), -0.0008333333535119891f), 1);
+#ifdef VERSION_KR
+            {
+                struct Particle *q = particle_spawn_sprite_us(&vA0, &D_L30_001D66B0_0039FAC8, t, D_L30_001DE9E4_0039FAC8, 0, 0x30, 0x30, size * 1260000.0f, 4200.0f, -0.0008333333535119891f, 0);
+                if (q != 0) {
+                    q->texture = *D_L30_0021F098_0039FAC8.unk_D4;
+                }
+            }
+#else
             size *= 6.0f;
             spawn_003A14F8(&vA0, t, size);
+#endif
         }
     }
 }

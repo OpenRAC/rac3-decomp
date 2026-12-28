@@ -86,6 +86,9 @@ void prompt_box_draw_mp(void *models, PromptTextBox *box, s32 color, char *forma
         ((void (*)(void *, s32, char *, s32))text_box_draw_unscaled)(box, color, buf, length);
         break;
     }
+#ifdef VERSION_KR
+    box->height += 8;
+#endif
     if (center) {
         box->top = (screen_width_l39[1] - box->height) >> 1;
         box->bottom = box->top + box->height;
@@ -111,6 +114,10 @@ void prompt_box_draw_mp(void *models, PromptTextBox *box, s32 color, char *forma
     r = x + w;
     t = y - h;
     b = y + h;
+#ifdef VERSION_KR
+    b += 10;
+    t -= 10;
+#endif
     draw_rounded_box(l, r, t, b, 0x60, 0x600E5092);
     box_frame_draw_mp(models, 0x60, 0x332299DE, l, r, t, b);
     box->flags |= 0x20;

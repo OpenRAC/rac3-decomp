@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/camera/camera_blend_step_world.h"
 #include "structs/boot_elf_records.h"
@@ -132,10 +133,10 @@ s32 camera_blend_orbit(struct CameraBlendCam *cam, struct CameraBlendOrbitRecord
     vec_scale((f32 *)&plane_point, &basis[2], plane_dist);
     vec_sub_ba(&flat_offset, cam, &plane_point);
     dot = vec3_dot(&basis[0], &flat_offset);
-    angle = DEG_TO_RAD(90.0f) - fast_asin(dot / vec_length(&flat_offset));
+    angle = BY_VERSION(DEG_TO_RAD(90.0f), DEG_TO_RAD(90.0f), 1.5707964f) - fast_asin(dot / vec_length(&flat_offset));
     sign = vec3_dot(&flat_offset, &basis[1]) >= 0.0f ? 1.0f : -1.0f;
     angle *= sign;
-    if (fabs_asm(yaw_diff) > 1.5707964f && ((yaw_diff >= 0.0f && sign < 0.0f) || (yaw_diff < 0.0f && sign >= 0.0f))) {
+    if (fabs_asm(yaw_diff) > BY_VERSION(1.5707964f, 1.5707964f, DEG_TO_RAD(90.0f)) && ((yaw_diff >= 0.0f && sign < 0.0f) || (yaw_diff < 0.0f && sign >= 0.0f))) {
         if (angle < 0.0f) angle += DEG_TO_RAD(360.0f);
         else angle -= DEG_TO_RAD(360.0f);
     }
@@ -153,8 +154,15 @@ s32 camera_blend_orbit(struct CameraBlendCam *cam, struct CameraBlendOrbitRecord
         quat_rotate_vec(&full, &basis[0], &rotation);
     }
     angle = 1.5707964f - fast_asin(vec3_dot(&full, cam));
+#ifdef VERSION_KR
+    {
+        f32 way = vec3_dot(&full, &cam->unk_20) >= 0.0f ? 1.0f : -1.0f;
+        angle *= way;
+    }
+#else
     sign = vec3_dot(&full, &cam->unk_20) >= 0.0f ? 1.0f : -1.0f;
     angle *= sign;
+#endif
     vec_rotate_axis(&turnedA, &turnedA, &turnedB, angle * step_fraction);
     vec_set_length((s32)(&camera->unk_380), (s32)&turnedA, 1.0f);
     vec3_cross(&camera->unk_390, &camera->unk_380, hero_info->unk_80);

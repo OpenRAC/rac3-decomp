@@ -95,15 +95,25 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
         struct Particle *p;
         s32 kind = (s32)rand_range_signed_us(2.0f, 5.0f);
         f32 size, speed, ang, h, vz;
+#ifdef VERSION_KR
+        f32 way_x, way_y;
+#endif
         ppos.f[0] = obj->position.x + rand_range_signed_us(0.0f, 0.1f);
         ppos.f[1] = obj->position.y + rand_range_signed_us(0.0f, 0.1f);
         ppos.f[2] = obj->position.z + rand_range_signed_us(0.0f, 0.1f);
         size = rand_range_us(0.7f, 1.4f);
         speed = rand_range_us(7.0f, 10.0f);
         ang = angle_add_us(yaw, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+#ifdef VERSION_KR
+        way_x = fast_cos_us(ang) * NTSC_FRAME_TIME;
+        pvel.f[0] = way_x * speed;
+        way_y = fast_sin_us(ang) * NTSC_FRAME_TIME;
+        pvel.f[1] = way_y * speed;
+#else
         speed = speed * NTSC_FRAME_TIME;
         pvel.f[0] = fast_cos_us(ang) * speed;
         pvel.f[1] = fast_sin_us(ang) * speed;
+#endif
         pvel.f[2] = 0.0f;
         h = rand_range_us(0.0f, 12.0f);
         vz = h * NTSC_FRAME_TIME;
@@ -116,15 +126,25 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
         struct Particle *p;
         s32 kind = (s32)rand_range_signed_us(2.0f, 5.0f);
         f32 size, speed, ang, h, vz;
+#ifdef VERSION_KR
+        f32 way_x, way_y;
+#endif
         ppos.f[0] = obj->position.x + rand_range_signed_us(0.0f, 0.1f);
         ppos.f[1] = obj->position.y + rand_range_signed_us(0.0f, 0.1f);
         ppos.f[2] = obj->position.z + rand_range_signed_us(0.0f, 0.1f);
         size = rand_range_us(0.7f, 1.4f);
         speed = rand_range_us(7.0f, 10.0f);
         ang = angle_add_us(yaw, rand_range_signed_us(0.0f, DEG_TO_RAD(80.0f)));
+#ifdef VERSION_KR
+        way_x = fast_cos_us(ang) * NTSC_FRAME_TIME;
+        pvel.f[0] = way_x * speed;
+        way_y = fast_sin_us(ang) * NTSC_FRAME_TIME;
+        pvel.f[1] = way_y * speed;
+#else
         speed = speed * NTSC_FRAME_TIME;
         pvel.f[0] = fast_cos_us(ang) * speed;
         pvel.f[1] = fast_sin_us(ang) * speed;
+#endif
         pvel.f[2] = 0.0f;
         h = rand_range_us(0.0f, 12.0f);
         vz = h * NTSC_FRAME_TIME;

@@ -23,9 +23,18 @@ __asm__(".extern D_L39_0024D258, 16");
 extern s32 mp_team_skin_preview;
 extern s32 mp_preview_attachment_sda;
 
+#ifdef VERSION_KR
+extern u8 mp_profile_editor_is_open; /* Korea only */
+__asm__(".extern mp_profile_editor_is_open, 1");
+__asm__(".extern D_L39_00249160, 4");
+#endif
+
 /* Remove cached preview models and the attachment before closing the screen. */
 void mp_profile_editor_close(void *screen) {
     s32 i;
+#ifdef VERSION_KR
+    mp_profile_editor_is_open = 0;
+#endif
     mp_menu_slot_pop();
     for (i = 0; i < 10; i++) {
         if (mp_preview_models[i] != 0) {
