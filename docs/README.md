@@ -10,6 +10,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [building.md](build/building.md) | Setup, the build, the levels, the progress table and the tools |
 | [versions.md](build/versions.md) | PAL and NTSC-U: one source checked against both discs |
 | [targets.md](build/targets.md) | The three core programs, their layout and their tables |
+| [data-in-c.md](build/data-in-c.md) | The initialised data in C, and how it is counted on each disc |
 | [levels.md](build/levels.md) | The 49 level programs, how they are built and counted |
 | [dnas.md](build/dnas.md) | Level 39's encrypted DNAS blocks: the cipher, the tables of random words, the build step, how to write a protected function |
 | [globals.md](build/globals.md) | Each program's `$gp` and how C names globals |

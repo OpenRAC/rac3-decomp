@@ -309,6 +309,7 @@ class EntryPointTest(unittest.TestCase):
     def test_progress_report_is_current(self):
         import progress
         rep, rows = progress.report()
+        progress.add_data(rep, "pal")
         self.assertEqual((ROOT / "progress" / "report.json").read_text(), json.dumps(rep, indent=1) + "\n")
         self.assertEqual(rep["measures"]["total_functions"], sum(sum(c.values()) for _, c in rows))
 

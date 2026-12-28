@@ -33,7 +33,8 @@ version:
 - The full build must match byte for byte; a function that only compiles to the right bytes on its
   own is not matched.
 - One flag set per source file; no per-function flags ([BUILD_FIDELITY](docs/build/build-fidelity.md)).
-- Variables in `src/` are always `extern`, never defined.
+- Variables in `src/` are always `extern`, never defined. Only the made files in `src/data/` define them
+  ([data-in-c.md](docs/build/data-in-c.md)).
 - Conventional commit subjects (`feat(levels):`, `fix(tools):`, `docs:`, ...) with a body that says
   what changed and what you verified.
 

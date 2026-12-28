@@ -68,6 +68,7 @@ Test the full binary after changing file boundaries, including the read-only dat
 | `include/`, `linker_scripts/` | headers, assembler macros, the hand-kept linker scripts | by hand |
 | `config/levels/dnas_blocks.tsv`, `config/us/levels/dnas_blocks.tsv` | the random words of level 39's protected DNAS blocks (docs/build/dnas.md) | `tools/dnas_blocks.py --write` |
 | `nonmatching/` | near misses and the US drafts not carried, never linked (`nonmatching/README.md`) | you |
+| `src/data/`, `config/data_in_c.tsv`, `progress/data.tsv` | the initialised data, one array per block, without its values (docs/build/data-in-c.md) | `tools/data_in_c.py` |
 | `progress/report.json` | the counts per program | `tools/progress.py --write` |
 | `objdiff.json` | objdiff's units (stays in the root, where objdiff looks) | `tools/objdiff/gen_objdiff_units.py` |
 | `tools/`, `tests/` | build, checks, the local matching editor | by hand |

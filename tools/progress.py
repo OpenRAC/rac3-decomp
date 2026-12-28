@@ -5,13 +5,14 @@
     python3 tools/progress.py --write    # rewrite progress/report.json
     python3 tools/progress.py --check    # the committed report and table agree with src/ (CI)
 
-It needs no game data or toolchain: everything comes from src/ and three committed tables made
+It needs no game data or toolchain: everything comes from src/ and four committed tables made
 from the binaries:
 
   config/inventory.tsv          every function of the core programs, the multiplayer program
                                 mp_core included (tools/inventory.py)
   config/frontend_pairs.tsv     boot_elf's front-end functions that are frontbin's (tools/level_catalogue.py)
   config/levels/functions.tsv   every distinct level function and its places (tools/level_catalogue.py)
+  progress/data.tsv             the bytes of initialised data that match, by disc and program (tools/data_in_c.py)
 
 Counted once, as rac1-decomp and rac2-decomp count them:
   - a core program's functions are the inventory's (rac1-decomp's way of finding them, from the
@@ -52,6 +53,7 @@ import symbols  # noqa: E402
 import targets  # noqa: E402
 import unit_aliases  # noqa: E402
 
+DATA = os.path.join(ROOT, "progress", "data.tsv")
 REPORT = os.path.join(ROOT, "progress", "report.json")
 KIND = re.compile(r'^\s*(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(')
 
@@ -387,6 +389,42 @@ def report_us():
     return {"version": 2, "measures": top, "categories": cats, "units": units}, table
 
 
+def read_data():
+    """[(version, program, section, bytes, bytes that match)] of progress/data.tsv."""
+    if not os.path.exists(DATA):
+        return []
+    with open(DATA) as f:
+        fields = [line.rstrip("\n").split("\t") for line in f if not line.startswith("#")]
+    return [(v, target, section, int(size), int(matched)) for v, target, section, size, matched in fields]
+
+
+def data_measures(total, matched):
+    """objdiff's data measures. Every block is a whole source block, so the complete data is the matched data."""
+    pct = round(100.0 * matched / total, 6) if total else 100.0
+    return {"total_data": str(total), "matched_data": str(matched), "matched_data_percent": pct,
+            "complete_data": str(matched), "complete_data_percent": pct}
+
+
+def add_data(rep, v):
+    """Puts the initialised data (progress/data.tsv: tools/data_in_c.py verify's sizes) into the report: of the
+    whole disc at the top, of each program and level in its category. Unlike a function, a level's data
+    counts in each level that has it: every level's own bytes are compared."""
+    sums = collections.defaultdict(lambda: [0, 0])
+    for version_, program, _, size, matched in read_data():
+        if version_ != v:
+            continue
+        level = program.startswith("level_")
+        for key in (None, program) + (("level_code", "levels") if level else ("core",)):
+            sums[key][0] += size
+            sums[key][1] += matched
+    if None in sums:
+        rep["measures"].update(data_measures(*sums[None]))
+        for c in rep["categories"]:
+            if c["id"] in sums:
+                c["measures"].update(data_measures(*sums[c["id"]]))
+    return sums.get(None)
+
+
 def text_table(rows):
     lines = ["| Program | Functions | Final source | in C | ASM_FUNC | LINKER_REMNANT | DNAS_KEY_TABLE | INCLUDE_ASM |",
              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
@@ -407,6 +445,7 @@ def main():
     import version
     us = version.is_us()
     rep, rows = report_us() if us else report()
+    data = add_data(rep, version.V)
     report_path = version.progress("report.json")
     m = rep["measures"]
     cat = {c["id"]: c["measures"] for c in rep["categories"]}
@@ -433,6 +472,8 @@ def main():
     print(text)
     print("\nall programs: %d of %d functions final (%.2f%% of the code)"
           % (m["matched_functions"], m["total_functions"], m["matched_code_percent"]))
+    if data:
+        print("data: %s of %s bytes match (%s%%)" % (format(data[1], ","), format(data[0], ","), m["matched_data_percent"]))
     rel = os.path.relpath(report_path, ROOT)
     cmd = "python3 tools/progress.py%s --write" % (" --version us" if us else "")
     if a.write:
