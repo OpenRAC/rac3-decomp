@@ -44,7 +44,11 @@ void vidcomic_debris_burst(struct Moby *moby, u8 *hit_point) {
     vec3_cross(&side, vars, vidcomic_boss_wriggle_axis);
     vec_set_length(&side, &side, 1.0f);
     for (i = 0; i < count; i++) {
+#ifdef VERSION_KR
+        vec_scale(&rebound, vars, rand_range(0.6f, 1.0f) * -vars->bounce);
+#else
         vec_scale(&rebound, vars, -rand_range(0.6f, 1.0f) * vars->bounce);
+#endif
         vec_scale(&sideways, &side, rand_int(0, 1) ? 1.0f : -1.0f);
         speed = vec_length(vars);
         vec_scale(&sideways, &sideways, speed * rand_range(0.0f, vars->spread));

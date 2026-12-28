@@ -59,6 +59,7 @@ extern s32 save_screen_text_buffer(s32);
 extern void list_widget_setup(s32, ListWidgetDesc *);
 extern void list_widget_set_highlight(s32, f32, f32, f32, f32, f32, s32);
 extern void list_widget_set_rect(s32, f32, f32, f32, f32);
+extern void list_widget_set_panel_style(s32, s32, f32, f32, f32);
 
 /* Start callback of the screen from `skill_points_screen`: builds a titled frame with outlined
    panels for an image, two text areas, a text line and a list, and sets up image loader 0 and
@@ -106,5 +107,8 @@ void skill_points_screen_start() {
     list_widget_setup(list_widget_get(0), &skill_points_list_desc);
     list_widget_set_highlight(list_widget_get(0), D_L01_001D8EA8[0], D_L01_001D8EA8[2] - border, D_L01_001D8EA8[3], 0.0425f, 0.35f, 0);
     list_widget_set_rect(list_widget_get(0), skill_points_list_rect[0], skill_points_list_rect[1], skill_points_list_rect[2] - border, skill_points_list_rect[3] - 0.006f);
+#ifdef VERSION_KR
+    list_widget_set_panel_style(list_widget_get(0), 1, 0.024096f, 0.00666f, 0.01f);
+#endif
 }
 /* localdecomp:end func_L01_00493680 */

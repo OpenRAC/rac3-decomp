@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "structs/mp_font_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -17,15 +18,53 @@ extern u8 *mp_font_kerning_tables[2];
  * and clear offsets to empty runs.
  */
 void mp_bind_font(s32 slot, void *font, void *table) {
+#ifdef VERSION_ASIA
+    typedef struct {
+        /* 0x00 */ u32 unk_00 : 9;
+        /* bit 9 */ u32 baseline : 8;
+        /* bit 17 */ u32 height : 6;
+        /* bit 23 */ u32 width : 6;
+        /* bit 29 */ u32 advance : 3;
+    } GlyphMetrics;
+#endif
     GlyphDirectory *header = table;
     s32 glyphCount = header->count;
     s32 index;
     mp_font_atlases[slot] = font;
     mp_font_glyph_tables[slot] = header->glyphs;
     mp_font_kerning_tables[slot] = (u8 *)header + glyphCount * 8 + 4;
+#ifdef VERSION_KR
+    /* the space is the empty Korean letter's glyph */
+    if (glyphCount > 0x80) {
+        header->glyphs[0x20] = header->glyphs[0x81];
+    }
+#endif
     for (index = 0; index < glyphCount; index++) {
         PrintFontGlyph *glyph = &mp_font_glyph_tables[slot][index];
         u8 *pairs = mp_font_kerning_tables[slot] + ((glyph->pageAndKerning >> 2) & 0x3FFC);
+#ifdef VERSION_JP
+        /* the Japanese letters sit 4 lines lower */
+        if (index >= 0x80) {
+            GlyphMetrics *metrics = (GlyphMetrics *)&glyph->metrics;
+            u32 most = 0xFF - 4;
+            if (metrics->baseline <= most) {
+                metrics->baseline += 4;
+            } else {
+                metrics->baseline = 0xFF;
+            }
+        }
+#endif
+#ifdef VERSION_KR
+        /* the Korean letters stand 4 quarters of a pixel further apart */
+        if (index > 0x80) {
+            GlyphMetrics *metrics = (GlyphMetrics *)&glyph->metrics;
+            if ((u32)metrics->advance <= 3) {
+                metrics->advance += 4;
+            } else {
+                metrics->advance = 7;
+            }
+        }
+#endif
         if (pairs != 0 && pairs[3] != 0) {
             glyph->pageAndKerning &= 0xFFFF000F;
         }

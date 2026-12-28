@@ -41,7 +41,11 @@ void vidcomic_glob_split(struct Moby *moby, void *hit_point) {
     vec3_cross(&side, pvars, vidcomic_glob_split_cross_axis);
     vec_set_length(&side, &side, 1.0f);
     for (i = 0; i < count; i++) {
+#ifdef VERSION_KR
+        vec_scale(&back, pvars, rand_range(0.6f, 1.0f) * -pvars->speed_scale);
+#else
         vec_scale(&back, pvars, -rand_range(0.6f, 1.0f) * pvars->speed_scale);
+#endif
         vec_scale(&sideways, &side, rand_int(0, 1) ? 1.0f : -1.0f);
         speed = vec_length(pvars);
         vec_scale(&sideways, &sideways, speed * rand_range(0.0f, pvars->spread));

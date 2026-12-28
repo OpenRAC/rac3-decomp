@@ -100,9 +100,9 @@ void obani_shockwave_draw_us(struct ObaniShockwaveRecord2 *arg0) {
             q.uv[1] = 0.0f;
             q.uv[3] = 0.0f;
             q.uv[5] = 1.0f;
-            q.uv[7] = 1.0f;
             q.uv[2] = (f32)(m + 1) / 28.0f;
             q.uv[0] = (f32)m / 28.0f;
+            q.uv[7] = 1.0f;
             q.uv[4] = (f32)m / 28.0f;
             q.uv[6] = (f32)(m + 1) / 28.0f;
             if (s->fade_timer != 0) {

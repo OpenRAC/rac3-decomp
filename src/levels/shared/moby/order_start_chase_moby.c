@@ -1391,6 +1391,6 @@ void wrench_line_shorten(f32 *line)
         off = shorten_at;
     }
     /* 0.3: the most it shortens by */
-    vec_set_length(line, line, vec_length(line) * ((shorten_at - off) / shorten_at * 0.3f + 0.7f));
+    vec_set_length(line, line, vec_length(line) * ((shorten_at - off) / DEG_TO_RAD(105.0f) * 0.3f + 0.7f));
 }
 /* localdecomp:end func_L01_00338628 */

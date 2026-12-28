@@ -77,7 +77,11 @@ void ride_platform_move(void *moby_ptr) {
         }
         z_error = target_z - moby->position.z;
         if (velocity_z * z_error < 0.0f || __builtin_fabsf(z_error) < __builtin_fabsf(velocity_z * (velocity_z + ride_platform_z_accel) / (ride_platform_z_accel + ride_platform_z_accel))) {
+#ifdef VERSION_KR
+            pvars->velocity.z = velocity_z + sign * -ride_platform_z_accel;
+#else
             pvars->velocity.z = velocity_z + -sign * ride_platform_z_accel;
+#endif
         } else {
             pvars->velocity.z = velocity_z + sign * ride_platform_z_accel;
         }

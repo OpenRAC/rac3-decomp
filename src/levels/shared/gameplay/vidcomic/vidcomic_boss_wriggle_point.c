@@ -126,8 +126,8 @@ void vidcomic_boss_death_update(struct Moby *moby) {
     s32 i;
 
     progress = 1.0f - (f32)vars->timer / (f32)vidcomic_boss_death_frames;
-    piece = progress / 0.0714286f;
     joint_pos = (1.0f - progress) * 30.0f;
+    piece = progress / 0.0714286f;
     if ((pieces_vars != 0 && vidcomic_boss_thrown_pieces[piece] == 0) || (pieces_vars->owner == moby && pieces_vars->unk_08 == 0)) {
         joint = joint_pos;
         moby_point_position(moby, joint, &point);

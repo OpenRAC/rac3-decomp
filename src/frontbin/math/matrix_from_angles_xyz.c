@@ -110,8 +110,13 @@ f32 approach_eased(f32 *value, f32 *speed, f32 target, f32 accel, f32 decel, f32
         *value = target;
         return error;
     } else {
+#ifdef VERSION_KR
+        if (0.0f <= v) v = v - decel;
+        else v = v + decel;
+#else
         if (v < 0.0f) v = v + decel;
         else v = v - decel;
+#endif
         *speed = v;
         *value = *value + v;
         return *speed;
@@ -156,8 +161,13 @@ void approach_eased_speed(f32 *speed, f32 error, f32 accel, f32 decel, f32 max_s
         *speed = error;
     } else {
         v = *speed;
+#ifdef VERSION_KR
+        if (0.0f <= v) v = v - decel;
+        else v = v + decel;
+#else
         if (v < 0.0f) v = v + decel;
         else v = v - decel;
+#endif
         *speed = v;
         if (error < 0.0f && v < error) *speed = error;
         else if (0.0f < error && error < *speed) *speed = error;

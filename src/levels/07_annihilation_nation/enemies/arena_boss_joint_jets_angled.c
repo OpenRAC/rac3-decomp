@@ -626,7 +626,11 @@ void arena_boss_face_target(struct Moby *moby) {
         look_point = D_L07_001DF41C_sda + (vars->moby_index << 8) + 0x10;
     } else {
         u8 flag = vars->flag;
+#ifdef VERSION_KR
+        if (0.0f >= vars->walker.velocity.z ? flag & 2 : flag & 1) {
+#else
         if (0.0f < vars->walker.velocity.z ? flag & 1 : flag & 2) {
+#endif
             look_point = (u8 *)vars->target + 0x10;
         } else {
             look_point = &vars->target_info.position;

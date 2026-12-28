@@ -62,7 +62,11 @@ void jumping_boss_face(struct Moby *moby) {
 
     pvars = moby->pvar;
     face_mode = pvars->face_mode;
+#ifdef VERSION_KR
+    if (0.0f >= pvars->walker.velocity.z ? face_mode & 2 : face_mode & 1) {
+#else
     if (0.0f < pvars->walker.velocity.z ? face_mode & 1 : face_mode & 2) {
+#endif
         look_at = (u8 *)pvars->anim + 0x10;
     } else {
         look_at = &pvars->target_info.position;

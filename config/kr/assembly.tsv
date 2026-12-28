@@ -215,7 +215,6 @@ func_003F56C0	frontbin	4	remnant
 func_003F6BC8	frontbin	4	remnant
 func_003F84C0	frontbin	404	asm
 func_003F8688	frontbin	164	asm
-func_003F9110	frontbin	1796	asm
 func_003FCA28	frontbin	4	remnant
 func_003FD1E8	frontbin	4	remnant
 func_003FD708	frontbin	4	remnant
@@ -235,9 +234,7 @@ func_004063F8	frontbin	52	remnant
 func_004065C0	frontbin	36	remnant
 func_00406690	frontbin	4	remnant
 func_004066E8	frontbin	20	remnant
-func_00406700	frontbin	424	asm
 func_004068A8	frontbin	20	remnant
-func_004068C0	frontbin	464	asm
 func_00406A98	frontbin	92	remnant
 func_00406D90	frontbin	4	remnant
 func_00407060	frontbin	20	remnant
@@ -785,7 +782,6 @@ func_003D5B70	boot_elf	72	hand
 func_003D5BB8	boot_elf	248	hand
 func_003D5CB0	boot_elf	4	remnant
 func_003D5CB8	boot_elf	248	hand
-func_003D5DB0	boot_elf	272	asm
 func_003D7988	boot_elf	2424	asm
 func_003D8C60	boot_elf	52	remnant
 func_003D8CB8	boot_elf	4	remnant
@@ -927,7 +923,6 @@ func_003FAE40	boot_elf	4	remnant
 func_003FC348	boot_elf	4	remnant
 func_003FDC40	boot_elf	404	asm
 func_003FDE08	boot_elf	164	asm
-func_003FE890	boot_elf	1796	asm
 func_004021A8	boot_elf	4	remnant
 func_00402968	boot_elf	4	remnant
 func_00402E88	boot_elf	4	remnant
@@ -948,9 +943,7 @@ func_0040BB78	boot_elf	52	remnant
 func_0040BD40	boot_elf	36	remnant
 func_0040BE10	boot_elf	4	remnant
 func_0040BE68	boot_elf	20	remnant
-func_0040BE80	boot_elf	424	asm
 func_0040C028	boot_elf	20	remnant
-func_0040C040	boot_elf	464	asm
 func_0040C218	boot_elf	92	remnant
 func_0040C510	boot_elf	4	remnant
 func_0040C7E0	boot_elf	20	remnant
@@ -1711,7 +1704,6 @@ func_00194DC0	mp_core	12	remnant
 func_00194EB0	mp_core	12	remnant
 func_00194EE0	mp_core	76	hand
 func_00194FE0	mp_core	4	remnant
-func_001950A0	mp_core	164	asm
 func_00195148	mp_core	244	asm
 func_00195240	mp_core	192	asm
 func_00195320	mp_core	184	asm
@@ -1779,7 +1771,6 @@ func_002C83A0	mp_core	72	hand
 func_002C83E8	mp_core	88	hand
 func_002C8440	mp_core	56	hand
 func_002C8478	mp_core	4	remnant
-func_002C8480	mp_core	272	asm
 func_002C88A8	mp_core	4	remnant
 func_002C9E98	mp_core	2520	asm
 func_002CA870	mp_core	156	remnant
@@ -1941,7 +1932,6 @@ func_L01_00378B10	levels	2692	asm
 func_L01_00379640	levels	896	asm
 func_L01_0037C0A0	levels	4	remnant
 func_L01_0037DDE8	levels	2020	asm
-func_L01_0037FE50	levels	168	asm
 func_L01_00384338	levels	4	remnant
 func_L01_003848C8	levels	4	remnant
 func_L01_00385E88	levels	4	remnant
@@ -2381,7 +2371,6 @@ func_L01_004C61E8	levels	1120	asm
 func_L01_004C6648	levels	1632	asm
 func_L01_004C6CA8	levels	2152	asm
 func_L01_004C7CF0	levels	1384	asm
-func_L01_004CA698	levels	280	asm
 func_L01_004CE728	levels	1140	asm
 func_L01_004CF6B0	levels	844	asm
 func_L01_004D1D48	levels	2400	asm
@@ -2390,7 +2379,6 @@ func_L01_004D38E0	levels	1092	asm
 func_L01_004D43A8	levels	520	asm
 func_L01_004D5168	levels	172	asm
 func_L01_004D6610	levels	636	asm
-func_L01_004D73D8	levels	1404	asm
 func_L01_004DAC38	levels	228	asm
 func_L01_004DAE38	levels	236	asm
 func_L01_004DB420	levels	552	asm
@@ -2434,7 +2422,6 @@ func_L01_004FC0A8	levels	200	asm
 func_L01_004FC300	levels	1080	asm
 func_L01_004FDAF8	levels	12	remnant
 func_L01_004FEF80	levels	4	remnant
-func_L01_004FEF88	levels	2228	asm
 func_L01_005010C0	levels	1428	asm
 func_L01_005021B0	levels	948	asm
 func_L01_00502848	levels	1892	asm
@@ -2498,7 +2485,6 @@ func_L01_00520AD8	levels	4	remnant
 func_L01_005212A8	levels	4	remnant
 func_L01_00521328	levels	20	remnant
 func_L01_00528178	levels	1636	asm
-func_L01_00529D78	levels	764	asm
 func_L01_0052CD20	levels	612	asm
 func_L01_0052CF88	levels	644	asm
 func_L01_0052D5C8	levels	4	remnant
@@ -2667,8 +2653,6 @@ func_L07_003922E8	levels	3224	asm
 func_L07_003A53C8	levels	1224	asm
 func_L07_003F7AD0	levels	428	asm
 func_L07_003FA920	levels	132	asm
-func_L07_003FC910	levels	168	asm
-func_L07_003FE918	levels	208	asm
 func_L07_00405858	levels	584	asm
 func_L07_00405AA0	levels	1188	asm
 func_L07_0040EC30	levels	648	asm
@@ -2761,7 +2745,6 @@ func_L20_00443FA0	levels	12	remnant
 func_L20_004D1000	levels	4	asm
 func_L21_003E1B00	levels	1356	remnant
 func_L21_003F0C70	levels	2156	asm
-func_L21_003F7E50	levels	1776	asm
 func_L21_00440A20	levels	20	remnant
 func_L21_00462818	levels	12	asm
 func_L21_004771B8	levels	12	remnant
@@ -2786,7 +2769,6 @@ func_L23_00481B00	levels	28	remnant
 func_L24_00393D30	levels	4	remnant
 func_L24_00393D38	levels	4	asm
 func_L24_00394A88	levels	1888	asm
-func_L24_00395BB8	levels	228	asm
 func_L24_00396120	levels	760	asm
 func_L24_00396418	levels	4	remnant
 func_L24_00396420	levels	224	asm
@@ -2794,7 +2776,6 @@ func_L24_0039FDD0	levels	4	remnant
 func_L24_003A0038	levels	76	remnant
 func_L24_003EADB8	levels	1224	asm
 func_L24_003EC040	levels	1036	remnant
-func_L24_003EFB78	levels	524	asm
 func_L24_003EFD88	levels	336	asm
 func_L24_003F0378	levels	12	remnant
 func_L24_004477F0	levels	4	remnant
@@ -2854,10 +2835,8 @@ func_L31_0038DE60	levels	96	asm
 func_L31_0038EB00	levels	20	remnant
 func_L31_00390560	levels	288	asm
 func_L31_00391F70	levels	492	asm
-func_L31_00392E28	levels	732	asm
 func_L31_003BBED8	levels	44	asm
 func_L31_003EBCB0	levels	376	asm
-func_L31_003F2330	levels	468	asm
 func_L31_00457330	levels	120	hand
 func_L31_004633E8	levels	36	remnant
 func_L31_00464FF8	levels	60	remnant
@@ -2872,10 +2851,8 @@ func_L32_003EDC00	levels	832	asm
 func_L32_003EE200	levels	584	asm
 func_L32_003FA2C0	levels	4	remnant
 func_L32_003FA4D8	levels	932	asm
-func_L32_003FBFC0	levels	532	asm
 func_L32_004E7270	levels	12	remnant
 func_L33_0038E720	levels	20	remnant
-func_L33_003972D0	levels	496	asm
 func_L33_0039AF30	levels	832	asm
 func_L33_00460FD0	levels	52	asm
 func_L34_00396810	levels	2996	asm
@@ -3349,7 +3326,6 @@ func_L40_0045A828	levels	1672	asm
 func_L40_0045B560	levels	1196	asm
 func_L40_0046C2B8	levels	1068	asm
 func_L40_0046C8F8	levels	3900	asm
-func_L40_00478018	levels	496	asm
 func_L40_0047BD78	levels	1196	asm
 func_L40_0048FE98	levels	4	remnant
 func_L40_004A1930	levels	12	remnant

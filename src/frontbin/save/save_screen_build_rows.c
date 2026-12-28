@@ -4,6 +4,7 @@
 #include "names/variants/frontbin/save/save_screen_build_rows.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 gui_element_set_size_by_id(s32, f32, f32);
 /* --- end of declarations from other files --- */
 
 /* declarations carried from the file this was cut from */
@@ -68,6 +69,8 @@ extern s32 text_get(s32);
 extern s32 gui_element_set_visible_by_id(s32, s32);
 extern void *image_loader_get(s32);
 
+extern f32 save_slot_name_scale;                       /* Korea only */
+__asm__(".extern save_slot_name_scale, 4");
 /* Builds the four save slot rows (name, date, play time, bolts, picture, panels and counter) and
    the selection highlight, and attaches them to GUI slot 0x11. */
 void save_screen_build_rows(void) {
@@ -96,6 +99,9 @@ void save_screen_build_rows(void) {
         gui_text_create(name_id, r + text_offset, 0x8066CCFF, save_slot_name_x, save_slot_name_y + save_slot_list_top + save_slot_row_spacing * row, 1.0f, 1.0f);
         gui_element_set_font(name_id, 1);
         gui_element_set_shadow_enabled(name_id, 1);
+#ifdef VERSION_KR
+        gui_element_set_size_by_id(name_id, save_slot_name_scale, save_slot_name_scale);
+#endif
         counter_text_id = 0x4C0044 + i;
         gui_text_create(counter_text_id, (s32)counter_text, 0x8066CCFF, 0.66f, save_slot_bolts_y + save_slot_list_top + save_slot_row_spacing * row, 1.0f, 1.0f);
         gui_element_set_font(counter_text_id, 1);

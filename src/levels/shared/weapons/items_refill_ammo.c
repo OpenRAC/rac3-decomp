@@ -249,7 +249,7 @@ s32 weapons_all_max_level(void) {
     WeaponTableRowCopy row;
     s32 item;
 
-    for (item = 0; item < 156; item++) {
+    for (item = BY_VERSION(0, 0, 39); item < 156; item++) {
         row = ((WeaponTableRowCopy *)&weapon_table_l01)[item];
         if (row.in_use != 0 && row.upgrade_level == 0 && item_owned[item] != 0) {
             row = ((WeaponTableRowCopy *)&weapon_table_l01)[item_weapon_rows[item]];

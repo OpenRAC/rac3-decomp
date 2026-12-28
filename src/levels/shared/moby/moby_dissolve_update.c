@@ -236,7 +236,11 @@ void dissolve_particle_update(DissolveParticle *particle, DissolveEmitterState *
         size = moby->bsphere.w * 0.0009765625f;
         if (state->unk_0A & 1) {
             *(vu0_q *)&particle->unk_10 = *(vu0_q *)&moby->position;
+#ifdef VERSION_KR
+            particle->unk_10 += rand_range(dissolve_spread_radius * -size, dissolve_spread_radius * size);
+#else
             particle->unk_10 += rand_range(-dissolve_spread_radius * size, dissolve_spread_radius * size);
+#endif
             particle->unk_18 += rand_range(0.0f, dissolve_particle_height_range * size);
         }
         hw = state->unk_0C;

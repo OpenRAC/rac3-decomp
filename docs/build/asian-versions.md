@@ -101,8 +101,8 @@ bytes on PAL and NTSC-U, but not on the Korean disc.
 
 | | Functions done | Code | Data |
 | --- | --- | --- | --- |
-| Japan | 20,000 of 20,144 | 98.76% | 100% |
-| Korea | 19,650 of 20,234 | 91.10% | 100% |
+| Japan | 20,002 of 20,144 | 98.76% | 100% |
+| Korea | 19,671 of 20,234 | 91.27% | 100% |
 
 Every program of both discs is linked and equals the disc: what does not match in C is linked from assembly. The counts
 include assembly that is assembly on every disc, as on PAL and NTSC-U ([building.md](building.md)). The reports come

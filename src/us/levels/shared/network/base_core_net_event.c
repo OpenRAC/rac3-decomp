@@ -58,7 +58,11 @@ void base_core_net_event_us(struct Moby *self, BaseCoreNetEventEvent *packet) {
           }
         }
         if (!vars->unk_80 && vars->unk_84 < packet->unk_04) {
+#ifdef VERSION_KR
+            vars->clamped = maximum105(0.0f, vars->clamped - amount);
+#else
             vars->clamped = maximum105(vars->clamped - amount, 0.0f);
+#endif
         }
         now = mp_network_state_us.time;
         if (now - vars->now <= 10000) break;

@@ -755,7 +755,6 @@ func_00398170	boot_elf	72	hand
 func_003981B8	boot_elf	248	hand
 func_003982B0	boot_elf	4	remnant
 func_003982B8	boot_elf	248	hand
-func_003983B0	boot_elf	264	asm
 func_0039B250	boot_elf	52	remnant
 func_0039B2A8	boot_elf	4	remnant
 func_0039B2D0	boot_elf	4	remnant
@@ -1703,7 +1702,6 @@ func_00287860	mp_core	72	hand
 func_002878A8	mp_core	88	hand
 func_00287900	mp_core	56	hand
 func_00287938	mp_core	4	remnant
-func_00287940	mp_core	264	asm
 func_00287CC8	mp_core	120	asm
 func_00287D60	mp_core	4	remnant
 func_00289D28	mp_core	156	remnant

@@ -38,8 +38,8 @@ void vehicle_init(struct Moby *moby) {
     struct VehicleL24Vars *pvars = moby->pvar;
     joint_layer_hook(moby, 0, pvars->layer);
     joint_layer_hook(moby, 1, &pvars->layer[64]);
-    pvars->damage.max_health = 100;
     pvars->damage.health = 100.0f;
+    pvars->damage.max_health = 100;
     pvars->damage.life_state = 1;
     pvars->damage.look_distance = 0x1E;
     pvars->damage.look_height = 0x20;

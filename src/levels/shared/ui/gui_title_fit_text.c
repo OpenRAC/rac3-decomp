@@ -33,6 +33,14 @@ void gui_title_fit_text_l01(s32 text_number, f32 *out_scale, f32 *out_frame_widt
         width = max_width;
     }
     frame_width = lerp(min_frame_width, max_frame_width, (width - 0.0f) / max_width);
+#ifdef VERSION_KR
+    *out_frame_width = frame_width;
+    if (max_frame_width < frame_width) {
+        *out_frame_width = max_frame_width;
+    } else if (frame_width < min_frame_width) {
+        *out_frame_width = min_frame_width;
+    }
+#else
     do {
         *out_frame_width = frame_width;
         if (max_frame_width < frame_width) {
@@ -41,6 +49,7 @@ void gui_title_fit_text_l01(s32 text_number, f32 *out_scale, f32 *out_frame_widt
             *out_frame_width = min_frame_width;
         }
     } while (0);
+#endif
     *out_scale = scale;
 }
 /* localdecomp:end func_L01_00486A38 */

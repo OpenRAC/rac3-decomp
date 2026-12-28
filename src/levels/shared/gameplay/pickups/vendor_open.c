@@ -400,7 +400,7 @@ void vendor_open(s32 kind_or_moby) {
             vec_rotate_by_matrix(&vendor_screen.pos, vendor_camera_offset, vendor_screen.obj + 0xC0);
         }
         vec_add_ab(&vendor_screen.pos, &vendor_screen.pos, vendor_screen.obj + 0x10);
-        vendor_screen.rot.z = angle_add(((VendorOpenStateObj *)vendor_screen.obj)->angle, DEG_TO_RAD(180.0f));
+        vendor_screen.rot.z = angle_add(((VendorOpenStateObj *)vendor_screen.obj)->angle, 3.1415927f);
         if (level_custom_gravity != 0) {
             vendor = vendor_screen.obj;
             mtx_forward = vendor->mtx_forward;
@@ -408,8 +408,8 @@ void vendor_open(s32 kind_or_moby) {
             mtx_up = vendor->mtx_up;
             gravity_direction(&vendor_screen.pos, &vec, 1);
             matrix_align_to_down(&mtx_forward, &vec, 0);
-            vec_rotate_axis(&mtx_forward, &mtx_forward, &mtx_up, 3.1415927f);
-            vec_rotate_axis(&mtx_side, &mtx_side, &mtx_up, 3.1415927f);
+            vec_rotate_axis(&mtx_forward, &mtx_forward, &mtx_up, DEG_TO_RAD(180.0f));
+            vec_rotate_axis(&mtx_side, &mtx_side, &mtx_up, DEG_TO_RAD(180.0f));
             matrix_to_angles(&mtx_forward, &vendor_screen.rot);
         }
         camera_scripted_set(0, &vendor_screen.pos, &vendor_screen.rot, 1, 0, 0);

@@ -39,12 +39,14 @@ void mp_reset_profiles(void)
         options->invert_y_14 = 1;
         options->invert_x_15 = 1;
         options->unk_18 = 50;
-#ifdef VERSION_ASIA
+#ifdef VERSION_JP
         ((u8 *)options->bits)[0x81] = 0;
         options->unk_1C = 0;
-        options->name[48] = 2;
 #else
         options->unk_1C = 1;
+#endif
+#ifdef VERSION_ASIA
+        options->name[48] = 2;
 #endif
         options->unlocks = 1;
     }

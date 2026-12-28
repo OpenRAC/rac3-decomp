@@ -115,8 +115,13 @@ f32 approach_eased(f32 *pos, f32 *vel, f32 target, f32 accel, f32 decel, f32 max
         *pos = target;
         return distance;
     } else {
+#ifdef VERSION_KR
+        if (0.0f <= step) step = step - decel;
+        else step = step + decel;
+#else
         if (step < 0.0f) step = step + decel;
         else step = step - decel;
+#endif
         *vel = step;
         *pos = *pos + step;
         return *vel;
@@ -160,8 +165,13 @@ void approach_eased_speed(f32 *vel, f32 distance, f32 accel, f32 decel, f32 max_
         *vel = distance;
     } else {
         step = *vel;
+#ifdef VERSION_KR
+        if (0.0f <= step) step = step - decel;
+        else step = step + decel;
+#else
         if (step < 0.0f) step = step + decel;
         else step = step - decel;
+#endif
         *vel = step;
         if (distance < 0.0f && step < distance) *vel = distance;
         else if (0.0f < distance && distance < *vel) *vel = distance;

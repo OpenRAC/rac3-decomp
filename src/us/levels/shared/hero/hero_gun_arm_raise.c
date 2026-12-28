@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -43,7 +44,15 @@ void hero_gun_arm_raise_us(void) {
         /* firing with a target that passes `moby_is_class_500_to_540_us`, the arm stays level but raised */
         if (!hero_us.firing || coll_hit_moby_us[0] == 0 || !moby_is_class_500_to_540_us(coll_hit_moby_us[0])) {
             f32 d = vec_distance_us((char *)&hero_position_us, coll_hit_point_us_l01) - hero_position_us.radius;
+#ifdef VERSION_KR
+            {
+                f32 part = 1.29999995f - d;
+                part = part / 1.29999995f * 1.25f;
+                pitch = part * -DEG_TO_RAD(70.0f);
+            }
+#else
             pitch = (1.29999995f - d) / 1.29999995f * 1.25f * -DEG_TO_RAD(70.0f);
+#endif
             if (pitch > -DEG_TO_RAD(30.0f)) {
                 pitch = -DEG_TO_RAD(30.0f);
             }
@@ -84,7 +93,7 @@ void hero_gun_arm_raise_us(void) {
     item = hero_item_in_slot(0);
     /* items 0x3F and 0x97 roll the arm too */
     if (item == 0x3F || item == 0x97) {
-        roll = pitch * 0.00997330993f;
+        roll = pitch * BY_VERSION(0.00997330993f, 0.00997330993f, 0.00997331179f);
         if (roll > DEG_TO_RAD(40.0f)) {
             roll = DEG_TO_RAD(40.0f);
         }
