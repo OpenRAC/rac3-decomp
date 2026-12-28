@@ -11,7 +11,12 @@
   "complete_code": "8171060",
   "complete_code_percent": 100.0,
   "total_units": 2163,
-  "complete_units": 2163
+  "complete_units": 2163,
+  "total_data": "17650159",
+  "matched_data": "17650159",
+  "matched_data_percent": 100.0,
+  "complete_data": "17650159",
+  "complete_data_percent": 100.0
  },
  "categories": [
   {
@@ -28,7 +33,12 @@
     "complete_code": "1328444",
     "complete_code_percent": 100.0,
     "total_units": 2126,
-    "complete_units": 2126
+    "complete_units": 2126,
+    "total_data": "1912575",
+    "matched_data": "1912575",
+    "matched_data_percent": 100.0,
+    "complete_data": "1912575",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -45,7 +55,12 @@
     "complete_code": "453900",
     "complete_code_percent": 100.0,
     "total_units": 296,
-    "complete_units": 296
+    "complete_units": 296,
+    "total_data": "430888",
+    "matched_data": "430888",
+    "matched_data_percent": 100.0,
+    "complete_data": "430888",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -79,7 +94,12 @@
     "complete_code": "164616",
     "complete_code_percent": 100.0,
     "total_units": 237,
-    "complete_units": 237
+    "complete_units": 237,
+    "total_data": "518856",
+    "matched_data": "518856",
+    "matched_data_percent": 100.0,
+    "complete_data": "518856",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -130,7 +150,12 @@
     "complete_code": "20308",
     "complete_code_percent": 100.0,
     "total_units": 24,
-    "complete_units": 24
+    "complete_units": 24,
+    "total_data": "784799",
+    "matched_data": "784799",
+    "matched_data_percent": 100.0,
+    "complete_data": "784799",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -164,7 +189,12 @@
     "complete_code": "689620",
     "complete_code_percent": 100.0,
     "total_units": 1569,
-    "complete_units": 1569
+    "complete_units": 1569,
+    "total_data": "178032",
+    "matched_data": "178032",
+    "matched_data_percent": 100.0,
+    "complete_data": "178032",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -215,7 +245,12 @@
     "complete_code": "6842616",
     "complete_code_percent": 100.0,
     "total_units": 37,
-    "complete_units": 37
+    "complete_units": 37,
+    "total_data": "15737584",
+    "matched_data": "15737584",
+    "matched_data_percent": 100.0,
+    "complete_data": "15737584",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -249,7 +284,12 @@
     "complete_code": "2959612",
     "complete_code_percent": 100.0,
     "total_units": 36,
-    "complete_units": 36
+    "complete_units": 36,
+    "total_data": "15737584",
+    "matched_data": "15737584",
+    "matched_data_percent": 100.0,
+    "complete_data": "15737584",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -266,7 +306,12 @@
     "complete_code": "44356",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "381948",
+    "matched_data": "381948",
+    "matched_data_percent": 100.0,
+    "complete_data": "381948",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -283,7 +328,12 @@
     "complete_code": "133972",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "370676",
+    "matched_data": "370676",
+    "matched_data_percent": 100.0,
+    "complete_data": "370676",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -300,7 +350,12 @@
     "complete_code": "106876",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "379360",
+    "matched_data": "379360",
+    "matched_data_percent": 100.0,
+    "complete_data": "379360",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -317,7 +372,12 @@
     "complete_code": "109528",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "382176",
+    "matched_data": "382176",
+    "matched_data_percent": 100.0,
+    "complete_data": "382176",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -334,7 +394,12 @@
     "complete_code": "41932",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "377264",
+    "matched_data": "377264",
+    "matched_data_percent": 100.0,
+    "complete_data": "377264",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -351,7 +416,12 @@
     "complete_code": "8284",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "372236",
+    "matched_data": "372236",
+    "matched_data_percent": 100.0,
+    "complete_data": "372236",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -368,7 +438,12 @@
     "complete_code": "212996",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "382372",
+    "matched_data": "382372",
+    "matched_data_percent": 100.0,
+    "complete_data": "382372",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -385,7 +460,12 @@
     "complete_code": "132148",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "373668",
+    "matched_data": "373668",
+    "matched_data_percent": 100.0,
+    "complete_data": "373668",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -402,7 +482,12 @@
     "complete_code": "134040",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "383768",
+    "matched_data": "383768",
+    "matched_data_percent": 100.0,
+    "complete_data": "383768",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -419,7 +504,12 @@
     "complete_code": "47464",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "373684",
+    "matched_data": "373684",
+    "matched_data_percent": 100.0,
+    "complete_data": "373684",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -436,7 +526,12 @@
     "complete_code": "48960",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "371492",
+    "matched_data": "371492",
+    "matched_data_percent": 100.0,
+    "complete_data": "371492",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -453,7 +548,12 @@
     "complete_code": "5180",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "381580",
+    "matched_data": "381580",
+    "matched_data_percent": 100.0,
+    "complete_data": "381580",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -470,7 +570,12 @@
     "complete_code": "9264",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "374956",
+    "matched_data": "374956",
+    "matched_data_percent": 100.0,
+    "complete_data": "374956",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -487,7 +592,12 @@
     "complete_code": "30376",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "376204",
+    "matched_data": "376204",
+    "matched_data_percent": 100.0,
+    "complete_data": "376204",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -504,7 +614,12 @@
     "complete_code": "47844",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "382428",
+    "matched_data": "382428",
+    "matched_data_percent": 100.0,
+    "complete_data": "382428",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -521,7 +636,12 @@
     "complete_code": "16260",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "371596",
+    "matched_data": "371596",
+    "matched_data_percent": 100.0,
+    "complete_data": "371596",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -538,7 +658,12 @@
     "complete_code": "4692",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "383468",
+    "matched_data": "383468",
+    "matched_data_percent": 100.0,
+    "complete_data": "383468",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -555,7 +680,12 @@
     "complete_code": "162556",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "381188",
+    "matched_data": "381188",
+    "matched_data_percent": 100.0,
+    "complete_data": "381188",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -572,7 +702,12 @@
     "complete_code": "141772",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "383144",
+    "matched_data": "383144",
+    "matched_data_percent": 100.0,
+    "complete_data": "383144",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -589,7 +724,12 @@
     "complete_code": "43392",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "371304",
+    "matched_data": "371304",
+    "matched_data_percent": 100.0,
+    "complete_data": "371304",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -606,7 +746,12 @@
     "complete_code": "15444",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "390768",
+    "matched_data": "390768",
+    "matched_data_percent": 100.0,
+    "complete_data": "390768",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -623,7 +768,12 @@
     "complete_code": "203748",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "377704",
+    "matched_data": "377704",
+    "matched_data_percent": 100.0,
+    "complete_data": "377704",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -640,7 +790,12 @@
     "complete_code": "90568",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "374744",
+    "matched_data": "374744",
+    "matched_data_percent": 100.0,
+    "complete_data": "374744",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -657,7 +812,12 @@
     "complete_code": "4776",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "381748",
+    "matched_data": "381748",
+    "matched_data_percent": 100.0,
+    "complete_data": "381748",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -674,7 +834,12 @@
     "complete_code": "77064",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "385540",
+    "matched_data": "385540",
+    "matched_data_percent": 100.0,
+    "complete_data": "385540",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -691,7 +856,12 @@
     "complete_code": "36408",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "370392",
+    "matched_data": "370392",
+    "matched_data_percent": 100.0,
+    "complete_data": "370392",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -708,7 +878,12 @@
     "complete_code": "5000",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "381460",
+    "matched_data": "381460",
+    "matched_data_percent": 100.0,
+    "complete_data": "381460",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -725,7 +900,12 @@
     "complete_code": "26212",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "374584",
+    "matched_data": "374584",
+    "matched_data_percent": 100.0,
+    "complete_data": "374584",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -742,7 +922,12 @@
     "complete_code": "3348",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "375964",
+    "matched_data": "375964",
+    "matched_data_percent": 100.0,
+    "complete_data": "375964",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -759,7 +944,12 @@
     "complete_code": "62240",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "376328",
+    "matched_data": "376328",
+    "matched_data_percent": 100.0,
+    "complete_data": "376328",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -776,7 +966,12 @@
     "complete_code": "37780",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "375720",
+    "matched_data": "375720",
+    "matched_data_percent": 100.0,
+    "complete_data": "375720",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -793,7 +988,12 @@
     "complete_code": "19252",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "375036",
+    "matched_data": "375036",
+    "matched_data_percent": 100.0,
+    "complete_data": "375036",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -810,7 +1010,12 @@
     "complete_code": "21444",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "375256",
+    "matched_data": "375256",
+    "matched_data_percent": 100.0,
+    "complete_data": "375256",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -827,7 +1032,12 @@
     "complete_code": "30664",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "377776",
+    "matched_data": "377776",
+    "matched_data_percent": 100.0,
+    "complete_data": "377776",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -844,7 +1054,12 @@
     "complete_code": "840580",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "428756",
+    "matched_data": "428756",
+    "matched_data_percent": 100.0,
+    "complete_data": "428756",
+    "complete_data_percent": 100.0
    }
   },
   {
@@ -861,7 +1076,12 @@
     "complete_code": "3192",
     "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 1,
+    "total_data": "174048",
+    "matched_data": "174048",
+    "matched_data_percent": 100.0,
+    "complete_data": "174048",
+    "complete_data_percent": 100.0
    }
   }
  ],
