@@ -251,8 +251,8 @@ typedef struct {
 } CreateRequest;
 
 extern struct MpNetworkState mp_network_state_00199C80;
-extern struct MpMatchSettings *net_game_settings_00199C80;
-extern struct NetGameSettings net_local_game_settings_00199C80;
+extern MpGameSettings *net_game_settings_00199C80;
+extern MpGameSettings net_local_game_settings_00199C80;
 extern struct NetRatingSettings net_rating_settings;
 extern s8 net_game_options;
 extern u8 net_create_option_16[];
@@ -264,11 +264,11 @@ extern const char net_player_text_format[3];
 extern char net_guest_name_format[];
 
 extern s32 net_rating_index(s32 mode);
-extern void *func_0011D534(void *, s32, u32);
 extern s32 func_00120048(char *dest, const char *format, ...);
 extern s32 net_choose_team(s32 gameType, s32 teamsEnabled, s32 team, s32 slot);
 extern s32 dme_net_object_create(s32 *, s32, s32, s32, s32, s32, s32, void *, char *, s32);
 extern s32 medius_get_session_key(char *);
+extern s32 medius_send_account_info(u8 *request, void (*callback)(void *), void *context);
 extern void player_name_apply(void *message);
 
 /*
@@ -277,7 +277,7 @@ extern void player_name_apply(void *message);
  */
 s32 net_create_game_settings(void) {
     union {
-        struct NetGameSettings game;
+        MpGameSettings game;
         CreateRequest request;
     } work;
     s32 objectId;
@@ -344,13 +344,13 @@ s32 net_create_game_settings(void) {
             return 1;
         }
         net_game_settings_00199C80 = object->data;
-        net_game_settings_00199C80->object_id = objectId;
+        net_game_settings_00199C80->objectId = objectId;
     } else {
         net_game_settings_00199C80 = &net_local_game_settings_00199C80;
         *net_game_settings_00199C80 = work.game;
-        net_game_settings_00199C80->object_id = -1;
+        net_game_settings_00199C80->objectId = -1;
     }
-    mp_network_state_00199C80.player_count = net_game_settings_00199C80->player_count;
+    mp_network_state_00199C80.player_count = net_game_settings_00199C80->playerCount;
     /* Use a private slot for the host first when available. */
     if (mp_network_state_00199C80.reserved_b > 0) {
         mp_network_state_00199C80.reserved_b--;
@@ -362,7 +362,7 @@ s32 net_create_game_settings(void) {
     work.request.account = mp_network_state_00199C80.account;
     work.request.flag = 0;
     medius_get_session_key(work.request.key);
-    medius_send_account_info(&work.request, player_name_apply, 0);
+    medius_send_account_info((u8 *)&work.request, player_name_apply, 0);
     return 0;
 }
 #endif

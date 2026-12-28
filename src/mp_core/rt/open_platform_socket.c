@@ -107,7 +107,7 @@ s32 rt_open_platform_socket(s32 *handle, u32 address, u32 *socketPort, SocketOpt
     } else {
         return 3;
     }
-    if (net_queue_socket_create(rt_network_rpc_client, rt_network_rpc_packet, &node, &params)) {
+    if (net_queue_socket_create((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, &node, &params)) {
         if (settings->flags) {
             return 1;
         }
@@ -117,17 +117,17 @@ s32 rt_open_platform_socket(s32 *handle, u32 address, u32 *socketPort, SocketOpt
             rt_local_port_seed = dme_random_word();
             retry++;
             params.port = rt_local_port_seed % 60535 + 5000;
-            if (!net_queue_socket_create(rt_network_rpc_client, rt_network_rpc_packet, &node, &params)) {
+            if (!net_queue_socket_create((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, &node, &params)) {
                 goto created;
             }
         } while (retry < 5);
         return 1;
     }
 created:
-    openStatus = net_queue_socket_open(rt_network_rpc_client, rt_network_rpc_packet, node, timeout);
+    openStatus = net_queue_socket_open((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, node, timeout);
     /* A listener may still be waiting for its first connection. */
     if (openStatus != 0 && (openStatus != -500 || settings->flags != 2)) {
-        net_queue_socket_close(rt_network_rpc_client, rt_network_rpc_packet, node, 500);
+        net_queue_socket_close((s32)rt_network_rpc_client, (s32)rt_network_rpc_packet, node, 500);
         return 1;
     }
     mode = settings->flags;
@@ -151,7 +151,7 @@ created:
     } else {
         *ready = 1;
     }
-    *handle = node;
+    *handle = (s32)node;
     return 0;
 }
 #endif

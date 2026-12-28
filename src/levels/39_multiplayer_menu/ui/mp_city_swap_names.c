@@ -134,19 +134,19 @@ extern void mp_menu_build_items(void *, void *);
  * columns, assigned at the first use (inside the (x1 + x2) * 0.5f) gave the f22/f23 shape but a
  * 0x24B0 frame.
  */
-static __inline__ void item_base_006BE7E0(StagingItem *item, s32 label, f32 x, f32 y, f32 width, f32 height)
+static __inline__ void item_base_006BE7E0(StagingItem *item, char *label, f32 x, f32 y, f32 width, f32 height)
 {
     item->type = 0;
-    mp_menu_item_init(item, label, x, y, width, height);
+    mp_menu_item_init((u8 *)item, (s32)label, x, y, width, height);
 }
 /* Prepare the label description. */
-static __inline__ void label_init(StagingLabel *item, s32 label, f32 x, f32 y, f32 width, f32 height)
+static __inline__ void label_init(StagingLabel *item, char *label, f32 x, f32 y, f32 width, f32 height)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
     item->base.type = 1;
 }
 /* Prepare the image panel description. */
-static __inline__ void choice_init(StagingLabel4 *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 value)
+static __inline__ void choice_init(StagingLabel4 *item, char *label, f32 x, f32 y, f32 width, f32 height, s32 value)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
     item->base.type = 4;
@@ -154,7 +154,7 @@ static __inline__ void choice_init(StagingLabel4 *item, s32 label, f32 x, f32 y,
     item->textMode = 0;
 }
 /* Prepare the image cell description. */
-static __inline__ void value_init(StagingIcon *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 id)
+static __inline__ void value_init(StagingIcon *item, char *label, f32 x, f32 y, f32 width, f32 height, s32 id)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
     item->base.type = 12;
@@ -167,7 +167,7 @@ static __inline__ void value_init(StagingIcon *item, s32 label, f32 x, f32 y, f3
 }
 /* FAKEMATCH: value_init with the 0x706EC8FF word passed in (from the volatile local iconColor below), for items 9..61 */
 /* Prepare the image cell description. */
-static __inline__ void value_init_m(StagingIcon *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 id, s32 iconColor)
+static __inline__ void value_init_m(StagingIcon *item, char *label, f32 x, f32 y, f32 width, f32 height, s32 id, s32 iconColor)
 {
     item_base_006BE7E0(&item->base, label, x, y, width, height);
     item->base.type = 12;
@@ -296,16 +296,16 @@ struct ClassL39_006be7e0Screen *mp_staging_init(struct ClassL39_006be7e0Screen *
     label_init(&title, mp_staging_empty_text, 0.5f, 0.163f, 0.825f, 0.05f);
     label_init(&map, mp_staging_empty_text, 0.287f, 0.227f, 0.38f, 0.38f);
     label_init(&mode, mp_staging_empty_text, 0.287f, 0.269f, 0.38f, 0.38f);
-    label_init(&invite, func_0059A970(0xFD1), 0.287f, 0.34149998f, 0.38f, 0.05f);
-    label_init(&start, func_0059A970(0xFF9), 0.287f, 0.3905f, 0.38f, 0.05f);
-    label_init(&details, func_0059A970(0x1666), 0.287f, 0.3905f, 0.38f, 0.05f);
+    label_init(&invite, (char *)func_0059A970(0xFD1), 0.287f, 0.34149998f, 0.38f, 0.05f);
+    label_init(&start, (char *)func_0059A970(0xFF9), 0.287f, 0.3905f, 0.38f, 0.05f);
+    label_init(&details, (char *)func_0059A970(0x1666), 0.287f, 0.3905f, 0.38f, 0.05f);
     choice_init(&caption, mp_staging_empty_text, 0.704f, 0.31f, 0.39999998f, 0.21000001f, 0x25);
-    label_init(&playerCount, func_0059A970(0x1332), mp_staging_columns, 0.46488887f, mp_staging_name_label_width, 0.05f);
-    label_init(&columnHeading, func_0059A970(0x1607), ((mp_staging_skill_icon_1_x + mp_staging_skill_icon_2_x) * 0.5f), 0.46488887f, mp_staging_header_end_width, 0.05f);
+    label_init(&playerCount, (char *)func_0059A970(0x1332), mp_staging_columns, 0.46488887f, mp_staging_name_label_width, 0.05f);
+    label_init(&columnHeading, (char *)func_0059A970(0x1607), ((mp_staging_skill_icon_1_x + mp_staging_skill_icon_2_x) * 0.5f), 0.46488887f, mp_staging_header_end_width, 0.05f);
     value_init_m(&headerA, mp_staging_empty_text, mp_staging_voice_column_x, 0.46488887f, 0.03f, 0.04f, 0xED3F, iconColor);
-    label_init(&headerB, func_0059A970(0x1631), mp_staging_team_column_x, 0.46488887f, mp_staging_header_left_width, 0.05f);
-    label_init(&headerC, func_0059A970(0x1632), mp_staging_skin_column_x, 0.46488887f, mp_staging_header_right_width, 0.05f);
-    label_init(&headerD, func_0059A970(0x1633), mp_staging_ready_column_x, 0.46488887f, mp_staging_header_end_width, 0.05f);
+    label_init(&headerB, (char *)func_0059A970(0x1631), mp_staging_team_column_x, 0.46488887f, mp_staging_header_left_width, 0.05f);
+    label_init(&headerC, (char *)func_0059A970(0x1632), mp_staging_skin_column_x, 0.46488887f, mp_staging_header_right_width, 0.05f);
+    label_init(&headerD, (char *)func_0059A970(0x1633), mp_staging_ready_column_x, 0.46488887f, mp_staging_header_end_width, 0.05f);
     label_init(&name1, mp_staging_empty_text, mp_staging_columns, 0.51066667f, mp_staging_name_label_width, 0.05f);
     value_init_m(&skillA1, mp_staging_empty_text, mp_staging_skill_icon_1_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
     value_init_m(&skillB1, mp_staging_empty_text, mp_staging_skill_icon_2_x, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);

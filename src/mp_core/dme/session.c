@@ -407,15 +407,12 @@ typedef struct {
 extern DmeSessionApiTable dme_session_state_00172248;
 extern DmeSessionApiTable *dme_session_api_00172248;
 
-extern void dme_get_client_info(void);
 extern void dme_handle_session_start(void);
 extern void dme_count_local_objects(void);
-extern void dme_stream_at(void);
-extern void dme_read_host_index(void);
-extern void dme_notify_object_update(void);
-extern void dme_destroy_object(void);
+extern s32 dme_read_host_index(s32 *, DmeConnection *);
+extern void dme_notify_object_update(s32, s32, s32);
+extern s32 dme_destroy_object(s32);
 extern void dme_remove_object(void);
-extern void dme_clear_objects(void);
 extern void dme_session_join_request(void);
 extern void dme_request_object(void);
 extern void dme_create_local_object(void);
@@ -423,28 +420,21 @@ extern void dme_create_local_stream(void);
 extern void dme_activate_stream(void);
 extern void dme_claim_object(void);
 extern void dme_release_object_owner(void);
-extern void dme_send_full_object(void);
 extern void dme_write_stream(void);
 extern void dme_stream_free_space(void);
 extern void dme_flush_streams(void);
-extern void dme_send_object_changes(void);
-extern void dme_publish_objects(void);
-extern void dme_finish_session_join(void);
-extern void dme_leave_session(void);
-extern void dme_activate_client(void);
-extern void dme_notify_client_join(void);
 
 /*
  * Install object, stream and membership operations and receive handlers. Return the address of the
  * initialized session table.
  */
 s32 dme_init_session_api(void) {
-    extern void dme_set_player_object_impl(void);
-    extern void dme_remove_session_client(void);
-    extern void dme_receive_object_destroy(void);
-    extern void dme_start_host_session(void);
-    extern void dme_receive_object_create(void);
-    extern void dme_receive_object_changes(void);
+    extern s32 dme_set_player_object_impl(s32);
+    extern void dme_remove_session_client(DmeConnection *, s32);
+    extern s32 dme_receive_object_destroy(void *, s32, s32, u16 *);
+    extern void dme_start_host_session(DmeConnection *);
+    extern s32 dme_receive_object_create();
+    extern s32 dme_receive_object_changes();
     extern void dme_receive_owner_request(void);
     extern void dme_receive_owner_reply(void);
     extern void dme_receive_owner_release(void);
@@ -454,7 +444,7 @@ s32 dme_init_session_api(void) {
     extern void dme_receive_join_order(void);
     extern void dme_receive_peer_config(void);
     extern void dme_reserve_object_range(void);
-    extern void dme_assign_client_ranges(void);
+    extern void dme_assign_client_ranges(DmeConnection *, u32, s32, s32);
     extern void dme_begin_object_layout(void);
     extern void dme_register_object_field(void);
     extern void dme_register_object_type(void);
@@ -523,7 +513,7 @@ s32 dme_init_session_api(void) {
     api->fn[50] = (ApiFn_172248)dme_send_object_changes;
     api->running = 0;
     api->joinComplete = 0;
-    return api;
+    return (s32)api;
 }
 #endif
 #if !defined(M2CTX) && !defined(PERMUTER)

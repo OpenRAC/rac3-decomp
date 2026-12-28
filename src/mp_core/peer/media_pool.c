@@ -202,7 +202,7 @@ s32 peer_open_transport(PeerContext *peer, PeerTransportParams *params) {
     if (peer->channels <= 0) {
         peer->channels = 1;
     }
-    peer->streams = peer_allocate_media_pool(peer, peer->channels);
+    peer->streams = peer_allocate_media_pool((s32)peer, peer->channels);
     peer->width = params->width;
     peer->height = params->height;
     if (peer->hasBuffers) {

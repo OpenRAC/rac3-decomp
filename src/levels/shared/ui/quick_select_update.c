@@ -138,19 +138,19 @@ void quick_select_update(QuickSelectPanel *self, s32 idx) {
             front_bar_widget_set_value(widget, 100);
             {
                 s32 w = quick_select_slot_pages_l01[0]->slots[i].weapon;
-                if (ITEM_004D0E90(w)->active) {
+                if (ITEM_004D0E90(w)->is_weapon) {
                     s32 level = ITEM_004D0E90(w)->level;
                     s32 enabled = level != 0;
-                    s32 capacity = ITEM_004D0E90(w)->max;
+                    s32 capacity = ITEM_004D0E90(w)->xp_next;
                     if (capacity || enabled) {
                         s32 saved = 0;
                         if (level) {
                             weapon_set_level(w, level - 1);
-                            saved = ITEM_004D0E90(w)->max;
+                            saved = ITEM_004D0E90(w)->xp_next;
                             weapon_set_level(w, level);
                         }
-                        bar_widget_set_max(widget, ITEM_004D0E90(w)->max - saved);
-                        if (ITEM_004D0E90(w)->max > 0)
+                        bar_widget_set_max(widget, ITEM_004D0E90(w)->xp_next - saved);
+                        if (ITEM_004D0E90(w)->xp_next > 0)
                             front_bar_widget_set_value(widget, (item_xp[w] >> 5) - saved);
                     }
                 }
@@ -162,7 +162,7 @@ void quick_select_update(QuickSelectPanel *self, s32 idx) {
     if (self->selectionMode) selected = self->selected;
     else selected = hud_ammo_item();
     sel_x = 0; sel_y = 0; sel_color = 0;
-    present = ITEM_004D0E90(selected)->active;
+    present = ITEM_004D0E90(selected)->is_weapon;
     quick_select_item_colors(selected, &sel_x, &sel_y, &sel_color);
     level_widget_get_color(self->selectedIcon)->word = sel_color;
     hud_anim_update(&self->hideWidgets[0], 1);
@@ -202,7 +202,7 @@ void quick_select_update(QuickSelectPanel *self, s32 idx) {
                  * bring max_cuid to retail's (gcse hash table 281 buckets; loop 3 over loop.c's hoist threshold at the rerun) */
                 { struct WeaponRow *rec = ({ s32 o = item_weapon_rows[item] * 0xF0;
                     __asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));__asm__("" : "+r"(o));
-                    ((u8 *)weapon_table_l01 + o); });
+                    (struct WeaponRow *)((u8 *)weapon_table_l01 + o); });
                 if (rec->is_weapon && !item_ammo[item] && rec->round_price) {
                     u32 color = 0x70202080;
                     level_widget_get_color(&self->slotColors[previous])->word = color;
@@ -263,8 +263,8 @@ void quick_select_update(QuickSelectPanel *self, s32 idx) {
         hud_anim_rewind(&self->hideWidgets[5]);
     }
     if (selected && present) {
-        if (ITEM_004D0E90(selected)->max > 0) {
-            width = (f32)(item_xp[selected] >> 5) / (f32)ITEM_004D0E90(selected)->max;
+        if (ITEM_004D0E90(selected)->xp_next > 0) {
+            width = (f32)(item_xp[selected] >> 5) / (f32)ITEM_004D0E90(selected)->xp_next;
             scale = quick_select_xp_bar_low_boost * (0.5f - width * 0.5f);
             width *= 30.0f;
             scale = scale < 1.0f ? 1.0f : scale;

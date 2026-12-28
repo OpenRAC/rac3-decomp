@@ -125,10 +125,10 @@ void rt_montgomery_power(u32 *out, const u32 *base, const u32 *exp, const u32 *m
     func_0015C2FC(power, modulusBits);
     wordOffset = 0;
     mask = 1;
-    func_0015C688(power, mod);
+    func_0015C688(power, (u32)mod);
     rt_integer_init(result, 1);
     func_0015C2FC(result, modulusBits);
-    func_0015C688(result, mod);
+    func_0015C688(result, (u32)mod);
     for (i = 0; i < expBits; i++) {
         if (i != 0) {
             func_0015CAB4(product, power, power);

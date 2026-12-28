@@ -62,11 +62,11 @@ s32 voice_create_synths(VoiceSynth **outA, VoiceSynth **outB, VoiceSynth **outC)
     if (!work) {
         return 1;
     }
-    window = 0x70000A10;
-    previousLevel = 0x70000B50;
-    previousPhase = 0x70000C60;
-    phases = 0x70000D70;
-    levels = 0x70000F10;
+    window = (f32 *)0x70000A10;
+    previousLevel = (f32 *)0x70000B50;
+    previousPhase = (f32 *)0x70000C60;
+    phases = (f32 *)0x70000D70;
+    levels = (f32 *)0x70000F10;
     offset = 0;
     position = 80.0f;
     first = 1;
@@ -79,7 +79,7 @@ s32 voice_create_synths(VoiceSynth **outA, VoiceSynth **outB, VoiceSynth **outC)
         synth->previousPhase = previousPhase + voiceIndex * 0x42C;
         synth->phases = phases + voiceIndex * 0x42C;
         synth->levels = levels + voiceIndex * 0x42C;
-        synth->work = (0x70000000 + offset);
+        synth->work = (f32 *)(0x70000000 + offset);
         synth->base = synth->work;
         if (voice_create_synth_phase(&synth->phase)) {
             return 1;

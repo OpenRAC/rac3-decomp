@@ -387,7 +387,7 @@ s32 dme_start_session_join(ObjectRequest *request) {
     extern s32 dme_set_session_host(DmeConnection *connection, u32 client);
     extern void dme_activate_client(DmeConnection *context, s32 key);
     extern s32 dme_leave_session(DmeConnection *connection);
-    SessionJoinRequest *options = request;
+    SessionJoinRequest *options = (SessionJoinRequest *)request;
     SessionConnection *session;
     ClientInfo *info;
     DmeClient *client;
@@ -404,7 +404,7 @@ s32 dme_start_session_join(ObjectRequest *request) {
     if (options->data == 0) {
         return 0x26;
     }
-    session = options->connection;
+    session = (SessionConnection *)options->connection;
     if (session == 0) {
         return 0x17;
     }
@@ -458,9 +458,9 @@ s32 dme_start_session_join(ObjectRequest *request) {
     }
     /* One past each table marks a range that has yet to be assigned. */
     info->objectBase = 0x1000;
-    info->objectCount = options->objectCount;
+    info->objectCount = (u16)options->objectCount;
     info->streamBase = 0x800;
-    info->streamCount = options->streamCount;
+    info->streamCount = (u16)options->streamCount;
     func_00120D28(info->name, options->name, 11);
     info->name[11] = 0;
     client = session->base.local;

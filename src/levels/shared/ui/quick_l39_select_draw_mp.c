@@ -55,14 +55,14 @@ static __inline__ s16 DecB_00605EF8(ScrambledValueKeyMp *e) {
         return 0;
     }
     key = *key_ptr;
-    row = (key_ptr - key) & 7;
+    row = ((u32)key_ptr - key) & 7;
     column = key + 1;
     out = buf.b;
     for (i = 0; i < 24; i += 3) {
         s32 j = column + ((row + i) & 7) * 129;
         *out++ = hero_weapon_kills_decode_table[j];
     }
-    a = buf.w[0] ^ key_ptr;
+    a = buf.w[0] ^ (u32)key_ptr;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
@@ -86,14 +86,14 @@ static __inline__ s16 Dec2_00605EF8(ScrambledValueKeyMp *e) {
         return 0;
     }
     key = *key_ptr;
-    row = (key_ptr - key) & 7;
+    row = ((u32)key_ptr - key) & 7;
     column = key + 1;
     out = buf.b;
     for (i = 0; i < 24; i += 3) {
         s32 j = ((row + i) & 7) * 209 + column;
         *out++ = hero_weapon_bits_decode_table[j];
     }
-    a = buf.w[0] ^ key_ptr;
+    a = buf.w[0] ^ (u32)key_ptr;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
@@ -130,7 +130,7 @@ static __inline__ s16 Dec3_00605EF8(ScrambledValueKeyMp *e) {
             i += 3;
         } while (i < 24);
     }
-    a = buf.w[0] ^ key_ptr;
+    a = buf.w[0] ^ (u32)key_ptr;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
@@ -162,16 +162,16 @@ void quick_select_panel_update_mp(QuickSelectPanelMp *self, s32 player) {
             widget_set_visible(&self->unk_5F8, 1);
         }
         for (i = 0; i < 8; i++) {
-            if ((*mp_quick_select_slot_pages[player])[i].w0 == 0) {
+            if ((*mp_quick_select_slot_pages[player])[i].unk_00 == 0) {
                 widget_set_visible(&self->slots[i], 0);
             } else {
                 widget_set_visible(&self->slots[i], 1);
-                sprite_widget_set_sprite(&self->slots[i], (*mp_quick_select_slot_pages[player])[i].w0, 0);
+                sprite_widget_set_sprite(&self->slots[i], (*mp_quick_select_slot_pages[player])[i].unk_00, 0);
             }
             widget_set_visible((Widget3dBlockMp *)quick_select_player_block(mp_hud_gui + 0x1FCA8, player) + i, 0);
-            if ((*mp_quick_select_slot_pages[player])[i].id > 0) {
+            if ((*mp_quick_select_slot_pages[player])[i].mp_weapon_index > 0) {
                 u32 x = 0, y = 0, color = 0;
-                item_entry_colors_mp(player, (*mp_quick_select_slot_pages[player])[i].id, &x, &y, &color);
+                item_entry_colors_mp(player, (*mp_quick_select_slot_pages[player])[i].mp_weapon_index, &x, &y, &color);
                 {
                     s32 *c = widget_get_color_mp(&self->slots[i]);
                     *c = (*c & 0xFF000000) | (color & 0xFFFFFF);
@@ -183,10 +183,10 @@ void quick_select_panel_update_mp(QuickSelectPanelMp *self, s32 player) {
                 front_bar_widget_set_value(widget, 100);
                 /* FAKEMATCH: statement-expression pin of the table address to $a0, so local-alloc keeps
                  * the lui in $a2 and the addiu in $a0 as retail. */
-                if (({ register struct MpWeaponTable *t __asm__("$4") = mp_weapon_table; t; })[(*mp_quick_select_slot_pages[player])[i].id].b8 != 0) {
+                if (({ register struct MpWeaponTable *t __asm__("$4") = mp_weapon_table; t; })[(*mp_quick_select_slot_pages[player])[i].mp_weapon_index].unk_08 != 0) {
                     s16 v;
                     bar_widget_set_max(widget, 5);
-                    v = DecB_00605EF8(&p->unk_1A62[(*mp_quick_select_slot_pages[player])[i].id]);
+                    v = DecB_00605EF8(&p->unk_1A62[(*mp_quick_select_slot_pages[player])[i].mp_weapon_index]);
                     if (v >= 4) {
                         v = 3;
                     }
@@ -200,7 +200,7 @@ void quick_select_panel_update_mp(QuickSelectPanelMp *self, s32 player) {
      * neighbours: pl gets $s7 and pd $fp, as retail. */
     __asm__("" : "+r"(player));
     if (hero_weapon_upgraded_mp(p, selected_item) != 0) {
-        e = &mp_weapon_table[mp_weapon_table[selected_item].b21];
+        e = &mp_weapon_table[mp_weapon_table[selected_item].mp_weapon_index2];
     } else {
         e = &mp_weapon_table[selected_item];
     }
@@ -341,7 +341,7 @@ void quick_select_panel_update_mp(QuickSelectPanelMp *self, s32 player) {
             id = (**pd)[k].mp_weapon_index;
             /* re-reads the slot id at each use instead of the local id, as retail does (permuter, 116 -> 112) */
             /* FAKEMATCH: matching-operand tie builds `mp_weapon_table` in $a2 (retail `lui $a2; addiu $a2`). */
-            if (id > 0 && ({ register struct MpWeaponTable *v __asm__("$6"); __asm__("" : "=r"(v) : "0"(mp_weapon_table)); v; })[(**pd)[k].mp_weapon_index].b8 != 0) {
+            if (id > 0 && ({ register struct MpWeaponTable *v __asm__("$6"); __asm__("" : "=r"(v) : "0"(mp_weapon_table)); v; })[(**pd)[k].mp_weapon_index].unk_08 != 0) {
                 f = 1;
             }
             if (f) {

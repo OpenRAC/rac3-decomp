@@ -250,7 +250,7 @@ raw:
             return 0;
         }
     }
-    if (size > 0x800) {
+    if ((u32)size > 0x800) {
         return -1;
     }
     if (object->raw == 0) {
@@ -641,7 +641,7 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
             if (body->room.target != 0) {
                 other = peer_find_channel(room->transport, body->room.target);
                 if (other == 0) {
-                    other = peer_add_channel(room->transport, body->room.target, 3);
+                    other = peer_add_channel((void **)room->transport, (void *)(u32)body->room.target, 3);
                     channel = body->room.target;
                     peer_build_header(other, replyHeader, 7, 2);
                     peer_send_packet(other->transport, header->target, replyHeader, &channel, 2);
@@ -693,7 +693,7 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
             request = &room->entries[slotIndex];
         }
         if (slotIndex >= room->count) {
-            request = &room->entries[peer_random_slot_value() % room->count];
+            request = &room->entries[(s32)peer_random_slot_value() % room->count];
             id = request->id;
             peer_build_header(room, replyHeader, 14, 0);
             peer_send_packet(room->transport, id, replyHeader, 0, 0);
@@ -742,7 +742,7 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
             break;
         }
         node = peer_find_member(room->transport, header->target);
-        other = peer_add_channel(room->transport, body->room.target, body->room.value);
+        other = peer_add_channel((void **)room->transport, (void *)(u32)body->room.target, body->room.value);
         func_00120D28(((ChannelOwner *)other)->name, body->room.name, 0x40);
         ((ChannelOwner *)other)->name[0x3F] = 0;
         peer_move_member(node, body->room.target);
@@ -783,7 +783,7 @@ s32 peer_receive_control(PeerRoom *room, ChannelHeader *header, LobbyNode *peer,
         if (node == 0) {
             break;
         }
-        if (node->payload.params.unk_10 > 0 && node->payload.params.unk_10 != body->room.channel) {
+        if ((s32)node->payload.params.unk_10 > 0 && node->payload.params.unk_10 != body->room.channel) {
             other = peer_find_channel(room->transport, node->payload.params.unk_10);
             if (other != 0) {
                 peer_detach_member(other, node->payload.params.member_id);

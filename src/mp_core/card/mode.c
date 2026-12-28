@@ -2,6 +2,7 @@
 #include "structs/globals_save.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 medius_send_account_info(u8 *request, void (*callback)(void *), void *context);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_run_card_rescan */

@@ -90,7 +90,7 @@ s32 net_pump_rings(void *unusedClient) {
             net_apply_control_reply(data);
             continue;
         }
-        net_ring_release(net_receive_ring, data, wrap);
+        net_ring_release(net_receive_ring, data, (s32)wrap);
     }
 }
 #endif

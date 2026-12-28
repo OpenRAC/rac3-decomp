@@ -253,7 +253,7 @@ s32 net_read_datagram(s32 unusedClient, s32 unusedPacket, DatagramSocket *sock, 
             func_0011D380(buf, pkt->data2, copyBytes);
             total += copyBytes;
         }
-        net_ring_release(net_receive_ring, pkt->data1, pkt->data2);
+        net_ring_release(net_receive_ring, pkt->data1, (s32)pkt->data2);
         sock->head = sock->head->next;
     }
     return total;

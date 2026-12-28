@@ -159,7 +159,7 @@ s32 dme_create_peer_service(PeerParams *params, void **handle) {
     PeerServiceSetup *service = 0;
     u32 index;
 
-    if (params->channels > 0x100) {
+    if ((u32)params->channels > 0x100) {
         return 2;
     }
     dme_heap_calloc(&service, sizeof(PeerServiceSetup));
