@@ -20,7 +20,7 @@ extern f32 D_L01_001DDAE4_00376328;
 extern f32 D_L01_001DDAF0_00376328;
 extern f32 D_L01_001DDAF4_00376328;
 extern f32 D_L01_001DDAF8_00376328;
-extern f32 D_L01_001E1DE0_00376328[] __attribute__((section(".sdata")));
+extern f32 D_L01_001E1DE0_00376328[2];
 extern u8 *particle_type_textures_us[];
 extern f32 vec_length_us(void *);
 extern void vec_set_length_us(void *, void *, f32);

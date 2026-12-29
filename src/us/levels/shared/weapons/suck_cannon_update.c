@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "pvars/shared_weapons.h"
@@ -40,6 +41,10 @@ typedef struct {
     /* 0x70 */ u8 pad70[0x80];
 } Row;
 extern H_00362758 D_001A4BE0_003619C8;
+#ifdef VERSION_KR
+/* The compiler takes this table and D_001425C0 in an order that follows their names. */
+#define D_L01_002C5640_003619C8 D_L01_002C5640
+#endif
 extern Row D_L01_002C5640_003619C8[];
 extern u8 D_001425C0_003619C8[];
 extern u8 *D_001D52FC_003619C8;
@@ -57,8 +62,7 @@ extern f32 D_L01_001E2A40_003619C8[];
 extern f32 D_L01_001E2A60_003619C8[];
 extern s32 D_L01_001DD7D0;
 extern f32 D_L01_001DD7E4_003619C8;
-extern s32 D_L01_001DD7DC_003619C8;
-extern s32 D_L01_001DD7D8;
+extern s32 D_L01_001DD7D8[2];
 extern f32 D_L01_001DD7E0;
 extern f32 D_L01_001DD7E8;
 extern s32 D_L01_001DFBC0_003619C8;
@@ -323,7 +327,7 @@ l4cc:
     n = suck_held_count(o);
     D_L01_001DD7E8 = 1.0f - (f32)n / (f32)D_L01_001DD7D0;
     a = lerp_us(D_L01_001DD7E0, D_L01_001DD7E4_003619C8, D_L01_001DD7E8);
-    n = colour_pulse_step(s->phase, D_L01_001DD7D8, D_L01_001DD7DC_003619C8, a * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
+    n = colour_pulse_step(s->phase, D_L01_001DD7D8[0], D_L01_001DD7D8[1], a * DEG_TO_RAD(1.0f) * NTSC_FRAME_TIME);
     screen_gauge_show(1, n, 0, 0, D_L01_001DD7E8);
     suck_cannon_reel_in_us(o);
 }

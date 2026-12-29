@@ -3587,6 +3587,21 @@ extern u8 screen_copy_256_packet[];
 extern u8 screen_copy_64_packet[];
 /* localdecomp:start func_00389598 */
 extern s32 texture_upload_count_00389598;
+#ifdef VERSION_KR
+/* The fixed words of a packet that sends one texture or palette to video memory. */
+extern vu0_q texture_upload_packet_0, texture_upload_packet_1, texture_upload_packet_2, texture_upload_packet_3, texture_upload_packet_4;
+extern void packet_add_texflush_tex0();
+/* Copy the packet's fixed words to the cursor and move the cursor past it. */
+#define TEXTURE_UPLOAD_PACKET() \
+    ((vu0_q *)front_dma_cursor_00389598[0])[0] = texture_upload_packet_0; \
+    ((vu0_q *)front_dma_cursor_00389598[0])[1] = texture_upload_packet_1; \
+    ((vu0_q *)front_dma_cursor_00389598[0])[2] = texture_upload_packet_2; \
+    ((vu0_q *)front_dma_cursor_00389598[0])[3] = texture_upload_packet_3; \
+    qzero(&((vu0_q *)front_dma_cursor_00389598[0])[4]); \
+    ((vu0_q *)front_dma_cursor_00389598[0])[5] = texture_upload_packet_4; \
+    qzero(&((vu0_q *)front_dma_cursor_00389598[0])[6]); \
+    front_dma_cursor_00389598[0] += 0x1C
+#endif
 __asm__(".extern D_001D58E0, 8");
 __asm__(".extern D_001D58E8, 8");
 __asm__(".extern D_001D58F0, 4");
@@ -3685,6 +3700,24 @@ long fx_tex0(s32 texture_id) {
             s32 buffer_width_log2;
             s32 palette_block, pixel_block, upload_count;
             unsigned long value;
+#ifdef VERSION_KR
+            s32 size, buffer_width;
+            unsigned long format = (u16)entry->psm;
+            buffer_width_log2 = entry->width_log2;
+            buffer_width_log2 -= 6;
+            buffer_width = buffer_width_log2;
+            if (buffer_width < 0) buffer_width = 0;
+            buffer_width = 1 << buffer_width;
+            palette_block = vram_addr >> 8;
+            vram_addr += 0x400;
+            pixel_block = vram_addr >> 8;
+            size = 1 << (entry->width_log2 + entry->height_log2);
+            /* Korea also has textures of format 0x14, with two four-bit indices per byte. */
+            if (entry->psm == 0x14) size >>= 1;
+            value = ((unsigned long)(pixel_block) | ((unsigned long)(buffer_width) << 14) | ((long)(format << 48) >> 28) | ((unsigned long)(entry->width_log2) << 26) |
+                ((unsigned long)(entry->height_log2) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(palette_block) << 37) | ((unsigned long)(4) << 61));
+            front_vram_next_free = vram_addr + size;
+#else
             buffer_width_log2 = entry->width_log2;
             buffer_width_log2 -= 6;
             if (buffer_width_log2 < 0) buffer_width_log2 = 0;
@@ -3695,6 +3728,7 @@ long fx_tex0(s32 texture_id) {
                 ((unsigned long)(entry->height_log2) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(palette_block) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(4) << 61));
             front_vram_next_free = vram_addr + (1 << (entry->width_log2 + entry->height_log2));
+#endif
             entry->tex0 = value;
             /* No room left in video memory: the value is returned but no upload is queued. */
             if (0x3FF000 - D_001D934C < front_vram_next_free) return value;
@@ -3708,6 +3742,39 @@ long fx_tex0(s32 texture_id) {
                 upload->width = entry->width_log2;
                 upload->height = entry->height_log2;
                 upload->address = pixel_block;
+#ifdef VERSION_KR
+                /* Textures of format 0x14 do not wait in the queue: their palette and image go into the packet now. */
+                if (entry->psm == 0x14) {
+                    u32 *packet = front_dma_cursor_00389598[0];
+                    u32 *image;
+                    s32 quadwords;
+                    TEXTURE_UPLOAD_PACKET();
+                    packet[18] = 0x53;
+                    ((u16 *)packet)[18] = texture_upload_queue[texture_upload_count_00389598].clut_address;
+                    ((u8 *)packet)[0x27] = texture_upload_queue[texture_upload_count_00389598].zero;
+                    packet[12] = 8;
+                    packet[13] = 2;
+                    packet[20] = 0x8004;
+                    packet[24] = 0x30000004;
+                    packet[25] = (u32)texture_upload_queue[texture_upload_count_00389598].data;
+                    packet[27] = 0x50000004;
+                    image = front_dma_cursor_00389598[0];
+                    TEXTURE_UPLOAD_PACKET();
+                    quadwords = (1 << (texture_upload_queue[texture_upload_count_00389598].width + texture_upload_queue[texture_upload_count_00389598].height)) >> 5;
+                    image[18] = 0x53;
+                    ((u16 *)image)[18] = texture_upload_queue[texture_upload_count_00389598].address;
+                    ((u8 *)image)[0x26] = buffer_width;
+                    ((u8 *)image)[0x27] = 0x14;
+                    image[12] = 1 << texture_upload_queue[texture_upload_count_00389598].width;
+                    image[13] = 1 << texture_upload_queue[texture_upload_count_00389598].height;
+                    image[20] = quadwords | 0x8000;
+                    image[24] = quadwords | 0x30000000;
+                    image[25] = (u32)texture_upload_queue[texture_upload_count_00389598].clut;
+                    image[27] = quadwords | 0x50000000;
+                    packet_add_texflush_tex0();
+                    return entry->tex0;
+                }
+#endif
                 texture_upload_count_00389598 = upload_count + 1;
             }
         }

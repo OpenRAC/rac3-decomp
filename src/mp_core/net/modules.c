@@ -41,7 +41,7 @@ s32 mp_net_modules(IopPackage *package, void *scratch)
     if (result) {
         return result;
     }
-#ifndef VERSION_ASIA /* No network stack: these versions only play on one console. */
+#ifndef VERSION_JP /* No network stack: Japan only plays on one console. */
     if (net_load_iop_module((void *)(package->modules[1].offset + (u32)package), package->modules[1].size,
                       scratch, 0x3E, net_module_1_args) < 0) {
         return 1;
@@ -95,7 +95,7 @@ s32 mp_net_modules(IopPackage *package, void *scratch)
     /* The lobby wants one keyboard, no mice and a priority 59 polling thread. */
     input_initialize(1, 0, 59, net_input_clock);
     input_suspend_polling();
-#ifndef VERSION_ASIA
+#ifndef VERSION_JP
     if (net_load_iop_module((void *)(package->modules[12].offset + (u32)package), package->modules[12].size,
                       scratch, 0, 0) < 0) {
         return 1;

@@ -6,8 +6,6 @@
 #define galaxy_map_zoom_step_0048B738 D_L01_001D8A60_0048B738
 #undef galaxy_map_pan_step_0048B738
 #define galaxy_map_pan_step_0048B738 D_L01_001E08A0_0048B738
-#undef galaxy_map_pan_step_0048BA38
-#define galaxy_map_pan_step_0048BA38 D_L01_001E08A0_0048BA38
 #undef galaxy_map_anim_state_0048BA38
 #define galaxy_map_anim_state_0048BA38 D_L01_001E08D0_0048BA38
 #undef galaxy_map_entries_0048B738

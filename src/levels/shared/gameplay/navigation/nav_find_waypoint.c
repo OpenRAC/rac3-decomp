@@ -701,6 +701,7 @@ u8 *path_node_next(s32 unused, struct PathNodeNearestNode *node, u8 **visited, s
     u8 *r;
     f32 da;
     f32 db;
+    f32 height;
     pp = &p;
     next_b = 0;
     next_a = 0;
@@ -726,12 +727,14 @@ u8 *path_node_next(s32 unused, struct PathNodeNearestNode *node, u8 **visited, s
     } else {
         db = 0.0f;
         db += vec_distance_xy_l01(next_b + 0x10, pp);
-        if (3.0f < fabs_asm(((NavFindWaypointNextB *)next_b)->unk_18 - pp->z)) {
+        height = fabs_asm(((NavFindWaypointNextB *)next_b)->unk_18 - pp->z);
+        if (3.0f < height) {
             db += 100.0f;
         }
         da = 0.0f;
         da += vec_distance_xy_l01(next_a + 0x10, pp);
-        if (3.0f < fabs_asm(((NavFindWaypointNextA *)next_a)->unk_18 - pp->z)) {
+        height = fabs_asm(((NavFindWaypointNextA *)next_a)->unk_18 - pp->z);
+        if (3.0f < height) {
             da += 100.0f;
         }
         r = next_b;

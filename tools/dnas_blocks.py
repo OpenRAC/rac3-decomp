@@ -2,6 +2,7 @@
 """dnas_blocks.py: the tables of the protected DNAS blocks' random words, from your own disc.
 
     python3 tools/dnas_blocks.py [--version us] --write      # config/[us/]levels/dnas_blocks.tsv
+    python3 tools/dnas_blocks.py --version jp|kr --write     # build/{jp,kr}/dnas_blocks.tsv, not committed
     python3 tools/dnas_blocks.py [--version us] --check      # the committed table is your disc's
     python3 tools/dnas_blocks.py [--version us] --list       # every block: function, number, place, length
     python3 tools/dnas_blocks.py [--version us] --show func_L39_004B4620
@@ -52,7 +53,7 @@ class Program:
         path = levels.elf_path(number)
         if not os.path.exists(path):
             sys.exit("%s not found: python3 tools/levels.py%s dump" % (os.path.relpath(path, ROOT),
-                                                                      " --version us" if version.is_us() else ""))
+                                                                      "" if version.is_pal() else " --version " + version.V))
         _, secs = levels.read_elf(open(path, "rb").read())
         self.base, _, _, self.data = secs[-1]
         self.words = struct.unpack("<%dI" % (len(self.data) // 4), self.data[:len(self.data) & ~3])
@@ -307,7 +308,7 @@ def main():
             diff = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
             sys.exit("%s is not what the disc gives: %d row(s) differ (%s%s); python3 tools/dnas_blocks.py%s --write"
                      % (rel, len(diff), ", ".join("%s %d" % k for k in diff[:5]), ", ..." if len(diff) > 5 else "",
-                        " --version us" if version.is_us() else ""))
+                        "" if version.is_pal() else " --version " + version.V))
         print("%s: %d blocks in %d functions, as the disc has them" % (rel, len(found), functions))
     else:
         print("%d blocks in %d functions" % (len(found), functions))

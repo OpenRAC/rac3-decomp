@@ -96,7 +96,8 @@ s32 moby_random_volume_points(f32 density, struct Moby *moby, s32 limit, vu0_v4 
                         center = shape->center;
                         vec_scale(&center, &center, moby->scale);
                         radius = center.w * moby->scale * (1.0f / 1024.0f);
-                        height = *(f32 *)(data) * (moby->scale * (1.0f / 1024.0f));
+                        height = *(f32 *)(data);
+                        height *= (1.0f / 1024.0f) * moby->scale;
                         volumes[count] = radius * 4.187743186950684f * radius * radius + radius * 1.5707964f * radius * height;
                         break;
                     }

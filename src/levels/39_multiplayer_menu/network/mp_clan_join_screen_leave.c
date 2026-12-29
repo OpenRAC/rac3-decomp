@@ -58,6 +58,7 @@ typedef struct MpClanJoinInputScreen {
 __asm__(".extern D_L39_00247914, 16");
 extern void *mp_menu_manager;
 extern char mp_clan_join_empty_text[];
+KOREA_ONLY(extern char mp_clan_join_name_texts[64][0x50];)
 
 
 /* Handles one menu event for the CLAN screen (screen 8, vtable `mp_clan_join_screen_vtable`), where a player
@@ -111,7 +112,7 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
                 mp_clan_refresh(clan, 0);
             }
         }
-    } else if (event == 7 KOREA_ONLY(|| event == BY_VERSION(6, 6, 8))) {
+    } else if (event == 7 KOREA_ONLY(|| event == 6)) {
         s32 response;
         struct MpLobbyContext *lobby;
 
@@ -128,9 +129,13 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
             goto handled;
         }
         format = text_get(0x149E);
+#ifdef VERSION_KR
+        mp_sprintf(question, format, mp_clan_join_name_texts[row]);
+#else
         mp_sprintf(question, format, menu->widget_slot[2]->vtable->get_selected_text(menu->widget_slot[2]));
+#endif
         manager = mp_menu_manager;
-        response = mp_menu_message_box(manager, question, text_get(0x1031), 3, 0.6f, 0);
+        response = mp_menu_message_box(manager, question, text_get(0x1031), 3, BY_VERSION(0.6f, 0.6f, 0.4f), 0);
         if (response == 1) {
             mp_clan_answer_invite(clan, invitation_id, 1, mp_clan_join_empty_text);
         } else if (response == 2) {

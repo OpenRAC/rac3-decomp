@@ -4,6 +4,7 @@
 #include "pvars/holostar_studios_clank.h"
 #include "structs/moby.h"
 
+#include "version.h"
 #include "vu0.h"
 #include "vu0.h"
 extern s32 frame_counter_holostar;
@@ -55,16 +56,16 @@ void hanging_prop_dust_draw_us(struct Moby *self)
     qzero(s.m[2]);
     qzero(s.m[3]);
     *(vu0_q *)&s.axis = 0;
-    s.m[0][0] = 3.0f;
-    s.m[0][3] = 1.0f;
     s.unk_4C = c;
-    s.m[1][1] = 3.0f;
     s.unk_48 = c;
-    s.m[1][3] = 1.0f;
     s.unk_44 = c;
     s.unk_40 = c;
-    s.m[2][3] = 1.0f;
+    s.m[0][0] = 3.0f;
+    s.m[0][3] = 1.0f;
+    s.m[1][1] = 3.0f;
+    s.m[1][3] = 1.0f;
     s.m[2][1] = -3.0f;
+    s.m[2][3] = 1.0f;
     s.m[3][0] = -3.0f;
     s.m[3][3] = 1.0f;
     s.axis.z = 1.0f;
@@ -74,7 +75,9 @@ void hanging_prop_dust_draw_us(struct Moby *self)
         ang = fast_atan2_us(camera_state_holostar_us.unk_140 - self->position.x,
                             camera_state_holostar_us.unk_144 - self->position.y);
         b = angle_wrap_us((f32)i * 2 * 3.1415927f / (f32)n);
-        t = (f32)((frame_counter_holostar + i * 16) % 120) / 120.0f * DEG_TO_RAD(360.0f) - 1.5707964f;
+        t = BY_VERSION((f32)((frame_counter_holostar + i * 16) % 120) / 120.0f * DEG_TO_RAD(360.0f),
+                       (f32)((frame_counter_holostar + i * 16) % 120) / 120.0f * DEG_TO_RAD(360.0f),
+                       (f32)((frame_counter_holostar + i * 16) % 120) * DEG_TO_RAD(3.0f)) - 1.5707964f;
         if (angle_wrap_us(ang - b) > 0.0f) {
             t = -t;
         }

@@ -64,6 +64,7 @@ included.) So each version has a table of them:
 | --- | --- |
 | PAL | `config/levels/dnas_blocks.tsv` |
 | NTSC-U | `config/us/levels/dnas_blocks.tsv` |
+| Japan, Korea | `build/jp/dnas_blocks.tsv`, `build/kr/dnas_blocks.tsv`: never committed |
 
 One line per block, tab-separated:
 
@@ -81,13 +82,19 @@ One line per block, tab-separated:
 Everything else in the stubs follows: `k1 = k2 ^ len`, `k2e`, `k3e = k3 | 1`,
 `k1e = k2e ^ len`, and the flag and pad words are 0.
 
-**These two tables are the one exception to "never commit game data"** (the lead maintainer's
+The Japanese and the Korean disc have the same functions with words of their own. Their build always needs the disc, so
+`tools/asian.py objects` writes their table from it when it is missing. It then compiles a function as for NTSC-U and
+gives its blocks the words of the disc (`change_object` in `tools/dnas.py`). Only the names of the servers and of a
+folder differ in the C.
+
+**The tables of PAL and NTSC-U are the one exception to "never commit game data"** (the lead maintainer's
 ruling, 2026-11-14): 1,680 words per disc that no source can produce. Nothing else from a disc
 is committed: not the plaintext, not the key tables (plain data in `.text`, final as assembly:
 [The key tables](#the-key-tables)), not the ciphertext.
 
     python3 tools/dnas_blocks.py --write                 # the PAL table, from baserom/levels/
     python3 tools/dnas_blocks.py --version us --write    # NTSC-U's, from baserom/us/levels/
+    python3 tools/dnas_blocks.py --version jp --write    # Japan's, from baserom/jp/levels/ (kr: Korea's)
     python3 tools/dnas_blocks.py [--version us] --check  # the committed table is your disc's
     python3 tools/dnas_blocks.py [--version us] --list   # every block: function, number, place, length
 

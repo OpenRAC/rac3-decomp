@@ -1,4 +1,6 @@
 #include "common.h"
+#include "version.h"
+#include "vu0.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_render.h"
@@ -20,6 +22,21 @@ extern s32 texture_upload_count_mp_us;
 extern u8 *texture_data_base_mp_us;
 extern struct TextureTableMp texture_table_mp_us[];
 extern struct TextureUploadQueue texture_upload_queue_mp_us[];
+#ifdef VERSION_KR
+/* The fixed words of a packet that sends one texture or palette to video memory. */
+extern vu0_q texture_upload_packet_0, texture_upload_packet_1, texture_upload_packet_2, texture_upload_packet_3, texture_upload_packet_4;
+extern void gs_state_packet_add_1da2b0();
+/* Copy the packet's fixed words to the cursor and move the cursor past it. */
+#define TEXTURE_UPLOAD_PACKET() \
+    ((vu0_q *)draw_chain_next_mp_us)[0] = texture_upload_packet_0; \
+    ((vu0_q *)draw_chain_next_mp_us)[1] = texture_upload_packet_1; \
+    ((vu0_q *)draw_chain_next_mp_us)[2] = texture_upload_packet_2; \
+    ((vu0_q *)draw_chain_next_mp_us)[3] = texture_upload_packet_3; \
+    qzero(&((vu0_q *)draw_chain_next_mp_us)[4]); \
+    ((vu0_q *)draw_chain_next_mp_us)[5] = texture_upload_packet_4; \
+    qzero(&((vu0_q *)draw_chain_next_mp_us)[6]); \
+    draw_chain_next_mp_us += 0x1C
+#endif
 extern s32 D_L39_001FC5D0[];
 __asm__(".extern D_001D6E30_sda_00588720, 4");
 extern s32 D_001D6E30_sda_00588720;
@@ -110,6 +127,73 @@ unsigned long texture_tex0_get_us(int index)
     } else {
         e = &texture_table_mp_us[index];
         if (e->tex0 == 0) {
+#ifdef VERSION_KR
+            s32 vram_addr = vram_alloc_next_mp_us;
+            s32 buffer_width_log2;
+            s32 palette_block, pixel_block, upload_count;
+            unsigned long value;
+            s32 size, buffer_width;
+            unsigned long format = (u16)e->format;
+            buffer_width_log2 = e->width;
+            buffer_width_log2 -= 6;
+            buffer_width = buffer_width_log2;
+            if (buffer_width < 0) buffer_width = 0;
+            buffer_width = 1 << buffer_width;
+            palette_block = vram_addr >> 8;
+            vram_addr += 0x400;
+            pixel_block = vram_addr >> 8;
+            size = 1 << (e->width + e->height);
+            /* Korea also has textures of format 0x14, with two four-bit indices per byte. */
+            if (e->format == 0x14) size >>= 1;
+            value = ((unsigned long)(pixel_block) | ((unsigned long)(buffer_width) << 14) | ((long)(format << 48) >> 28) | ((unsigned long)(e->width) << 26) |
+                ((unsigned long)(e->height) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(palette_block) << 37) | ((unsigned long)(4) << 61));
+            vram_alloc_next_mp_us = vram_addr + size;
+            e->tex0 = value;
+            if (0x3FF000 - vram_reserved_top_size_mp_us < vram_alloc_next_mp_us) return value;
+            upload_count = texture_upload_count_mp_us;
+            if (upload_count < 0x40) {
+                struct TextureUploadQueue *upload = &texture_upload_queue_mp_us[upload_count];
+                *(u32 *)&upload->data = (u32)texture_data_base_mp_us + (e->palette << 6);
+                upload->zero = 0;
+                upload->clut_address = palette_block;
+                *(u32 *)&texture_upload_queue_mp_us[upload_count].clut = (u32)texture_data_base_mp_us + (e->image << 6);
+                upload->width = e->width;
+                upload->height = e->height;
+                upload->address = pixel_block;
+                /* Textures of format 0x14 do not wait in the queue: their palette and image go into the packet now. */
+                if (e->format == 0x14) {
+                    u32 *packet = draw_chain_next_mp_us;
+                    u32 *image;
+                    s32 quadwords;
+                    TEXTURE_UPLOAD_PACKET();
+                    packet[18] = 0x53;
+                    ((u16 *)packet)[18] = texture_upload_queue_mp_us[texture_upload_count_mp_us].clut_address;
+                    ((u8 *)packet)[0x27] = texture_upload_queue_mp_us[texture_upload_count_mp_us].zero;
+                    packet[12] = 8;
+                    packet[13] = 2;
+                    packet[20] = 0x8004;
+                    packet[24] = 0x30000004;
+                    packet[25] = (u32)texture_upload_queue_mp_us[texture_upload_count_mp_us].data;
+                    packet[27] = 0x50000004;
+                    image = draw_chain_next_mp_us;
+                    TEXTURE_UPLOAD_PACKET();
+                    quadwords = (1 << (texture_upload_queue_mp_us[texture_upload_count_mp_us].width + texture_upload_queue_mp_us[texture_upload_count_mp_us].height)) >> 5;
+                    image[18] = 0x53;
+                    ((u16 *)image)[18] = texture_upload_queue_mp_us[texture_upload_count_mp_us].address;
+                    ((u8 *)image)[0x26] = buffer_width;
+                    ((u8 *)image)[0x27] = 0x14;
+                    image[12] = 1 << texture_upload_queue_mp_us[texture_upload_count_mp_us].width;
+                    image[13] = 1 << texture_upload_queue_mp_us[texture_upload_count_mp_us].height;
+                    image[20] = quadwords | 0x8000;
+                    image[24] = quadwords | 0x30000000;
+                    image[25] = (u32)texture_upload_queue_mp_us[texture_upload_count_mp_us].clut;
+                    image[27] = quadwords | 0x50000000;
+                    gs_state_packet_add_1da2b0();
+                    return e->tex0;
+                }
+                texture_upload_count_mp_us = upload_count + 1;
+            }
+#else
             s32 pal, img, shift;
             unsigned long pw;
             shift = e->width - 6;
@@ -135,6 +219,7 @@ unsigned long texture_tex0_get_us(int index)
                 slot->address = img;
                 texture_upload_count_mp_us++;
             }
+#endif
         }
     }
     return texture_table_mp_us[index].tex0;

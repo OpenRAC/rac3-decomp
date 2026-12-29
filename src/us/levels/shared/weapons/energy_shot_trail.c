@@ -13,7 +13,7 @@ extern f32 angle_add_us(f32, f32);
 #include "vu0.h"
 extern u8 *D_L07_0021EC98_0035D738[];
 extern vu0_v4 hero_gravity_down_us;
-extern f32 D_L07_001E0FB0_0035D738[] __attribute__((section(".sdata")));
+extern f32 D_L07_001E0FB0_0035D738[2];
 extern f32 D_L07_001DD760_0035D738;
 __asm__(".extern D_L07_001DD760_0035D738, 4");
 extern f32 D_L07_001DD764_0035D738;

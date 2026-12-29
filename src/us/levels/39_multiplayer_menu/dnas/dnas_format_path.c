@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
@@ -115,12 +116,12 @@ s32 dnas_format_path_us(s32 mode, char *buf) {
     connect:
         if (mode == 0) {
             if (dnas_mode_is(4) == 0) {
-                msg = DNAS_STRING("us-gw/v2.5_i-connect");
+                msg = ASIA_OR(DNAS_STRING("gai-gw/v2.5_i-connect"), DNAS_STRING("us-gw/v2.5_i-connect"));
             } else {
-                msg = DNAS_STRING("us-gw/v2.5_d-connect");
+                msg = ASIA_OR(DNAS_STRING("gai-gw/v2.5_d-connect"), DNAS_STRING("us-gw/v2.5_d-connect"));
             }
         } else {
-            msg = DNAS_STRING("us-gw/v2.5_others");
+            msg = ASIA_OR(DNAS_STRING("gai-gw/v2.5_others"), DNAS_STRING("us-gw/v2.5_others"));
         }
         break;
     }

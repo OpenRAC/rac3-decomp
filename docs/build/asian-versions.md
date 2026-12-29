@@ -35,14 +35,19 @@ the first byte that differs.
 1. `tables` lines up the code of the disc with NTSC-U's, with all addresses masked, and writes
    `config/<version>/map.tsv`. The state is `same` (the same code), `changed` (other code in the same place) or `new`
    (no NTSC-U function). Korea is lined up with Japan first, because it has most of Japan's changes. Functions with the
-   same code but for their calls are told apart by who calls them and what they call.
+   same code but for their calls are told apart by who calls them and what they call. A function that Japan left out
+   and Korea has again is paired with NTSC-U's directly.
 2. Where the order of the code does not show the pair, `config/<version>/pairs.tsv` names it, with the reason.
    Levels with the same code get the same pair: level 27 has a hero of its own on NTSC-U, but on the Korean disc it has
    the hero code of the other levels.
 3. A `same` function uses NTSC-U's object. The linker's values are read from the disc.
 4. Every other function is compiled again from the same source with the version's options. So is a function whose source
    names one of the two versions, because a call of another function does not show in the masked code.
-5. A `new` function has its C in `src/asia/`. `config/asia/functions.tsv` gives its place on both discs, and
+5. Libraries that came compiled to the developers have the same code on every disc: libm, libc, libgcc, a part of `dme`
+   and DNAS. `LIBRARIES` in `tools/asian.py` names them, and they are compiled without `-ffast-math`. DNAS functions
+   also need the random words of their disc: `objects` writes those to `build/<version>/dnas_blocks.tsv` from your disc
+   ([dnas.md](dnas.md)).
+6. A `new` function has its C in `src/asia/`. `config/asia/functions.tsv` gives its place on both discs, and
    `config/asia/text_parts.txt` its options.
 
 ## Differences in shared C
@@ -94,6 +99,8 @@ The option also shows how other parts were written. These forms give the same co
 | the same register for a value before and after its limit | one variable: `v = v < 0.0f ? 0.0f : v;` |
 | `min.s` with its two operands swapped | the same limit the other way round: `K < v ? K : v` |
 | `sqrt.s`, then a multiplication by 1 / r | `d = sqrt_asm(d); ratio = d * (1.0f / r);` |
+| a product with two constants that are not made one | the speed is in a variable |
+| two registers for one global next to another | the two globals are one array: `x[0]` and `x[1]` |
 | no `nop` in front of a loop where NTSC-U has one | no `do { } while (0)` around the lines, where NTSC-U has one |
 
 A speed along an angle is the most common case. NTSC-U multiplies the speed by the frame time first. Korea does it with
@@ -107,6 +114,10 @@ So these places have two versions of the lines.
 Some files of Korea were assembled by the SDK's `ps2as` instead of gcc's `as`. That one adds a `nop` between an `mtc1`
 and a `div.s` by itself. `objects` tries both, with a count of the `nop`s that leaves this one out.
 
+Korea has textures of format 0x14, with two four-bit indices per byte. The function that returns a texture's TEX0 word
+sends them to video memory at once, and the other formats wait in the upload queue as on the other discs. That part is
+in `#ifdef VERSION_KR` in `mp_effect_tex0` (`mp_core`) and in its copies in the other programs.
+
 Most often, the original writes a value directly in the call that uses it, also a random number or a long product:
 `spawn(&pos, rand_int(-2, 2), scale * 0.15f * 210000.0f)`. Code with a helper variable for each argument gives the same
 bytes on PAL and NTSC-U, but not on the Korean disc.
@@ -115,8 +126,8 @@ bytes on PAL and NTSC-U, but not on the Korean disc.
 
 | | Functions done | Code | Data |
 | --- | --- | --- | --- |
-| Japan | 20,004 of 20,144 | 98.77% | 100% |
-| Korea | 19,847 of 20,234 | 94.30% | 100% |
+| Japan | 20,053 of 20,144 | 99.16% | 100% |
+| Korea | 19,935 of 20,230 | 95.27% | 100% |
 
 Every program of both discs is linked and equals the disc: what does not match in C is linked from assembly. The counts
 include assembly that is assembly on every disc, as on PAL and NTSC-U ([building.md](building.md)). The reports come
@@ -128,6 +139,7 @@ most arithmetic, and one other order of operations under `-ffast-math` is enough
 
 ## What stays assembly
 
-- Library code that another library version was used for: DNAS, parts of libgcc, libm and the network libraries.
+- Library code that another library version was used for: parts of the network libraries. The two key tables of DNAS
+  are assembly on every disc ([dnas.md](dnas.md)).
 - Leftovers of removed functions, as on the other discs ([trailing-padding.md](trailing-padding.md)).
 - Functions whose changed code is not matched yet: the rows `asm` of `config/<version>/assembly.tsv`.

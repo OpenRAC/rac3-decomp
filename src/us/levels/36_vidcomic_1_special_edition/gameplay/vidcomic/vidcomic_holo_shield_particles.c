@@ -29,7 +29,7 @@ extern f32 vidcomic_holo_shield_sprite_drift_speed_us;
 extern f32 vidcomic_holo_shield_sprite_spin_x_us;
 extern f32 vidcomic_holo_shield_sprite_spin_y_us;
 extern f32 vidcomic_holo_shield_sprite_spin_z_us;
-extern f32 D_L36_001E1BE0_0037B780[] __attribute__((section(".sdata")));
+extern f32 D_L36_001E1BE0_0037B780[2];
 extern u8 *D_L36_0021F4D8_0037B780[];
 extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern void mat3_from_euler_vu0_us(void *, void *);

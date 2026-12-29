@@ -249,6 +249,11 @@ class TableTest(unittest.TestCase):
         with self.assertRaisesRegex(dnas.DnasError, "no block 0"):
             dnas.parse_table(self.LINE.replace("\t0\t0x70", "\t1\t0x70") + "\n")
 
+    def test_the_asian_tables_are_not_committed(self):
+        for v in ("jp", "kr"):
+            self.assertEqual(Path(dnas.table_path(v)), ROOT / "build" / v / "dnas_blocks.tsv")
+        self.assertIn("never committed", dnas.format_table([], "kr"))
+
     def test_committed_tables(self):
         # both discs' tables parse; they describe the same 112 blocks (the same lengths, the same
         # ones without a key), with other words wherever the library was built again for the
@@ -355,6 +360,17 @@ class ObjectTest(unittest.TestCase):
         self.assertEqual(after[off + size:], before[off + size:])
         with self.assertRaisesRegex(dnas.DnasError, "protected already"):
             dnas.protect_object(path, {(self.FN, 0): r})
+
+    def test_words_of_another_disc(self):
+        s = 1 + dnas.BEFORE
+        relocs = [(4 * s, 5), (4 * (s + 2), 6), (4, 4)]
+        path, words = self.make(relocs=relocs)
+        here, there = row(function=self.FN), row(function=self.FN, k2=0x7654321F, k3=0x10)
+        dnas.protect_object(path, {(self.FN, 0): here})
+        self.assertEqual(dnas.change_object(path, self.FN, [there]), 1)
+        self.assertEqual(self.text(path, len(words)), dnas.protect_words(words, {s, s + 2, 1}, {s: there}))
+        with self.assertRaisesRegex(dnas.DnasError, "1 protected blocks here, 2 on the disc"):
+            dnas.change_object(path, self.FN, [there, there])
 
     def test_the_tables_name(self):
         # NTSC-U's table has the function under its NTSC-U name

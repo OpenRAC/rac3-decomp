@@ -250,21 +250,27 @@ HEAD = """# The random words of level 39's protected DNAS blocks on the %(disc)s
 # Sony's tool drew fifteen words per block when it protected the library's objects: k2 (the
 # schedule and the mask of the length), k3 (a key id; 0 for a block with no relocated word) and
 # twelve filler words that nothing reads. They are not functions of the code (identical code has
-# other words on the other disc), so the build takes them from here (tools/dnas.py). This table is
-# the one exception to "never commit game data" (AGENTS.md); nothing else from a disc is here.
+# other words on the other disc), so the build takes them from here (tools/dnas.py). %(commit)s
 # Written and checked from your own disc by tools/dnas_blocks.py%(flag)s --write / --check.
 #
 # function (its catalogue name on this disc), the block's number in it (address order), the
 # block's offset in the function and its length in bytes, k2, k3, the six filler words before
 # record 1, the six before record 2. Tab-separated; the words are hexadecimal.
 """
+COMMITTED = """This table is
+# the one exception to "never commit game data" (AGENTS.md); nothing else from a disc is here."""
+NOT_COMMITTED = """This file
+# is never committed (AGENTS.md)."""
 WORD = re.compile(r"^[0-9A-F]{8}$")
 
 
 def table_path(v=None):
-    """config/levels/dnas_blocks.tsv, or config/us/levels/dnas_blocks.tsv for NTSC-U."""
+    """config/levels/dnas_blocks.tsv, or NTSC-U's in config/us/. Japan's and Korea's are never committed: the
+    build writes them to build/<version>/ from your disc (tools/asian.py)."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import version
+    if (v or version.V) in version.ASIAN:
+        return version.build("dnas_blocks.tsv", v=v)
     return version.cfg("levels", "dnas_blocks.tsv", v=v)
 
 
@@ -301,7 +307,9 @@ def parse_table(text, where="the table"):
 
 def format_table(rows, v="pal"):
     """A table's text from Rows."""
-    lines = [(HEAD % {"disc": "NTSC-U" if v == "us" else "PAL", "flag": " --version us" if v == "us" else ""})
+    lines = [(HEAD % {"disc": {"pal": "PAL", "us": "NTSC-U", "jp": "Japanese", "kr": "Korean"}[v],
+                      "flag": "" if v == "pal" else " --version " + v,
+                      "commit": COMMITTED if v in ("pal", "us") else NOT_COMMITTED})
              .rstrip("\n")]
     for r in sorted(rows, key=lambda r: (r.function, r.block)):
         lines.append("\t".join([r.function, "%d" % r.block, "0x%X" % r.offset, "0x%X" % r.length,
@@ -428,6 +436,31 @@ def protect_object(path, table=None, name_of=None, v=None, notes=None):
     with open(path, "wb") as f:
         f.write(data)
     return done
+
+
+def change_object(path, function, rows):
+    """Give the protected blocks of FUNCTION in the object file PATH the words of ROWS ([Row], in address
+    order) in place of the ones they have: the same code on another disc. Returns how many blocks it has."""
+    with open(path, "rb") as f:
+        data = bytearray(f.read())
+    obj = read_object(bytes(data))
+    off, size = obj["text"]
+    words = list(struct.unpack_from("<%dI" % (size // 4), data, off))
+    first, length = obj["symbols"][function]
+    blocks = [b for b in find_blocks(words) if first <= 4 * b.stub < first + (length or size)]
+    if len(blocks) != len(rows):
+        raise DnasError("%s has %d protected blocks here, %d on the disc" % (function, len(blocks), len(rows)))
+    relocated = {r // 4 for r in obj["relocated"]}
+    for b in blocks:
+        words[b.start:b.end] = decrypt(words[b.start:b.end], b.k2, [k - b.start for k in range(b.start, b.end) if k in relocated])
+        r1, r2 = records(0, 0, 4 * (b.end - b.start))       # blank, as the C makes it
+        words[b.stub + 2:b.stub + BEFORE] = [0] * 6 + list(r1)
+        words[b.end + 2:b.end + AFTER] = [0] * 6 + list(r2)
+    out = protect_words(words, relocated, {b.start: r for b, r in zip(blocks, rows)}, only={b.start for b in blocks})
+    struct.pack_into("<%dI" % len(out), data, off, *out)
+    with open(path, "wb") as f:
+        f.write(data)
+    return len(blocks)
 
 
 def has_blocks(assembly):

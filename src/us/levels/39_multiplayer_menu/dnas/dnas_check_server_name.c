@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 
@@ -58,7 +59,7 @@ s32 dnas_check_server_name_us(void) {
         ret = -1;
     } else {
         DNAS_BEGIN(func_L39_004BA560, 0, func_L39_004BD150);
-        mp_strncpy_us(host, DNAS_STRING("gate1.us.dnas.playstation.org"), 0x100);
+        mp_strncpy_us(host, ASIA_OR(DNAS_STRING("gate1.jp.dnas.playstation.org"), DNAS_STRING("gate1.us.dnas.playstation.org")), 0x100);
         DNAS_END(func_L39_004BA560, 0, func_L39_004BD150);
         ret = 0;
         if (mp_strcmp_us(d, host) != 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "version.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "dnas.h"
@@ -180,8 +181,8 @@ s32 dnas_init_workers_us(DnasInitWorkersView *arg, s32 a1, s32 a2, s32 a3,
     }
     D_L39_004540B0_004B3230.unk_404 = 0;
     DNAS_BEGIN(func_L39_004B3030, 0, func_L39_004BD150);
-    gate = DNAS_STRING("gate1.us.dnas.playstation.org");
-    ts = DNAS_STRING("ts01.us.dnas.playstation.org");
+    gate = ASIA_OR(DNAS_STRING("gate1.jp.dnas.playstation.org"), DNAS_STRING("gate1.us.dnas.playstation.org"));
+    ts = ASIA_OR(DNAS_STRING("ts01.jp.dnas.playstation.org"), DNAS_STRING("ts01.us.dnas.playstation.org"));
     if (D_L39_004540B0_004B3230.unk_10734 > 0) {
         mp_strncpy_us(D_L39_004540B0_004B3230.host, ts, 0x200);
     } else {

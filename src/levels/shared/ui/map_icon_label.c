@@ -25,23 +25,22 @@ void map_icon_label(int icon, unsigned char *out)
 {
     unsigned char insert[80];
     const unsigned char *text = text_get(map_state.list[icon].text_id);
-#ifdef VERSION_KR
-    /* Copies the text as it is: a byte from 0xFC on is the first of two. */
+    unsigned char *p = insert;
     if (!text)
         return;
+#ifdef VERSION_KR
+    /* Copies the text to its end, so the escape below is never reached. A byte from 0xFC on is
+       the first of two. */
     while (*text) {
         s32 two_bytes = *text >= 0xFC;
         *out++ = *text++;
         if (two_bytes)
             *out++ = *text++;
     }
-    *out = *text;
 #else
-    unsigned char *p = insert;
-    if (!text)
-        return;
     while (*text && *text != '%')
         *out++ = *text++;
+#endif
     if (!*text) {
         *out = *text;
         return;
@@ -60,7 +59,6 @@ void map_icon_label(int icon, unsigned char *out)
     while (*text)
         *out++ = *text++;
     *out = 0;
-#endif
 }
 /* localdecomp:end func_L01_00431150 */
 

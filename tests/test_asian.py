@@ -74,6 +74,25 @@ class AsianTest(unittest.TestCase):
             "level_27": [("b", "func_other", "changed"), ("c", "func_hero", "same")]})
         self.assertEqual((changed, found["level_27"][0][4]), (0, "func_other"))
 
+    def test_libraries_have_no_options_of_the_game(self):
+        with mock.patch.object(asian.version, "V", "kr"):
+            self.assertIn("-ffast-math", asian.flags("src/mp_core/gfx/tex0.c"))
+            self.assertNotIn("-ffast-math", asian.flags("src/mp_core/libm/k_sin.c"))
+            self.assertIn("-DVERSION_KR=1", asian.flags("src/mp_core/libm/k_sin.c"))
+
+    @unittest.skipUnless(NUMPY, "needs numpy")
+    def test_a_function_that_only_japan_lacks(self):
+        body = [0x24020000 + n for n in range(8)]
+        other = [0x24030000 + n for n in range(8)]
+        us = Code(body + other)
+        kr = Code(other + body)
+        rows = [(0x100000, 32, None, "func_a"), (0x100020, 32, None, "func_b")]
+        found = [("t", 0x100000, 32, False, "func_b", "same"), ("t", 0x100020, 32, False, None, "new")]
+        with mock.patch.object(asian, "Code", lambda program, v: us if v == "us" else kr), \
+                mock.patch.object(asian.version, "V", "kr"):
+            self.assertEqual([f[4:] for f in asian.straight("mp_core", found, rows)],
+                             [("func_b", "same"), ("func_a", "same")])
+
 
 if __name__ == "__main__":
     unittest.main()

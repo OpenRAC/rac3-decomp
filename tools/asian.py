@@ -27,6 +27,7 @@ import bisect
 import collections
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +39,10 @@ GRAM = 6
 CHANGES_CODE = {"jp": False, "kr": True}
 # what each version's C is compiled with, after the file's own flags
 FLAGS = {"jp": "-DVERSION_JP=1", "kr": "-DVERSION_KR=1 -ffast-math"}
+# libraries that came compiled to every version's build: without the options of FLAGS
+LIBRARIES = ("src/mp_core/libm/", "src/mp_core/libc/", "src/mp_core/libgcc/", "src/boot_elf/core/libc/",
+             "src/boot_elf/core/libgcc/", "src/mp_core/dme/object.c", "src/levels/39_multiplayer_menu/dnas/",
+             "src/us/levels/39_multiplayer_menu/dnas/", "src/levels/39_multiplayer_menu/gameplay/wrterror.c")
 # the version whose functions a version is compared with first, where that is not NTSC-U: Korea has
 # Japan's changes
 BASE = {"kr": "jp"}
@@ -376,6 +381,30 @@ def through(program, functions, other, rows_us):
     return out
 
 
+def straight(program, functions, rows_us):
+    """FUNCTIONS (through) with the pairs that the version between lacks: a function that Japan left out and
+    Korea has again is the NTSC-U function with the same code that no other function here has, in their order."""
+    import inventory as inv
+    import struct
+
+    def bodies(sections, places):
+        out = collections.defaultdict(list)
+        for key, a, size in places:
+            s = next(s for s in sections if s.base <= a < s.base + 4 * len(s.w))
+            words = s.w[(a - s.base) // 4:][:size // 4]
+            out[inv.identity(struct.pack("<%dI" % len(words), *words), 0, 0)].append(key)
+        return out
+    have = {f[4] for f in functions}
+    there = bodies(Code(program, "us").sections, [(r[3], r[0], r[1]) for r in rows_us if r[3] not in have and r[1] >= 24])
+    out = list(functions)
+    here = bodies(Code(program, version.V).sections,
+                  [(x, f[1], f[2]) for x, f in enumerate(out) if f[4] is None and not f[3] and f[2] >= 24])
+    for key, places in here.items():
+        for x, name in zip(places, there.get(key, ())):
+            out[x] = out[x][:4] + (name, "same")
+    return out
+
+
 def skip_leftovers(functions, sizes):
     """FUNCTIONS (find_functions) without the pairs of linker leftovers: one or two words of a removed
     function in front of a function took its pair. The function after them gets it when it has none.
@@ -591,7 +620,7 @@ def tables():
         found = dict(pool.map(find_functions, [(p, v, base, rows_base[p], pairs) for p in programs]))
     found = {p: skip_leftovers(f, {r[3]: r[1] for r in rows_base[p]}) for p, f in found.items()}
     if base != "us":
-        found = {p: through(p, f, base, rows[p]) for p, f in found.items()}
+        found = {p: straight(p, through(p, f, base, rows[p]), rows[p]) for p, f in found.items()}
     with ProcessPoolExecutor(os.cpu_count()) as pool:
         for p, functions, moves in pool.map(settle_twins, [(p, v, found[p], rows[p]) for p in programs]):
             found[p] = functions
@@ -684,6 +713,7 @@ def fits(obj, name, at, code, gp):
 
 
 VERSION_HEADER = os.path.join("include", "version.h")
+DNAS_HEADER = os.path.join("include", "dnas.h")
 
 
 def version_words():
@@ -732,14 +762,41 @@ def closure(path, seen):
     return out
 
 
+def flags(rel):
+    """The options that the C at REL is compiled with here, after its own."""
+    return FLAGS[version.V].split()[0] if rel.startswith(LIBRARIES) else FLAGS[version.V]
+
+
 def source_key(rel, seen):
     """A hash of the C at REL, of what it includes and of the flags: a stored result holds while it does."""
     import hashlib
-    h = hashlib.sha1(FLAGS[version.V].encode())
-    for path in sorted(closure(rel, seen)):
+    h = hashlib.sha1(flags(rel).encode())
+    paths = sorted(closure(rel, seen))
+    if DNAS_HEADER in paths:            # its blocks hold words of this disc
+        paths.append(os.path.relpath(dnas_table(), ROOT))
+    for path in paths:
         with open(os.path.join(ROOT, path), "rb") as f:
             h.update(path.encode() + b"\0" + f.read())
     return h.hexdigest()
+
+
+def dnas_table():
+    """The path of this version's table of the DNAS blocks' random words, written from the disc when it is missing."""
+    import dnas
+    path = dnas.table_path(version.V)
+    if not os.path.exists(path):
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dnas_blocks.py"), "--version", version.V, "--write"],
+                       check=True)
+    return path
+
+
+def dnas_rows():
+    """{function: [dnas.Row]} of this version's words of the protected DNAS blocks (tools/dnas.py)."""
+    import dnas
+    out = collections.defaultdict(list)
+    for key, row in sorted(dnas.read_table(path=dnas_table()).items()):
+        out[key[0]].append(row)
+    return out
 
 
 def own_functions(v):
@@ -849,6 +906,7 @@ def objects(jobs, only=(), reuse=True):
     import c_function_slice
     import c_objects
     import check_batch
+    import dnas
     import gp
     import inventory as inv
     import level_catalogue as lc
@@ -872,7 +930,7 @@ def objects(jobs, only=(), reuse=True):
             source[(program, us)] = (name, rel, native, t)
     first = {r[0]: r[5][0] for r in lc.read_catalogue()}
     code, todo, index, have, seen, left = {}, [], {}, read_index(), {}, []
-    words, asked = version_words(), set()
+    words, asked, files, protected = version_words(), set(), {}, dnas_rows()
     for here, program, size, us, state in read_map():
         item = source.get((program, us))
         if item is None or (only and here not in only and us not in only and item[0] not in only):
@@ -894,11 +952,11 @@ def objects(jobs, only=(), reuse=True):
         if where is None and not (names_version(rel, seen, words) and words.search(
                 native_text(rel, name) if native else vm.chunk_text(program, rel, name, block_only=True))):
             index[(program, here)] = (name, native, obj)
-        elif not CHANGES_CODE[version.V] and not names_version(rel, seen, words):
+        elif not CHANGES_CODE[version.V] and not names_version(rel, seen, words) and DNAS_HEADER not in closure(rel, files):
             left.append((row, "+0x%X" % where))         # it would compile to NTSC-U's object
         else:
             todo.append(row)
-    results, keys, files = version.build("cobj", "results.tsv"), {}, {}
+    results, keys = version.build("cobj", "results.tsv"), {}
     stored = {}
     if reuse and os.path.exists(results):
         for line in open(results):
@@ -985,7 +1043,7 @@ def objects(jobs, only=(), reuse=True):
             args = ["--version", "us", path, name, "--quiet", "--keep-object", obj] + tools + extra
             args += ["--target", program] if program != "levels" else ["--target", t] if native else []
             if "--whole-level" not in extra:
-                args.append("--flags=" + FLAGS[version.V])
+                args.append("--flags=" + flags(rel))
                 args += more
             elif more:
                 continue
@@ -1012,6 +1070,8 @@ def objects(jobs, only=(), reuse=True):
                 continue
             if best is None:
                 shutil.copy(obj, obj[:-2] + ".left.o")
+            if here in protected:
+                dnas.change_object(obj, emitted, protected[here])
             where = fits(obj, emitted, at, sections, gpv)
             if where is None:
                 return row, obj, None
@@ -1064,7 +1124,6 @@ def whole_files(jobs):
     version's options (FLAGS): build/<version>/whole/<program>/. Objects.files() takes these."""
     import wrappers
     import c_objects
-    import subprocess
     import symbols
     import targets
     pal_name = {}
@@ -1075,7 +1134,7 @@ def whole_files(jobs):
                 pal_name[(row[1], row[2])] = row[0]
     wanted = {}
     for program, rel, start, _, _, _ in c_objects.read_files():
-        if not rel.startswith("src/us/"):
+        if not rel.startswith(("src/us/",) + LIBRARIES):    # a library's file is NTSC-U's object
             wanted.setdefault(program, []).append((rel, start))
     env = os.environ.get
     runner, tc = env("UYA_RUNNER", "wibo"), os.path.abspath(env("UYA_TOOLCHAIN"))
@@ -1191,7 +1250,7 @@ class Objects:
             else:
                 pal = us_start[(rel, start)]
                 mine = whole_object(self.program, targets.EXECUTABLES[self.program].unit_for(pal), rel)
-                if os.path.exists(mine):
+                if not rel.startswith(LIBRARIES) and os.path.exists(mine):
                     obj, start = mine, pal
             # its absolute code pointers are NTSC-U's (c_objects.file_pieces())
             dest = os.path.join(ROOT, version.build(self.target, "files", rel[4:-2].replace("/", "__") + ".o"))

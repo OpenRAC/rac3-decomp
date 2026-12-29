@@ -249,9 +249,17 @@ s32 weapons_all_max_level(void) {
     WeaponTableRowCopy row;
     s32 item;
 
-    for (item = BY_VERSION(0, 0, 39); item < 156; item++) {
+    for (item = ASIA_OR(39, 0); item < 156; item++) {
         row = ((WeaponTableRowCopy *)&weapon_table_l01)[item];
+#ifdef VERSION_ASIA
+        if (row.in_use != 0 && row.upgrade_level == 0) {
+            /* here the player must own every weapon */
+            if (item_owned[item] == 0) {
+                return 0;
+            }
+#else
         if (row.in_use != 0 && row.upgrade_level == 0 && item_owned[item] != 0) {
+#endif
             row = ((WeaponTableRowCopy *)&weapon_table_l01)[item_weapon_rows[item]];
             if (item == 151) {
                 if (row.upgrade_level < 4) {

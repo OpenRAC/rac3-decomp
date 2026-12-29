@@ -6,6 +6,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/shared_ui_records.h"
 #include "common.h"
+#include "version.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
@@ -140,6 +141,7 @@ void holo_shield_update_us(struct Moby *obj) {
     s32 n_c3a, n_c4a;
     s32 r1_c3, k_c3;
     f32 rr_c3, rr2_c3;
+    KOREA_ONLY(f32 speed;)
     s32 i_c2;
     s32 n_c5;
     struct Particle *prt_c2;
@@ -345,8 +347,16 @@ void holo_shield_update_us(struct Moby *obj) {
             p20.y = v->unk_70.y + rand_range_signed_us(0.0f, 0.15f);
             p20.z = v->unk_70.z;
             a = angle_add_us(a, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
+#ifdef VERSION_KR
+            speed = 5.0f;
+            rr = fast_cos_us(a) * NTSC_FRAME_TIME;
+            p30.x = rr * speed;
+            rr = fast_sin_us(a) * NTSC_FRAME_TIME;
+            p30.y = rr * speed;
+#else
             p30.x = fast_cos_us(a) * 0.0833333358f;
             p30.y = fast_sin_us(a) * 0.0833333358f;
+#endif
             p30.z = 0.0f;
             life_c3a = rand_int_us(10, 30);
             rint_c3 = rand_int_us(-2, -4);

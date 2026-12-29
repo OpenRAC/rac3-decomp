@@ -48,12 +48,14 @@ void hud_anim_update(struct HudAnimRecord *anim, int advance)
   float value=anim->clamped;
   if(advance) value-=anim->unk_24;
   anim->clamped=value;
-  playing=1;
-  if (!(value<0.0f)) {
-  } else {
-      playing=0;
+  {
+   int on=1;
+   if (!(value<0.0f)) {
+   } else {
+    on=0;
+   }
+   anim->playing=on;
   }
-  anim->playing=playing;
   clamped=!(value<0.0f)?value:0.0f;
   anim->clamped=clamped;
   value=clamped;

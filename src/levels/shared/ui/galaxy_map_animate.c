@@ -147,8 +147,7 @@ __asm__(".extern D_L01_001D8A58, 4");
 __asm__(".extern D_L01_001D8A5C, 4");
 __asm__(".extern D_L01_001D8A60, 4");
 extern struct GalaxyMapEntries galaxy_map_entries_0048BA38[];
-extern f32 galaxy_map_pan_step[] __attribute__((section(".sdata")));
-extern f32 galaxy_map_pan_step_0048BA38;
+extern f32 galaxy_map_pan_step[2];
 extern s32 galaxy_map_anim_state_0048BA38;
 extern s32 galaxy_map_overlay_entry;
 extern s32 galaxy_map_rest_delay;
@@ -233,7 +232,7 @@ void galaxy_map_set_state(s32 state) {
         } else {
             f32 scale = 0.01f / length;
             galaxy_map_arrive_timer = (30 - frames) >> 1;
-            galaxy_map_pan_step_0048BA38 = galaxy_map_pan_step[0] * scale;
+            galaxy_map_pan_step[0] = galaxy_map_pan_step[0] * scale;
             galaxy_map_pan_step[1] = galaxy_map_pan_step[1] * scale;
         }
         break;

@@ -219,11 +219,12 @@ void eruptor_blast_update_us(struct Moby *self) {
             for (; cnt != 0; cnt--, list++) {
                 if (moby_damage_record_us(*list) == 0 && (((struct EruptorBlastList *)*list)->mode_flags & 0x4000) == 0) continue;
                 if (*list == (u8 *)D_001A4BE0_0038A7B8.body_moby) continue;
-                if (!(8.0f < vec_distance_us(pos, *list + 0x10))) continue;
-                vec_sub_ab(&b, *list + 0x10, &self->position);
-                vec_set_length_us(&b, &b, rand_range_us(20.0f, 30.0f) * NTSC_FRAME_TIME);
-                enemy_bullet_spawn(self, pos, &b, 0x10000, 10.0f);
-                budget--;
+                if (8.0f < vec_distance_us(pos, *list + 0x10)) {
+                    vec_sub_ab(&b, *list + 0x10, &self->position);
+                    vec_set_length_us(&b, &b, rand_range_us(20.0f, 30.0f) * NTSC_FRAME_TIME);
+                    enemy_bullet_spawn(self, pos, &b, 0x10000, 10.0f);
+                    budget--;
+                }
             }
         }
         k = budget + 5;
@@ -246,8 +247,10 @@ void eruptor_blast_update_us(struct Moby *self) {
             draw_callback2_add(eruptor_flash, self);
             for (i = 0; i < 100; i++) {
                 f32 ang;
+                KOREA_ONLY(f32 speed; f32 step;)
                 s32 k;
                 struct Particle *p;
+                KOREA_ONLY(speed = 15.0f;)
                 heading = fast_atan2_us(D_001A4BE0_0038A7B8.pos.x - game_camera_us.x,
                                         D_001A4BE0_0038A7B8.pos.y - game_camera_us.y);
                 rand_range_signed_us(1.0f, 2.0f);
@@ -255,8 +258,15 @@ void eruptor_blast_update_us(struct Moby *self) {
                 vec_set_length_us(&b, &b, 0.3f);
                 vec_add_ab(&a, &inner->unk_10, &b);
                 ang = angle_add_us(heading, rand_range_signed_us(0.0f, -DEG_TO_RAD(360.0f)));
+#ifdef VERSION_KR
+                step = fast_cos_us(ang) * NTSC_FRAME_TIME;
+                c.f[0] = step * speed;
+                step = fast_sin_us(ang) * NTSC_FRAME_TIME;
+                c.f[1] = step * speed;
+#else
                 c.f[0] = fast_cos_us(ang) * 0.25f;
                 c.f[1] = fast_sin_us(ang) * 0.25f;
+#endif
                 c.f[2] = 0.0f;
                 k = rand_int_us(0x14, 0x28);
                 /* BUG: the limits are the wrong way round, so this is always -2. */
