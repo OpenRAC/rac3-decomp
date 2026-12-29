@@ -1,7 +1,7 @@
 # Insomniac Museum (level 24)
 
 A museum by the makers of the game. Exhibits show parts that were cut and how some effects work, and terminals change
-values of the running game.
+values of the running game. Two of its games start with a [password](../cheats.md#the-password).
 
 Facts come from the C if there is no tag. **(data)** is read from the PAL disc: the class table of the level, its
 placed mobys and its texts. The words are in [conventions](../conventions.md).

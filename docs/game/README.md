@@ -77,6 +77,7 @@ All pages use these words.
 | [effects.md](effects.md) | particles, explosions, trails | `shared/particles`, `shared/effects` |
 | [render.md](render.md) | how a frame is drawn | `shared/render`, `boot_elf/text/render` |
 | [ui.md](ui.md) | the GUI, the HUD, menus, help | `shared/ui`, `shared/text` |
+| [cheats.md](cheats.md) | cheats, button codes, passwords | `shared/ui` |
 | [audio.md](audio.md) | sounds, music, speech | `shared/audio` |
 | [movie.md](movie.md) | videos and scenes | `shared/movie` |
 | [saves.md](saves.md) | the memory card and the checkpoint | `shared/save` |

@@ -44,6 +44,7 @@ Start with the [overview](game/README.md) or the [tour](game/tour.md). There is 
 | [architecture.md](game/architecture.md) | The programs, the frame and how a level is loaded |
 | [data-structures.md](game/data-structures.md) | Where each struct is |
 | [original_bugs.md](game/original_bugs.md) | Mistakes of the original game that the code keeps |
+| [cheats.md](game/cheats.md) | The cheats, the button codes and the passwords |
 | [beta-disc.md](game/beta-disc.md) | The July 2004 beta disc |
 | [protected-values.md](game/protected-values.md) | Scrambled game-state values in levels 39-53 |
 

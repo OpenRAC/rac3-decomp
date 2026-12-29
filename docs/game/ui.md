@@ -37,7 +37,7 @@ There are 26 widgets for a player.
 | missions | `mission_screen_*` |
 | save slots | `save_screen_*` ([saves.md](saves.md)) |
 | camera options | `camera_options_*` |
-| cheats and codes | `cheats_menu_*`, `code_entry_screen_update` |
+| cheats and codes | `cheats_menu_*`, `code_entry_screen_update` ([cheats.md](cheats.md)) |
 
 The play time stands still when the pause menu had no button for 1,500 frames: `pause_menu_idle_timed_out` is set, and
 `play_time_tick` counts no more until a button is pressed or the menu closes.
