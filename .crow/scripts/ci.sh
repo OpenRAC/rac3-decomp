@@ -5,12 +5,13 @@
 #   .crow/scripts/ci.sh progress   the committed progress reports are current and valid
 #   .crow/scripts/ci.sh publish    progress, then the reports go to the progress branch
 #   .crow/scripts/ci.sh build      the game built from the agent's discs (none: it fails)
+#   .crow/scripts/ci.sh port       OpenRAC, the port, still reads this C (no disc)
 #
 # A pull request is checked as it will land: merged into its target. checks, progress and
 # publish take their tools from pixi (lib.sh); build has them in its image.
 set -euo pipefail
 
-job=${1:?usage: ci.sh checks|progress|publish|build}
+job=${1:?usage: ci.sh checks|progress|publish|build|port}
 
 # --- this repository ---
 
@@ -288,6 +289,8 @@ EOF
     echo "equal"
 }
 
+job_port() { openrac_reads rac3/decomp; }
+
 # --- the job ---
 
 case $job in
@@ -296,6 +299,11 @@ case $job in
         setup_pixi
         ;;
     checks | progress) setup_pixi ;;
+    # git for the clone; everything else comes with OpenRAC.
+    port)
+        bootstrap_download_tools
+        command -v git > /dev/null || container_packages git
+        ;;
     build) setup_debian "$debian_requirements" "${debian_packages[@]}" ;;
     *)
         echo "unknown job: $job" >&2

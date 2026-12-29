@@ -11,6 +11,7 @@ repositories (rac1-decomp to rac4-decomp) use the same workflows, scripts and pr
 | `checks` | `queue/master`, by hand | Unit tests, sources and tables (no game data), the tools compile |
 | `progress` | pull requests, `queue/master`, by hand | The committed progress reports are current, the versions in step, and the reports pass objdiff |
 | `build` | `queue/master`, by hand | The game built from the agent's discs matches them, and so do the reports |
+| `port` | `queue/master`, by hand | [OpenRAC](https://git.openrac.dev/OpenRAC/OpenRAC), the port, still reads the C ([below](#openrac)) |
 | `publish` | push to `master` | `progress`, then the reports go to the `progress` branch |
 
 `queue/master` is the merge queue's branch ([merge-queue](https://git.openrac.dev/OpenRAC/merge-queue)).
@@ -27,6 +28,23 @@ command, the line, and the free disk and memory.
 | `scripts/lib.sh` | Log, cache, pixi, pull request merge, report checks and publish. The same everywhere. |
 | `scripts/reports.py` | The reports' index (`reports.json`) and the progress summary. The same everywhere. |
 | `scripts/discs.py` | Finds a disc image and checks its SHA-256. The same everywhere. |
+
+## OpenRAC
+
+`port` clones OpenRAC and has its translator read every version of the game from the changed C, without
+a disc. It fails when the change breaks one, for example with a renamed struct that OpenRAC's own code
+uses. What failed before the change too is only a warning.
+
+When OpenRAC has to change as well, push that change to a branch of OpenRAC and name it in a commit
+message of the pull request here, on a line of its own:
+
+```
+OpenRAC-branch: <branch>
+```
+
+`port` then uses that branch, or `develop` once the branch is merged and gone. Merge here first, then the
+OpenRAC branch with the new pin. To run it by hand, in OpenRAC:
+`python3 tools/decomp_check.py rac3/decomp --source <this checkout> --base <commit before>`.
 
 ## Tools
 

@@ -329,6 +329,36 @@ merge_target() {
     fi
 }
 
+# --- OpenRAC ---
+
+# The port reads this C (OpenRAC's port/trespasser). Its develop, or the branch that a commit of the
+# change names ("OpenRAC-branch: NAME" on a line of its own), translates the decomp DECOMP as it is here.
+# What already failed before the change does not count. OpenRAC brings its own tools (its ci.sh).
+openrac_reads() {
+    local decomp=$1 url=https://git.openrac.dev/OpenRAC/OpenRAC.git before names branch=develop dir=$out/OpenRAC
+    # The queue's branch is the base branch and one merge for each pull request.
+    before=$(git log --first-parent --format='%H %s' -n 20 | awk '!/^[0-9a-f]+ Merge pull request / && !n++ { print $1 }')
+    [ -n "$before" ] || { echo "the clone is too shallow for this batch: raise port.yaml's depth" >&2; exit 1; }
+    names=$(git log --format=%B "$before..HEAD" | sed -n 's/^OpenRAC-branch:[[:space:]]*\([^[:space:]]\{1,\}\)[[:space:]]*$/\1/p' | sort -u)
+    if [ "$(printf '%s' "$names" | grep -c '')" -gt 1 ]; then
+        echo "this batch names more than one OpenRAC branch: merge these pull requests one at a time" >&2
+        printf '%s\n' "$names" >&2
+        exit 1
+    fi
+    if [ -n "$names" ]; then
+        git check-ref-format --branch "$names" > /dev/null
+        if [ -n "$(retry git ls-remote --heads "$url" "refs/heads/$names")" ]; then
+            branch=$names
+        else
+            echo "OpenRAC has no branch $names (merged?): using develop"
+        fi
+    fi
+    say "OpenRAC's $branch reads $decomp ($(git rev-parse --short=10 "$before")..$(git rev-parse --short=10 HEAD))"
+    rm -rf "$dir"
+    retry git clone -q --depth 1 --branch "$branch" "$url" "$dir"
+    DECOMP_SOURCE=$root DECOMP_BASE=$before bash "$dir/.crow/scripts/ci.sh" decomp-check "$decomp"
+}
+
 # --- progress reports ---
 
 # objdiff's command-line tool, which validates the reports.
