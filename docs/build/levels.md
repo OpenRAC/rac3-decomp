@@ -3,9 +3,11 @@
 Every level carries its own build of the game's main program: `.lit`, `.bss`, `.data`,
 `lvl.vtbl`, `lvl.camvtbl`, `lvl.sndvtbl` and `.text`, loaded over the front end's sections when
 the level starts (frontbin is the same kind of program). The engine core (`core.text` and its
-data, in `boot_elf`) stays resident and is the same for every level. PAL has 49 levels: 1-14,
-16-24 and 26-36 (story, ranger missions, vid-comics) and 39-53 (the multiplayer menu and maps);
-the US disc's 54 and 55 are not on it.
+data, in `boot_elf`) stays resident and is the same for every level. The PAL disc has 51 levels:
+1-14, 16-24 and 26-36 (story, ranger missions, vid-comics) and 39-55 (the multiplayer menu and
+maps). The build covers 49 of them. It leaves out 54 and 55, the split-screen builds of Metropolis
+and Blackwater City: `tools/levels.py` reads only the first 1 MB of the table of contents, and
+their headers come later.
 
 ## From the disc
 

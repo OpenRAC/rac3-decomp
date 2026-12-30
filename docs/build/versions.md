@@ -56,8 +56,9 @@ converts back to the disc's bytes; it does the same for PAL, where it reproduces
 | `i5bootn` | `71f3ecfc54c3d24d1475ef9efe8228fbfe59d65f` | `.text` `0x800000`, 0x4FD8 bytes |
 | `mp_core` | `fffadb1f90fa9361bdb4901b787f13ec334d5f3e` (payload `944590a632c4210cd3c3068c405dbe256f864070`) | `core.text` `0x118E80` (0x84810), `.text` `0x27B200` (0x257C8) |
 
-NTSC-U has 51 levels: PAL's 49 and two more split-screen multiplayer maps, 54 (Metropolis) and 55
-(Blackwater City), builds of 44 and 45 linked 0x11000 higher, as 50-53 are of 40-43. Their code is
+The NTSC-U build has 51 levels: the 49 of the PAL build and two more split-screen multiplayer maps,
+54 (Metropolis) and 55 (Blackwater City). The PAL disc has these two as well, but its build leaves
+them out ([levels.md](levels.md)). They are builds of 44 and 45 linked 0x11000 higher, as 50-53 are of 40-43. Their code is
 44's and 45's: they add no distinct function.
 
 ### The multiplayer program
@@ -450,7 +451,7 @@ figures. Before it, the NTSC-U report counted 16,612 of 16,612 functions, 7,481,
   functions pair with frontbin's on NTSC-U (1,846 against 1,872: every pair their code allows,
   tools/level_catalogue.py align(); a pair counts once), so it has
   2,893 distinct core functions against 2,904.
-- *Levels.* 51 levels against 49: 54 and 55 are split-screen builds of 44 and 45 and add no
+- *Levels.* 51 levels built against 49: 54 and 55 are split-screen builds of 44 and 45 and add no
   distinct function. 14,624 distinct level functions against 14,571: 7,728 shared, 5,601
   level-specific, 1,294 counted with frontbin.
 - *mp_core.* NTSC-U's multiplayer program is cut into 3,440 functions against PAL's 3,438

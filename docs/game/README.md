@@ -85,4 +85,5 @@ All pages use these words.
 | [network.md](network.md) | the multiplayer game | `mp_core`, level 39 |
 | [protected-values.md](protected-values.md) | the scrambled values of the multiplayer game | |
 | [original_bugs.md](original_bugs.md) | mistakes of the original game | |
+| [cut-content.md](cut-content.md) | what was cut and is still in the code or data | |
 | [beta-disc.md](beta-disc.md) | the beta disc of July 2004 | |
